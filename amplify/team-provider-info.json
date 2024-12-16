@@ -1,0 +1,20 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-expenses-dev-8212d-authRole",
+      "UnauthRoleArn": "arn:aws:iam::154031895589:role/amplify-expenses-dev-8212d-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::154031895589:role/amplify-expenses-dev-8212d-authRole",
+      "Region": "us-east-1",
+      "DeploymentBucketName": "amplify-expenses-dev-8212d-deployment",
+      "UnauthRoleName": "amplify-expenses-dev-8212d-unauthRole",
+      "StackName": "amplify-expenses-dev-8212d",
+      "StackId": "arn:aws:cloudformation:us-east-1:154031895589:stack/amplify-expenses-dev-8212d/f9033a60-b4ea-11ef-bea4-12f7d3523095",
+      "AmplifyAppId": "d18mlh6ih9sjmp"
+    },
+    "categories": {
+      "auth": {
+        "expensese213f6bb": {}
+      }
+    }
+  }
+}

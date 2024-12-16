@@ -13,14 +13,41 @@ export default class AuthRepository {
     getError(): Ref<string> {
         return this.error
     }
-    async login(email: string, password: string): Promise<boolean> {
+
+    static async signUpUser(email: string, password: string, name: string, password_confirmation: string): Promise<any> {
+        const params = {
+            email,
+            password,
+            name,
+            password_confirmation
+        }
         try {
-            const res = await apiClient.post('/login', { email, password })
-            this.jwt.value = res.data.token
-            return true
+            const res = await apiClient.post('/register', params)
+            return res
         } catch (error) {
             console.log(error)
             return false
         }
+    }
+
+    static async login(email: string, password: string): Promise<any> {
+        try {
+            const res = await apiClient.post('/login', { email, password })
+            localStorage.setItem('token', res.data.token)
+            return res
+        } catch (error) {
+            console.log(error)
+            return false
+        }
+    }
+
+
+
+    static logout(): void {
+        return localStorage.removeItem('token')
+    }
+
+    static isAuthenticated(): boolean {
+        return !!localStorage.getItem('token')
     }
 }

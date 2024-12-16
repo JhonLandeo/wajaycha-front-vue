@@ -39,6 +39,9 @@ import RecurringIncome from "@/views/dashboard/components/RecurringIncome.vue";
 import CardExpense from "@/views/dashboard/components/CardExpense.vue";
 import { ref } from "vue";
 import ExpenseRepository from "@/repositories/ExpensesRepository";
+import { useCounterStore } from "@/stores/counter";
+
+const { count } = useCounterStore();
 const cardData = ref([]);
 const topDataExpense = ref([]);
 const topDataIncome = ref([]);

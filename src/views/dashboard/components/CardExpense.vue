@@ -7,11 +7,11 @@
       <div class="p-3 rounded-full" :class="backgroundColor">
         <ArrowTrendingUpIcon
           v-if="typeTransaction === 'income'"
-          class="text-green-500 size-6"
+          class="text-black size-6"
         />
         <ArrowTrendingDownIcon
           v-else-if="typeTransaction === 'expense'"
-          class="text-red-500 size-6"
+          class="text-black size-6"
         />
         <DocumentTextIcon v-else class="text-blue-500 size-6" />
       </div>

@@ -3,17 +3,6 @@
     <div
       class="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0"
     >
-      <a
-        href="#"
-        class="flex items-center mb-6 text-2xl font-semibold text-gray-900 dark:text-white"
-      >
-        <img
-          class="w-8 h-8 mr-2"
-          src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/logo.svg"
-          alt="logo"
-        />
-        Flowbite
-      </a>
       <div
         class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700"
       >
@@ -88,10 +77,10 @@
             </button>
             <p class="text-sm font-light text-gray-500 dark:text-gray-400">
               Don’t have an account yet?
-              <a
-                href="#"
+              <router-link
+                :to="{ name: 'register' }"
                 class="font-medium text-primary-600 hover:underline dark:text-primary-500"
-                >Sign up</a
+                >Sign up</router-link
               >
             </p>
           </form>
@@ -109,7 +98,11 @@ const email = ref("");
 const password = ref("");
 
 const authUser = async () => {
-  const authRepository = new AuthRepository();
-  const response = await authRepository.login(email.value, password.value);
+ 
+  const response = await AuthRepository.login(email.value, password.value);
+  if(response){
+    router.push('/dashboard')
+  }
 };
+
 </script>

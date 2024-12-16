@@ -7,6 +7,13 @@ import App from '@/App.vue'
 import router from './router'
 
 import { initializeApp } from "firebase/app";
+
+import {Amplify} from 'aws-amplify';
+import aws_exports from '@/aws-exports';
+import VueCookies from 'vue-cookies';
+
+
+Amplify.configure(aws_exports);
 const firebaseConfig = {
     apiKey: "AIzaSyDUUb0yxilG84zHKxql8JnX_PHbZ_FHwc8",
     authDomain: "expenses-f5cb3.firebaseapp.com",
@@ -21,5 +28,8 @@ const app = createApp(App)
 
 app.use(createPinia())
 app.use(router)
+app.use(VueCookies, {
+  expires: '1d'
+})
 
 app.mount('#app')

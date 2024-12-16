@@ -13,14 +13,14 @@ export default class ExpenseRepository {
     }
 
     static async getHourlyData(): Promise<AxiosResponse<Expense[]>> {
-        return apiClient.get<Expense[]>('/get-hourly');
+        return apiClient.get<Expense[]>('/hourly-data');
     }
 
     static async getWeeklyData(): Promise<AxiosResponse<Expense[]>> {
-        return apiClient.get<Expense[]>('/get-weekly');
+        return apiClient.get<Expense[]>('/weekly-data');
     }
 
     static async getMonthlyData(): Promise<AxiosResponse<Expense[]>> {
-        return apiClient.get<Expense[]>('/get-monthly');
+        return apiClient.get<Expense[]>('/monthly-data');
     }
 }
