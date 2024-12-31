@@ -13,11 +13,11 @@ import {
   LegendComponent,
 } from "echarts/components";
 import VChart from "vue-echarts";
-import { ref, computed } from "vue";
+import { computed } from "vue";
 
 use([
   CanvasRenderer,
-  BarChart, // Usamos BarChart para un gráfico de barras
+  BarChart,
   TitleComponent,
   TooltipComponent,
   LegendComponent,
@@ -34,7 +34,6 @@ const props = defineProps({
 const option = computed(() => ({
   title: {
     text: "Monthly financial summary",
-    left: "center",
     left: "center",
     top: "5%",
     textStyle: {
@@ -60,7 +59,7 @@ const option = computed(() => ({
   },
   xAxis: {
     type: "category",
-    data: props.dataMonthly.map((item) => item.name_month), // Meses del año
+    data: props.dataMonthly.map((item) => item.name_month),
   },
   yAxis: {
     type: "value",
@@ -69,7 +68,7 @@ const option = computed(() => ({
     {
       name: "incomes per month",
       data: props.dataMonthly.map((item) => item.avg_monthly_income), // Datos de ejemplo para cada mes
-      type: "bar", // Gráfico de barras
+      type: "bar",
       itemStyle: {
         color: "#9fe080",
         borderRadius: [20, 20, 0, 0],

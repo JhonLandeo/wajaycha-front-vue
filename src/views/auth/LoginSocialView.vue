@@ -36,9 +36,11 @@ const loginGoogle = async () => {
   await signInWithPopup(auth, provider)
     .then((result) => {
       const credential = GoogleAuthProvider.credentialFromResult(result);
-      const token = credential.accessToken;
-      alert("Logged in with Google");
-      console.log(result);
+      const token = credential?.accessToken;
+      if (token) {
+        alert("Logged in with Google");
+        console.log(result);
+      }
     })
     .catch((error) => {
       alert("Error logging in with Google");
@@ -49,9 +51,11 @@ const loginGithub = async () => {
   await signInWithPopup(auth, provider)
     .then((result) => {
       const credential = GithubAuthProvider.credentialFromResult(result);
-      const token = credential.accessToken;
-      alert("Logged in with Github");
-      console.log(result);
+      const token = credential?.accessToken;
+      if (token) {
+        alert("Logged in with Github");
+        console.log(result);
+      }
     })
     .catch((error) => {
       alert("Error logging in with Github");

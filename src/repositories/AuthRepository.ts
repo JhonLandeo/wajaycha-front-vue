@@ -1,5 +1,7 @@
 import { ref, type Ref } from "vue"
 import apiClient from "@/axiosConfig";
+import type { ILogin } from "@/repositories/interfaces/ILogin";
+import { useAuthStore } from "@/stores/auth";
 export default class AuthRepository {
     private jwt: Ref<string>
     private error: Ref<string>
@@ -14,7 +16,7 @@ export default class AuthRepository {
         return this.error
     }
 
-    static async signUpUser(email: string, password: string, name: string, password_confirmation: string): Promise<any> {
+    static async signUpUser(email: string, password: string, name: string, password_confirmation: string): Promise<boolean> {
         const params = {
             email,
             password,
@@ -23,18 +25,19 @@ export default class AuthRepository {
         }
         try {
             const res = await apiClient.post('/register', params)
-            return res
+            return Boolean(res.data.token)
         } catch (error) {
             console.log(error)
             return false
         }
     }
 
-    static async login(email: string, password: string): Promise<any> {
+    static async login(email: string, password: string): Promise<boolean> {
         try {
-            const res = await apiClient.post('/login', { email, password })
+            const res = await apiClient.post<ILogin>('/login', { email, password })
+            useAuthStore().setAuth(res.data)
             localStorage.setItem('token', res.data.token)
-            return res
+            return Boolean(res.data.token)
         } catch (error) {
             console.log(error)
             return false

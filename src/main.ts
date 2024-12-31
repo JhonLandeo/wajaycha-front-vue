@@ -2,32 +2,62 @@ import './assets/main.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 
 import App from '@/App.vue'
 import router from './router'
 
 import { initializeApp } from "firebase/app";
 
-import {Amplify} from 'aws-amplify';
+import { Amplify } from 'aws-amplify';
 import aws_exports from '@/aws-exports';
 import VueCookies from 'vue-cookies';
+
+// datepicker
+import VueDatePicker from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css'
+
+// alert
+import VueSweetalert2 from 'vue-sweetalert2';
+import 'sweetalert2/dist/sweetalert2.min.css';
+
+// toast
+import Toast from "vue-toastification";
+import "vue-toastification/dist/index.css";
+
+// lazy
+import VueLazyLoad from "vue3-lazyload"
+
+// icons
+import { addIcons, OhVueIcon } from "oh-vue-icons"
+import { CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney } from "oh-vue-icons/icons";
+
+addIcons(CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney)
 
 
 Amplify.configure(aws_exports);
 const firebaseConfig = {
-    apiKey: "AIzaSyDUUb0yxilG84zHKxql8JnX_PHbZ_FHwc8",
-    authDomain: "expenses-f5cb3.firebaseapp.com",
-    projectId: "expenses-f5cb3",
-    storageBucket: "expenses-f5cb3.firebasestorage.app",
-    messagingSenderId: "709714605832",
-    appId: "1:709714605832:web:4069f07bcb48be79e91ebd",
-    measurementId: "G-XG6KP8YKD7"
-  };
+  apiKey: "AIzaSyDUUb0yxilG84zHKxql8JnX_PHbZ_FHwc8",
+  authDomain: "expenses-f5cb3.firebaseapp.com",
+  projectId: "expenses-f5cb3",
+  storageBucket: "expenses-f5cb3.firebasestorage.app",
+  messagingSenderId: "709714605832",
+  appId: "1:709714605832:web:4069f07bcb48be79e91ebd",
+  measurementId: "G-XG6KP8YKD7"
+};
 initializeApp(firebaseConfig);
 const app = createApp(App)
-
-app.use(createPinia())
+const pinia = createPinia()
+pinia.use(piniaPluginPersistedstate)
+app.component('VueDatePicker', VueDatePicker);
+app.use(pinia)
+app.component("v-icon", OhVueIcon)
 app.use(router)
+app.use(VueLazyLoad, {
+
+})
+app.use(VueSweetalert2)
+app.use(Toast)
 app.use(VueCookies, {
   expires: '1d'
 })

@@ -13,8 +13,8 @@ import {
   LegendComponent,
   GraphicComponent,
 } from "echarts/components";
-import VChart, { THEME_KEY } from "vue-echarts";
-import { ref, provide, computed } from "vue";
+import VChart from "vue-echarts";
+import { computed } from "vue";
 
 use([
   CanvasRenderer,
@@ -26,27 +26,26 @@ use([
   GridComponent,
   GraphicComponent
 ]);
-const totalValue = computed(() =>
-  props.topData
-    .reduce((sum, item) => parseFloat(sum) + parseFloat(item.value), 0)
-    .toFixed(2)
-);
 const props = defineProps<{
   topData: Array<{ value: number; name: string }>;
 }>();
+const totalValue = computed(() =>
+  props.topData
+    .reduce((sum, item) => sum + parseFloat(item.value), 0)
+    .toFixed(2)
+);
 const option = computed(() => ({
   title: {
-    text: "Top 5 incomes", // Título principal del gráfico
-    left: "center", // Posición del título (center, left, right)
+    text: "Top 5 incomes",
+    left: "center",
     top: "5%",
   },
 
   series: [
     {
-      data: props.topData.sort((a, b) => a.value - b.value),
+      data: [...props.topData].sort((a, b) => a.value - b.value),
       type: "pie",
       name: "Access From",
-      type: "pie",
       radius: ["40%", "60%"],
       color: ["#c0ecaa", "#9fe080", "#76cd4e", "#57b230", "#3f8e22"],
       padAngle: 5,
@@ -84,12 +83,12 @@ const option = computed(() => ({
     left: "center",
     top: "center",
     style: {
-      text: `Total\n S/.${totalValue.value}`, // Mostrar el total
+      text: `Total\n S/.${totalValue.value}`,
       fontSize: 18,
       fontWeight: "bold",
       textAlign: "center",
       textVerticalAlign: "middle",
-      fill: "#333", // Color del texto
+      fill: "#333",
     },
   },
 }));

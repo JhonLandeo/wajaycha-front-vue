@@ -5,15 +5,10 @@
     <div class="flex items-center">
       <!-- Icono -->
       <div class="p-3 rounded-full" :class="backgroundColor">
-        <ArrowTrendingUpIcon
-          v-if="typeTransaction === 'income'"
-          class="text-black size-6"
-        />
-        <ArrowTrendingDownIcon
-          v-else-if="typeTransaction === 'expense'"
-          class="text-black size-6"
-        />
-        <DocumentTextIcon v-else class="text-blue-500 size-6" />
+        <v-icon v-if="typeTransaction === 'income'" scale="2" name="gi-receive-money" />
+        <v-icon v-else-if="typeTransaction === 'expense'" scale="2" name="gi-pay-money" />
+        <v-icon v-else scale="2" name="md-balance" />
+      
       </div>
       <div class="ml-4">
         <h2 class="text-lg font-semibold text-gray-700">
@@ -26,8 +21,6 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowTrendingDownIcon } from "@heroicons/vue/24/outline";
-import { ArrowTrendingUpIcon, DocumentTextIcon } from "@heroicons/vue/24/solid";
 import { computed } from "vue";
 const props = defineProps({
   title: {

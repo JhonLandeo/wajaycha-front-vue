@@ -118,11 +118,11 @@ const option = computed(() => ({
           { type: "max", name: "Máximo" },
           { type: "min", name: "Mínimo" },
         ],
-        symbol: "pin", // Forma del punto
-        symbolSize: 60, // Tamaño del punto
+        symbol: "pin",
+        symbolSize: 60,
         label: {
-          show: true, // Mostrar etiquetas
-          color: "#fff", // Color del texto
+          show: true,
+          color: "#fff",
         },
       },
     },

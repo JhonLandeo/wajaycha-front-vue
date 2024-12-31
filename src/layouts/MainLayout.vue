@@ -1,0 +1,17 @@
+<template>
+  <SideBar @update-expanded="isExpanded = !isExpanded" />
+  <NavBar />
+  <div :class="[
+        'flex-1 transition-all duration-300',
+        isExpanded ? 'ml-64' : 'ml-16'
+      ]">
+    <slot name="main"></slot>
+  </div>
+</template>
+<script lang="ts" setup>
+import SideBar from "@/components/SideBar.vue";
+import NavBar from "@/components/NavBar.vue";
+import { ref } from "vue";
+const isExpanded = ref(false);
+</script>
+

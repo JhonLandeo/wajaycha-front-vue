@@ -8,14 +8,14 @@ import { CanvasRenderer } from "echarts/renderers";
 import { PieChart, BarChart } from "echarts/charts";
 import { GridComponent } from "echarts/components";
 import {
-  TitleComponent, // Asegúrate de que TitleComponent esté incluido
+  TitleComponent,
   TooltipComponent,
   LegendComponent,
   MarkLineComponent,
   MarkPointComponent,
 } from "echarts/components";
-import VChart, { THEME_KEY } from "vue-echarts";
-import { ref, provide, computed } from "vue";
+import VChart from "vue-echarts";
+import { computed } from "vue";
 
 use([
   CanvasRenderer,
@@ -112,15 +112,15 @@ const option = computed(() => ({
       },
       markPoint: {
         data: props.dataWeekly.map((item, index) => ({
-          coord: [index, item.avg_daily_expense], // Especifica la coordenada [índice, valor]
-          value: item.avg_daily_expense, // Valor que se mostrará en la etiqueta
-          name: item.name_day, // Nombre del punto
+          coord: [index, item.avg_daily_expense],
+          value: item.avg_daily_expense,
+          name: item.name_day,
         })),
-        symbol: "pin", // Forma del punto
-        symbolSize: 60, // Tamaño del punto
+        symbol: "pin",
+        symbolSize: 60, 
         label: {
-          show: true, // Mostrar etiquetas
-          color: "#fff", // Color del texto
+          show: true,
+          color: "#fff",
         },
       },
     },

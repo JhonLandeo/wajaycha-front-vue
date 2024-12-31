@@ -14,9 +14,8 @@ import {
   GraphicComponent,
 } from "echarts/components";
 import VChart from "vue-echarts";
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 
-// Configurar ECharts con los componentes necesarios
 use([
   CanvasRenderer,
   PieChart,
@@ -29,17 +28,14 @@ use([
 ]);
 const totalValue = computed(() =>
   props.topData
-    .reduce((sum, item) => parseFloat(sum) + parseFloat(item.value), 0)
+    .reduce((sum, item) => sum + item.value, 0)
     .toFixed(2)
 );
-// Definir props
 const props = defineProps<{
   topData: Array<{ value: number; name: string }>;
 }>();
 
-// Definir la opción del gráfico como un ref para reactividad
 const option = computed(() => ({
-  // Usar computed para reactividad de la prop
   title: {
     text: "Top 5 expenses",
     left: "center",
@@ -50,19 +46,19 @@ const option = computed(() => ({
     show: false,
     bottom: 10,
     left: "center",
-    backgroundColor: "#fff", // Fondo blanco para el card
-    borderColor: "#ccc", // Color del borde
-    borderWidth: 1, // Grosor del borde
-    borderRadius: 8, // Bordes redondeados
-    padding: [10, 15], // Espaciado interno (arriba/abajo, izquierda/derecha)
+    backgroundColor: "#fff",
+    borderColor: "#ccc",
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: [10, 15],
     textStyle: {
-      color: "#333", // Color del texto
-      fontSize: 12, // Tamaño de la fuente
+      color: "#333",
+      fontSize: 12,
     },
   },
   series: [
     {
-      data: props.topData.sort((a, b) => a.value - b.value),
+      data: [...props.topData].sort((a, b) => a.value - b.value),
       type: "pie",
       name: "Access From",
       radius: ["40%", "60%"],
@@ -102,17 +98,16 @@ const option = computed(() => ({
     left: "center",
     top: "center",
     style: {
-      text: `Total\n S/.${totalValue.value}`, // Mostrar el total
+      text: `Total\n S/.${totalValue.value}`,
       fontSize: 18,
       fontWeight: "bold",
       textAlign: "center",
       textVerticalAlign: "middle",
-      fill: "#333", // Color del texto
+      fill: "#333",
     },
   },
 }));
 
-// Reactividad para actualizar el gráfico si `topData` cambia
 </script>
 
 <style scoped>

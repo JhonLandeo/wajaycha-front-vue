@@ -1,21 +1,31 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LoginView from '@/views/auth/Login.vue'
 import LoginFirebaseView from '@/views/auth/LoginFirebaseView.vue'
-import DashboardMainView from '@/views/dashboard/DashboardMainView.vue'
 import LoginSocialView from '@/views/auth/LoginSocialView.vue'
 import LoginAws from '@/views/auth/LoginAws.vue'
 import NotFound from '@/views/pages/NotFound.vue'
-import RegisterView from '@/views/auth/RegisterView.vue'
 import AuthRepository from '@/repositories/AuthRepository'
+
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    {
+      path: '/',
+      redirect: '/login',
+    },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
+    {
+      path: '/example',
+      name: 'example',
+      component: () => import('@/views/Example.vue'),
+      meta: {
+        requireAuth: true
+      }
+    },
     {
       path: '/register',
       name: 'register',
-      component: () => RegisterView,
+      component: () => import('@/views/auth/RegisterView.vue'),
       meta: {
         requireAuth: false
       }
@@ -23,7 +33,7 @@ const router = createRouter({
     {
       path: '/login',
       name: 'login',
-      component: () => LoginView,
+      component: () => import('@/views/auth/LoginApp.vue'),
       meta: {
         requireAuth: false
       }
@@ -45,19 +55,51 @@ const router = createRouter({
       }
     },
     {
-      path: '/dashboard',
-      name: 'dashboard',
-      component: () => DashboardMainView,
-      meta: {
-        requireAuth: true
-      }
-    },
-    {
       path: '/login-aws',
       name: 'login-aws',
       component: () => LoginAws,
       meta: {
         requireAuth: false
+      }
+    },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('@/views/dashboard/DashboardMainView.vue'),
+      meta: {
+        requireAuth: true
+      }
+    },
+    {
+      path: '/category',
+      name: 'category',
+      component: () => import('@/views/category/CategoryView.vue'),
+      meta: {
+        requireAuth: true
+      }
+    },
+    {
+      path: '/sub-category',
+      name: 'sub-category',
+      component: () => import('@/views/sub-category/SubCategoryView.vue'),
+      meta: {
+        requireAuth: true
+      }
+    },
+    {
+      path: '/transaction',
+      name: 'transaction',
+      component: () => import('@/views/transaction/TransactionView.vue'),
+      meta: {
+        requireAuth: true
+      }
+    },
+    {
+      path: '/import',
+      name: 'import',
+      component: () => import('@/views/import/ImportTransactionView.vue'),
+      meta: {
+        requireAuth: true
       }
     }
   ]
@@ -68,6 +110,8 @@ router.beforeEach((to, from, next) => {
 
   if (needAuth && !auth) {
     next('/login')
+  } else if (auth && (to.name === 'login' || to.name === 'register')) {
+    next('/dashboard')
   } else {
     next()
   }
