@@ -1,4 +1,5 @@
 import './assets/main.css'
+import './assets/global.css';
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -28,11 +29,17 @@ import "vue-toastification/dist/index.css";
 // lazy
 import VueLazyLoad from "vue3-lazyload"
 
+// money
+import money from 'v-money3'
+
+// directive
+import tooltipDirective from '@/directives/tooltipDirective'
+
 // icons
 import { addIcons, OhVueIcon } from "oh-vue-icons"
-import { CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney } from "oh-vue-icons/icons";
+import { CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf } from "oh-vue-icons/icons";
 
-addIcons(CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney)
+addIcons(CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf)
 
 
 Amplify.configure(aws_exports);
@@ -53,11 +60,13 @@ app.component('VueDatePicker', VueDatePicker);
 app.use(pinia)
 app.component("v-icon", OhVueIcon)
 app.use(router)
+app.use(money)
 app.use(VueLazyLoad, {
 
 })
 app.use(VueSweetalert2)
 app.use(Toast)
+app.directive('tooltip', tooltipDirective);
 app.use(VueCookies, {
   expires: '1d'
 })

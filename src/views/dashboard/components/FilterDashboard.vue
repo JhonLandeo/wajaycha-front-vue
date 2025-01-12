@@ -1,22 +1,25 @@
 <template>
 
     <select v-model="model.year"
-        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+        class="form-input">
         <option v-for="option in optionsYears" :key="option.id" :value="option.id">{{ option.name }}
         </option>
     </select>
 
     <select v-model="model.month"
-        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
+        class="form-input">
         <option v-for="option in optionsMonth" :key="option.id" :value="option.id">{{ option.name }}
         </option>
     </select>
+  
 
 </template>
 
 <script lang="ts" setup>
-import { ref, type Ref } from 'vue';
+import {  ref, type Ref } from 'vue';
 import type { IOptionsMonths, IOptionsYears } from '@/views/dashboard/interfaces/IOptionsFilter';
+ 
+
 
 // Utiliza defineModel para manejar el modelo de datos
 const model = defineModel<{
@@ -48,6 +51,8 @@ const generateOptionsYears = () => {
     optionsYears.value = years;
 };
 
+
+
 generateOptionsYears();
 
 // Opciones para meses
@@ -61,7 +66,7 @@ const generateOptionsMonths = () => {
 
     const transformedMonths = months.map((item, index) => {
         return {
-            id: index,
+            id: index + 1,
             name: item
         };
     });

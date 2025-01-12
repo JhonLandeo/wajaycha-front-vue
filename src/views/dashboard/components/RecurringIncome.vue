@@ -31,7 +31,7 @@ const props = defineProps<{
 }>();
 const totalValue = computed(() =>
   props.topData
-    .reduce((sum, item) => sum + parseFloat(item.value), 0)
+    .reduce((sum, item) => sum + item.value, 0)
     .toFixed(2)
 );
 const option = computed(() => ({

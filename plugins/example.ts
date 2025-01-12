@@ -1,5 +1,5 @@
 export default {
-    install: (app, options) => {
+    install: (app) => {
         app.config.globalProperties.$count = () => 0
     }
 }

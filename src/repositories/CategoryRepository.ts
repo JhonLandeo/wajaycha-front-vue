@@ -13,7 +13,7 @@ export default class CategoryRepository {
         return await apiClient.delete(`/categories/${id}`);
     }
 
-    static async update(id: number, category: number) {
+    static async update(id: number, category: object) {
         return await apiClient.put(`/categories/${id}`, category);
     }
 }

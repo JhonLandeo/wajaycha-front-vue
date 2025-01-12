@@ -14,7 +14,6 @@
           alt="user photo" />
       </button>
 
-      <!-- Menú desplegable, posicionado absolutamente en la parte superior derecha -->
       <div v-if="isOpen" class="absolute top-0 right-0 z-50 my-10 text-base list-none bg-white divide-y divide-gray-100 rounded-lg shadow"
         id="user-dropdown">
         <div class="px-4 py-3">
@@ -22,17 +21,13 @@
           <span class="block text-sm text-gray-500 truncate">{{ auth.user.email }}</span>
         </div>
         <ul class="py-2" aria-labelledby="user-menu-button">
-          <li>
-            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Dashboard</a>
-          </li>
+        
           <li>
             <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
           </li>
+         
           <li>
-            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Earnings</a>
-          </li>
-          <li>
-            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</a>
+            <a @click="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</a>
           </li>
         </ul>
       </div>
@@ -44,6 +39,9 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { useAuthStore } from "@/stores/auth";
 import { storeToRefs } from 'pinia';
+import AuthRepository from "@/repositories/AuthRepository";
+import router  from '@/router'
+
 const store = useAuthStore();
 const { auth } = storeToRefs(store)
 
@@ -69,6 +67,11 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleClickOutside);
 });
+
+const logout = async () => {
+  await AuthRepository.logout();
+  router.push({name: 'login'})
+}
 </script>
 
 <style scoped>

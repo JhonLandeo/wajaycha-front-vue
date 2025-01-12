@@ -11,9 +11,7 @@
     <span>{{ count + 1 }}</span>
   </div>
   <ul>
-  <li v-for="value of myObject">
-    {{ value }}
-  </li>
+
 </ul>
 </template>
 
@@ -24,9 +22,7 @@ import { reactive, ref } from 'vue';
 const objeto = ref({
   name: 'jhon'
 })
-const modificar = () => {
-  objeto.value.name = 'percy'
-}
+
 
 let state = reactive({ count: 0 })
 
@@ -35,10 +31,5 @@ let state = reactive({ count: 0 })
 state =reactive( { count: 10 }); 
 
 const count = ref(0)
-const object = { id: ref(1) }
-const myObject = ref({
-  title: 'Cómo hacer listas en Vue',
-  author: 'Jane Doe',
-  publishedAt: '2016-04-10'
-})
+
 </script>

@@ -1,14 +1,18 @@
 <template>
-    <div class="container p-5">
+    <div class=" p-5">
         <div>
-            <button class="rounded border border-blue-500 px-5 py-1 mb-5 hover:bg-blue-500 hover:text-white"
-                @click="openModal()">
+            <button class="btn-primary" @click="openModal()">
                 Import
             </button>
         </div>
         <div>
             <Table :fields="fields" :paginate="paginate" @change-paginate="myProvider">
+                <template #cell(file)="{ row }">
+                    <a href="" v-tooltip="`${row.name}`">
+                        <v-icon name="vi-file-type-pdf" />
+                    </a>
 
+                </template>
             </Table>
 
         </div>
@@ -17,11 +21,27 @@
         <template #body>
 
             <form class="mx-auto">
-                <label for="email-address-icon"
-                    class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">File</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Banco</label>
+                <select
+                    class="form-input">
+                    <option > test
+                    </option>
+                </select>
 
-                <input @change="handleFileChange" type="file"
-                    class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" />
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Servicio</label>
+                <select
+                    class="form-input">
+                    <option > test
+                    </option>
+                </select>
+
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">File</label>
+
+                <input @change="handleFileChange" type="file" class="form-input" />
+
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Password</label>
+
+                <input type="text" v-model="password" class="form-input" />
 
             </form>
         </template>
@@ -43,18 +63,19 @@ const fields = [
         key: "id",
     },
     {
-        name: "Name",
-        key: "name",
+        name: "File",
+        key: "file",
     },
     {
         name: "Created at",
         key: "created_at",
     },
-  
+
 ];
 const store = useAuthStore()
 const { auth } = storeToRefs(store)
 const userId = auth.value.user.id
+const password = ref('')
 
 const modal = ref(false);
 const paginate = ref({});
@@ -63,7 +84,8 @@ const file = ref<File | null>(null);
 const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     const params = {
         per_page: ctx.per_page,
-        page: ctx.page
+        page: ctx.page,
+        user_id: userId
     }
     const { data } = await ImportRepository.index(params);
     paginate.value = data;
@@ -73,26 +95,37 @@ const openModal = () => {
     modal.value = true;
 }
 
-const handleFileChange = (event) => {
-    const files = event.target.files;
+const handleFileChange = (event: Event) => {
+    const target = event.target as HTMLInputElement; // Aseguramos que el target es un input
+    const files = target.files;
+    
     if (files && files.length > 0) {
         file.value = files[0];
     }
 };
 
+
 const handleOk = async () => {
-    const form = new FormData()
+    const form = new FormData();
+    
     if (file.value && file.value instanceof File) {
         form.append('file', file.value);
-        form.append('user_id', userId)
-        await ImportRepository.store(form)
+        
+        form.append('user_id', String(userId));  // Convertimos el número a string
+        
+        form.append('password', password.value);
+        
+        await ImportRepository.store(form);
+        
         toast.success("Category created", {
             timeout: 2000
         });
+        
         modal.value = false;
-        myProvider()
+        myProvider();
     }
 }
+
 
 
 

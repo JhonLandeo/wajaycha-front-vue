@@ -7,6 +7,10 @@ describe('My First Test', () => {
   })
 })
 
-describe('Test name', () => {
+// describe('Test name', () => {
   
-})
+// })
+// cy.visit('/')
+// cy.url()
+// cy.should('have.css', 'color', '#fff')
+// cy.request('POST', 'uri', {})

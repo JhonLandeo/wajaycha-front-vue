@@ -13,7 +13,7 @@ export default class SubCategory {
         return await apiClient.delete(`/subcategories/${id}`);
     }
 
-    static async update(id: number, subcategory: number) {
+    static async update(id: number, subcategory: object) {
         return await apiClient.put(`/subcategories/${id}`, subcategory);
     }
 }

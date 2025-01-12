@@ -5,6 +5,6 @@ export interface ITopTransactionInterface {
 }
 
 export interface TopFive {
-    value: string;
+    value: number;
     name:  string;
 }

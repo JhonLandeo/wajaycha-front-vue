@@ -1,34 +1,51 @@
 <template>
   <div class=" p-5">
     <div>
-      <FilterTransaction v-model="filterDashboard" />
+      <!-- <PiggySaving /> -->
     </div>
     <div>
-      <Table :fields="fields" :paginate="paginate" @change-paginate="getTransaction">
+      <FilterTransaction v-model="filterDashboard" />
+    </div>
+    <div class="flex flex-row">
+      <!-- <div class="basis-10/12"> -->
+
+      <Table class="basis-8/12" :fields="fields" :paginate="paginate" @change-paginate="getTransaction">
         <template #cell(name)="{ row }">
           <div class="flex gap-5">
-            <span>
-
-              {{ row.detail.name }}
-            </span>
             <div>
-              <!-- <ul>
-                <li v-for="(item, index) in JSON.parse(row.relation)" :key="index">{{ item.destination }}</li>
-              </ul> -->
-              <span v-for="(item, index) in JSON.parse(row.relation)" :key="index"
-                class="bg-purple-100 text-purple-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-purple-400 border border-purple-400">{{
-                  item.type_transaction == 'expense' ? item.destination : item.origin }}</span>
 
+              <span v-if="row.frequency > 1 && row.sub_category.id == null"
+                class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full dark:bg-gray-700 dark:text-orange-400 border border-orange-400 ">
+                {{ row.frequency }}
+              </span>
+              <span>
+                {{ row.detail.name }}
+              </span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <template v-for="(item, index) in JSON.parse(row.relation)" :key="index">
+                <div
+                  class="bg-purple-100 text-purple-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-purple-400 border border-purple-400 flex items-center gap-2">
 
-              <!-- {{ row.relation }} -->
+                  <img v-lazy="{
+                    src: 'yape-icon.png',
+                    loading: 'yape-icon.png',
+                    error: 'yape-icon.png'
+                  }" class="h-6" alt="">
+                  <span v-tooltip="`${titleYape(item)}`">{{
+                    item.type_transaction == 'expense' ? item.destination : item.origin }}</span>
+                </div>
+              </template>
             </div>
           </div>
         </template>
         <template #cell(sub_category)="{ row }">
           <div class="flex justify-center">
-            <select v-model="row.sub_category.id" @change="updateSubCategory(row.sub_category.id, row.detail.name)"
-              class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block  p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-              <option v-for="(item, index) in optionsSubcategory" :key="index" :value="item.id">{{ item.name }}</option>
+            
+            <select v-model="row.sub_category_id"
+              @change="updateSubCategory(row.sub_category_id, row.detail.name, row.id)" class="form-input">
+              <option v-for="(item, index) in optionsSubcategory" :key="index" :value="item.id">{{ item.name }}
+              </option>
             </select>
           </div>
         </template>
@@ -46,25 +63,36 @@
           </div>
         </template>
       </Table>
+      <!-- </div> -->
+      <!-- <div class="basis-2/12"> -->
+
+      <Table class="basis-4/12" :fields="fieldsCategory" :paginate="paginateSubCategory"
+        @change-paginate="getSummaryBySubCategory">
+
+      </Table>
+      <!-- </div> -->
 
     </div>
   </div>
-</template>m
+</template>
 <script lang="ts" setup>
 import Table from "@/components/TablePaginate.vue";
 import FilterTransaction from "@/views/transaction/components/FilterTransaction.vue";
-import { onMounted, ref, watch } from "vue";
+import { onMounted, ref, watch, type Ref } from "vue";
 import TransactionRepository from "@/repositories/TransactionRepository";
 import SubCategoryRepository from "@/repositories/SubCategoryRepository";
 import DetailRepository from "@/repositories/DetailRepository";
 import { useToast } from "vue-toastification";
+import { useAuthStore } from "@/stores/auth";
+import { storeToRefs } from "pinia";
+import Swal from 'sweetalert2';
+import type { ISubcategory } from "../sub-category/interfaces/ISubcategory";
+import type { IYapeTransaction } from "./interfaces/Itransaction";
+import type { IPaginate } from "@/interfaces/IPaginate";
+// import PiggySaving from "@/views/transaction/components/PiggySaving.vue";
 const toast = useToast();
 
 const fields = [
-  {
-    name: "ID",
-    key: "id",
-  },
   {
     name: "Name",
     key: "name",
@@ -77,10 +105,6 @@ const fields = [
     name: "Date Operation",
     key: "date_operation",
   },
-  // {
-  //   name: "Created at",
-  //   key: "created_at",
-  // },
   {
     name: "Type transaction",
     key: "type_transaction",
@@ -89,39 +113,81 @@ const fields = [
     name: "SubCategory",
     key: "sub_category",
   },
-  {
-    name: "Category",
-    key: "category",
-  },
+  // {
+  //   name: "Category",
+  //   key: "category",
+  // },
 ];
-const optionsSubcategory = ref([])
 
-const paginate = ref({});
+const fieldsCategory = [
+  {
+    name: 'Nombre',
+    key: 'name'
+  },
+  {
+    name: 'Cantidad',
+    key: 'quantity'
+  },
+  {
+    name: 'Total',
+    key: 'total'
+  },
+]
+const optionsSubcategory: Ref<ISubcategory[]> = ref([])
+
+const paginate: Ref<IPaginate> = ref({} as IPaginate);
+
+
+const paginateSubCategory: Ref<IPaginate> = ref({} as IPaginate)
 
 const filterDashboard = ref({
   filterDate: {
     year: new Date().getFullYear(),
     month: new Date().getMonth(),
   },
-  type: null
+  type: null,
+  amount: null,
+  search: null,
+  subcategory: null
 })
+
+const store = useAuthStore()
+const { auth } = storeToRefs(store)
+const userId = auth.value.user.id
 
 const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page,
-    year: filterDashboard.value.filterDate.year,
-    month: filterDashboard.value.filterDate.month + 1,
-    type: filterDashboard.value.type
+    year: filterDashboard.value.filterDate?.year ?? null,
+    month: filterDashboard.value.filterDate?.month + 1 || null,
+    type: filterDashboard.value.type,
+    amount: filterDashboard.value.amount,
+    search: filterDashboard.value.search,
+    sub_category: filterDashboard.value.subcategory,
+    user_id: userId
   };
   const { data } = await TransactionRepository.index(params);
-  // Asegúrate de que row.sub_category sea un objeto válido (con id=null si no existe)
   data.data.forEach((transaction: any) => {
     if (!transaction.sub_category) {
-      transaction.sub_category = { id: null }; // Si sub_category es null, inicializa un objeto vacío
+      transaction.sub_category = { id: null };
     }
   });
   paginate.value = data;
+};
+
+
+const getSummaryBySubCategory = async (ctx = { per_page: 20, page: 1 }) => {
+  const params = {
+    per_page: ctx.per_page,
+    page: ctx.page,
+    year: filterDashboard.value.filterDate?.year ?? null,
+    month: filterDashboard.value.filterDate?.month + 1 || null,
+    type: filterDashboard.value.type,
+    user_id: userId
+  };
+  const { data } = await TransactionRepository.getSummaryBySubCategory(params);
+  paginateSubCategory.value = data;
 };
 
 const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
@@ -133,17 +199,49 @@ const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
   optionsSubcategory.value = data.data;
 };
 
-const updateSubCategory = async (id: number, name: string) => {
-  await DetailRepository.updateDetailForName(id, name);
+const updateSubCategory = async (sub_category_id: number, name: string, transaction_id: number) => {
+  const question = await Swal.fire({
+    title: "Estas seguro de actualizar todas las subcategorias correspondientes a este nombre?",
+    text: "You won't be able to revert this!",
+    icon: "warning",
+    showCancelButton: true,
+    showDenyButton: true,
+    confirmButtonText: 'Si, todos',
+    denyButtonText: 'Solo el actual'
+  })
+  if (question.dismiss === Swal.DismissReason.cancel) return;
+
+
+  await DetailRepository.updateDetailForName(sub_category_id, name, question.isConfirmed, transaction_id);
   toast.success("Sub Category update success full", {
     timeout: 2000
   });
-  console.log(paginate)
-  getSubCategory()
+  getTransaction({ per_page: paginate.value.per_page, page: paginate.value.current_page })
+}
+const options: Intl.DateTimeFormatOptions = {
+  weekday: 'long',
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: true,
+};
+
+
+const titleYape = (data: IYapeTransaction) => {
+  const day = new Date(data.date_operation);
+
+  const formattedDate = new Intl.DateTimeFormat('es-ES', options).format(day);
+
+
+  return formattedDate
 }
 
 watch(filterDashboard, () => {
   getTransaction()
+  getSummaryBySubCategory()
 }, {
   deep: true
 })
@@ -153,5 +251,6 @@ watch(filterDashboard, () => {
 onMounted(() => {
   getTransaction();
   getSubCategory();
+  getSummaryBySubCategory()
 });
 </script>

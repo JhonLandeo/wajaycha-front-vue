@@ -14,6 +14,7 @@ import {
 } from "echarts/components";
 import VChart from "vue-echarts";
 import { computed } from "vue";
+import type { IByMonth } from "../interfaces/IByMonth";
 
 use([
   CanvasRenderer,
@@ -24,12 +25,9 @@ use([
   GridComponent,
 ]);
 
-const props = defineProps({
-  dataMonthly: {
-    type: Array,
-    required: true,
-  },
-});
+const props = defineProps<{
+  dataMonthly: IByMonth[]; // Define que es un array de IByMonth
+}>();
 
 const option = computed(() => ({
   title: {

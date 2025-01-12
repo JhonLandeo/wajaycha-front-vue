@@ -22,4 +22,8 @@ export default class DashboardRepository {
     static async getMonthlyData(params: IDashboard): Promise<AxiosResponse> {
         return apiClient.post('/monthly-data', params);
     }
+
+    static async getTransactionBySubcategory(params: IDashboard): Promise<AxiosResponse> {
+        return apiClient.post('/transaction-by-sub-category', params);
+    }
 }

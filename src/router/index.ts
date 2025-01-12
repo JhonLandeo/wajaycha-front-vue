@@ -15,14 +15,6 @@ const router = createRouter({
     },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
     {
-      path: '/example',
-      name: 'example',
-      component: () => import('@/views/Example.vue'),
-      meta: {
-        requireAuth: true
-      }
-    },
-    {
       path: '/register',
       name: 'register',
       component: () => import('@/views/auth/RegisterView.vue'),

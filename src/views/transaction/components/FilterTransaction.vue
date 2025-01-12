@@ -1,19 +1,35 @@
 <template>
-    <div class="grid grid-cols-8 gap-5">
+    <div class="grid grid-cols-7 gap-5">
 
         <div>
             <VueDatePicker v-model="model.filterDate" month-picker />
         </div>
         <div>
-            <select v-model="model.type"
-                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500">
-                <option v-for="option in optionsType" :key="option.id" :value="option.id">{{ option.name }}
+            <select v-model="model.type" class="form-input">
+                <option v-for="(option, index) in optionsType" :key="index" :value="option.id">{{ option.name }}
                 </option>
             </select>
+        </div>
+        <div>
+            <select v-model="model.subcategory" class="form-input">
+                <option v-for="(item, index) in optionsSubcategory" :key="index" :value="item.id">{{ item.name }}
+                </option>
+            </select>
+        </div>
+        <div>
+            <money3 class="form-input" v-model="model.amount" v-bind="config"></money3>
+        </div>
+        <div>
+            <input type="text" v-model="model.search" class="form-input" placeholder="Busca por el nombre">
         </div>
     </div>
 </template>
 <script setup lang="ts">
+import { defineComponent, ref } from 'vue';
+import { Money3Component } from 'v-money3';
+import SubCategoryRepository from "@/repositories/SubCategoryRepository";
+
+defineComponent([Money3Component])
 
 
 const model = defineModel<{
@@ -21,7 +37,10 @@ const model = defineModel<{
         year: number;
         month: number;
     },
-    type: number | null
+    type: number | null,
+    amount: number | null,
+    search: string | null,
+    subcategory: number | null | string
 
 }>({
     default: () => ({
@@ -29,15 +48,35 @@ const model = defineModel<{
             year: new Date().getFullYear(),
             month: new Date().getMonth(),
         },
-        type: null
-
+        type: null,
+        amount: null,
+        search: null,
+        subcategory: null
     }),
 });
+
+
+const config = ref({
+    masked: false,
+    prefix: '',
+    suffix: '',
+    thousands: ',',
+    decimal: '.',
+    precision: 2,
+    disableNegative: false,
+    disabled: false,
+    min: null,
+    max: null,
+    allowBlank: false,
+    minimumNumberOfCharacters: 0,
+    shouldRound: true,
+    focusOnRight: false,
+})
 
 const optionsType = [
     {
         id: null,
-        name: "Todos"
+        name: "Todos los tipos"
     },
     {
         id: 'expense',
@@ -48,4 +87,23 @@ const optionsType = [
         name: "Ingreso"
     }
 ]
+
+const optionsSubcategory = ref([{
+    id: null,
+    name: 'Todas las subcategorias'
+}, {
+    id: 'without_sub_category',
+    name: 'Sin Subcategorias '
+}])
+
+const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
+    const params = {
+        per_page: ctx.per_page,
+        page: ctx.page
+    }
+    const { data } = await SubCategoryRepository.index(params);
+    optionsSubcategory.value.push(...data.data);
+};
+
+getSubCategory()
 </script>
