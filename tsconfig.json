@@ -15,5 +15,6 @@
     "module": "NodeNext",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
+    "types": ["jest"]
   }
 }

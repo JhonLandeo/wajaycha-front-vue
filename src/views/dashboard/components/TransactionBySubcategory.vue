@@ -14,7 +14,7 @@ import {
 } from "echarts/components";
 import VChart from "vue-echarts";
 import { computed } from "vue";
-import type { IByMonth } from "../interfaces/IByMonth";
+import type { ISubCategory } from "../interfaces/ISubcategory";
 
 use([
   CanvasRenderer,
@@ -28,7 +28,7 @@ use([
 ]);
 
 const props = defineProps<{
-  data: IByMonth[]; // Define que es un array de IByMonth
+  data: ISubCategory[]; // Define que es un array de IByMonth
 }>();
 
 const option = computed(() => ({
@@ -101,7 +101,7 @@ const option = computed(() => ({
         data: props.data.map((item, index) => ({
           coord: [index, item.total],
           value: item.total,
-          name: item.name_month,
+          name: item.name,
         })),
         symbol: "pin",
         symbolSize: 90,

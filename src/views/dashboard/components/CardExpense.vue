@@ -1,13 +1,13 @@
 <template>
   <div
-    class="max-w-sm mx-auto p-6 bg-white rounded-lg shadow-md border border-gray-200"
+    class="max-w-sm p-6 bg-white rounded-lg shadow-md border border-gray-200"
   >
     <div class="flex items-center">
       <!-- Icono -->
       <div class="p-3 rounded-full" :class="backgroundColor">
-        <v-icon v-if="typeTransaction === 'income'" scale="2" name="gi-receive-money" />
-        <v-icon v-else-if="typeTransaction === 'expense'" scale="2" name="gi-pay-money" />
-        <v-icon v-else scale="2" name="md-balance" />
+        <v-icon v-if="typeTransaction === 'income'" scale="2"  fill="white" name="gi-receive-money" />
+        <v-icon v-else-if="typeTransaction === 'expense'" scale="2" fill="white" name="gi-pay-money" />
+        <v-icon v-else scale="2" fill="white" name="md-balance" />
       
       </div>
       <div class="ml-4">
@@ -38,11 +38,11 @@ const props = defineProps({
 });
 const backgroundColor = computed(() => {
   if (props.typeTransaction === "income") {
-    return "bg-green-300";
+    return "bg-green-400";
   } else if (props.typeTransaction === "expense") {
-    return "bg-red-300";
+    return "bg-red-400";
   } else {
-    return "bg-blue-300";
+    return "bg-blue-400";
   }
 });
 </script>

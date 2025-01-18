@@ -6,35 +6,34 @@
     <CardExpense v-for="card in cardData" :key="card.title" :title="card.title" :amount="card.amount"
       :typeTransaction="card.type" />
   </div>
-  <div class="grid grid-cols-2 gap-4 p-5">
-    <div class="shadow-md border">
+  <div class="grid grid-cols-5 gap-4 p-5">
+    <div class="shadow-md border col-span-2">
       <ExpensesByWeek :dataWeekly="weeklyData" />
     </div>
 
-    <div class="shadow-md border">
-      <ExpensesByMonth :dataMonthly="monthlyData" />
+    <div class="shadow-md border col-span-3">
+      <ExpensesByMonth :dataMonthly="monthlyData" v-model:isChecked="isChecked" />
     </div>
   </div>
-  <div class="grid grid-cols-1 gap-4 p-5">
-    <div class="shadow-md border">
-      <!-- <ExpensesByHour :dataHourly="hourlyData" /> -->
-       <TransactionBySubcategory :data="subcategoryByTransaction" /> 
+  <div class="grid grid-cols-8 gap-4 p-5">
+    <div class="shadow-md border col-span-4">
+      <TransactionBySubcategory :data="subcategoryByTransaction" />
     </div>
-  </div>
-  <div class="grid grid-cols-2 gap-4 p-5">
-    <div class="shadow-md border">
+    <div class="shadow-md border col-span-2">
       <RecurringExpenses :topData="topDataExpense" />
     </div>
-    <div class="shadow-md border">
+    <div class="shadow-md border col-span-2">
       <RecurringIncome :topData="topDataIncome" />
     </div>
+
   </div>
+
 
 </template>
 
 <script setup lang="ts">
 import ExpensesByWeek from "@/views/dashboard/components/ExpensesByWeek.vue";
-import ExpensesByHour from "@/views/dashboard/components/ExpensesByHour.vue";
+// import ExpensesByHour from "@/views/dashboard/components/ExpensesByHour.vue";
 import TransactionBySubcategory from "@/views/dashboard/components/TransactionBySubcategory.vue";
 import ExpensesByMonth from "@/views/dashboard/components/ExpensesByMonth.vue";
 import RecurringExpenses from "@/views/dashboard/components/RecurringExpenses.vue";
@@ -44,13 +43,13 @@ import FilterDashboard from "./components/FilterDashboard.vue";
 import { ref, watch, type Ref } from "vue";
 import DashboardRepository from "@/repositories/DashboardRepository";
 import type { ICard } from "./interfaces/ICard";
-import type {  TopFive } from "./interfaces/ITopTransaction";
+import type { TopFive } from "./interfaces/ITopTransaction";
 import { useAuthStore } from "@/stores/auth";
 import { storeToRefs } from "pinia";
 
 const store = useAuthStore()
 
-
+const isChecked = ref(false)
 const cardData: Ref<ICard[]> = ref([]);
 const topDataExpense: Ref<TopFive[]> = ref([]);
 const topDataIncome = ref([]);
@@ -110,8 +109,11 @@ async function getWeeklyData() {
 
 async function getMonthly() {
   try {
-    filterDashboard.value.user_id = userId
-    const response = await DashboardRepository.getMonthlyData(filterDashboard.value);
+    const params = {
+      ...filterDashboard.value,
+      isChecked: isChecked.value
+    }
+    const response = await DashboardRepository.getMonthlyData(params);
     monthlyData.value = response.data;
   } catch (error) {
     console.log(error);
@@ -120,7 +122,6 @@ async function getMonthly() {
 
 async function getTransactionBySubcategory() {
   try {
-    filterDashboard.value.user_id = userId
     const response = await DashboardRepository.getTransactionBySubcategory(filterDashboard.value);
     subcategoryByTransaction.value = response.data;
   } catch (error) {
@@ -137,6 +138,10 @@ watch(filterDashboard, async () => {
   getTopData();
   getTransactionBySubcategory();
 }, { deep: true });
+
+watch(isChecked, async () => {
+  getMonthly();
+})
 
 
 getDataKpi();

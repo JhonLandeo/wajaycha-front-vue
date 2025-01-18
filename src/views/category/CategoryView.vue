@@ -57,6 +57,10 @@ const fields = [
     key: "name",
   },
   {
+    name: "Porcentaje",
+    key: "percentage",
+  },
+  {
     name: "Created at",
     key: "created_at",
   },
