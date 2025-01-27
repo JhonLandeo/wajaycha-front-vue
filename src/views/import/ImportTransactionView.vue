@@ -22,16 +22,14 @@
 
             <form class="mx-auto">
                 <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Banco</label>
-                <select
-                    class="form-input">
-                    <option > test
+                <select class="form-input">
+                    <option v-for="(item, index) in banks" :key="index"> {{ item.name }}
                     </option>
                 </select>
 
                 <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Servicio</label>
-                <select
-                    class="form-input">
-                    <option > test
+                <select class="form-input">
+                    <option v-for="(item, index) in services" :key="index"> {{ item.name }}
                     </option>
                 </select>
 
@@ -67,6 +65,10 @@ const fields = [
         key: "file",
     },
     {
+        name: "Financiera",
+        key: "financial_name",
+    },
+    {
         name: "Created at",
         key: "created_at",
     },
@@ -81,6 +83,9 @@ const modal = ref(false);
 const paginate = ref({});
 const file = ref<File | null>(null);
 
+const banks = ref([]);
+const services = ref([])
+
 const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     const params = {
         per_page: ctx.per_page,
@@ -91,6 +96,16 @@ const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     paginate.value = data;
 };
 
+const getBank = async () => {
+    const { data } = await ImportRepository.getBank()
+    banks.value = data
+}
+
+const getService = async () => {
+    const { data } = await ImportRepository.getService()
+    services.value = data
+}
+
 const openModal = () => {
     modal.value = true;
 }
@@ -98,7 +113,7 @@ const openModal = () => {
 const handleFileChange = (event: Event) => {
     const target = event.target as HTMLInputElement; // Aseguramos que el target es un input
     const files = target.files;
-    
+
     if (files && files.length > 0) {
         file.value = files[0];
     }
@@ -107,20 +122,20 @@ const handleFileChange = (event: Event) => {
 
 const handleOk = async () => {
     const form = new FormData();
-    
+
     if (file.value && file.value instanceof File) {
         form.append('file', file.value);
-        
+
         form.append('user_id', String(userId));  // Convertimos el número a string
-        
+
         form.append('password', password.value);
-        
+
         await ImportRepository.store(form);
-        
+
         toast.success("Category created", {
             timeout: 2000
         });
-        
+
         modal.value = false;
         myProvider();
     }
@@ -131,5 +146,9 @@ const handleOk = async () => {
 
 onMounted(() => {
     myProvider();
+    // if (modal.value) {
+    getBank();
+    getService()
+    // }
 });
 </script>
