@@ -11,7 +11,7 @@ import router from './router'
 import { initializeApp } from "firebase/app";
 
 import { Amplify } from 'aws-amplify';
-import aws_exports from '@/aws-exports';
+// import aws_exports from '@/aws-exports';
 import VueCookies from 'vue-cookies';
 
 // datepicker
@@ -42,7 +42,7 @@ import { CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, L
 addIcons(CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf)
 
 
-Amplify.configure(aws_exports);
+// Amplify.configure(aws_exports);
 const firebaseConfig = {
   apiKey: "AIzaSyDUUb0yxilG84zHKxql8JnX_PHbZ_FHwc8",
   authDomain: "expenses-f5cb3.firebaseapp.com",

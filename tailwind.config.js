@@ -12,7 +12,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: '#d2e6cc',
+        primary: '#2ECC71',
+        secondary: '#AFF3CC',
+        dark: '#34495E',
       },
     },
   },
