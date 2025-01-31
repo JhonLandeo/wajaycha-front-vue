@@ -15,7 +15,12 @@ export default {
         primary: '#2ECC71',
         secondary: '#AFF3CC',
         dark: '#34495E',
+        primaryDark: '#218F50',
       },
+      fontFamily: {
+        sans: ['Poppins', 'sans-serif'],
+        mono: ['Poppins', 'monospace'],
+      }
     },
   },
   plugins: [
