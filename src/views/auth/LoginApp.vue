@@ -14,13 +14,16 @@
             Your financial concerns matter to us
           </h2>
           <span class="w-full h-[3px] my-5 bg-white flex"></span>
-          <h1 class="uppercase text-[3vh] font-bold">
+          <div class="flex items-center">
             <strong
-              class="px-3 py-2 rounded-lg bg-secondary text-primary uppercase text-2xl shadow-lg mr-2"
+              class="px-3 py-2 rounded-lg bg-secondary text-primary uppercase text-[3vh] shadow-lg mr-4 flex"
               >W</strong
-            >wajaychay
-          </h1>
-          <span class="text-2xl">Your <b>trusted</b> financial tracker</span>
+            >
+            <div class="flex flex-col">
+              <h1 class="text-[3vh] font-bold uppercase">wajaychay</h1>
+              <span class="text-lg text-[2vh]">Your <b>trusted</b> financial tracker</span>
+            </div>
+          </div>
         </div>
       </div>
       <div
@@ -71,33 +74,15 @@
                   placeholder="••••••••"
                   class="form-input"
                   v-model="password"
+                  style="padding-right: 4vh !important;"
                 />
                 <button
                   type="button"
-                  class="absolute right-0 top-0 mt-2 mr-2"
+                  class="absolute right-0 top-0 mt-[10px] mr-2"
                   aria-label="Show password"
                   @click="showPassword = !showPassword"
                 >
-                  <svg
-                    class="w-6 h-6 text-gray-400 dark:text-gray-300"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M15.5 9.5C14.5 8.5 13.5 8 12 8C10.5 8 9.5 8.5 8.5 9.5M12 8C9.33 8 7.5 9.83 7.5 12C7.5 12.5 7.5 13 7.7 13.5M12 8C14.67 8 16.5 9.83 16.5 12C16.5 12.5 16.5 13 16.3 13.5M12 16C10.5 16 9.5 15.5 8.5 14.5M12 16C13.5 16 14.5 15.5 15.5 14.5"
-                    ></path>
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 20C15.5 20 19 18.5 21 16C19 13.5 15.5 12 12 12C8.5 12 5 13.5 3 16C5 18.5 8.5 20 12 20Z"
-                    ></path>
-                  </svg>
+                  <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
                 </button>
               </div>
             </div>
@@ -125,7 +110,7 @@
             </div>
             <button
               type="submit"
-              class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl"
+              class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl hover:bg-primaryDark"
               @click.prevent="authUser"
             >
               Sign in
@@ -140,108 +125,32 @@
           <div class="flex flex-wrap justify-center items-center mt-5">
             <!-- facebook -->
             <button
-              class="px-3 py-2 rounded-lg border transition-all hover:shadow-lg mx-1 my-1"
+              class="px-3 py-2 rounded-lg border border-blue-400 transition-all hover:shadow-xl hover:bg-blue-100 mx-2 my-1 group"
             >
-              <svg
-                class="w-6 h-6 text-gray-400 dark:text-gray-300"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M15.5 9.5C14.5 8.5 13.5 8 12 8C10.5 8 9.5 8.5 8.5 9.5M12 8C9.33 8 7.5 9.83 7.5 12C7.5 12.5 7.5 13 7.7 13.5M12 8C14.67 8 16.5 9.83 16.5 12C16.5 12.5 16.5 13 16.3 13.5M12 16C10.5 16 9.5 15.5 8.5 14.5M12 16C13.5 16 14.5 15.5 15.5 14.5"
-                ></path>
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 20C15.5 20 19 18.5 21 16C19 13.5 15.5 12 12 12C8.5 12 5 13.5 3 16C5 18.5 8.5 20 12 20Z"
-                ></path>
-              </svg>
+              <v-icon name="bi-facebook" color="#2e86c1" class="group-hover:scale-125 transition-all"/>
             </button>
             <!-- twitter -->
             <button
-              class="px-3 py-2 rounded-lg border transition-all hover:shadow-lg mx-1 my-1"
+              class="px-3 py-2 rounded-lg border border-blue-200 transition-all hover:shadow-xl hover:bg-gray-100 mx-2 my-1 group"
             >
-              <svg
-                class="w-6 h-6 text-gray-400 dark:text-gray-300"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M15.5 9.5C14.5 8.5 13.5 8 12 8C10.5 8 9.5 8.5 8.5 9.5M12 8C9.33 8 7.5 9.83 7.5 12C7.5 12.5 7.5 13 7.7 13.5M12 8C14.67 8 16.5 9.83 16.5 12C16.5 12.5 16.5 13 16.3 13.5M12 16C10.5 16 9.5 15.5 8.5 14.5M12 16C13.5 16 14.5 15.5 15.5 14.5"
-                ></path>
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 20C15.5 20 19 18.5 21 16C19 13.5 15.5 12 12 12C8.5 12 5 13.5 3 16C5 18.5 8.5 20 12 20Z"
-                ></path>
-              </svg>
+              <v-icon name="bi-twitter" color="skyblue" class="group-hover:scale-125 transition-all" />
             </button>
             <!-- google -->
             <button
-              class="px-3 py-2 rounded-lg border transition-all hover:shadow-lg mx-1 my-1"
+              class="px-3 py-2 rounded-lg border border-red-300 transition-all hover:shadow-lg hover:shadow-red-200 hover:bg-red-100 mx-2 my-1 group"
             >
-              <svg
-                class="w-6 h-6 text-gray-400 dark:text-gray-300"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M15.5 9.5C14.5 8.5 13.5 8 12 8C10.5 8 9.5 8.5 8.5 9.5M12 8C9.33 8 7.5 9.83 7.5 12C7.5 12.5 7.5 13 7.7 13.5M12 8C14.67 8 16.5 9.83 16.5 12C16.5 12.5 16.5 13 16.3 13.5M12 16C10.5 16 9.5 15.5 8.5 14.5M12 16C13.5 16 14.5 15.5 15.5 14.5"
-                ></path>
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 20C15.5 20 19 18.5 21 16C19 13.5 15.5 12 12 12C8.5 12 5 13.5 3 16C5 18.5 8.5 20 12 20Z"
-                ></path>
-              </svg>
+            <v-icon name="fc-google" class="group-hover:scale-125 transition-all" />
             </button>
             <!-- apple -->
             <button
-              class="px-3 py-2 rounded-lg border transition-all hover:shadow-lg mx-1 my-1"
+              class="px-3 py-2 rounded-lg border transition-all hover:shadow-xl hover:bg-gray-200 mx-2 my-1 group"
             >
-              <svg
-                class="w-6 h-6 text-gray-400 dark:text-gray-300"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M15.5 9.5C14.5 8.5 13.5 8 12 8C10.5 8 9.5 8.5 8.5 9.5M12 8C9.33 8 7.5 9.83 7.5 12C7.5 12.5 7.5 13 7.7 13.5M12 8C14.67 8 16.5 9.83 16.5 12C16.5 12.5 16.5 13 16.3 13.5M12 16C10.5 16 9.5 15.5 8.5 14.5M12 16C13.5 16 14.5 15.5 15.5 14.5"
-                ></path>
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 20C15.5 20 19 18.5 21 16C19 13.5 15.5 12 12 12C8.5 12 5 13.5 3 16C5 18.5 8.5 20 12 20Z"
-                ></path>
-              </svg>
+                <v-icon name="bi-apple" class="group-hover:scale-125 transition-all" />
             </button>
           </div>
           <!-- sign up -->
           <div
-            class="mt-20 text-sm font-light text-gray-500 dark:text-gray-400 inline-flex justify-center items-center w-full"
+            class="mt-20 text-sm font-normal text-gray-500 dark:text-gray-400 inline-flex justify-center items-center w-full"
           >
             Don’t have an account yet?
             <router-link
@@ -299,13 +208,14 @@ const showPassword = ref<boolean>(false);
     rgba(46, 204, 113, 1) 30%,
     rgba(175, 243, 204, 0.458420868347339) 100%
   );
-  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#2ecc71",endColorstr="#aff3cc",GradientType=1);
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#2ecc71", endColorstr="#aff3cc", GradientType=1);
 }
+
 .text-shadow {
   filter: drop-shadow(0px 4px 4px rgba(0, 0, 2, 0.25));
 }
+
 .with-line {
-  @apply before:absolute before:content-[''] before:w-[40%] before:h-[2px] before:bg-gray-300 before:left-0 
-  after:absolute after:content-[''] after:w-[40%] after:h-[2px] after:bg-gray-300 after:right-0;
+  @apply before:absolute before:content-[''] before:w-[40%] before:h-[2px] before:bg-gray-300 before:left-0 after:absolute after:content-[''] after:w-[40%] after:h-[2px] after:bg-gray-300 after:right-0;
 }
 </style>
