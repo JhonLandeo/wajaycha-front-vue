@@ -22,13 +22,13 @@
 
             <form class="mx-auto">
                 <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Banco</label>
-                <select class="form-input">
-                    <option v-for="(item, index) in banks" :key="index"> {{ item.name }}
+                <select class="form-input" v-model="financialSelected">
+                    <option v-for="(item, index) in financial" :key="index" :value="item.id"> {{ item.name }}
                     </option>
                 </select>
 
                 <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Servicio</label>
-                <select class="form-input">
+                <select class="form-input" >
                     <option v-for="(item, index) in services" :key="index"> {{ item.name }}
                     </option>
                 </select>
@@ -83,7 +83,9 @@ const modal = ref(false);
 const paginate = ref({});
 const file = ref<File | null>(null);
 
-const banks = ref([]);
+const financialSelected = ref('')
+
+const financial = ref([]);
 const services = ref([])
 
 const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
@@ -98,7 +100,7 @@ const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
 
 const getBank = async () => {
     const { data } = await ImportRepository.getBank()
-    banks.value = data
+    financial.value = data
 }
 
 const getService = async () => {
@@ -129,6 +131,8 @@ const handleOk = async () => {
         form.append('user_id', String(userId));  // Convertimos el número a string
 
         form.append('password', password.value);
+
+        form.append('financial', financialSelected.value);
 
         await ImportRepository.store(form);
 
