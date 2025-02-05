@@ -47,7 +47,7 @@
 </template>
 <script lang="ts" setup>
 import Table from "@/components/TablePaginate.vue";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, type Ref } from "vue";
 import ImportRepository from "@/repositories/ImportRepository";
 import Modal from "@/components/ModalDialog.vue";
 import { useAuthStore } from "@/stores/auth";
@@ -83,10 +83,20 @@ const modal = ref(false);
 const paginate = ref({});
 const file = ref<File | null>(null);
 
-const financialSelected = ref('')
+const financialSelected = ref('');
 
-const financial = ref([]);
-const services = ref([])
+interface Financial {
+    id: string;
+    name: string;
+}
+
+const financial: Ref<Financial[]> = ref([]);
+
+interface Service {
+    id: string;
+    name: string;
+}
+const services: Ref<Service[]> = ref([]);
 
 const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     const params = {
