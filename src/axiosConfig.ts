@@ -9,6 +9,7 @@ const apiClient: AxiosInstance = axios.create({
     'Accept': 'application/json',
   },
   timeout: 10000,
+  withCredentials: true,
 });
 
 // Interceptor para inyectar dinámicamente el token
