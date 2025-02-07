@@ -180,6 +180,9 @@ const authUser = async () => {
   }
 };
 const showPassword = ref<boolean>(false);
+const apiUrl = import.meta.env.VITE_API_URL;
+console.log(apiUrl);
+
 </script>
 <style lang="css" scoped>
 .before::before {
