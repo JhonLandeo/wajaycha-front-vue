@@ -40,5 +40,14 @@ apiClient.interceptors.response.use(
   }
 );
 
+apiClient.get('/sanctum/csrf-cookie')
+    .then(() => {
+        console.log('CSRF token obtenido correctamente.');
+    })
+    .catch(error => {
+        console.error('Error al obtener el CSRF token:', error);
+    });
+
+
 export default apiClient;
 
