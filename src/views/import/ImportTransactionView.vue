@@ -1,8 +1,11 @@
 <template>
     <div class=" p-5">
-        <div>
+        <div class="flex gap-5">
             <button class="btn-primary" @click="openModal()">
                 Import
+            </button>
+            <button class="btn-primary" @click="openModalYape()">
+                Import Yape
             </button>
         </div>
         <div>
@@ -28,7 +31,7 @@
                 </select>
 
                 <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Servicio</label>
-                <select class="form-input" >
+                <select class="form-input">
                     <option v-for="(item, index) in services" :key="index"> {{ item.name }}
                     </option>
                 </select>
@@ -40,6 +43,25 @@
                 <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Password</label>
 
                 <input type="text" v-model="password" class="form-input" />
+
+            </form>
+        </template>
+    </Modal>
+
+    <Modal v-if="modalYape" @close="modalYape = false" :title="'Import Report Yape'" @ok="handleOkYape">
+        <template #body>
+
+            <form class="mx-auto">
+                
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Servicio</label>
+                <select class="form-input">
+                    <option v-for="(item, index) in services" :key="index"> {{ item.name }}
+                    </option>
+                </select>
+
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">File</label>
+
+                <input @change="handleFileChange" type="file" class="form-input" />
 
             </form>
         </template>
@@ -80,6 +102,7 @@ const userId = auth.value.user.id
 const password = ref('')
 
 const modal = ref(false);
+const modalYape = ref(false);
 const paginate = ref({});
 const file = ref<File | null>(null);
 
@@ -122,6 +145,10 @@ const openModal = () => {
     modal.value = true;
 }
 
+const openModalYape = () => {
+    modalYape.value = true;
+}
+
 const handleFileChange = (event: Event) => {
     const target = event.target as HTMLInputElement; // Aseguramos que el target es un input
     const files = target.files;
@@ -151,6 +178,20 @@ const handleOk = async () => {
         });
 
         modal.value = false;
+        myProvider();
+    }
+}
+
+const handleOkYape = async () => {
+    const form = new FormData();  
+    if (file.value && file.value instanceof File) {
+        form.append('file', file.value);
+        form.append('user_id', String(userId));  // Convertimos el número a string
+        await ImportRepository.storeYape(form);
+        toast.success("Category created", {
+            timeout: 2000
+        });
+        modalYape.value = false;
         myProvider();
     }
 }

@@ -25,4 +25,13 @@ export default class ImportRepository {
     const response = await apiClient.get("/get-service")
     return response
   }
+
+  static async storeYape(formData: FormData) {
+    const response = await apiClient.post("/import-yape", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return response;
+  }
 }
