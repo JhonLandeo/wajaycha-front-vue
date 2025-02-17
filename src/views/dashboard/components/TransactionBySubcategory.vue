@@ -46,7 +46,7 @@ const option = computed(() => ({
     }
   ],
   title: {
-    text: "Transaction by subcategory",
+    text: "Transacciones por categoría",
     left: "center",
     top: "5%",
     textStyle: {

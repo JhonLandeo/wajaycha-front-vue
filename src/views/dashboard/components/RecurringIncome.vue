@@ -36,7 +36,7 @@ const totalValue = computed(() =>
 );
 const option = computed(() => ({
   title: {
-    text: "Top 5 incomes",
+    text: "Top 5 ingresos",
     left: "center",
     top: "5%",
   },

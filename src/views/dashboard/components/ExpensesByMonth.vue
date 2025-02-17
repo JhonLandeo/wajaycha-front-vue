@@ -24,7 +24,6 @@ import { use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { BarChart } from "echarts/charts"; // Gráfico de barras para visualización mensual
 import { GridComponent } from "echarts/components";
-import { ref } from 'vue'
 import {
   TitleComponent,
   TooltipComponent,
@@ -59,7 +58,7 @@ const props = defineProps<{
 
 const option = computed(() => ({
   title: {
-    text: "Monthly financial summary",
+    text: "Resumen mensual",
     left: "center",
     top: "5%",
     textStyle: {
@@ -68,7 +67,7 @@ const option = computed(() => ({
     },
   },
   legend: {
-    data: ["incomes per month", "expenses per month"],
+    data: ["Ingresos", "Gastos"],
     show: true,
     top: "10%",
     left: "center",
@@ -96,7 +95,7 @@ const option = computed(() => ({
   },
   series: [
     {
-      name: "incomes per month",
+      name: "Ingresos",
       data: props.dataMonthly.map((item) => !model.value ? item.sum_monthly_income : item.count_monthly_income), // Datos de ejemplo para cada mes
       type: "bar",
       itemStyle: {
@@ -124,7 +123,7 @@ const option = computed(() => ({
       },
     },
     {
-      name: "expenses per month",
+      name: "Gastos",
       data: props.dataMonthly.map((item) => !model.value ? item.sum_monthly_expense : item.count_monthly_expense), // Datos de ejemplo para cada mes
       type: "bar", // Gráfico de barras
       itemStyle: {

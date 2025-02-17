@@ -2,27 +2,27 @@
   <div class="grid grid-cols-5 gap-4 p-5">
     <FilterDashboard v-model="filterDashboard" />
   </div>
-  <div class="grid grid-cols-5 gap-4 p-5">
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 p-5">
     <CardExpense v-for="card in cardData" :key="card.title" :title="card.title" :amount="card.amount"
       :typeTransaction="card.type" />
   </div>
   <div class="grid grid-cols-5 gap-4 p-5">
-    <div class="shadow-md border col-span-2">
+    <div class="shadow-md border col-span-full lg:col-span-2">
       <ExpensesByWeek :dataWeekly="weeklyData" />
     </div>
 
-    <div class="shadow-md border col-span-3">
+    <div class="shadow-md border col-span-full lg:col-span-3">
       <ExpensesByMonth :dataMonthly="monthlyData" v-model:isChecked="isChecked" />
     </div>
   </div>
   <div class="grid grid-cols-8 gap-4 p-5">
-    <div class="shadow-md border col-span-4">
+    <div class="shadow-md border col-span-full lg:col-span-4">
       <TransactionBySubcategory :data="subcategoryByTransaction" />
     </div>
-    <div class="shadow-md border col-span-2">
+    <div class="shadow-md border col-span-4 lg:col-span-2">
       <RecurringExpenses :topData="topDataExpense" />
     </div>
-    <div class="shadow-md border col-span-2">
+    <div class="shadow-md border col-span-4 lg:col-span-2">
       <RecurringIncome :topData="topDataIncome" />
     </div>
 
@@ -58,8 +58,7 @@ const weeklyData = ref([]);
 const monthlyData = ref([]);
 const subcategoryByTransaction = ref([])
 const filterDashboard: Ref<{ year: number, month: number, user_id: number | null }> = ref({
-  // year: new Date().getFullYear(),
-  year: 2024,
+  year: new Date().getFullYear(),
   month: new Date().getMonth(),
   user_id: null
 })

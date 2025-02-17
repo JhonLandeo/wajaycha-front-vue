@@ -9,7 +9,7 @@
             </button>
         </div>
         <div>
-            <Table :fields="fields" :paginate="paginate" @change-paginate="myProvider">
+            <Table :fields="fields" :fetch-data="myProvider">
                 <template #cell(file)="{ row }">
                     <a href="" v-tooltip="`${row.name}`">
                         <v-icon name="vi-file-type-pdf" />
@@ -79,11 +79,7 @@ const toast = useToast();
 
 const fields = [
     {
-        name: "ID",
-        key: "id",
-    },
-    {
-        name: "File",
+        name: "Archivo",
         key: "file",
     },
     {
@@ -91,7 +87,7 @@ const fields = [
         key: "financial_name",
     },
     {
-        name: "Created at",
+        name: "Fecha de creación",
         key: "created_at",
     },
 
@@ -129,6 +125,7 @@ const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     }
     const { data } = await ImportRepository.index(params);
     paginate.value = data;
+    return data;
 };
 
 const getBank = async () => {

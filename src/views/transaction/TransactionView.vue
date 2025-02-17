@@ -1,15 +1,13 @@
 <template>
   <div class=" p-5">
     <div>
-      <!-- <PiggySaving /> -->
     </div>
     <div>
       <FilterTransaction v-model="filterDashboard" />
     </div>
-    <div class="flex flex-row">
-      <!-- <div class="basis-10/12"> -->
+    <div class="flex flex-col lg:flex-row">
 
-      <Table class="basis-8/12" :fields="fields" :paginate="paginate" @change-paginate="getTransaction">
+      <Table class="basis-full w-full lg:basis-8/12" :fields="fields" :fetch-data="getTransaction">
         <template #cell(name)="{ row }">
           <div class="flex gap-5">
             <div>
@@ -41,7 +39,7 @@
         </template>
         <template #cell(sub_category)="{ row }">
           <div class="flex justify-center">
-            
+
             <select v-model="row.sub_category_id"
               @change="updateSubCategory(row.sub_category_id, row.detail.name, row.id)" class="form-input">
               <option v-for="(item, index) in optionsSubcategory" :key="index" :value="item.id">{{ item.name }}
@@ -63,14 +61,10 @@
           </div>
         </template>
       </Table>
-      <!-- </div> -->
-      <!-- <div class="basis-2/12"> -->
 
-      <Table class="basis-4/12" :fields="fieldsCategory" :paginate="paginateSubCategory"
-        @change-paginate="getSummaryBySubCategory">
+      <Table class="basis-full w-full lg:basis-4/12" :fields="fieldsCategory" :fetch-data="getSummaryBySubCategory">
 
       </Table>
-      <!-- </div> -->
 
     </div>
   </div>
@@ -94,29 +88,25 @@ const toast = useToast();
 
 const fields = [
   {
-    name: "Name",
+    name: "Nombre",
     key: "name",
   },
   {
-    name: "Amount",
+    name: "Monto",
     key: "amount",
   },
   {
-    name: "Date Operation",
+    name: "Fecha de operacion",
     key: "date_operation",
   },
   {
-    name: "Type transaction",
+    name: "Tipo",
     key: "type_transaction",
   },
   {
-    name: "SubCategory",
+    name: "Sub categoria",
     key: "sub_category",
   },
-  // {
-  //   name: "Category",
-  //   key: "category",
-  // },
 ];
 
 const fieldsCategory = [
@@ -143,7 +133,7 @@ const paginateSubCategory: Ref<IPaginate> = ref({} as IPaginate)
 const filterDashboard = ref({
   filterDate: {
     year: new Date().getFullYear(),
-    month: new Date().getMonth(),
+    month: new Date().getMonth() - 1,
   },
   type: null,
   amount: null,
@@ -174,6 +164,7 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
     }
   });
   paginate.value = data;
+  return data;
 };
 
 
@@ -188,6 +179,7 @@ const getSummaryBySubCategory = async (ctx = { per_page: 20, page: 1 }) => {
   };
   const { data } = await TransactionRepository.getSummaryBySubCategory(params);
   paginateSubCategory.value = data;
+  return data;
 };
 
 const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {

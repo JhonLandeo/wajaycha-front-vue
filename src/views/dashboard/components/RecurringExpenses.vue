@@ -37,7 +37,7 @@ const props = defineProps<{
 
 const option = computed(() => ({
   title: {
-    text: "Top 5 expenses",
+    text: "Top 5 gastos",
     left: "center",
     top: "5%",
   },

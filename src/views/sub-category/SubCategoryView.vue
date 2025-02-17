@@ -4,11 +4,11 @@
     <div>
       <button class="btn-primary"
         @click="openModal('create')">
-        Add
+        Agregar
       </button>
     </div>
     <div>
-      <Table :fields="fields" :paginate="paginate" @change-paginate="getSubCategory">
+      <Table :fields="fields" :fetch-data="getSubCategory">
         <template #cell(actions)="{ row }">
           <div class="flex gap-5">
             <button @click="openModal('edit', row)">
@@ -18,16 +18,16 @@
           </div>
         </template>
       </Table>
-      <Modal v-if="modal" @close="modal = false" :title="'Create category'" @ok="createOrUpdateSubCategory">
+      <Modal v-if="modal" @close="modal = false" :title="'Crear subcategoría'" @ok="createOrUpdateSubCategory">
         <template #body>
           <form class="mx-auto">
             <label for="email-address-icon"
-              class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
+              class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nombre</label>
 
             <input v-model="name" type="text"
               class="form-input"
               placeholder="Food" />
-            <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Category</label>
+            <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Categoria</label>
             <select v-model="category"
               class="form-input">
               <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}
@@ -56,23 +56,11 @@ const typeAction: Ref<string> = ref("");
 
 const fields = [
   {
-    name: "ID",
-    key: "id",
-  },
-  {
-    name: "Name",
+    name: "Nombre",
     key: "name",
   },
   {
-    name: "Created at",
-    key: "created_at",
-  },
-  {
-    name: "Updated at",
-    key: "updated_at",
-  },
-  {
-    name: "Actions",
+    name: "Acciones",
     key: "actions",
   },
 ];
@@ -98,6 +86,7 @@ const getSubCategory = async (ctx = { per_page: 10, page: 1 }) => {
   }
   const { data } = await SubCategoryRepository.index(params);
   paginate.value = data;
+  return data;
 };
 
 const deleteCategory = async (id: number) => {

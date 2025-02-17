@@ -39,7 +39,7 @@ const props = defineProps<{
 }>();
 const option = computed(() => ({
   title: {
-    text: "Weekly financial summary",
+    text: "Resumen semanal",
     left: "center",
     top: "5%",
     textStyle: {
@@ -48,7 +48,7 @@ const option = computed(() => ({
     },
   },
   legend: {
-    data: ["Incomes", "Expenses"],
+    data: ["Ingresos", "Gastos"],
     show: true,
     top: "10%",
     left: "center",
@@ -71,7 +71,7 @@ const option = computed(() => ({
     {
       data: props.dataWeekly.map((item) => item.avg_daily_income),
       type: "bar",
-      name: "Incomes",
+      name: "Ingresos",
       itemStyle: {
         color: "#9fe080",
         borderRadius: [20, 20, 0, 0],
@@ -99,7 +99,7 @@ const option = computed(() => ({
     {
       data: props.dataWeekly.map((item) => item.avg_daily_expense),
       type: "bar",
-      name: "Expenses",
+      name: "Gastos",
       itemStyle: {
         color: "#ff7070",
         borderRadius: [20, 20, 0, 0],

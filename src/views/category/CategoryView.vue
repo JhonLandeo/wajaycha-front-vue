@@ -4,11 +4,11 @@
     <div>
       <button class="btn-primary"
         @click="openModal('create')">
-        Add
+        Agregar
       </button>
     </div>
     <div>
-      <Table :fields="fields" :paginate="paginate" @change-paginate="getCategory">
+      <Table :fields="fields" :fetchData="getCategory" >
         <template #cell(actions)="{ row }">
           <div class="flex gap-5">
             <button @click="openModal('edit', row)">
@@ -17,16 +17,19 @@
             <button @click="deleteCategory(row.id)"><v-icon fill="red" name="fa-trash-alt" /></button>
           </div>
         </template>
+        <template #cell(percentage)="{ row }">
+          <span>{{ row.percentage }}%</span>
+        </template>
       </Table>
-      <Modal v-if="modal" @close="modal = false" :title="'Create category'" @ok="createOrUpdateCategory">
+      <Modal v-if="modal" @close="modal = false" :title="'Crear categoría'" @ok="createOrUpdateCategory">
         <template #body>
           <form class="mx-auto">
             <label for="email-address-icon"
-              class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Name</label>
+              class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nombre</label>
 
             <input v-model="name" type="text"
               class="form-input"
-              placeholder="Food" />
+              placeholder="Fijo" />
           </form>
         </template>
       </Modal>
@@ -49,11 +52,7 @@ const typeAction: Ref<string> = ref("");
 
 const fields = [
   {
-    name: "ID",
-    key: "id",
-  },
-  {
-    name: "Name",
+    name: "Nombre",
     key: "name",
   },
   {
@@ -61,15 +60,7 @@ const fields = [
     key: "percentage",
   },
   {
-    name: "Created at",
-    key: "created_at",
-  },
-  {
-    name: "Updated at",
-    key: "updated_at",
-  },
-  {
-    name: "Actions",
+    name: "Acciones",
     key: "actions",
   },
 ];
@@ -93,6 +84,7 @@ const getCategory = async (ctx: ICategoryContext = { per_page: 10, page: 1 }) =>
   }
   const { data } = await CategoryRepository.index(params);
   paginate.value = data;
+  return data;
 };
 
 const deleteCategory = async (id: number) => {
