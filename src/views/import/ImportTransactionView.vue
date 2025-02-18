@@ -36,11 +36,11 @@
                     </option>
                 </select>
 
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">File</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Archivo</label>
 
                 <input @change="handleFileChange" type="file" class="form-input" />
 
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Password</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Contraseña</label>
 
                 <input type="text" v-model="password" class="form-input" />
 
@@ -59,7 +59,7 @@
                     </option>
                 </select>
 
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">File</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Archivo</label>
 
                 <input @change="handleFileChange" type="file" class="form-input" />
 

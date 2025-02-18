@@ -10,13 +10,14 @@
     class="bg-primary hover:shadow-lg transition-all"
   >
     <div class="h-full px-3 py-4 overflow-y-auto">
-      <div class="h-[50px] w-[50px]">
-        <a href="#" class="flex items-center justify-center">
-          <img
+      <div class="mb-4">
+        <a href="#" class="flex items-center justify-center text-white font-extrabold text-2xl">
+          <!-- <img
             src="@/assets/images/png/logo.png"
             alt="wajaychay"
             class="w-[50px] h-[50px]"
-          />
+          /> -->
+          {{ isExpanded ? 'WAJAYCHA' : 'WJ' }}
         </a>
       </div>
       <ul class="space-y-2 font-medium">

@@ -3,15 +3,16 @@
     <div class="mx-auto py-4 relative">
       <!-- Contenedor principal con 'relative' para el posicionamiento -->
       <button type="button"
-        class="text-sm absolute top-0 right-0 bg-gray-800 rounded-full focus:ring-4 focus:ring-gray-300"
+        class="text-sm absolute top-0 right-0 bg-gray-400 rounded-full focus:ring-4 focus:ring-gray-300"
         @click="toggleDropdown"
         id="user-menu-button"
         data-dropdown-toggle="user-dropdown"
         data-dropdown-placement="bottom">
         <span class="sr-only">Open user menu</span>
-        <img class="w-8 h-8 rounded-full"
+        <!-- <img class="w-8 h-8 rounded-full"
           src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdI5h6LZxis-xvMA-mioIFBUdBqrofceIn1A&s"
-          alt="user photo" />
+          alt="user photo" /> -->
+          <v-icon name="fa-user" scale="1.5" class="p-1" />
       </button>
 
       <div v-if="isOpen" class="absolute top-0 right-0 z-50 my-10 text-base list-none bg-white divide-y divide-gray-100 rounded-lg shadow"
@@ -22,12 +23,12 @@
         </div>
         <ul class="py-2" aria-labelledby="user-menu-button">
         
-          <li>
+          <!-- <li>
             <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
-          </li>
+          </li> -->
          
           <li>
-            <a @click="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Sign out</a>
+            <a @click="logout()" class="block px-4 py-2 text-sm cursor-pointer text-gray-700 hover:bg-gray-100">Cerrar sesión</a>
           </li>
         </ul>
       </div>

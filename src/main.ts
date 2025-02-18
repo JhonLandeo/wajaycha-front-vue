@@ -37,9 +37,9 @@ import tooltipDirective from '@/directives/tooltipDirective'
 
 // icons
 import { addIcons, OhVueIcon } from "oh-vue-icons"
-import { FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh } from "oh-vue-icons/icons";
+import { FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh, FaUser } from "oh-vue-icons/icons";
 
-addIcons( FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh)
+addIcons( FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh, FaUser)
 
 
 // Amplify.configure(aws_exports);
