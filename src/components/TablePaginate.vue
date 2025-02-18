@@ -67,9 +67,24 @@
 <script lang="ts" setup>
 import { ref, onMounted } from "vue";
 
+interface Field {
+  key: string; // Clave del campo (debe coincidir con las propiedades de los objetos en `data`)
+  name: string; // Nombre que se mostrará en la cabecera de la tabla
+}
+
+interface Data {
+  current_page: number;
+  data: any[];
+  total: number;
+  per_page: number;
+  last_page: number;
+  from: number;
+  to: number;
+}
+
 const props = defineProps({
   fields: {
-    type: Array,
+    type: Array as () => Field[],
     required: true,
   },
   fetchData: {
@@ -78,7 +93,9 @@ const props = defineProps({
   },
 });
 
-const data = ref({
+const data = ref<Data>({
+  from: 1,
+  to: 0,
   current_page: 1,
   data: [],
   total: 0,
