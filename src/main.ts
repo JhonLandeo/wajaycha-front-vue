@@ -1,5 +1,7 @@
 import './assets/main.css'
 import './assets/global.css';
+import 'vue-select/dist/vue-select.css';
+
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -10,7 +12,6 @@ import router from './router'
 
 import { initializeApp } from "firebase/app";
 
-import { Amplify } from 'aws-amplify';
 // import aws_exports from '@/aws-exports';
 import VueCookies from 'vue-cookies';
 
@@ -35,6 +36,10 @@ import money from 'v-money3'
 // directive
 import tooltipDirective from '@/directives/tooltipDirective'
 
+// select
+import vSelect from 'vue-select';
+
+
 // icons
 import { addIcons, OhVueIcon } from "oh-vue-icons"
 import { FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh, FaUser } from "oh-vue-icons/icons";
@@ -57,10 +62,12 @@ const app = createApp(App)
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 app.component('VueDatePicker', VueDatePicker);
+app.component('vSelect', vSelect);
 app.use(pinia)
 app.component("v-icon", OhVueIcon)
 app.use(router)
 app.use(money)
+
 app.use(VueLazyLoad, {
 
 })

@@ -11,10 +11,9 @@
             </select>
         </div>
         <div>
-            <select v-model="model.subcategory" class="form-input">
-                <option v-for="(item, index) in optionsSubcategory" :key="index" :value="item.id">{{ item.name }}
-                </option>
-            </select>
+            <v-select :options="optionsSubcategory" label="name" v-model="model.subcategory"
+                :reduce="option => option.id" />
+
         </div>
         <div>
             <money3 class="form-input" v-model="model.amount" v-bind="config"></money3>
@@ -22,13 +21,21 @@
         <div>
             <input type="text" v-model="model.search" class="form-input" placeholder="Busca por el nombre">
         </div>
+        <div>
+            <BaseSwitch v-model="model.recurring" label="Los más recurrentes" />
+
+        </div>
+        <div>
+            <BaseSwitch v-model="model.weekend" label="Fines de semana" />
+            <BaseSwitch v-model="model.workday" label="Días laborables" />
+        </div>
     </div>
 </template>
 <script setup lang="ts">
 import { defineComponent, ref } from 'vue';
 import { Money3Component } from 'v-money3';
 import SubCategoryRepository from "@/repositories/SubCategoryRepository";
-
+import BaseSwitch from '@/components/BaseSwitch.vue';
 defineComponent([Money3Component])
 
 
@@ -41,7 +48,9 @@ const model = defineModel<{
     amount: number | null,
     search: string | null,
     subcategory: number | null | string
-
+    recurring: boolean,
+    weekend: boolean,
+    workday: boolean
 }>({
     default: () => ({
         filterDate: {
@@ -51,7 +60,10 @@ const model = defineModel<{
         type: null,
         amount: null,
         search: null,
-        subcategory: null
+        subcategory: null,
+        recurring: false,
+        weekend: false,
+        workday: false
     }),
 });
 

@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-white dark:bg-dark">
+  <section class="bg-white">
     <div class="flex items-center justify-center w-screen">
       <div class="w-3/5 md:w-4/5 h-screen relative before hidden lg:flex">
         <img
@@ -30,7 +30,7 @@
         class="md:w-3/5 lg:w-2/5 sm:w-4/5 w-full flex h-screen justify-center items-center justify-center px-10 sm:px-5"
       >
         <!-- <div
-          class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0"
+          class="w-full bg-white rounded-lg shadow  md:mt-0 sm:max-w-md xl:p-0"
         > -->
         <div class="lg:p-6 p-10 w-full h-auto lg:max-w-md">
           <div class="mb-14">
@@ -39,7 +39,7 @@
               >W</strong
             >
             <span
-              class="text-xl font-bold leading-tight tracking-tight text-primary md:text-3xl dark:text-white ml-3 tesxt-shadow"
+              class="text-xl font-bold leading-tight tracking-tight text-primary md:text-3xl  ml-3 tesxt-shadow"
             >
               Sign in to your account
             </span>
@@ -48,7 +48,7 @@
             <div>
               <label
                 for="email"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2 text-sm font-medium text-gray-900 "
                 >Email</label
               >
               <input
@@ -63,7 +63,7 @@
             <div>
               <label
                 for="password"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2 text-sm font-medium text-gray-900 "
                 >Password</label
               >
               <div class="flex relative">
@@ -93,11 +93,11 @@
                     id="remember"
                     aria-describedby="remember"
                     type="checkbox"
-                    class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300 dark:bg-gray-700 dark:border-gray-600 dark:focus:ring-primary-600 dark:ring-offset-gray-800"
+                    class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300  "
                   />
                 </div>
                 <div class="ml-3 text-sm">
-                  <label for="remember" class="text-gray-500 dark:text-gray-300"
+                  <label for="remember" class="text-gray-500 "
                     >Remember me</label
                   >
                 </div>
@@ -150,12 +150,12 @@
           </div>
           <!-- sign up -->
           <div
-            class="mt-20 text-sm font-normal text-gray-500 dark:text-gray-400 inline-flex justify-center items-center w-full"
+            class="mt-20 text-sm font-normal text-gray-500  inline-flex justify-center items-center w-full"
           >
             Don’t have an account yet?
             <router-link
               :to="{ name: 'register' }"
-              class="font-medium text-blue-400 hover:underline dark:text-primary-500 ml-2"
+              class="font-medium text-blue-400 hover:underline  ml-2"
               >Sign up</router-link
             >
           </div>

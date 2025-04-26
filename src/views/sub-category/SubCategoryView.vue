@@ -22,12 +22,12 @@
         <template #body>
           <form class="mx-auto">
             <label for="email-address-icon"
-              class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nombre</label>
+              class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
 
             <input v-model="name" type="text"
               class="form-input"
               placeholder="Food" />
-            <label for="category" class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Categoria</label>
+            <label for="category" class="block mb-2 text-sm font-medium text-gray-900 ">Categoria</label>
             <select v-model="category"
               class="form-input">
               <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}

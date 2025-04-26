@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from "vue";
+import { ref, onMounted, defineExpose } from "vue";
 
 interface Field {
   key: string; // Clave del campo (debe coincidir con las propiedades de los objetos en `data`)
@@ -123,6 +123,9 @@ onMounted(() => {
 const refresh = () => {
   loadData(data.value.current_page, data.value.per_page);
 };
+
+// Exponer la función refresh
+defineExpose({ refresh });
 
 const changePage = (page: number) => {
   if (!loading.value) {

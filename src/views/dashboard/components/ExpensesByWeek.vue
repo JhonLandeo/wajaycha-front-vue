@@ -1,4 +1,20 @@
 <template>
+  <div class="flex justify-end">
+    <label
+      class=" shadow-two relative inline-flex cursor-pointer select-none items-center justify-center rounded-md bg-white p-1">
+      <input type="checkbox" class="sr-only" @change="handleCheckboxChange" />
+      <span class=" flex items-center space-x-[6px] rounded py-2 px-[18px] text-sm font-medium"
+        :class="isCheckedWeekly ? 'bg-black text-white' : 'bg-gray-200 text-gray-800'">
+
+        Cantidad
+      </span>
+      <span class=" flex items-center space-x-[6px] rounded py-2 px-[18px] text-sm font-medium"
+        :class="!isCheckedWeekly ? 'bg-black text-white' : 'bg-gray-200 text-gray-800'">
+
+        Monto
+      </span>
+    </label>
+  </div>
   <v-chart class="chart" :option="option" autoresize />
 </template>
 
@@ -16,6 +32,7 @@ import {
 } from "echarts/components";
 import VChart from "vue-echarts";
 import { computed } from "vue";
+import type { IByWeek } from "../interfaces/IByWeek";
 
 use([
   CanvasRenderer,
@@ -30,12 +47,7 @@ use([
   MarkPointComponent,
 ]);
 const props = defineProps<{
-  dataWeekly: Array<{
-    day: string;
-    name_day: string;
-    avg_daily_income: number;
-    avg_daily_expense: number;
-  }>;
+  dataWeekly: IByWeek[];
 }>();
 const option = computed(() => ({
   title: {
@@ -69,7 +81,7 @@ const option = computed(() => ({
   },
   series: [
     {
-      data: props.dataWeekly.map((item) => item.avg_daily_income),
+      data: props.dataWeekly.map((item) => !model.value ? item.sum_weekly_income : item.count_weekly_income),
       type: "bar",
       name: "Ingresos",
       itemStyle: {
@@ -84,8 +96,8 @@ const option = computed(() => ({
       },
       markPoint: {
         data: props.dataWeekly.map((item, index) => ({
-          coord: [index, item.avg_daily_income],
-          value: item.avg_daily_income,
+          coord: [index, !model.value ? item.sum_weekly_income : item.count_weekly_income],
+          value: !model.value ? item.sum_weekly_income : item.count_weekly_income,
           name: item.name_day,
         })),
         symbol: "pin",
@@ -97,7 +109,7 @@ const option = computed(() => ({
       },
     },
     {
-      data: props.dataWeekly.map((item) => item.avg_daily_expense),
+      data: props.dataWeekly.map((item) => !model.value ? item.sum_weekly_expense : item.count_weekly_expense),
       type: "bar",
       name: "Gastos",
       itemStyle: {
@@ -112,8 +124,8 @@ const option = computed(() => ({
       },
       markPoint: {
         data: props.dataWeekly.map((item, index) => ({
-          coord: [index, item.avg_daily_expense],
-          value: item.avg_daily_expense,
+          coord: [index, !model.value ? item.sum_weekly_expense : item.count_weekly_expense],
+          value: !model.value ? item.sum_weekly_expense : item.count_weekly_expense,
           name: item.name_day,
         })),
         symbol: "pin",
@@ -126,6 +138,15 @@ const option = computed(() => ({
     },
   ],
 }));
+
+const model = defineModel('isCheckedWeekly', {
+  type: Boolean,
+  default: false
+});
+
+const handleCheckboxChange = () => {
+  model.value = !model.value;
+};
 </script>
 
 <style scoped>

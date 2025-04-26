@@ -1,7 +1,7 @@
 <template>
   <div class="flex justify-end">
     <label
-      class=" shadow-two relative inline-flex cursor-pointer select-none items-center justify-center rounded-md bg-white dark:bg-dark-2 p-1">
+      class=" shadow-two relative inline-flex cursor-pointer select-none items-center justify-center rounded-md bg-white p-1">
       <input type="checkbox" class="sr-only" @change="handleCheckboxChange" />
       <span class=" flex items-center space-x-[6px] rounded py-2 px-[18px] text-sm font-medium"
         :class="isChecked ? 'bg-black text-white' : 'bg-gray-200 text-gray-800'">
@@ -46,7 +46,6 @@ const model = defineModel('isChecked', {
   type: Boolean,
   default: false
 });
-console.log(model.value)
 
 const handleCheckboxChange = () => {
   model.value = !model.value;

@@ -25,7 +25,7 @@
         <template #body>
           <form class="mx-auto">
             <label for="email-address-icon"
-              class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nombre</label>
+              class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
 
             <input v-model="name" type="text"
               class="form-input"

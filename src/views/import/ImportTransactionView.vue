@@ -24,23 +24,23 @@
         <template #body>
 
             <form class="mx-auto">
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Banco</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Banco</label>
                 <select class="form-input" v-model="financialSelected">
                     <option v-for="(item, index) in financial" :key="index" :value="item.id"> {{ item.name }}
                     </option>
                 </select>
 
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Servicio</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Servicio</label>
                 <select class="form-input">
                     <option v-for="(item, index) in services" :key="index"> {{ item.name }}
                     </option>
                 </select>
 
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Archivo</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
 
                 <input @change="handleFileChange" type="file" class="form-input" />
 
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Contraseña</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Contraseña</label>
 
                 <input type="text" v-model="password" class="form-input" />
 
@@ -53,13 +53,13 @@
 
             <form class="mx-auto">
                 
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Servicio</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Servicio</label>
                 <select class="form-input">
                     <option v-for="(item, index) in services" :key="index"> {{ item.name }}
                     </option>
                 </select>
 
-                <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white mt-5">Archivo</label>
+                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
 
                 <input @change="handleFileChange" type="file" class="form-input" />
 

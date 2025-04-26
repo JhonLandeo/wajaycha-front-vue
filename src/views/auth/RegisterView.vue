@@ -1,5 +1,5 @@
 <template>
-  <section class="bg-white dark:bg-dark">
+  <section class="bg-white">
     <div class="flex items-center justify-center w-screen">
       <div class="w-3/5 md:w-4/5 h-screen relative before hidden lg:flex">
         <img
@@ -32,7 +32,7 @@
         class="md:w-3/5 lg:w-2/5 sm:w-4/5 w-full flex h-screen justify-center items-center justify-center px-10 sm:px-5"
       >
         <!-- <div
-          class="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0"
+          class="w-full bg-white rounded-lg shadow  md:mt-0 sm:max-w-md xl:p-0"
         > -->
         <div class="lg:p-6 p-10 w-full h-auto lg:max-w-md">
           <div class="mb-14">
@@ -41,7 +41,7 @@
               >W</strong
             >
             <span
-              class="text-xl font-bold leading-tight tracking-tight text-primary md:text-3xl dark:text-white ml-3 tesxt-shadow"
+              class="text-xl font-bold leading-tight tracking-tight text-primary md:text-3xl  ml-3 tesxt-shadow"
             >
               Sign up to your account
             </span>
@@ -51,7 +51,7 @@
             <div>
               <label
                 for="name"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2 text-sm font-medium text-gray-900 "
                 >Name *</label
               >
               <input
@@ -66,7 +66,7 @@
             <div>
               <label
                 for="Last-name"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2 text-sm font-medium text-gray-900 "
                 >Last Name *</label
               >
               <input
@@ -81,7 +81,7 @@
             <div>
               <label
                 for="email"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2 text-sm font-medium text-gray-900 "
                 >Email *</label
               >
               <input
@@ -96,7 +96,7 @@
             <div>
               <label
                 for="password"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2 text-sm font-medium text-gray-900 "
                 >Password *</label
               >
               <div class="flex relative">
@@ -123,7 +123,7 @@
             <div>
               <label
                 for="password"
-                class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                class="block mb-2 text-sm font-medium text-gray-900 "
                 >Confirm Password *</label
               >
               <div class="flex relative">
@@ -157,12 +157,12 @@
           </form>
           <!-- sign up -->
           <div
-            class="mt-20 text-sm font-normal text-gray-500 dark:text-gray-400 inline-flex justify-center items-center w-full"
+            class="mt-20 text-sm font-normal text-gray-500 inline-flex justify-center items-center w-full"
           >
             Do have an account?
             <router-link
               :to="{ name: 'login' }"
-              class="font-medium text-blue-400 hover:underline dark:text-primary-500 ml-2"
+              class="font-medium text-blue-400 hover:underline  ml-2"
               >Sign in</router-link
             >
           </div>

@@ -7,13 +7,13 @@
     </div>
     <div class="flex flex-col lg:flex-row">
 
-      <Table class="basis-full w-full lg:basis-8/12" :fields="fields" :fetch-data="getTransaction">
+      <Table class="basis-full w-full lg:basis-8/12" :fields="fields" :fetch-data="getTransaction" ref="tableRef">
         <template #cell(name)="{ row }">
           <div class="flex gap-5">
             <div>
 
               <span v-if="row.frequency > 1 && row.sub_category.id == null"
-                class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full dark:bg-gray-700 dark:text-orange-400 border border-orange-400 ">
+                class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full border border-orange-400 ">
                 {{ row.frequency }}
               </span>
               <span>
@@ -23,7 +23,7 @@
             <div class="flex flex-col gap-2">
               <template v-for="(item, index) in JSON.parse(row.relation)" :key="index">
                 <div
-                  class="bg-purple-100 text-purple-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-purple-400 border border-purple-400 flex items-center gap-2">
+                  class="bg-purple-100 text-purple-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded  border border-purple-400 flex items-center gap-2">
 
                   <img v-lazy="{
                     src: 'yape-icon.png',
@@ -40,11 +40,16 @@
         <template #cell(sub_category)="{ row }">
           <div class="flex justify-center">
 
-            <select v-model="row.sub_category_id"
+            <!-- <select v-model="row.sub_category_id"
               @change="updateSubCategory(row.sub_category_id, row.detail.name, row.id)" class="form-input">
               <option v-for="(item, index) in optionsSubcategory" :key="index" :value="item.id">{{ item.name }}
               </option>
-            </select>
+            </select> -->
+            <v-select class="w-full" :options="optionsSubcategory" label="name" :reduce="option => option.id"
+              v-model="row.sub_category_id"
+              @update:modelValue="value => updateSubCategory(value, row.detail.name, row.id)" />
+
+            <!-- <pre>{{ row.sub_category_id }}</pre> -->
           </div>
         </template>
         <template #cell(category)="{ row }">
@@ -138,12 +143,16 @@ const filterDashboard = ref({
   type: null,
   amount: null,
   search: null,
-  subcategory: null
+  subcategory: null,
+  recurring: false,
+  weekend: false,
+  workday: false
 })
 
 const store = useAuthStore()
 const { auth } = storeToRefs(store)
 const userId = auth.value.user.id
+
 
 const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   const params = {
@@ -155,7 +164,10 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
     amount: filterDashboard.value.amount,
     search: filterDashboard.value.search,
     sub_category: filterDashboard.value.subcategory,
-    user_id: userId
+    user_id: userId,
+    recurring: filterDashboard.value.recurring,
+    weekend: filterDashboard.value.weekend,
+    workday: filterDashboard.value.workday
   };
   const { data } = await TransactionRepository.index(params);
   data.data.forEach((transaction: any) => {
@@ -188,6 +200,7 @@ const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
     page: ctx.page
   }
   const { data } = await SubCategoryRepository.index(params);
+  console.log(data.data)
   optionsSubcategory.value = data.data;
 };
 
@@ -231,8 +244,14 @@ const titleYape = (data: IYapeTransaction) => {
   return formattedDate
 }
 
-watch(filterDashboard, () => {
-  getTransaction()
+// Referencia a la tabla
+const tableRef = ref(null);
+
+watch(filterDashboard, async () => {
+  // getTransaction()
+  if (tableRef.value) {
+    tableRef.value.refresh();
+  }
   getSummaryBySubCategory()
 }, {
   deep: true

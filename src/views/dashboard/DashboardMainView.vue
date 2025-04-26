@@ -8,7 +8,7 @@
   </div>
   <div class="grid grid-cols-5 gap-4 p-5">
     <div class="shadow-md border col-span-full lg:col-span-2">
-      <ExpensesByWeek :dataWeekly="weeklyData" />
+      <ExpensesByWeek :dataWeekly="weeklyData" v-model:is-checked-weekly="isCheckedWeekly" />
     </div>
 
     <div class="shadow-md border col-span-full lg:col-span-3">
@@ -50,6 +50,7 @@ import { storeToRefs } from "pinia";
 const store = useAuthStore()
 
 const isChecked = ref(false)
+const isCheckedWeekly = ref(false)
 const cardData: Ref<ICard[]> = ref([]);
 const topDataExpense: Ref<TopFive[]> = ref([]);
 const topDataIncome = ref([]);
@@ -98,8 +99,11 @@ async function getHourlyData() {
 
 async function getWeeklyData() {
   try {
-    filterDashboard.value.user_id = userId
-    const response = await DashboardRepository.getWeeklyData(filterDashboard.value);
+    const params = {
+      ...filterDashboard.value,
+      isChecked: isCheckedWeekly.value
+    }
+    const response = await DashboardRepository.getWeeklyData(params);
     weeklyData.value = response.data;
   } catch (error) {
     console.log(error);
@@ -140,6 +144,10 @@ watch(filterDashboard, async () => {
 
 watch(isChecked, async () => {
   getMonthly();
+})
+
+watch(isCheckedWeekly, async () => {
+  getWeeklyData();
 })
 
 
