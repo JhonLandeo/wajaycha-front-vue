@@ -59,6 +59,9 @@ const option = computed(() => ({
       fontSize: 20,
     },
   },
+  tooltip: {
+    trigger: "axis",
+  },
   legend: {
     data: ["Ingresos", "Gastos"],
     show: true,
@@ -75,6 +78,11 @@ const option = computed(() => ({
   xAxis: {
     type: "category",
     data: props.dataWeekly.map((item) => item.name_day),
+    axisLabel: {
+      color: "#3f3b3c",
+      fontSize: 14,
+      show: true,
+    },
   },
   yAxis: {
     type: "value",

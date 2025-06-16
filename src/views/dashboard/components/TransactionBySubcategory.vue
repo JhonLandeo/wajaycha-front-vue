@@ -37,7 +37,7 @@ const option = computed(() => ({
     {
       type: 'inside',
       start: 0, // Inicio en 0%
-      end: Math.min((8 / props.data.length) * 100, 100), // Muestra 8 elementos o menos si hay menos datos
+      end: Math.min((6 / props.data.length) * 100, 100), // Muestra 8 elementos o menos si hay menos datos
     },
     {
       type: 'slider',
@@ -74,9 +74,17 @@ const option = computed(() => ({
     type: "category",
     data: props.data.map((item) => item.name),
     axisLabel: {
-      // rotate: 45,
-      interval: 0, 
+      // rotate: 10,
+      interval: 0,
+      color: "#3f3b3c",
+      fontSize: 14,
+      formatter: (value: string) => {
+        return value.length > 10 ? value.substring(0, 10) + "..." : value;
+      },
+      show: true,
     },
+
+
   },
   yAxis: {
     type: "value",

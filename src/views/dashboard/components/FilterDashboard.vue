@@ -49,6 +49,10 @@ const generateOptionsYears = () => {
         });
     }
     optionsYears.value = years;
+    optionsYears.value.unshift({
+        id: null,
+        name: 'Todos'
+    });
 };
 
 
@@ -72,6 +76,10 @@ const generateOptionsMonths = () => {
     });
 
     optionsMonth.value = transformedMonths;
+    optionsMonth.value.unshift({
+        id: null,
+        name: 'Todos'
+    });
 };
 
 generateOptionsMonths();

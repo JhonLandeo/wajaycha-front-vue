@@ -41,6 +41,11 @@ const option = computed(() => ({
     left: "center",
     top: "5%",
   },
+  tooltip: {
+    show: true,
+    trigger: "item",
+    formatter: "{a} <br/>{b} :S/. {c} ({d}%)",
+  },
   legend: {
     orient: "vertical",
     show: false,

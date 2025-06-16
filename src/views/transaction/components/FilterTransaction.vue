@@ -22,13 +22,14 @@
             <input type="text" v-model="model.search" class="form-input" placeholder="Busca por el nombre">
         </div>
         <div>
-            <BaseSwitch v-model="model.recurring" label="Los más recurrentes" />
+            <BaseSwitch v-model="model.recurring" label="Los más frecuentes" />
 
         </div>
         <div>
             <BaseSwitch v-model="model.weekend" label="Fines de semana" />
             <BaseSwitch v-model="model.workday" label="Días laborables" />
         </div>
+
     </div>
 </template>
 <script setup lang="ts">
@@ -45,7 +46,7 @@ const model = defineModel<{
         month: number;
     },
     type: number | null,
-    amount: number | null,
+    amount: number | null | string,
     search: string | null,
     subcategory: number | null | string
     recurring: boolean,
@@ -102,7 +103,7 @@ const optionsType = [
 
 const optionsSubcategory = ref([{
     id: null,
-    name: 'Todas las subcategorias'
+    name: 'Todas categorias'
 }, {
     id: 'without_sub_category',
     name: 'Sin Subcategorias '

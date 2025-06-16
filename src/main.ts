@@ -42,9 +42,9 @@ import vSelect from 'vue-select';
 
 // icons
 import { addIcons, OhVueIcon } from "oh-vue-icons"
-import { FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh, FaUser } from "oh-vue-icons/icons";
+import { FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh, FaUser, BiChevronDown, MdSkippreviousSharp, MdSkipnextSharp } from "oh-vue-icons/icons";
 
-addIcons( FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh, FaUser)
+addIcons( FcGoogle, BiApple, OiEye, OiEyeClosed, BiTwitter, BiFacebook, CoDropbox, RiPieChart2Fill, IoTextSharp, FaEdit, FaTrashAlt, FaBoxes, LaMoneyBillWaveAltSolid, HiSolidCloudUpload, MdBalance, GiReceiveMoney, GiPayMoney, ViFileTypePdf, HiRefresh, FaUser, BiChevronDown, MdSkippreviousSharp, MdSkipnextSharp)
 
 
 // Amplify.configure(aws_exports);

@@ -40,7 +40,11 @@ const option = computed(() => ({
     left: "center",
     top: "5%",
   },
-
+  tooltip: {
+    show: true,
+    trigger: "item",
+    formatter: "{a} <br/>{b} :S/. {c} ({d}%)",
+  },
   series: [
     {
       data: [...props.topData].sort((a, b) => a.value - b.value),

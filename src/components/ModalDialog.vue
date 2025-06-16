@@ -1,8 +1,9 @@
 <template>
-  <div id="editUserModal" tabindex="-1" aria-hidden="true"
+  <div tabindex="-1" aria-hidden="true"
     class="fixed top-0 left-0 right-0 z-50 items-center justify-center w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full bg-gray-500 bg-opacity-50 backdrop-blur-sm"
     v-if="modal">
-    <div class="relative w-full max-w-2xl max-h-full m-auto">
+    <div class="relative w-full max-w-2xl max-h-full m-auto"
+      :class="{ 'max-w-screen-sm': size == 'sm', 'max-w-screen-md': size == 'md', 'max-w-screen-lg': size == 'lg', 'max-w-screen-xl': size == 'xl', 'max-w-screen-2xl': size == 'xlg' }">
       <!-- Modal content -->
       <form class="relative bg-white rounded-lg shadow ">
         <!-- Modal header -->
@@ -12,7 +13,7 @@
           </h3>
           <button type="button"
             class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center  "
-            data-modal-hide="editUserModal" @click="closeModal">
+            @click="closeModal">
             <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
               <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
@@ -25,8 +26,7 @@
           <slot name="body"></slot>
         </div>
         <!-- Modal footer -->
-        <div
-          class="flex items-center p-6 space-x-3 rtl:space-x-reverse border-t border-gray-200 rounded-b ">
+        <div class="flex items-center p-6 space-x-3 rtl:space-x-reverse border-t border-gray-200 rounded-b ">
           <button @click.prevent="$emit('ok')" type="submit"
             class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center ">
             <slot name="ok"></slot> Guardar
@@ -45,6 +45,10 @@ defineProps({
     type: String,
     default: "Modal",
   },
+  size: {
+    type: String,
+    default: "sm",
+  }
 });
 const closeModal = () => {
   modal.value = false;

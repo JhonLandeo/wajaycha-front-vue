@@ -1,9 +1,9 @@
 export interface IOptionsYears {
-    id: number;
-    name: number;
+    id: number | null,
+    name: number | string
 }
 
 export interface IOptionsMonths {
-    id: number,
+    id: number | null,
     name: string
 }
