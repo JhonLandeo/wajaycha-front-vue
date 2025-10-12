@@ -3,7 +3,7 @@
       <input
         type="checkbox"
         :checked="modelValue"
-        @change="$emit('update:modelValue', $event.target.checked)"
+        @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
         class="sr-only peer checkbox"
       />
       <div
@@ -17,7 +17,7 @@
     </label>
   </template>
   
-  <script setup>
+  <script lang="ts" setup>
   defineProps({
     modelValue: {
       type: Boolean,

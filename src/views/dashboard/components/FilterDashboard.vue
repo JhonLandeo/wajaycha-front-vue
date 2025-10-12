@@ -1,27 +1,23 @@
 <template>
 
-    <select v-model="model.year"
-        class="form-input">
-        <option v-for="option in optionsYears" :key="option.id" :value="option.id">{{ option.name }}
+    <select v-model="model.year" class="form-input">
+        <option v-for="option in optionsYears" :key="option.id !== null ? option.id : 'all'" :value="option.id">{{
+            option.name }}
         </option>
     </select>
 
-    <select v-model="model.month"
-        class="form-input">
-        <option v-for="option in optionsMonth" :key="option.id" :value="option.id">{{ option.name }}
+    <select v-model="model.month" class="form-input">
+        <option v-for="option in optionsMonth" :key="option.id !== null ? option.id : 'all'" :value="option.id">{{
+            option.name }}
         </option>
     </select>
-  
 
 </template>
 
 <script lang="ts" setup>
-import {  ref, type Ref } from 'vue';
+import { ref, type Ref } from 'vue';
 import type { IOptionsMonths, IOptionsYears } from '@/views/dashboard/interfaces/IOptionsFilter';
- 
 
-
-// Utiliza defineModel para manejar el modelo de datos
 const model = defineModel<{
     year: number;
     month: number;
@@ -32,11 +28,6 @@ const model = defineModel<{
     }),
 });
 
-
-// Maneja el modelo de datos localmente
-
-
-// Opciones para años
 const optionsYears: Ref<IOptionsYears[]> = ref([]);
 const currentYear = new Date().getFullYear();
 
@@ -55,11 +46,8 @@ const generateOptionsYears = () => {
     });
 };
 
-
-
 generateOptionsYears();
 
-// Opciones para meses
 const optionsMonth: Ref<IOptionsMonths[]> = ref([]);
 
 const generateOptionsMonths = () => {
@@ -83,7 +71,5 @@ const generateOptionsMonths = () => {
 };
 
 generateOptionsMonths();
-
-// Observa cambios en localFilter y sincroniza con el modelo
 
 </script>

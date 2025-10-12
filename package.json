@@ -24,6 +24,7 @@
     "@vuepic/vue-datepicker": "^10.0.0",
     "aws-amplify": "^6.10.2",
     "axios": "^1.7.7",
+    "caniuse-lite": "^1.0.30001750",
     "chart.js": "^3.9.1",
     "echarts": "^5.5.1",
     "firebase": "^11.0.2",

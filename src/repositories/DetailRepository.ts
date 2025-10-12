@@ -1,23 +1,10 @@
 import apiClient from "@/axiosConfig";
+import type { IUpdateParams } from "@/views/transaction/interfaces/IUpdateParams.ts";
 
 export default class DetailRepository {
-  static async updateDetailForName({
-    sub_category_id = null,
-    name = null,
-    isUpdateAll = false,
-    transaction_id = null,
-    source_type = null,
-    year = null,
-    month = null,
-  }) {
+  static async updateDetailForName(params: IUpdateParams) {
     return await apiClient.post("/update-detail-for-name", {
-      name,
-      sub_category_id,
-      isUpdateAll,
-      transaction_id,
-      source_type,
-      year,
-      month,
+      ...params,
     });
   }
   static async index(params: object) {

@@ -102,7 +102,7 @@
             <span class="px-3 h-8 leading-tight text-gray-500">...</span>
           </template>
           <template v-else>
-            <button @click.prevent="changePage(item)" :class="[
+            <button @click.prevent="changePage(Number(item))" :class="[
               item === data.current_page
                 ? 'text-gray-900 bg-primary'
                 : 'text-gray-500 bg-white border border-gray-300 hover:bg-gray-100 hover:text-gray-700',
@@ -126,7 +126,7 @@
 import { computed, watch } from "vue";
 import { ref, onMounted, defineExpose } from "vue";
 
-interface Field {
+export interface Field {
   key: string;
   name: string;
 }

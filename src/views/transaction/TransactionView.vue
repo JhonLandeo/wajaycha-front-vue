@@ -53,10 +53,15 @@
         </template>
         <template #cell(sub_category)="{ row }">
           <div class="justify-center" style="width: 100%;">
-            <v-select class="w-full" :options="optionsSubcategory" label="name" :reduce="option => option.id"
+            <v-select
+              class="w-full"
+              :options="optionsSubcategory"
+              label="name"
+              :reduce="(option: ISubcategory) => option.id"
               v-model="row.sub_category_id"
-              @update:modelValue="value => updateSubCategory(value, row.detail_name, row.id, row.source_type)" />
-          </div>
+              @update:modelValue="(value: number) => updateSubCategory(value, row.detail_name, row.id, row.source_type)"
+            />
+            </div>
         </template>
         <template #cell(amount)="{ row }">
           <span class="text-center" :class="row.amount > 0 ? 'text-green-600' : 'text-red-600'">
@@ -149,10 +154,10 @@ const paginate: Ref<IPaginate> = ref({} as IPaginate);
 
 const paginateSubCategory: Ref<IPaginate> = ref({} as IPaginate)
 
-const filterDashboard = reactive({
+const filterDashboard = ref({
   filterDate: {
     year: new Date().getFullYear(),
-    month: new Date().getMonth() - 1,
+    month: new Date().getMonth(),
   },
   type: null,
   amount: '0.00',
@@ -167,21 +172,20 @@ const store = useAuthStore()
 const { auth } = storeToRefs(store)
 const userId = auth.value.user.id
 
-
 const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page,
-    year: filterDashboard.filterDate?.year ?? null,
-    month: filterDashboard.filterDate?.month + 1 || null,
-    type: filterDashboard.type,
-    amount: filterDashboard.amount,
-    search: filterDashboard.search,
-    sub_category: filterDashboard.subcategory,
+    year: filterDashboard.value.filterDate?.year ?? null,
+    month: filterDashboard.value.filterDate?.month + 1 || null,
+    type: filterDashboard.value.type,
+    amount: filterDashboard.value.amount,
+    search: filterDashboard.value.search,
+    sub_category: filterDashboard.value.subcategory,
     user_id: userId,
-    recurring: filterDashboard.recurring,
-    weekend: filterDashboard.weekend,
-    workday: filterDashboard.workday
+    recurring: filterDashboard.value.recurring,
+    weekend: filterDashboard.value.weekend,
+    workday: filterDashboard.value.workday
   };
   const { data } = await TransactionRepository.index(params);
   data.data.forEach((transaction: any) => {
@@ -193,14 +197,13 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   return data;
 };
 
-
 const getSummaryBySubCategory = async (ctx = { per_page: 20, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page,
-    year: filterDashboard.filterDate?.year ?? null,
-    month: filterDashboard.filterDate?.month + 1 || null,
-    type: filterDashboard.type,
+    year: filterDashboard.value.filterDate?.year ?? null,
+    month: filterDashboard.value.filterDate?.month + 1 || null,
+    type: filterDashboard.value.type,
     user_id: userId
   };
   const { data } = await TransactionRepository.getSummaryBySubCategory(params);
@@ -234,15 +237,17 @@ const updateSubCategory = async (sub_category_id: number, name: string, transact
     name: name,
     transaction_id: transaction_id,
     source_type: source_type,
-    month: filterDashboard.filterDate?.month + 1,
-    year: filterDashboard.filterDate?.year,
+    month: filterDashboard.value.filterDate?.month + 1,
+    year: filterDashboard.value.filterDate?.year,
     isUpdateAll: question.isConfirmed
   }
   await DetailRepository.updateDetailForName(params);
   toast.success("Sub Category update success full", {
     timeout: 2000
   });
-  tableRef.value.refresh();
+  if (tableRef.value) {
+    (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+  }
 }
 
 const openDetailModal = () => {
@@ -260,20 +265,28 @@ const options: Intl.DateTimeFormatOptions = {
   hour12: true,
 };
 
-
 const titleYape = (data: IYapeTransaction) => {
   const day = new Date(data.date_operation);
   const formattedDate = new Intl.DateTimeFormat('es-ES', options).format(day);
   return formattedDate
 }
 
-const titleFrequencyGeneral = (data) => {
-  return JSON.parse(data).map((item) => {
-    return `${item.name} - ${item.count} `
-  })
+interface IFrequencyItem {
+  name: string;
+  count: number;
 }
 
-const tableRef = ref(null);
+const titleFrequencyGeneral = (data: string): string[] => {
+  const parsedData: IFrequencyItem[] = JSON.parse(data);
+  return parsedData.map((item: IFrequencyItem) => {
+    return `${item.name} - ${item.count} `;
+  });
+}
+
+import type TablePaginate from "@/components/TablePaginate.vue";
+import type { ComponentPublicInstance } from "vue";
+
+const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
 
 watch(
   () => ({ ...filterDashboard }),

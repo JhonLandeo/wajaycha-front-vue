@@ -12,7 +12,7 @@
         </div>
         <div>
             <v-select :options="optionsSubcategory" label="name" v-model="model.subcategory"
-                :reduce="option => option.id" />
+                :reduce="(option: ISubcategory) => option.id" />
 
         </div>
         <div>
@@ -33,12 +33,16 @@
     </div>
 </template>
 <script setup lang="ts">
+import  BaseSwitch from '@/components/BaseSwitch.vue';
 import { defineComponent, ref } from 'vue';
 import { Money3Component } from 'v-money3';
 import SubCategoryRepository from "@/repositories/SubCategoryRepository";
-import BaseSwitch from '@/components/BaseSwitch.vue';
 defineComponent([Money3Component])
 
+interface ISubcategory {
+    id: number;
+    name: string;
+}
 
 const model = defineModel<{
     filterDate: {

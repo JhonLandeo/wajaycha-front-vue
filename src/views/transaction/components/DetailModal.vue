@@ -5,8 +5,8 @@
                 <Table ref="tableRef" :fields="fields" :fetch-data="myProvider">
                     <template #cell(category_frequency)="{ row }">
                         <v-select class="w-full" :options="optionsSubcategory" label="name"
-                            :reduce="option => option.id" v-model="row.sub_category_id"
-                            @update:modelValue="value => updateSubCategory(row.id, value)" />
+                            :reduce="(option: ISubcategory) => option.id" v-model="row.sub_category_id"
+                            @update:modelValue="(value: number) => updateSubCategory(row.id, value)" />
                     </template>
 
                 </Table>
@@ -47,7 +47,7 @@ const fields = [
     },
 ]
 const optionsSubcategory: Ref<ISubcategory[]> = ref([])
-const tableRef = ref(null);
+const tableRef = ref<InstanceType<typeof Table> | null>(null);
 const store = useAuthStore()
 const { auth } = storeToRefs(store)
 const userId = auth.value.user.id
@@ -79,7 +79,9 @@ const updateSubCategory = async (id: number, sub_category_id: number) => {
     toast.success("Detalle actualizado exitosamente", {
         timeout: 2000
     });
-    tableRef.value.refresh();
+    if (tableRef.value) {
+        tableRef.value.refresh();
+    }
 }
 const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
     const params = {
