@@ -2,8 +2,7 @@
   <div class="p-5">
 
     <div>
-      <button class="btn-primary"
-        @click="openModal('create')">
+      <button class="btn-primary" @click="openModal('create')">
         Agregar
       </button>
     </div>
@@ -21,15 +20,11 @@
       <Modal v-if="modal" @close="modal = false" :title="'Crear subcategoría'" @ok="createOrUpdateSubCategory">
         <template #body>
           <form class="mx-auto">
-            <label for="email-address-icon"
-              class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
+            <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
 
-            <input v-model="name" type="text"
-              class="form-input"
-              placeholder="Food" />
+            <input v-model="name" type="text" class="form-input" placeholder="Food" />
             <label for="category" class="block mb-2 text-sm font-medium text-gray-900 ">Categoria</label>
-            <select v-model="category"
-              class="form-input">
+            <select v-model="category" class="form-input">
               <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}
               </option>
             </select>
@@ -44,15 +39,17 @@ import Modal from "@/components/ModalDialog.vue";
 import Table from "@/components/TablePaginate.vue";
 import SubCategoryRepository from "@/repositories/SubCategoryRepository";
 import CategoryRepository from "@/repositories/CategoryRepository";
-import { onMounted, ref, type Ref } from "vue";
+import { onMounted, ref, type ComponentPublicInstance, type Ref } from "vue";
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 import type { ISubcategory } from "./interfaces/ISubcategory";
+import type TablePaginate from "@/components/TablePaginate.vue";
 const toast = useToast();
 const modal = ref(false);
 const name: Ref<string> = ref("");
 const id: Ref<number> = ref(0);
 const typeAction: Ref<string> = ref("");
+const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
 
 const fields = [
   {
@@ -72,11 +69,13 @@ const category: Ref<number> = ref(0);
 const createOrUpdateSubCategory = async () => {
   if (typeAction.value == 'create') await SubCategoryRepository.store({ name: name.value, category_id: category.value });
   else await SubCategoryRepository.update(id.value, { name: name.value, });
-  toast.success("Sub category created", {
+  toast.success("Subcategoría creada", {
     timeout: 2000
   });
   modal.value = false;
-  getSubCategory();
+  if (tableRef.value) {
+    (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+  }
 };
 
 const getSubCategory = async (ctx = { per_page: 10, page: 1 }) => {
@@ -91,19 +90,21 @@ const getSubCategory = async (ctx = { per_page: 10, page: 1 }) => {
 
 const deleteCategory = async (id: number) => {
   const response = await Swal.fire({
-    title: "Are you sure?",
-    text: "You won't be able to revert this!",
+    title: "Estas seguro?",
+    text: "¡No podrás revertir esto!",
     icon: "warning",
     showCancelButton: true,
   })
   if (response.isConfirmed) {
 
     await SubCategoryRepository.delete(id);
-    toast.success("Sub category deleted", {
+    toast.success("Subcategoría eliminada", {
       timeout: 2000
     });
   }
-  getSubCategory();
+  if (tableRef.value) {
+    (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+  }
 }
 
 const openModal = (type: string, data?: { id: number, name: string }) => {
@@ -120,7 +121,6 @@ const openModal = (type: string, data?: { id: number, name: string }) => {
 
 const getCategory = async () => {
   const { data } = await CategoryRepository.index();
-  console.log(data);
   categories.value = data.data;
 }
 

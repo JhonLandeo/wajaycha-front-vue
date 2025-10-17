@@ -11,7 +11,7 @@
           class="block absolute bottom-20 xl:left-20 left-10 max-w-[40vh] xl:max-w-[70vh] text-white"
         >
           <h2 class="text-[5vh] xl:text-[6vh] relative leading-[7vh]">
-            Your financial concerns matter to us
+            Sus preocupaciones financieras nos importan
           </h2>
           <span class="w-full h-[3px] my-5 bg-white flex"></span>
           <div class="flex items-center">
@@ -20,9 +20,9 @@
               >W</strong
             >
             <div class="flex flex-col">
-              <h1 class="text-[3vh] font-bold uppercase">wajaychay</h1>
+              <h1 class="text-[3vh] font-bold uppercase">wajaycha</h1>
               <span class="text-lg text-[2vh]"
-                >Your <b>trusted</b> financial tracker</span
+                >Su rastreador financiero de <b>confianza</b></span
               >
             </div>
           </div>
@@ -43,7 +43,7 @@
             <span
               class="text-xl font-bold leading-tight tracking-tight text-primary md:text-3xl  ml-3 tesxt-shadow"
             >
-              Sign up to your account
+              Regístrate en tu cuenta
             </span>
           </div>
           <!-- form data -->
@@ -52,7 +52,7 @@
               <label
                 for="name"
                 class="block mb-2 text-sm font-medium text-gray-900 "
-                >Name *</label
+                >Nombre *</label
               >
               <input
                 type="text"
@@ -67,7 +67,7 @@
               <label
                 for="Last-name"
                 class="block mb-2 text-sm font-medium text-gray-900 "
-                >Last Name *</label
+                >Apellido *</label
               >
               <input
                 type="text"
@@ -97,7 +97,7 @@
               <label
                 for="password"
                 class="block mb-2 text-sm font-medium text-gray-900 "
-                >Password *</label
+                >Contraseña *</label
               >
               <div class="flex relative">
                 <input
@@ -124,7 +124,7 @@
               <label
                 for="password"
                 class="block mb-2 text-sm font-medium text-gray-900 "
-                >Confirm Password *</label
+                >Confirmar contraseña *</label
               >
               <div class="flex relative">
                 <input
@@ -152,18 +152,18 @@
               class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl hover:bg-primaryDark"
               @click.prevent="authUser"
             >
-              Sign up
+              Regístrate ahora
             </button>
           </form>
           <!-- sign up -->
           <div
             class="mt-20 text-sm font-normal text-gray-500 inline-flex justify-center items-center w-full"
           >
-            Do have an account?
+            ¿Tienes una cuenta?
             <router-link
               :to="{ name: 'login' }"
               class="font-medium text-blue-400 hover:underline  ml-2"
-              >Sign in</router-link
+              >Iniciar sesión</router-link
             >
           </div>
         </div>

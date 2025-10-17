@@ -12,6 +12,7 @@ export interface ICategoryContext {
 
 export interface ICategoryStore {
     name: string;
+    percentage: number;
     updated_at?: Date;
     created_at?: Date;
     id?: number;

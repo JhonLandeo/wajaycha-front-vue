@@ -2,13 +2,12 @@
   <div class=" p-5">
 
     <div>
-      <button class="btn-primary"
-        @click="openModal('create')">
+      <button class="btn-primary" @click="openModal('create')">
         Agregar
       </button>
     </div>
     <div>
-      <Table :fields="fields" :fetchData="getCategory" >
+      <Table :fields="fields" :fetch-data="getCategory" ref="tableRef">
         <template #cell(actions)="{ row }">
           <div class="flex gap-5">
             <button @click="openModal('edit', row)">
@@ -24,12 +23,13 @@
       <Modal v-if="modal" @close="modal = false" :title="'Crear categoría'" @ok="createOrUpdateCategory">
         <template #body>
           <form class="mx-auto">
-            <label for="email-address-icon"
-              class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
+            <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
 
-            <input v-model="name" type="text"
-              class="form-input"
-              placeholder="Fijo" />
+            <input v-model="name" type="text" class="form-input" placeholder="Fijo" />
+
+            <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Porcentaje</label>
+
+            <input v-model="percentage" type="number" class="form-input" placeholder="20" />
           </form>
         </template>
       </Modal>
@@ -38,17 +38,20 @@
 </template>
 <script lang="ts" setup>
 import Modal from "@/components/ModalDialog.vue";
-import Table from "@/components/TablePaginate.vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
-import { onMounted, ref, type Ref } from "vue";
+import { onMounted, ref, type ComponentPublicInstance, type Ref } from "vue";
+import type TablePaginate from "@/components/TablePaginate.vue";
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 import type { ICategoryContext } from "./interfaces/ICategoryContext";
+import Table from "@/components/TablePaginate.vue";
 const toast = useToast();
 const modal = ref(false);
 const name: Ref<string> = ref("");
+const percentage: Ref<number> = ref(0);
 const id: Ref<number> = ref(0);
 const typeAction: Ref<string> = ref("");
+const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
 
 const fields = [
   {
@@ -68,13 +71,15 @@ const fields = [
 const paginate = ref({});
 
 const createOrUpdateCategory = async () => {
-  if (typeAction.value == 'create') await CategoryRepository.store({ name: name.value });
-  else await CategoryRepository.update(id.value, { name: name.value });
-  toast.success("Category created", {
+  if (typeAction.value == 'create') await CategoryRepository.store({ name: name.value, percentage: percentage.value });
+  else await CategoryRepository.update(id.value, { name: name.value, percentage: percentage.value });
+  toast.success("Categoría creada", {
     timeout: 2000
   });
   modal.value = false;
-  getCategory();
+  if (tableRef.value) {
+    (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+  }
 };
 
 const getCategory = async (ctx: ICategoryContext = { per_page: 10, page: 1 }) => {
@@ -89,19 +94,21 @@ const getCategory = async (ctx: ICategoryContext = { per_page: 10, page: 1 }) =>
 
 const deleteCategory = async (id: number) => {
   const response = await Swal.fire({
-    title: "Are you sure?",
-    text: "You won't be able to revert this!",
+    title: "Estas seguro",
+    text: "¡No podrás revertir esto!",
     icon: "warning",
     showCancelButton: true,
   })
   if (response.isConfirmed) {
 
     await CategoryRepository.delete(id);
-    toast.success("Category deleted", {
+    toast.success("Categoría eliminada", {
       timeout: 2000
     });
   }
-  getCategory();
+  if (tableRef.value) {
+    (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+  }
 }
 
 const openModal = (type: string, data?: { id: number, name: string }) => {
