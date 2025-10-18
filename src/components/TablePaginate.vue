@@ -83,6 +83,11 @@
 
             </template>
           </template>
+          <template v-else>
+            <tr>
+              <td :colspan="fields.length" class="text-center p-10">No hay datos disponibles.</td>
+            </tr>
+          </template>
         </tbody>
 
       </table>

@@ -34,4 +34,11 @@ export default class ImportRepository {
     });
     return response;
   }
+
+  static async download(id: number) {
+    const response = await apiClient.get(`/imports/${id}/download`, {
+      responseType: 'blob',
+    });
+    return response;
+  }
 }

@@ -2,19 +2,18 @@
     <div class=" p-5">
         <div class="flex gap-5">
             <button class="btn-primary" @click="openModal()">
-                Import
+                Importar PDF
             </button>
             <button class="btn-primary" @click="openModalYape()">
-                Import Yape
+                Importar Yape
             </button>
         </div>
         <div>
             <Table :fields="fields" :fetch-data="myProvider">
                 <template #cell(file)="{ row }">
-                    <a href="" v-tooltip="`${row.name}`">
+                    <button v-tooltip="`${row.name}`" @click="downloadFile(row.id, row.name)">
                         <v-icon name="vi-file-type-pdf" />
-                    </a>
-
+                    </button>
                 </template>
             </Table>
 
@@ -162,7 +161,7 @@ const handleOk = async () => {
     if (file.value && file.value instanceof File) {
         form.append('file', file.value);
 
-        form.append('user_id', String(userId));  // Convertimos el número a string
+        form.append('user_id', String(userId));
 
         form.append('password', password.value);
 
@@ -170,7 +169,7 @@ const handleOk = async () => {
 
         await ImportRepository.store(form);
 
-        toast.success("Category created", {
+        toast.success("Importacion exitosa", {
             timeout: 2000
         });
 
@@ -183,9 +182,9 @@ const handleOkYape = async () => {
     const form = new FormData();  
     if (file.value && file.value instanceof File) {
         form.append('file', file.value);
-        form.append('user_id', String(userId));  // Convertimos el número a string
+        form.append('user_id', String(userId));
         await ImportRepository.storeYape(form);
-        toast.success("Category created", {
+        toast.success("Importacion exitosa", {
             timeout: 2000
         });
         modalYape.value = false;
@@ -193,7 +192,17 @@ const handleOkYape = async () => {
     }
 }
 
-
+const downloadFile = async (id: number, name: string) => {
+    const response = await ImportRepository.download(id);
+    console.log(response);
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', name);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+};
 
 
 onMounted(() => {

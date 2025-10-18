@@ -68,7 +68,7 @@ const category: Ref<number> = ref(0);
 
 const createOrUpdateSubCategory = async () => {
   if (typeAction.value == 'create') await SubCategoryRepository.store({ name: name.value, category_id: category.value });
-  else await SubCategoryRepository.update(id.value, { name: name.value, });
+  else await SubCategoryRepository.update(id.value, { name: name.value, category_id: category.value });
   toast.success("Subcategoría creada", {
     timeout: 2000
   });
@@ -107,7 +107,7 @@ const deleteCategory = async (id: number) => {
   }
 }
 
-const openModal = (type: string, data?: { id: number, name: string }) => {
+const openModal = (type: string, data?: { id: number, name: string, category_id: number }) => {
   modal.value = true;
   typeAction.value = type;
   if (type === 'create') {
@@ -115,6 +115,7 @@ const openModal = (type: string, data?: { id: number, name: string }) => {
     id.value = 0;
   } else if (data) {
     name.value = data.name;
+    category.value = data.category_id;
     id.value = data.id;
   }
 }

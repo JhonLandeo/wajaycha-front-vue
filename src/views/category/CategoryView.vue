@@ -116,6 +116,7 @@ const openModal = (type: string, data?: { id: number, name: string }) => {
   typeAction.value = type;
   if (type === 'create') {
     name.value = '';
+    percentage.value = 0;
     id.value = 0;
   } else if (data) {
     name.value = data.name;
