@@ -55,11 +55,11 @@
           <div class="justify-center" style="width: 100%;">
             <v-select
               class="w-full"
-              :options="optionsSubcategory"
+              :options="optionsCategory"
               label="name"
-              :reduce="(option: ISubcategory) => option.id"
+              :reduce="(option: ICategory) => option.id"
               v-model="row.sub_category_id"
-              @update:modelValue="(value: number) => updateSubCategory(value, row.detail_name, row.id, row.source_type)"
+              @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type)"
             />
             </div>
         </template>
@@ -82,7 +82,7 @@
         </template>
       </Table>
 
-      <!-- <Table class="basis-full w-full lg:basis-4/12" :fields="fieldsCategory" :fetch-data="getSummaryBySubCategory">
+      <!-- <Table class="basis-full w-full lg:basis-4/12" :fields="fieldsCategory" :fetch-data="getSummaryByCategory">
       </Table> -->
 
     </div>
@@ -103,7 +103,7 @@ import { useToast } from "vue-toastification";
 import { useAuthStore } from "@/stores/auth";
 import { storeToRefs } from "pinia";
 import Swal from 'sweetalert2';
-import type { ISubcategory } from "../sub-category/interfaces/ISubcategory";
+import type { ICategory } from "../category/interfaces/ICategory";
 import type { IYapeTransaction } from "./interfaces/Itransaction";
 import type { IPaginate } from "@/interfaces/IPaginate";
 // import PiggySaving from "@/views/transaction/components/PiggySaving.vue";
@@ -127,8 +127,8 @@ const fields = [
     key: "type_transaction",
   },
   {
-    name: "Sub categoria",
-    key: "sub_category",
+    name: "Categoria",
+    key: "category",
   },
 ];
 
@@ -146,13 +146,13 @@ const fieldsCategory = [
     key: 'total'
   },
 ]
-const optionsSubcategory: Ref<ISubcategory[]> = ref([])
+const optionsCategory: Ref<ICategory[]> = ref([])
 
 const modalDetail = ref(false);
 
 const paginate: Ref<IPaginate> = ref({} as IPaginate);
 
-const paginateSubCategory: Ref<IPaginate> = ref({} as IPaginate)
+const paginateCategory: Ref<IPaginate> = ref({} as IPaginate)
 
 const filterDashboard = ref({
   filterDate: {
@@ -162,7 +162,7 @@ const filterDashboard = ref({
   type: null,
   amount: '0.00',
   search: null,
-  subcategory: null,
+  category: null,
   recurring: false,
   weekend: false,
   workday: false
@@ -181,7 +181,7 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
     type: filterDashboard.value.type,
     amount: filterDashboard.value.amount,
     search: filterDashboard.value.search,
-    sub_category: filterDashboard.value.subcategory,
+    sub_category: filterDashboard.value.category,
     user_id: userId,
     recurring: filterDashboard.value.recurring,
     weekend: filterDashboard.value.weekend,
@@ -197,7 +197,7 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   return data;
 };
 
-const getSummaryBySubCategory = async (ctx = { per_page: 20, page: 1 }) => {
+const getSummaryByCategory = async (ctx = { per_page: 20, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page,
@@ -206,23 +206,23 @@ const getSummaryBySubCategory = async (ctx = { per_page: 20, page: 1 }) => {
     type: filterDashboard.value.type,
     user_id: userId
   };
-  const { data } = await TransactionRepository.getSummaryBySubCategory(params);
-  paginateSubCategory.value = data;
+  const { data } = await TransactionRepository.getSummaryByCategory(params);
+  paginateCategory.value = data;
   return data;
 };
 
-const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
+const getCategory = async (ctx = { per_page: 50, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page
   }
   const { data } = await CategoryRepository.index(params);
-  optionsSubcategory.value = data.data;
+  optionsCategory.value = data.data;
 };
 
-const updateSubCategory = async (sub_category_id: number, name: string, transaction_id: number, source_type: string) => {
+const updateCategory = async (sub_category_id: number, name: string, transaction_id: number, source_type: string) => {
   const question = await Swal.fire({
-    title: "Estas seguro de actualizar todas las subcategorias correspondientes a este nombre?",
+    title: "Estas seguro de actualizar todas las categorias correspondientes a este nombre?",
     text: "You won't be able to revert this!",
     icon: "warning",
     showCancelButton: true,
@@ -302,6 +302,6 @@ watch(
 
 
 onMounted(() => {
-  getSubCategory();
+  getCategory();
 });
 </script>

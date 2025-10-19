@@ -4,9 +4,9 @@
             <div>
                 <Table ref="tableRef" :fields="fields" :fetch-data="myProvider">
                     <template #cell(category_frequency)="{ row }">
-                        <v-select class="w-full" :options="optionsSubcategory" label="name"
-                            :reduce="(option: ISubcategory) => option.id" v-model="row.sub_category_id"
-                            @update:modelValue="(value: number) => updateSubCategory(row.id, value)" />
+                        <v-select class="w-full" :options="optionsCategory" label="name"
+                            :reduce="(option: ICategory) => option.id" v-model="row.sub_category_id"
+                            @update:modelValue="(value: number) => updateCategory(row.id, value)" />
                     </template>
 
                 </Table>
@@ -20,7 +20,7 @@ import Table from "@/components/TablePaginate.vue";
 import type { IPaginate } from "@/interfaces/IPaginate";
 import DetailRepository from "@/repositories/DetailRepository";
 import { useAuthStore } from "@/stores/auth";
-import type { ISubcategory } from "@/views/sub-category/interfaces/ISubcategory";
+import type { ICategory } from "@/views/category/interfaces/ICategory";
 import { storeToRefs } from "pinia";
 import { onMounted, ref, type Ref } from "vue";
 import Swal from 'sweetalert2';
@@ -38,15 +38,15 @@ const fields = [
         key: "created_at",
     },
     {
-        name: "Subcategoría mas usada",
+        name: "Categoría mas usada",
         key: "category_name"
     },
     {
-        name: "Subcategoría frecuente",
+        name: "Categoría frecuente",
         key: "category_frequency"
     },
 ]
-const optionsSubcategory: Ref<ISubcategory[]> = ref([])
+const optionsCategory: Ref<ICategory[]> = ref([])
 const tableRef = ref<InstanceType<typeof Table> | null>(null);
 const store = useAuthStore()
 const { auth } = storeToRefs(store)
@@ -62,7 +62,7 @@ const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     paginate.value = data;
     return data;
 };
-const updateSubCategory = async (id: number, sub_category_id: number) => {
+const updateCategory = async (id: number, sub_category_id: number) => {
     const question = await Swal.fire({
         title: "Estas seguro de actualizar este detalle?",
         text: "You won't be able to revert this!",
@@ -83,16 +83,16 @@ const updateSubCategory = async (id: number, sub_category_id: number) => {
         tableRef.value.refresh();
     }
 }
-const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
+const getCategory = async (ctx = { per_page: 50, page: 1 }) => {
     const params = {
         per_page: ctx.per_page,
         page: ctx.page
     }
     const { data } = await CategoryRepository.index(params);
-    optionsSubcategory.value = data.data;
+    optionsCategory.value = data.data;
 };
 
 onMounted(() => {
-    getSubCategory();
+    getCategory();
 });
 </script>

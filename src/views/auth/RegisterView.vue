@@ -71,11 +71,11 @@
               >
               <input
                 type="text"
-                name="LastName"
+                name="lastName"
                 id="Last-name"
                 class="form-input"
                 placeholder="John Doe"
-                v-model="LastName"
+                v-model="lastName"
               />
             </div>
             <div>
@@ -174,9 +174,10 @@
 <script lang="ts" setup>
 import { ref } from "vue";
 import AuthRepository from "@/repositories/AuthRepository";
-import router from "@/router";
+import { useRouter } from "vue-router";
 
-const LastName = ref<string>("");
+const router = useRouter();
+const lastName = ref<string>("");
 const email = ref("");
 const password = ref("");
 const name = ref("");
@@ -187,8 +188,10 @@ const authUser = async () => {
     email.value,
     password.value,
     name.value,
-    password_confirmation.value
+    password_confirmation.value,
+    lastName.value
   );
+  console.log(response);
   if (response) {
     router.push("/dashboard");
   }

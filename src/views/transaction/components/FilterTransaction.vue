@@ -11,8 +11,8 @@
             </select>
         </div>
         <div>
-            <v-select :options="optionsSubcategory" label="name" v-model="model.subcategory"
-                :reduce="(option: ISubcategory) => option.id" />
+            <v-select :options="optionsCategory" label="name" v-model="model.category"
+                :reduce="(option: ICategory) => option.id" />
 
         </div>
         <div>
@@ -39,7 +39,7 @@ import { Money3Component } from 'v-money3';
 import CategoryRepository from "@/repositories/CategoryRepository";
 defineComponent([Money3Component])
 
-interface ISubcategory {
+interface ICategory {
     id: number;
     name: string;
 }
@@ -52,7 +52,7 @@ const model = defineModel<{
     type: number | null,
     amount: number | null | string,
     search: string | null,
-    subcategory: number | null | string
+    category: number | null | string
     recurring: boolean,
     weekend: boolean,
     workday: boolean
@@ -65,7 +65,7 @@ const model = defineModel<{
         type: null,
         amount: null,
         search: null,
-        subcategory: null,
+        category: null,
         recurring: false,
         weekend: false,
         workday: false
@@ -105,22 +105,22 @@ const optionsType = [
     }
 ]
 
-const optionsSubcategory = ref([{
+const optionsCategory = ref([{
     id: null,
-    name: 'Todas categorias'
+    name: 'Todas las categorias'
 }, {
     id: 'without_sub_category',
-    name: 'Sin Subcategorias '
+    name: 'Sin categorias '
 }])
 
-const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
+const getCategory = async (ctx = { per_page: 50, page: 1 }) => {
     const params = {
         per_page: ctx.per_page,
         page: ctx.page
     }
     const { data } = await CategoryRepository.index(params);
-    optionsSubcategory.value.push(...data.data);
+    optionsCategory.value.push(...data.data);
 };
 
-getSubCategory()
+getCategory()
 </script>

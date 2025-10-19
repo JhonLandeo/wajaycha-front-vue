@@ -14,7 +14,7 @@ import {
 } from "echarts/components";
 import VChart from "vue-echarts";
 import { computed } from "vue";
-import type { ISubCategory } from "../interfaces/ISubcategory";
+import type { ISubCategory } from "../interfaces/ICategory";
 
 use([
   CanvasRenderer,

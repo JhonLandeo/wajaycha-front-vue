@@ -17,7 +17,7 @@
   </div>
   <div class="grid grid-cols-8 gap-4 p-5">
     <div class="shadow-md border col-span-full lg:col-span-4">
-      <TransactionBySubcategory :data="subcategoryByTransaction" />
+      <TransactionByCategory :data="categoryByTransaction" />
     </div>
     <div class="shadow-md border col-span-4 lg:col-span-2">
       <RecurringExpenses :topData="topDataExpense" />
@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import ExpensesByWeek from "@/views/dashboard/components/ExpensesByWeek.vue";
 // import ExpensesByHour from "@/views/dashboard/components/ExpensesByHour.vue";
-import TransactionBySubcategory from "@/views/dashboard/components/TransactionBySubcategory.vue";
+import TransactionByCategory from "@/views/dashboard/components/TransactionByCategory.vue";
 import ExpensesByMonth from "@/views/dashboard/components/ExpensesByMonth.vue";
 import RecurringExpenses from "@/views/dashboard/components/RecurringExpenses.vue";
 import RecurringIncome from "@/views/dashboard/components/RecurringIncome.vue";
@@ -57,7 +57,7 @@ const topDataIncome = ref([]);
 const hourlyData = ref([]);
 const weeklyData = ref([]);
 const monthlyData = ref([]);
-const subcategoryByTransaction = ref([])
+const categoryByTransaction = ref([])
 const filterDashboard: Ref<{ year: number, month: number, user_id: number | null }> = ref({
   year: new Date().getFullYear(),
   month: new Date().getMonth(),
@@ -126,7 +126,7 @@ async function getMonthly() {
 async function getTransactionByCategory() {
   try {
     const response = await DashboardRepository.getTransactionByCategory(filterDashboard.value);
-    subcategoryByTransaction.value = response.data;
+    categoryByTransaction.value = response.data;
   } catch (error) {
     console.log(error);
   }

@@ -6,7 +6,7 @@ export default class TransactionRepository {
             params
         });
     }
-    static async getSummaryBySubCategory(params: object) {
+    static async getSummaryByCategory(params: object) {
         return await apiClient.get("/get-summary-by-sub-category", {
             params
         });

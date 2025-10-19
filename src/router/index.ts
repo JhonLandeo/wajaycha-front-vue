@@ -73,7 +73,7 @@ const router = createRouter({
     {
       path: '/sub-category',
       name: 'sub-category',
-      component: () => import('@/views/sub-category/SubCategoryView.vue'),
+      component: () => import('@/views/category/CategoryView.vue'),
       meta: {
         requireAuth: true
       }

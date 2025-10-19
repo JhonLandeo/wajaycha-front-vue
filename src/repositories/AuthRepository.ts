@@ -16,11 +16,12 @@ export default class AuthRepository {
         return this.error
     }
 
-    static async signUpUser(email: string, password: string, name: string, password_confirmation: string): Promise<boolean> {
+    static async signUpUser(email: string, password: string, name: string, password_confirmation: string, last_name: string): Promise<boolean> {
         const params = {
             email,
             password,
             name,
+            last_name,
             password_confirmation
         }
         try {
