@@ -48,7 +48,7 @@ const routes = ref([
   { name: "Pareto", route: "pareto", icon: "co-dropbox" },
   { name: "Categoria", route: "sub-category", icon: "fa-boxes" },
   {
-    name: "Transaction",
+    name: "Movimientos",
     route: "transaction",
     icon: "la-money-bill-wave-alt-solid",
   },

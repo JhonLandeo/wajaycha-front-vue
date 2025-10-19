@@ -7,7 +7,7 @@
       </button>
     </div>
     <div>
-      <Table :fields="fields" :fetch-data="getSubCategory">
+      <Table :fields="fields" :fetch-data="getCategory" ref="tableRef">
         <template #cell(actions)="{ row }">
           <div class="flex gap-5">
             <button @click="openModal('edit', row)">
@@ -17,15 +17,19 @@
           </div>
         </template>
       </Table>
-      <Modal v-if="modal" @close="modal = false" :title="'Crear subcategoría'" @ok="createOrUpdateSubCategory">
+      <Modal v-if="modal" @close="modal = false" :title="'Crear categoria'" @ok="createOrUpdateCategory">
         <template #body>
           <form class="mx-auto">
             <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
-
             <input v-model="name" type="text" class="form-input" placeholder="Food" />
-            <label for="category" class="block mb-2 text-sm font-medium text-gray-900 ">Categoria</label>
-            <select v-model="category" class="form-input">
-              <option v-for="category in paretoClassification" :key="category.id" :value="category.id">{{ category.name }}
+
+            <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Presupuesto mensual</label>
+            <input v-model="budget" type="number" class="form-input" placeholder="100" />
+
+            <label for="pareto" class="block mb-2 text-sm font-medium text-gray-900 ">Clasificacion pareto</label>
+            <select v-model="pareto" class="form-input">
+              <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
+                }}
               </option>
             </select>
           </form>
@@ -47,6 +51,7 @@ import ParetoClassificationRepository from "@/repositories/ParetoClassificationR
 const toast = useToast();
 const modal = ref(false);
 const name: Ref<string> = ref("");
+const budget: Ref<number> = ref(0);
 const id: Ref<number> = ref(0);
 const typeAction: Ref<string> = ref("");
 const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
@@ -57,6 +62,10 @@ const fields = [
     key: "name",
   },
   {
+    name: "Presupuesto mensual",
+    key: "monthly_budget",
+  },
+  {
     name: "Acciones",
     key: "actions",
   },
@@ -64,12 +73,12 @@ const fields = [
 
 const paginate = ref({});
 const paretoClassification: Ref<ISubcategory[]> = ref([]);
-const category: Ref<number> = ref(0);
+const pareto: Ref<number> = ref(0);
 
-const createOrUpdateSubCategory = async () => {
-  if (typeAction.value == 'create') await CategoryRepository.store({ name: name.value, category_id: category.value });
-  else await CategoryRepository.update(id.value, { name: name.value, category_id: category.value });
-  toast.success("Subcategoría creada", {
+const createOrUpdateCategory = async () => {
+  if (typeAction.value == 'create') await CategoryRepository.store({ name: name.value, pareto_classification_id: pareto.value, monthly_budget: budget.value });
+  else await CategoryRepository.update(id.value, { name: name.value, pareto_classification_id: pareto.value, monthly_budget: budget.value });
+  toast.success("Registro creado exitosamente", {
     timeout: 2000
   });
   modal.value = false;
@@ -78,7 +87,7 @@ const createOrUpdateSubCategory = async () => {
   }
 };
 
-const getSubCategory = async (ctx = { per_page: 10, page: 1 }) => {
+const getCategory = async (ctx = { per_page: 10, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page
@@ -98,7 +107,7 @@ const deleteCategory = async (id: number) => {
   if (response.isConfirmed) {
 
     await CategoryRepository.delete(id);
-    toast.success("Subcategoría eliminada", {
+    toast.success("Registro eliminado exitosamente", {
       timeout: 2000
     });
   }
@@ -107,7 +116,7 @@ const deleteCategory = async (id: number) => {
   }
 }
 
-const openModal = (type: string, data?: { id: number, name: string, category_id: number }) => {
+const openModal = (type: string, data?: { id: number, name: string, pareto_classification_id: number }) => {
   modal.value = true;
   typeAction.value = type;
   if (type === 'create') {
@@ -115,7 +124,7 @@ const openModal = (type: string, data?: { id: number, name: string, category_id:
     id.value = 0;
   } else if (data) {
     name.value = data.name;
-    category.value = data.category_id;
+    pareto.value = data.pareto_classification_id;
     id.value = data.id;
   }
 }
@@ -127,7 +136,7 @@ const getParetoClassification = async () => {
 
 
 onMounted(() => {
-  getSubCategory();
+  getCategory();
   getParetoClassification();
 });
 </script>

@@ -3,5 +3,6 @@ export interface ISubCategoryStore {
     updated_at?: Date;
     created_at?: Date;
     id?: number;
-    category_id: number
+    pareto_classification_id: number,
+    monthly_budget: number;
 }
