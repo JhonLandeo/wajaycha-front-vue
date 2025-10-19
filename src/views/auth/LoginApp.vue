@@ -61,7 +61,7 @@
             </div>
             <button type="submit"
               class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl hover:bg-primaryDark"
-              @click.prevent="authUser">
+              @click.prevent="loginUser">
               Iniciar sesión
             </button>
           </form>
@@ -111,15 +111,11 @@ const router = useRouter();
 const email = ref("");
 const password = ref("");
 
-const authUser = async () => {
-  const response = await AuthRepository.login(email.value, password.value);
-  if (response) {
-    router.push("/dashboard");
-  }
+const loginUser = async () => {
+  await AuthRepository.login(email.value, password.value);
+  router.push("/dashboard");
 };
 const showPassword = ref<boolean>(false);
-const apiUrl = import.meta.env.VITE_APP_BACKEND_URL;
-console.log(apiUrl);
 
 </script>
 <style lang="css" scoped>

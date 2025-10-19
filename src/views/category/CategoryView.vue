@@ -45,7 +45,7 @@ import CategoryRepository from "@/repositories/CategoryRepository";
 import { onMounted, ref, type ComponentPublicInstance, type Ref } from "vue";
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
-import type { ISubcategory } from "./interfaces/ICategory";
+import type { ICategory } from "./interfaces/ICategory";
 import type TablePaginate from "@/components/TablePaginate.vue";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 const toast = useToast();
@@ -72,7 +72,7 @@ const fields = [
 ];
 
 const paginate = ref({});
-const paretoClassification: Ref<ISubcategory[]> = ref([]);
+const paretoClassification: Ref<ICategory[]> = ref([]);
 const pareto: Ref<number> = ref(0);
 
 const createOrUpdateCategory = async () => {

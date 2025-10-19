@@ -26,6 +26,10 @@ export default class AuthRepository {
         }
         try {
             const res = await apiClient.post('/register', params)
+            if (res.data.token) {
+                useAuthStore().setAuth(res.data)
+                localStorage.setItem('token', res.data.token)
+            }
             return Boolean(res.data.token)
         } catch (error) {
             console.log(error)
@@ -36,8 +40,10 @@ export default class AuthRepository {
     static async login(email: string, password: string): Promise<boolean> {
         try {
             const res = await apiClient.post<ILogin>('/login', { email, password })
-            useAuthStore().setAuth(res.data)
-            localStorage.setItem('token', res.data.token)
+            if (res.data.token) {
+                useAuthStore().setAuth(res.data)
+                localStorage.setItem('token', res.data.token)
+            }
             return Boolean(res.data.token)
         } catch (error) {
             console.log(error)

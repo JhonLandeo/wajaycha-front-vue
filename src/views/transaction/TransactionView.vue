@@ -154,7 +154,7 @@ const paginate: Ref<IPaginate> = ref({} as IPaginate);
 
 const paginateCategory: Ref<IPaginate> = ref({} as IPaginate)
 
-const filterDashboard = ref({
+let filterDashboard = reactive({
   filterDate: {
     year: new Date().getFullYear(),
     month: new Date().getMonth(),
@@ -176,16 +176,16 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page,
-    year: filterDashboard.value.filterDate?.year ?? null,
-    month: filterDashboard.value.filterDate?.month + 1 || null,
-    type: filterDashboard.value.type,
-    amount: filterDashboard.value.amount,
-    search: filterDashboard.value.search,
-    sub_category: filterDashboard.value.category,
+    year: filterDashboard.filterDate?.year ?? null,
+    month: filterDashboard.filterDate?.month + 1 || null,
+    type: filterDashboard.type,
+    amount: filterDashboard.amount,
+    search: filterDashboard.search,
+    sub_category: filterDashboard.category,
     user_id: userId,
-    recurring: filterDashboard.value.recurring,
-    weekend: filterDashboard.value.weekend,
-    workday: filterDashboard.value.workday
+    recurring: filterDashboard.recurring,
+    weekend: filterDashboard.weekend,
+    workday: filterDashboard.workday
   };
   const { data } = await TransactionRepository.index(params);
   data.data.forEach((transaction: any) => {
@@ -201,9 +201,9 @@ const getSummaryByCategory = async (ctx = { per_page: 20, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page,
-    year: filterDashboard.value.filterDate?.year ?? null,
-    month: filterDashboard.value.filterDate?.month + 1 || null,
-    type: filterDashboard.value.type,
+    year: filterDashboard.filterDate?.year ?? null,
+    month: filterDashboard.filterDate?.month + 1 || null,
+    type: filterDashboard.type,
     user_id: userId
   };
   const { data } = await TransactionRepository.getSummaryByCategory(params);
@@ -237,12 +237,12 @@ const updateCategory = async (sub_category_id: number, name: string, transaction
     name: name,
     transaction_id: transaction_id,
     source_type: source_type,
-    month: filterDashboard.value.filterDate?.month + 1,
-    year: filterDashboard.value.filterDate?.year,
+    month: filterDashboard.filterDate?.month + 1,
+    year: filterDashboard.filterDate?.year,
     isUpdateAll: question.isConfirmed
   }
   await DetailRepository.updateDetailForName(params);
-  toast.success("Sub Category update success full", {
+  toast.success("Categoria actualizado exitosamente", {
     timeout: 2000
   });
   if (tableRef.value) {
@@ -291,8 +291,9 @@ const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null)
 watch(
   () => ({ ...filterDashboard }),
   async (newVal, oldVal) => {
+    console.log('Filter changed:', newVal, oldVal);
     if (tableRef.value && newVal != oldVal) {
-      tableRef.value.refresh();
+      (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
     }
   },
   {

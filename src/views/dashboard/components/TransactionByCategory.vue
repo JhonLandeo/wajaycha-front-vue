@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
-import { BarChart } from "echarts/charts"; // Gráfico de barras para visualización mensual
+import { BarChart } from "echarts/charts";
 import { DataZoomComponent, GridComponent, ToolboxComponent } from "echarts/components";
 import {
   TitleComponent,
@@ -14,7 +14,7 @@ import {
 } from "echarts/components";
 import VChart from "vue-echarts";
 import { computed } from "vue";
-import type { ISubCategory } from "../interfaces/ICategory";
+import type { ICategory } from "../interfaces/ICategory";
 
 use([
   CanvasRenderer,
@@ -28,7 +28,7 @@ use([
 ]);
 
 const props = defineProps<{
-  data: ISubCategory[]; // Define que es un array de IByMonth
+  data: ICategory[]; // Define que es un array de IByMonth
 }>();
 
 const option = computed(() => ({

@@ -9,10 +9,6 @@ import AuthRepository from '@/repositories/AuthRepository'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    {
-      path: '/',
-      redirect: '/login',
-    },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
     {
       path: '/register',
@@ -97,12 +93,18 @@ const router = createRouter({
   ]
 })
 router.beforeEach((to, from, next) => {
-  const auth = AuthRepository.isAuthenticated()
+  console.log('to:', to)
+  console.log('from:', from)
+  console.log('next:', next)
+  const isAuthenticated = AuthRepository.isAuthenticated()
   const needAuth = to.meta.requireAuth
 
-  if (needAuth && !auth) {
+  console.log('isAuthenticated:', isAuthenticated)
+  console.log('needAuth:', needAuth)
+
+  if (needAuth && !isAuthenticated) {
     next('/login')
-  } else if (auth && (to.name === 'login' || to.name === 'register')) {
+  } else if (isAuthenticated && (to.name === 'login' || to.name === 'register')) {
     next('/dashboard')
   } else {
     next()
