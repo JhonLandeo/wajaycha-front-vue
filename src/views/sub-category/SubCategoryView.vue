@@ -25,7 +25,7 @@
             <input v-model="name" type="text" class="form-input" placeholder="Food" />
             <label for="category" class="block mb-2 text-sm font-medium text-gray-900 ">Categoria</label>
             <select v-model="category" class="form-input">
-              <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}
+              <option v-for="category in paretoClassification" :key="category.id" :value="category.id">{{ category.name }}
               </option>
             </select>
           </form>
@@ -37,13 +37,13 @@
 <script lang="ts" setup>
 import Modal from "@/components/ModalDialog.vue";
 import Table from "@/components/TablePaginate.vue";
-import SubCategoryRepository from "@/repositories/SubCategoryRepository";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import { onMounted, ref, type ComponentPublicInstance, type Ref } from "vue";
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 import type { ISubcategory } from "./interfaces/ISubcategory";
 import type TablePaginate from "@/components/TablePaginate.vue";
+import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 const toast = useToast();
 const modal = ref(false);
 const name: Ref<string> = ref("");
@@ -63,12 +63,12 @@ const fields = [
 ];
 
 const paginate = ref({});
-const categories: Ref<ISubcategory[]> = ref([]);
+const paretoClassification: Ref<ISubcategory[]> = ref([]);
 const category: Ref<number> = ref(0);
 
 const createOrUpdateSubCategory = async () => {
-  if (typeAction.value == 'create') await SubCategoryRepository.store({ name: name.value, category_id: category.value });
-  else await SubCategoryRepository.update(id.value, { name: name.value, category_id: category.value });
+  if (typeAction.value == 'create') await CategoryRepository.store({ name: name.value, category_id: category.value });
+  else await CategoryRepository.update(id.value, { name: name.value, category_id: category.value });
   toast.success("Subcategoría creada", {
     timeout: 2000
   });
@@ -83,7 +83,7 @@ const getSubCategory = async (ctx = { per_page: 10, page: 1 }) => {
     per_page: ctx.per_page,
     page: ctx.page
   }
-  const { data } = await SubCategoryRepository.index(params);
+  const { data } = await CategoryRepository.index(params);
   paginate.value = data;
   return data;
 };
@@ -97,7 +97,7 @@ const deleteCategory = async (id: number) => {
   })
   if (response.isConfirmed) {
 
-    await SubCategoryRepository.delete(id);
+    await CategoryRepository.delete(id);
     toast.success("Subcategoría eliminada", {
       timeout: 2000
     });
@@ -120,14 +120,14 @@ const openModal = (type: string, data?: { id: number, name: string, category_id:
   }
 }
 
-const getCategory = async () => {
-  const { data } = await CategoryRepository.index();
-  categories.value = data.data;
+const getParetoClassification = async () => {
+  const { data } = await ParetoClassificationRepository.index();
+  paretoClassification.value = data.data;
 }
 
 
 onMounted(() => {
   getSubCategory();
-  getCategory();
+  getParetoClassification();
 });
 </script>

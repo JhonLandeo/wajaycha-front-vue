@@ -190,7 +190,7 @@ const authUser = async () => {
     password_confirmation.value
   );
   if (response) {
-    router.push({ name: "dashboard" });
+    router.push("/dashboard");
   }
 };
 const showPassword = ref<boolean>(false);

@@ -1,11 +1,11 @@
 import apiClient from "@/axiosConfig";
-import type { ICategoryStore } from "./interfaces/ICategory";
+import type { ISubCategoryStore } from "./interfaces/ISubCategory";
 export default class CategoryRepository {
-    static async index(params = {per_page: 0, page: 0}) {
+    static async index(params: object) {
         return await apiClient.get("/categories", { params });
     }
 
-    static async store(category: ICategoryStore) {
+    static async store(category: ISubCategoryStore) {
         return await apiClient.post("/categories", category);
     }
 

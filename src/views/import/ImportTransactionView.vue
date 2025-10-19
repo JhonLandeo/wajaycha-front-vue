@@ -9,7 +9,7 @@
             </button>
         </div>
         <div>
-            <Table :fields="fields" :fetch-data="myProvider">
+            <Table :fields="fields" :fetch-data="myProvider" ref="tableRef">
                 <template #cell(file)="{ row }">
                     <button v-tooltip="`${row.name}`" @click="downloadFile(row.id, row.name)">
                         <v-icon name="vi-file-type-pdf" />
@@ -51,7 +51,7 @@
         <template #body>
 
             <form class="mx-auto">
-                
+
                 <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Servicio</label>
                 <select class="form-input">
                     <option v-for="(item, index) in services" :key="index"> {{ item.name }}
@@ -68,12 +68,15 @@
 </template>
 <script lang="ts" setup>
 import Table from "@/components/TablePaginate.vue";
-import { onMounted, ref, type Ref } from "vue";
+import { onMounted, ref, type ComponentPublicInstance, type Ref } from "vue";
 import ImportRepository from "@/repositories/ImportRepository";
 import Modal from "@/components/ModalDialog.vue";
 import { useAuthStore } from "@/stores/auth";
 import { storeToRefs } from "pinia";
 import { useToast } from "vue-toastification";
+import type TablePaginate from "@/components/TablePaginate.vue";
+const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
+
 const toast = useToast();
 
 const fields = [
@@ -174,12 +177,14 @@ const handleOk = async () => {
         });
 
         modal.value = false;
-        myProvider();
+        if (tableRef.value) {
+            (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+        }
     }
 }
 
 const handleOkYape = async () => {
-    const form = new FormData();  
+    const form = new FormData();
     if (file.value && file.value instanceof File) {
         form.append('file', file.value);
         form.append('user_id', String(userId));
@@ -188,13 +193,14 @@ const handleOkYape = async () => {
             timeout: 2000
         });
         modalYape.value = false;
-        myProvider();
+        if (tableRef.value) {
+            (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+        }
     }
 }
 
 const downloadFile = async (id: number, name: string) => {
     const response = await ImportRepository.download(id);
-    console.log(response);
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement('a');
     link.href = url;
@@ -207,9 +213,7 @@ const downloadFile = async (id: number, name: string) => {
 
 onMounted(() => {
     myProvider();
-    // if (modal.value) {
     getBank();
     getService()
-    // }
 });
 </script>

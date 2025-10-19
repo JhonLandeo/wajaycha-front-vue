@@ -123,9 +123,9 @@ async function getMonthly() {
   }
 }
 
-async function getTransactionBySubcategory() {
+async function getTransactionByCategory() {
   try {
-    const response = await DashboardRepository.getTransactionBySubcategory(filterDashboard.value);
+    const response = await DashboardRepository.getTransactionByCategory(filterDashboard.value);
     subcategoryByTransaction.value = response.data;
   } catch (error) {
     console.log(error);
@@ -139,7 +139,7 @@ watch(filterDashboard, async () => {
   getMonthly();
   getWeeklyData();
   getTopData();
-  getTransactionBySubcategory();
+  getTransactionByCategory();
 }, { deep: true });
 
 watch(isChecked, async () => {
@@ -156,7 +156,7 @@ getTopData();
 getHourlyData();
 getWeeklyData();
 getMonthly();
-getTransactionBySubcategory();
+getTransactionByCategory();
 </script>
 
 <style scoped></style>

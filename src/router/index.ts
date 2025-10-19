@@ -63,9 +63,9 @@ const router = createRouter({
       }
     },
     {
-      path: '/category',
-      name: 'category',
-      component: () => import('@/views/category/CategoryView.vue'),
+      path: '/pareto',
+      name: 'pareto',
+      component: () => import('@/views/pareto/ParetoClassificationView.vue'),
       meta: {
         requireAuth: true
       }

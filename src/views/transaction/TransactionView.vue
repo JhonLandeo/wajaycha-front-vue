@@ -97,7 +97,7 @@ import FilterTransaction from "@/views/transaction/components/FilterTransaction.
 import DetailModal from "@/views/transaction/components/DetailModal.vue";
 import { onMounted, reactive, ref, watch, type Ref } from "vue";
 import TransactionRepository from "@/repositories/TransactionRepository";
-import SubCategoryRepository from "@/repositories/SubCategoryRepository";
+import CategoryRepository from "@/repositories/CategoryRepository";
 import DetailRepository from "@/repositories/DetailRepository";
 import { useToast } from "vue-toastification";
 import { useAuthStore } from "@/stores/auth";
@@ -216,7 +216,7 @@ const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
     per_page: ctx.per_page,
     page: ctx.page
   }
-  const { data } = await SubCategoryRepository.index(params);
+  const { data } = await CategoryRepository.index(params);
   optionsSubcategory.value = data.data;
 };
 

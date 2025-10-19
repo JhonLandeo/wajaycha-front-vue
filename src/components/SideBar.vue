@@ -45,8 +45,8 @@ const isExpanded = ref(false);
 
 const routes = ref([
   { name: "Dashboard", route: "dashboard", icon: "ri-pie-chart-2-fill" },
-  { name: "Categoria", route: "category", icon: "co-dropbox" },
-  { name: "Sub Categoria", route: "sub-category", icon: "fa-boxes" },
+  { name: "Pareto", route: "pareto", icon: "co-dropbox" },
+  { name: "Categoria", route: "sub-category", icon: "fa-boxes" },
   {
     name: "Transaction",
     route: "transaction",

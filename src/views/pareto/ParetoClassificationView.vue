@@ -7,20 +7,20 @@
       </button>
     </div>
     <div>
-      <Table :fields="fields" :fetch-data="getCategory" ref="tableRef">
+      <Table :fields="fields" :fetch-data="getParetoClassification" ref="tableRef">
         <template #cell(actions)="{ row }">
           <div class="flex gap-5">
             <button @click="openModal('edit', row)">
               <v-icon fill="orange" name="fa-edit" />
             </button>
-            <button @click="deleteCategory(row.id)"><v-icon fill="red" name="fa-trash-alt" /></button>
+            <button @click="deleteParetoClassification(row.id)"><v-icon fill="red" name="fa-trash-alt" /></button>
           </div>
         </template>
         <template #cell(percentage)="{ row }">
           <span>{{ row.percentage }}%</span>
         </template>
       </Table>
-      <Modal v-if="modal" @close="modal = false" :title="'Crear categoría'" @ok="createOrUpdateCategory">
+      <Modal v-if="modal" @close="modal = false" :title="'Crear pareto'" @ok="createOrUpdateParetoClassification">
         <template #body>
           <form class="mx-auto">
             <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
@@ -38,13 +38,13 @@
 </template>
 <script lang="ts" setup>
 import Modal from "@/components/ModalDialog.vue";
-import CategoryRepository from "@/repositories/CategoryRepository";
 import { onMounted, ref, type ComponentPublicInstance, type Ref } from "vue";
 import type TablePaginate from "@/components/TablePaginate.vue";
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
-import type { ICategoryContext } from "./interfaces/ICategoryContext";
 import Table from "@/components/TablePaginate.vue";
+import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
+import type { IParetoClassificationContext } from "@/repositories/interfaces/IParetoClassification";
 const toast = useToast();
 const modal = ref(false);
 const name: Ref<string> = ref("");
@@ -70,10 +70,10 @@ const fields = [
 
 const paginate = ref({});
 
-const createOrUpdateCategory = async () => {
-  if (typeAction.value == 'create') await CategoryRepository.store({ name: name.value, percentage: percentage.value });
-  else await CategoryRepository.update(id.value, { name: name.value, percentage: percentage.value });
-  toast.success("Categoría creada", {
+const createOrUpdateParetoClassification = async () => {
+  if (typeAction.value == 'create') await ParetoClassificationRepository.store({ name: name.value, percentage: percentage.value });
+  else await ParetoClassificationRepository.update(id.value, { name: name.value, percentage: percentage.value });
+  toast.success("Registro creado exitosamente", {
     timeout: 2000
   });
   modal.value = false;
@@ -82,17 +82,17 @@ const createOrUpdateCategory = async () => {
   }
 };
 
-const getCategory = async (ctx: ICategoryContext = { per_page: 10, page: 1 }) => {
+const getParetoClassification = async (ctx: IParetoClassificationContext = { per_page: 10, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
     page: ctx.page
   }
-  const { data } = await CategoryRepository.index(params);
+  const { data } = await ParetoClassificationRepository.index(params);
   paginate.value = data;
   return data;
 };
 
-const deleteCategory = async (id: number) => {
+const deleteParetoClassification = async (id: number) => {
   const response = await Swal.fire({
     title: "Estas seguro",
     text: "¡No podrás revertir esto!",
@@ -101,8 +101,8 @@ const deleteCategory = async (id: number) => {
   })
   if (response.isConfirmed) {
 
-    await CategoryRepository.delete(id);
-    toast.success("Categoría eliminada", {
+    await ParetoClassificationRepository.delete(id);
+    toast.success("Registro eliminado correctamente", {
       timeout: 2000
     });
   }
@@ -126,6 +126,6 @@ const openModal = (type: string, data?: { id: number, name: string }) => {
 
 
 onMounted(() => {
-  getCategory();
+  getParetoClassification();
 });
 </script>

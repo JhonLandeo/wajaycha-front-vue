@@ -36,7 +36,7 @@
 import  BaseSwitch from '@/components/BaseSwitch.vue';
 import { defineComponent, ref } from 'vue';
 import { Money3Component } from 'v-money3';
-import SubCategoryRepository from "@/repositories/SubCategoryRepository";
+import CategoryRepository from "@/repositories/CategoryRepository";
 defineComponent([Money3Component])
 
 interface ISubcategory {
@@ -118,7 +118,7 @@ const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
         per_page: ctx.per_page,
         page: ctx.page
     }
-    const { data } = await SubCategoryRepository.index(params);
+    const { data } = await CategoryRepository.index(params);
     optionsSubcategory.value.push(...data.data);
 };
 

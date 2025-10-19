@@ -25,7 +25,7 @@ import { storeToRefs } from "pinia";
 import { onMounted, ref, type Ref } from "vue";
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
-import SubCategoryRepository from "@/repositories/SubCategoryRepository";
+import CategoryRepository from "@/repositories/CategoryRepository";
 const toast = useToast();
 
 const fields = [
@@ -88,7 +88,7 @@ const getSubCategory = async (ctx = { per_page: 50, page: 1 }) => {
         per_page: ctx.per_page,
         page: ctx.page
     }
-    const { data } = await SubCategoryRepository.index(params);
+    const { data } = await CategoryRepository.index(params);
     optionsSubcategory.value = data.data;
 };
 
