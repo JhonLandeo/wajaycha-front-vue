@@ -65,7 +65,7 @@ const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
 const updateCategory = async (id: number, category_id: number) => {
     const question = await Swal.fire({
         title: "Estas seguro de actualizar este detalle?",
-        text: "You won't be able to revert this!",
+        text: "¡No podrás revertir esto!",
         icon: "warning",
         showCancelButton: true,
         confirmButtonText: 'Si',

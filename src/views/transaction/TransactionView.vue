@@ -222,8 +222,8 @@ const getCategory = async (ctx = { per_page: 50, page: 1 }) => {
 
 const updateCategory = async (category_id: number, name: string, transaction_id: number, source_type: string) => {
   const question = await Swal.fire({
-    title: "Estas seguro de actualizar todas las categorias correspondientes a este nombre?",
-    text: "You won't be able to revert this!",
+    title: "Estas seguro de actualizar todas las categorias correspondientes a este nombre y mes seleccionado?",
+    text: "¡No podrás revertir esto!",
     icon: "warning",
     showCancelButton: true,
     showDenyButton: true,
@@ -291,7 +291,6 @@ const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null)
 watch(
   () => ({ ...filterDashboard }),
   async (newVal, oldVal) => {
-    console.log('Filter changed:', newVal, oldVal);
     if (tableRef.value && newVal != oldVal) {
       (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
     }
