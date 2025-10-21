@@ -5,7 +5,7 @@
                 <Table ref="tableRef" :fields="fields" :fetch-data="myProvider">
                     <template #cell(category_frequency)="{ row }">
                         <v-select class="w-full" :options="optionsCategory" label="name"
-                            :reduce="(option: ICategory) => option.id" v-model="row.sub_category_id"
+                            :reduce="(option: ICategory) => option.id" v-model="row.category_id"
                             @update:modelValue="(value: number) => updateCategory(row.id, value)" />
                     </template>
 
@@ -62,7 +62,7 @@ const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     paginate.value = data;
     return data;
 };
-const updateCategory = async (id: number, sub_category_id: number) => {
+const updateCategory = async (id: number, category_id: number) => {
     const question = await Swal.fire({
         title: "Estas seguro de actualizar este detalle?",
         text: "You won't be able to revert this!",
@@ -73,7 +73,7 @@ const updateCategory = async (id: number, sub_category_id: number) => {
     if (question.dismiss === Swal.DismissReason.cancel) return;
 
     const params = {
-        sub_category_id
+        category_id
     }
     await DetailRepository.update(id, params);
     toast.success("Detalle actualizado exitosamente", {

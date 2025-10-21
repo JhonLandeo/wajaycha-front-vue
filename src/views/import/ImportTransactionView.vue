@@ -12,8 +12,13 @@
             <Table :fields="fields" :fetch-data="myProvider" ref="tableRef">
                 <template #cell(file)="{ row }">
                     <button v-tooltip="`${row.name}`" @click="downloadFile(row.id, row.name)">
-                        <v-icon name="vi-file-type-pdf" />
+                        <v-icon :name="iconExtension(row.extension)" />
                     </button>
+                </template>
+                <template #cell(financial_name)="{ row }">
+                    <span>{{ row.financial_name }}</span>
+                    <span v-if="row.payment_service_name">({{ row.payment_service_name }})</span>
+
                 </template>
             </Table>
 
@@ -208,6 +213,21 @@ const downloadFile = async (id: number, name: string) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+};
+
+const iconExtension = (extension: string) => {
+    switch (extension.toLocaleLowerCase()) {
+        case 'pdf':
+            return 'vi-file-type-pdf';
+        case 'xls':
+        case 'xlsx':
+            return 'vi-file-type-excel2';
+        case 'doc':
+        case 'docx':
+            return 'vi-file-type-doc';
+        default:
+            return 'file';
+    }
 };
 
 

@@ -22,7 +22,7 @@
               }" class="h-6" alt="">
             </div>
             <div>
-              <span v-if="row.frequency > 1 && row.sub_category.id == null"
+              <span v-if="row.frequency > 1 && row.category.id == null"
                 class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full border border-orange-400 ">
                 {{ row.frequency }}
               </span>
@@ -51,14 +51,14 @@
             </div>
           </div>
         </template>
-        <template #cell(sub_category)="{ row }">
+        <template #cell(category)="{ row }">
           <div class="justify-center" style="width: 100%;">
             <v-select
               class="w-full"
               :options="optionsCategory"
               label="name"
               :reduce="(option: ICategory) => option.id"
-              v-model="row.sub_category_id"
+              v-model="row.category_id"
               @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type)"
             />
             </div>
@@ -181,7 +181,7 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
     type: filterDashboard.type,
     amount: filterDashboard.amount,
     search: filterDashboard.search,
-    sub_category: filterDashboard.category,
+    category: filterDashboard.category,
     user_id: userId,
     recurring: filterDashboard.recurring,
     weekend: filterDashboard.weekend,
@@ -189,8 +189,8 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   };
   const { data } = await TransactionRepository.index(params);
   data.data.forEach((transaction: any) => {
-    if (!transaction.sub_category) {
-      transaction.sub_category = { id: null };
+    if (!transaction.category) {
+      transaction.category = { id: null };
     }
   });
   paginate.value = data;
@@ -220,7 +220,7 @@ const getCategory = async (ctx = { per_page: 50, page: 1 }) => {
   optionsCategory.value = data.data;
 };
 
-const updateCategory = async (sub_category_id: number, name: string, transaction_id: number, source_type: string) => {
+const updateCategory = async (category_id: number, name: string, transaction_id: number, source_type: string) => {
   const question = await Swal.fire({
     title: "Estas seguro de actualizar todas las categorias correspondientes a este nombre?",
     text: "You won't be able to revert this!",
@@ -233,7 +233,7 @@ const updateCategory = async (sub_category_id: number, name: string, transaction
   if (question.dismiss === Swal.DismissReason.cancel) return;
 
   const params = {
-    sub_category_id: sub_category_id,
+    category_id: category_id,
     name: name,
     transaction_id: transaction_id,
     source_type: source_type,

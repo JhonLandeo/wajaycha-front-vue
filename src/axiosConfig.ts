@@ -34,7 +34,7 @@ apiClient.interceptors.response.use(
       // Maneja errores específicos
       if (error.response.status === 401 || error.response.status === 403) {
         toast.error("Credenciales incorrectas");
-        AuthRepository.logout(); // Cierra sesión solo en errores de autenticación
+        // AuthRepository.logout();
       } else if (error.response.status === 422) {
         toast.error(error.response.data.message);
       } else if (error.response.status === 500) {

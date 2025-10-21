@@ -9,6 +9,7 @@ import AuthRepository from '@/repositories/AuthRepository'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    { path: '/', redirect: '/dashboard' },
     { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
     {
       path: '/register',
@@ -67,8 +68,8 @@ const router = createRouter({
       }
     },
     {
-      path: '/sub-category',
-      name: 'sub-category',
+      path: '/category',
+      name: 'category',
       component: () => import('@/views/category/CategoryView.vue'),
       meta: {
         requireAuth: true
@@ -93,14 +94,8 @@ const router = createRouter({
   ]
 })
 router.beforeEach((to, from, next) => {
-  console.log('to:', to)
-  console.log('from:', from)
-  console.log('next:', next)
   const isAuthenticated = AuthRepository.isAuthenticated()
   const needAuth = to.meta.requireAuth
-
-  console.log('isAuthenticated:', isAuthenticated)
-  console.log('needAuth:', needAuth)
 
   if (needAuth && !isAuthenticated) {
     next('/login')

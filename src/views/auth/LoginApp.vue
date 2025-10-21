@@ -112,8 +112,10 @@ const email = ref("");
 const password = ref("");
 
 const loginUser = async () => {
-  await AuthRepository.login(email.value, password.value);
-  router.push("/dashboard");
+  const res =  AuthRepository.login(email.value, password.value);
+  if(await res){
+    router.push("/dashboard");
+  }
 };
 const showPassword = ref<boolean>(false);
 
