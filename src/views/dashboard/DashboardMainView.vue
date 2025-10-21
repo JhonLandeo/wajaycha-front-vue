@@ -1,8 +1,8 @@
 <template>
-  <div class="grid grid-cols-5 gap-4 p-5">
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4 p-5">
     <FilterDashboard v-model="filterDashboard" />
   </div>
-  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 p-5">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 p-5">
     <CardExpense v-for="card in cardData" :key="card.title" :title="card.title" :amount="card.amount"
       :typeTransaction="card.type" />
   </div>
@@ -19,10 +19,10 @@
     <div class="shadow-md border col-span-full lg:col-span-4">
       <TransactionByCategory :data="categoryByTransaction" />
     </div>
-    <div class="shadow-md border col-span-4 lg:col-span-2">
+    <div class="shadow-md border col-span-full md:col-span-4 lg:col-span-2">
       <RecurringExpenses :topData="topDataExpense" />
     </div>
-    <div class="shadow-md border col-span-4 lg:col-span-2">
+    <div class="shadow-md border col-span-full md:col-span-4 lg:col-span-2">
       <RecurringIncome :topData="topDataIncome" />
     </div>
 

@@ -111,7 +111,7 @@ const deleteParetoClassification = async (id: number) => {
   }
 }
 
-const openModal = (type: string, data?: { id: number, name: string }) => {
+const openModal = (type: string, data?: { id: number, name: string, percentage: number }) => {
   modal.value = true;
   typeAction.value = type;
   if (type === 'create') {
@@ -120,6 +120,7 @@ const openModal = (type: string, data?: { id: number, name: string }) => {
     id.value = 0;
   } else if (data) {
     name.value = data.name;
+    percentage.value = data.percentage;
     id.value = data.id;
   }
 }
