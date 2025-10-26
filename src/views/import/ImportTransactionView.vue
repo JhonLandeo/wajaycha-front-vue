@@ -90,6 +90,10 @@ const fields = [
         key: "file",
     },
     {
+        name: "Nombre",
+        key: "name",
+    },
+    {
         name: "Financiera",
         key: "financial_name",
     },

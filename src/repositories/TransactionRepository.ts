@@ -11,4 +11,7 @@ export default class TransactionRepository {
             params
         });
     }
+    static async update(transactionId: number, data: object) {
+        return await apiClient.put(`/transactions/${transactionId}`, data);
+    }
 }

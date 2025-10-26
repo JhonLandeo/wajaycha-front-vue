@@ -8,6 +8,15 @@
     </div>
     <div>
       <Table :fields="fields" :fetch-data="getCategory" ref="tableRef">
+        <template #cell(name)="{ row }">
+          <span>{{ row.name }}</span>
+          <v-icon v-if="row.pareto_classification.name == 'Ahorro'" fill="green" name="md-savings-outlined" />
+          <v-icon v-if="row.pareto_classification.name == 'Variables'" fill="green" name="bi-coin" />
+          <v-icon v-if="row.pareto_classification.name == 'Fijos'" fill="green" name="gi-take-my-money" />
+        </template>
+        <template #cell(monthly_budget)="{ row }">
+          <span class="text-center">{{ row.monthly_budget | currency }}</span>
+        </template>
         <template #cell(actions)="{ row }">
           <div class="flex gap-5">
             <button @click="openModal('edit', row)">
@@ -23,13 +32,14 @@
             <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
             <input v-model="name" type="text" class="form-input" placeholder="Food" />
 
-            <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Presupuesto mensual</label>
+            <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Presupuesto
+              mensual</label>
             <input v-model="budget" type="number" class="form-input" placeholder="100" />
 
             <label for="pareto" class="block mb-2 text-sm font-medium text-gray-900 ">Clasificacion pareto</label>
             <select v-model="pareto" class="form-input">
               <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
-                }}
+              }}
               </option>
             </select>
           </form>

@@ -241,7 +241,7 @@ const updateCategory = async (category_id: number, name: string, transaction_id:
     year: filterDashboard.filterDate?.year,
     isUpdateAll: question.isConfirmed
   }
-  await DetailRepository.updateDetailForName(params);
+  await TransactionRepository.update(transaction_id, params);
   toast.success("Categoria actualizado exitosamente", {
     timeout: 2000
   });
