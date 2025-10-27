@@ -16,4 +16,18 @@ export default class CategoryRepository {
     static async update(id: number, category: object) {
         return await apiClient.put(`/categories/${id}`, category);
     }
+
+    static async getRules(categoryId: number, params: object) {
+        return await apiClient.get(`/categories/${categoryId}/rules`, { params });
+    }
+
+    static async getSuggestions(categoryId: number, params: object) {
+        return await apiClient.get(`/categories/${categoryId}/suggestions`, { params });
+    }
+
+    static async syncRule(categoryId: number, ruleIds: number[]) {
+        return await apiClient.post(`/categories/${categoryId}/sync`, {
+            rule_ids: ruleIds,
+        });
+    }
 }

@@ -69,6 +69,9 @@ import {
   BiCoin,
   GiMoneyStack,
   GiTakeMyMoney,
+  MdSettingsOutlined,
+  FcIdea,
+  MdRuleRound
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -99,7 +102,10 @@ addIcons(
   MdSavingsOutlined,
   BiCoin,
   GiMoneyStack,
-  GiTakeMyMoney
+  GiTakeMyMoney,
+  MdSettingsOutlined,
+  FcIdea,
+  MdRuleRound
 );
 
 // Amplify.configure(aws_exports);
