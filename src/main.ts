@@ -71,7 +71,8 @@ import {
   GiTakeMyMoney,
   MdSettingsOutlined,
   FcIdea,
-  MdRuleRound
+  MdRuleRound,
+  RiCheckboxCircleLine
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -105,7 +106,8 @@ addIcons(
   GiTakeMyMoney,
   MdSettingsOutlined,
   FcIdea,
-  MdRuleRound
+  MdRuleRound,
+  RiCheckboxCircleLine
 );
 
 // Amplify.configure(aws_exports);

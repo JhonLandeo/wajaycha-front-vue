@@ -55,31 +55,45 @@
           </form>
         </template>
       </Modal>
-      <Modal v-if="ruleModal" @close="ruleModal = false" :title="'Reglas'" @ok="createOrUpdateCategory">
+      <Modal v-if="ruleModal" @close="ruleModal = false" :title="'Reglas'">
         <template #body>
 
 
           <div class="border-b border-gray-200 dark:border-gray-700">
             <ul class="flex flex-wrap -mb-px text-sm font-medium text-center text-gray-500 dark:text-gray-400">
-              <li class="me-2" @click.prevent="tabAssigned = true">
-                <button
-                  class="inline-flex items-center justify-center p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-300 dark:hover:text-gray-300 group "
-                  :class="{ ' text-black dark:border-blue-500  bg-green-500': tabAssigned }">
+              <li class="me-2">
+                <button @click.prevent="changeTab('assigned')"
+                  class="inline-flex items-center justify-center p-4  border-2 border-gray rounded-t-lg"
+                  :class="{ ' text-black bg-green-500': currentTab == 'assigned' }" aria-current="page">
                   <v-icon fill="warning" name="md-rule-round" />Reglas asignadas
                 </button>
               </li>
-              <li class="me-2" @click.prevent="tabAssigned = false">
-                <button class="inline-flex items-center justify-center p-4 "
-                  :class="{ ' text-black dark:border-blue-500  bg-green-500': !tabAssigned }" aria-current="page">
+              <li class="me-2">
+                <button @click.prevent="changeTab('suggestion')"
+                  class="inline-flex items-center justify-center p-4 border-2 border-gray rounded-t-lg"
+                  :class="{ ' text-black bg-green-500': currentTab == 'suggestion' }" aria-current="page">
                   <v-icon name="fc-idea" /> Sugerencias
                 </button>
               </li>
             </ul>
           </div>
 
-          <Table v-if="tabAssigned" :fields="tabAssigned ? fieldsRules : fieldsSuggestions"
-            :fetch-data="tabAssigned ? getRulesAssigned : getSuggestions" ref="tableTabRef">
+          <Table :fields="currentTab == 'assigned' ? fieldsRules : fieldsSuggestions"
+            :fetch-data="currentTab == 'assigned' ? getRulesAssigned : getSuggestions" ref="tableTabRef"
+            :key="currentTab">
+            <template #cell(actions)="{ row }">
+              <div class="flex gap-5">
+                <button v-if="currentTab == 'suggestion'" @click.prevent="syncRule(row)"
+                  v-tooltip="'Agregar regla'">
+                  <v-icon fill="green" name="ri-checkbox-circle-line" />
+                </button>
+                <button v-if="currentTab == 'assigned'" @click.prevent="toast.info('Funcionalidad en desarrollo')"
+                  v-tooltip="'Eliminar regla'">
+                  <v-icon fill="red" name="fa-trash-alt" />
+                </button>
+              </div>
 
+            </template>
           </Table>
 
         </template>
@@ -105,7 +119,8 @@ const budget: Ref<number> = ref(0);
 const id: Ref<number> = ref(0);
 const typeAction: Ref<string> = ref("");
 const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
-const tabAssigned = ref(false);
+const tableTabRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
+const currentTab = ref("assigned");
 const categoryId: Ref<number> = ref(0);
 const fields = [
   {
@@ -236,6 +251,20 @@ const openRuleModal = (category_id: number) => {
 const getParetoClassification = async () => {
   const { data } = await ParetoClassificationRepository.index();
   paretoClassification.value = data.data;
+}
+
+const changeTab = (assigned: string) => {
+  currentTab.value = assigned;
+}
+
+const syncRule = async (rules: object) => {
+  await CategoryRepository.syncRule(categoryId.value, { detail_id: (rules as any).id });
+  toast.success("Regla sincronizada exitosamente", {
+    timeout: 2000
+  });
+  if (tableTabRef.value) {
+    (tableTabRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+  }
 }
 
 

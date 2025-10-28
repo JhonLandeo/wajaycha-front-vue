@@ -25,9 +25,7 @@ export default class CategoryRepository {
         return await apiClient.get(`/categories/${categoryId}/suggestions`, { params });
     }
 
-    static async syncRule(categoryId: number, ruleIds: number[]) {
-        return await apiClient.post(`/categories/${categoryId}/sync`, {
-            rule_ids: ruleIds,
-        });
+    static async syncRule(categoryId: number, params: object) {
+        return await apiClient.post(`/categories/${categoryId}/sync`, params);
     }
 }
