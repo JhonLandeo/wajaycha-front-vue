@@ -132,7 +132,7 @@ const fields = [
     key: "monthly_budget",
   },
   {
-    name: "Cantidad de transacciones",
+    name: "Reglas asignadas",
     key: "categorization_rules_count",
   },
   {

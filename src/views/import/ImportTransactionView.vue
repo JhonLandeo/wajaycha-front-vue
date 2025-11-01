@@ -98,6 +98,10 @@ const fields = [
         key: "financial_name",
     },
     {
+        name: "Estado",
+        key: "status",
+    },
+    {
         name: "Fecha de creación",
         key: "created_at",
     },

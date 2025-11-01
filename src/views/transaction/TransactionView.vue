@@ -53,15 +53,10 @@
         </template>
         <template #cell(category)="{ row }">
           <div class="justify-center" style="width: 100%;">
-            <v-select
-              class="w-full"
-              :options="optionsCategory"
-              label="name"
-              :reduce="(option: ICategory) => option.id"
+            <v-select class="w-full" :options="optionsCategory" label="name" :reduce="(option: ICategory) => option.id"
               v-model="row.category_id"
-              @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type)"
-            />
-            </div>
+              @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type, row.amount, row.type_transaction, row.date_operation)" />
+          </div>
         </template>
         <template #cell(amount)="{ row }">
           <span class="text-center" :class="row.amount > 0 ? 'text-green-600' : 'text-red-600'">
@@ -220,15 +215,19 @@ const getCategory = async (ctx = { per_page: 50, page: 1 }) => {
   optionsCategory.value = data.data;
 };
 
-const updateCategory = async (category_id: number, name: string, transaction_id: number, source_type: string) => {
+const updateCategory = async (category_id: number, name: string, transaction_id: number, source_type: string, amount: number, type_transaction: string, date_operation: string) => {
   const question = await Swal.fire({
-    title: "Estas seguro de actualizar todas las categorias correspondientes a este nombre y mes seleccionado?",
+    title: "Estas seguro de categorizar esta transaccion?",
     text: "¡No podrás revertir esto!",
     icon: "warning",
+    html: `<p>Descripcion: <strong>${name}</strong></p>
+          <p>Fecha: <strong>${date_operation}</strong></p>
+          <p style='display: inline-block'>Monto: <strong>S/ ${amount}</strong></p> -
+          <p style='display: inline-block'>Tipo: <strong>${type_transaction == 'income' ? 'Ingreso' : 'Gasto'}</strong></p>
+          
+          <i style='display: block; margin: 15px 0'>Esta transaccion es recurrente? <input id="default-checkbox" type="checkbox" value="" class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded-sm focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"></i>`,
     showCancelButton: true,
-    showDenyButton: true,
-    confirmButtonText: 'Si, todos',
-    denyButtonText: 'Solo el actual'
+    confirmButtonText: 'Si',
   })
   if (question.dismiss === Swal.DismissReason.cancel) return;
 
@@ -239,7 +238,7 @@ const updateCategory = async (category_id: number, name: string, transaction_id:
     source_type: source_type,
     month: filterDashboard.filterDate?.month + 1,
     year: filterDashboard.filterDate?.year,
-    isUpdateAll: question.isConfirmed
+    is_frequent: (document.getElementById('default-checkbox') as HTMLInputElement).checked
   }
   await TransactionRepository.update(transaction_id, params);
   toast.success("Categoria actualizado exitosamente", {
