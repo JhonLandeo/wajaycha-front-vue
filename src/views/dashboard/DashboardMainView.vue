@@ -58,10 +58,9 @@ const hourlyData = ref([]);
 const weeklyData = ref([]);
 const monthlyData = ref([]);
 const categoryByTransaction = ref([])
-const filterDashboard: Ref<{ year: number, month: number, user_id: number | null }> = ref({
+const filterDashboard: Ref<{ year: number, month: number }> = ref({
   year: new Date().getFullYear(),
   month: new Date().getMonth(),
-  user_id: null
 })
 
 const { auth } = storeToRefs(store)
@@ -69,7 +68,6 @@ const userId = auth.value.user.id
 
 async function getDataKpi() {
   try {
-    filterDashboard.value.user_id = userId
     const response = await DashboardRepository.getKpiData(filterDashboard.value);
     cardData.value = response.data;
   } catch (error) {
@@ -78,7 +76,6 @@ async function getDataKpi() {
 }
 async function getTopData() {
   try {
-    filterDashboard.value.user_id = userId
     const response = await DashboardRepository.getTopData(filterDashboard.value);
     topDataExpense.value = response.data.top_five_expenses;
     topDataIncome.value = response.data.top_five_incomes;
@@ -89,7 +86,6 @@ async function getTopData() {
 
 async function getHourlyData() {
   try {
-    filterDashboard.value.user_id = userId
     const response = await DashboardRepository.getHourlyData(filterDashboard.value);
     hourlyData.value = response.data;
   } catch (error) {
@@ -149,7 +145,6 @@ watch(isChecked, async () => {
 watch(isCheckedWeekly, async () => {
   getWeeklyData();
 })
-
 
 getDataKpi();
 getTopData();
