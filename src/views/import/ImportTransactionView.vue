@@ -24,7 +24,7 @@
 
         </div>
     </div>
-    <Modal v-if="modal" @close="modal = false" :title="'Import PDF'" @ok="handleOk">
+    <Modal v-if="modal" @close="modal = false" :title="'Importar PDF'" @ok="handleOk">
         <template #body>
 
             <form class="mx-auto">
@@ -34,11 +34,11 @@
                     </option>
                 </select>
 
-                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Servicio</label>
+                <!-- <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Servicio</label>
                 <select class="form-input">
                     <option v-for="(item, index) in services" :key="index"> {{ item.name }}
                     </option>
-                </select>
+                </select> -->
 
                 <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
 

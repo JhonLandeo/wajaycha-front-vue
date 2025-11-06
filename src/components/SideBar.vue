@@ -7,11 +7,11 @@
       isExpanded ? 'w-64' : 'w-16',
     ]"
     aria-label="Sidebar"
-    class="bg-primary hover:shadow-lg transition-all"
+    class="bg-secondary hover:shadow-lg transition-all border border-r-2"
   >
     <div class="h-full px-3 py-4 overflow-y-auto">
       <div class="mb-4">
-        <a href="#" class="flex items-center justify-center text-white font-extrabold text-2xl">
+        <a href="#" class="flex items-center justify-center text-primary font-extrabold text-2xl">
           <!-- <img
             src="@/assets/images/png/logo.png"
             alt="wajaychay"
@@ -28,7 +28,7 @@
             exact-active-class="custom-exact-active"
           >
             <v-icon :name="item.icon" />
-            <span v-if="isExpanded" class="flex-1 ms-3 whitespace-nowrap">
+            <span v-if="isExpanded" class="flex-1 ms-3 whitespace-nowrap font-semibold">
               {{ item.name }}
             </span>
           </router-link>
@@ -63,6 +63,6 @@ watch(isExpanded, () => {
 
 <style scoped>
 .custom-exact-active {
-  @apply bg-white text-primary shadow-lg;
+  @apply bg-primary text-white shadow-lg;
 }
 </style>

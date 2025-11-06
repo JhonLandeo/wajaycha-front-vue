@@ -8,7 +8,7 @@
     <div>
       <button @click="openDetailModal" class="btn btn-primary">Transacciones frecuentes</button>
     </div>
-    <div class="flex flex-col lg:flex-row">
+    <!-- <div class="flex flex-col lg:flex-row"> -->
 
       <Table class="basis-full w-full" :fields="fields" :fetch-data="getTransaction" ref="tableRef"
         :showDetails="filterDashboard.recurring">
@@ -80,7 +80,7 @@
       <!-- <Table class="basis-full w-full lg:basis-4/12" :fields="fieldsCategory" :fetch-data="getSummaryByCategory">
       </Table> -->
 
-    </div>
+    <!-- </div> -->
   </div>
   <DetailModal v-if="modalDetail" @close="modalDetail = false">
 

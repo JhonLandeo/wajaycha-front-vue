@@ -1,12 +1,12 @@
 <template>
   <SideBar @update-expanded="isExpanded = !isExpanded" />
   <NavBar />
-  <div :class="[
+  <section :class="[
         'flex-1 transition-all duration-300',
         isExpanded ? 'ml-64' : 'ml-16'
       ]">
     <slot name="main"></slot>
-  </div>
+</section>
 </template>
 <script lang="ts" setup>
 import SideBar from "@/components/SideBar.vue";

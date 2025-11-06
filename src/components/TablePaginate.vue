@@ -1,5 +1,5 @@
 <template>
-  <div class="relative overflow-x-auto shadow-md sm:rounded-lg p-5">
+  <div class="relative overflow-x-auto sm:rounded-lg p-5">
     <!-- Header -->
     <div class="flex items-center mb-3">
       <slot class="w-10/12" name="header"></slot>
@@ -12,7 +12,7 @@
     </div>
 
     <!-- Tabla -->
-    <div style="max-height: 60vh; height: 60vh;; overflow-y: auto;">
+    <div style="max-height: 60vh; height: 60vh;; overflow-y: auto;" class="shadow-lg">
 
       <table class="w-full border-collapse text-sm text-left text-gray-500">
         <thead class="text-xs text-gray-700 uppercase bg-primary" style="position: sticky; top: 0;">
@@ -93,7 +93,7 @@
       </table>
     </div>
     <!-- Paginación -->
-    <nav class="flex items-center justify-between p-4 w-full overflow-x-auto" aria-label="Table navigation" v-if="data.total > 0">
+    <nav class="flex items-center justify-between p-4 w-full overflow-x-aut mt-5" aria-label="Table navigation" v-if="data.total > 0">
       <span class="text-sm font-normal text-gray-500">
         Mostrando <span class="font-semibold text-gray-900">{{ data.from }}-{{ data.to }}</span> de
         <span class="font-semibold text-gray-900">{{ data.total }}</span>
