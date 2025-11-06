@@ -17,6 +17,18 @@
         <template #cell(monthly_budget)="{ row }">
           <span class="text-center">S/. {{ row.monthly_budget }}</span>
         </template>
+        <template #cell(monthly_spent)="{ row }">
+          <span class="text-center">S/. {{ row.monthly_budget }}</span>
+        </template>
+        <template #cell(available)="{ row }">
+          <span class="text-center">S/. {{ row.monthly_budget }}</span>
+        </template>
+        <template #cell(status)="{ row }">
+          <div class="w-full bg-gray-200 rounded-full dark:bg-gray-700">
+            <div class="bg-blue-600 text-xs font-medium text-blue-100 text-center p-0.5 leading-none rounded-full"
+              style="width: 45%"> 45%</div>
+          </div>
+       </template>
         <template #cell(categorization_rules_count)="{ row }" class="text-center">
           <span
             class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full border border-orange-400 cursor-pointer">
@@ -49,7 +61,7 @@
             <label for="pareto" class="block mb-2 text-sm font-medium text-gray-900 ">Clasificacion pareto</label>
             <select v-model="pareto" class="form-input">
               <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
-                }}
+              }}
               </option>
             </select>
           </form>
@@ -83,8 +95,7 @@
             :key="currentTab">
             <template #cell(actions)="{ row }">
               <div class="flex gap-5">
-                <button v-if="currentTab == 'suggestion'" @click.prevent="syncRule(row)"
-                  v-tooltip="'Agregar regla'">
+                <button v-if="currentTab == 'suggestion'" @click.prevent="syncRule(row)" v-tooltip="'Agregar regla'">
                   <v-icon fill="green" name="ri-checkbox-circle-line" />
                 </button>
                 <button v-if="currentTab == 'assigned'" @click.prevent="toast.info('Funcionalidad en desarrollo')"
@@ -128,8 +139,20 @@ const fields = [
     key: "name",
   },
   {
-    name: "Presupuesto mensual",
+    name: "Presupuesto",
     key: "monthly_budget",
+  },
+  {
+    name: "Gastado",
+    key: "monthly_spent",
+  },
+  {
+    name: "Disponible",
+    key: "available",
+  },
+  {
+    name: "Estado",
+    key: "status",
   },
   {
     name: "Reglas asignadas",
