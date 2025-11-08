@@ -12,7 +12,7 @@
     </div>
 
     <!-- Tabla -->
-    <div style="max-height: 63vh; height: 63vh;; overflow-y: auto;" class="shadow-lg">
+    <div style="max-height: 63vh; height: 63vh;; overflow-y: auto;" class="shadow-lg bg-white rounded-md">
 
       <table class="w-full border-collapse text-sm text-left text-gray-500">
         <thead class="text-xs text-gray-700 uppercase bg-primary" style="position: sticky; top: 0;">

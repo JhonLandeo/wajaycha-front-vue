@@ -10,74 +10,73 @@
     </div>
     <!-- <div class="flex flex-col lg:flex-row"> -->
 
-      <Table class="basis-full w-full" :fields="fields" :fetch-data="getTransaction" ref="tableRef"
-        :showDetails="filterDashboard.recurring">
-        <template #cell(name)="{ row }">
-          <div class="flex gap-5">
-            <div v-if="row.source_type == 'yape_unmatched'">
-              <img v-lazy="{
-                src: 'yape-icon.png',
-                loading: 'yape-icon.png',
-                error: 'yape-icon.png'
-              }" class="h-6" alt="">
-            </div>
-            <div>
-              <span v-if="row.frequency > 1 && row.category.id == null"
-                class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full border border-orange-400 ">
-                {{ row.frequency }}
-              </span>
-              <span v-if="row.frequency_general" class="text-green-800 font-bold underline"
-                v-tooltip="`${titleFrequencyGeneral(row.frequency_general)}`">
-                {{ row.detail_name }}
-              </span>
-              <span v-else>
-                {{ row.detail_name }}
-              </span>
-            </div>
-            <div class="flex flex-col gap-2" v-if="row.yape_trans">
-              <template v-for="(item, index) in row.yape_trans" :key="index">
-                <div
-                  class="bg-purple-100 text-purple-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded  border border-purple-400 flex items-center gap-2">
+    <Table class="basis-full w-full" :fields="fields" :fetch-data="getTransaction" ref="tableRef"
+      :showDetails="filterDashboard.recurring">
+      <template #cell(name)="{ row }">
+        <div class="flex gap-5">
+          <div v-if="row.source_type == 'yape_unmatched'">
+            <img v-lazy="{
+              src: 'yape-icon.png',
+              loading: 'yape-icon.png',
+              error: 'yape-icon.png'
+            }" class="h-6" alt="">
+          </div>
+          <div>
+            <span v-if="row.frequency > 1 && row.category.id == null"
+              class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full border border-orange-400 ">
+              {{ row.frequency }}
+            </span>
+            <span v-if="row.frequency_general" class="text-green-800 font-bold underline"
+              v-tooltip="`${titleFrequencyGeneral(row.frequency_general)}`">
+              {{ row.detail_name }}
+            </span>
+            <span v-else>
+              {{ row.detail_name }}
+            </span>
+          </div>
+          <div class="flex flex-col gap-2" v-if="row.yape_trans">
+            <template v-for="(item, index) in row.yape_trans" :key="index">
+              <div
+                class="bg-purple-100 text-purple-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded  border border-purple-400 flex items-center gap-2">
 
-                  <img v-lazy="{
-                    src: 'yape-icon.png',
-                    loading: 'yape-icon.png',
-                    error: 'yape-icon.png'
-                  }" class="h-6" alt="">
-                  <span v-tooltip="`${titleYape(item)}`">{{
-                    item.type_transaction == 'expense' ? item.destination : item.origin }}</span>
-                </div>
-              </template>
-            </div>
+                <img v-lazy="{
+                  src: 'yape-icon.png',
+                  loading: 'yape-icon.png',
+                  error: 'yape-icon.png'
+                }" class="h-6" alt="">
+                <span v-tooltip="`${titleYape(item)}`">{{ item.detail_name }}</span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+      <template #cell(category)="{ row }">
+        <div class="justify-center" style="width: 100%;">
+          <v-select class="w-full" :options="optionsCategory" label="name" :reduce="(option: ICategory) => option.id"
+            v-model="row.category_id"
+            @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type, row.amount, row.type_transaction, row.date_operation)" />
+        </div>
+      </template>
+      <template #cell(amount)="{ row }">
+        <span class="text-center" :class="row.amount > 0 ? 'text-green-600' : 'text-red-600'">
+          {{ row.amount }}
+        </span>
+      </template>
+      <template #cell(type_transaction)="{ row }">
+        <template v-if="row.type_transaction">
+
+          <div v-if="row.type_transaction == 'income'"
+            class="inline-flex border border-green-600  px-2.5 py-0.5 rounded  text-xs bg-green-50">
+            <span class="text-green-600 font-medium">Ingreso</span>
+          </div>
+          <div v-else class="inline-flex border border-red-600  px-2.5 py-0.5 rounded  text-xs bg-red-50">
+            <span class="text-red-600 font-medium">Gasto</span>
           </div>
         </template>
-        <template #cell(category)="{ row }">
-          <div class="justify-center" style="width: 100%;">
-            <v-select class="w-full" :options="optionsCategory" label="name" :reduce="(option: ICategory) => option.id"
-              v-model="row.category_id"
-              @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type, row.amount, row.type_transaction, row.date_operation)" />
-          </div>
-        </template>
-        <template #cell(amount)="{ row }">
-          <span class="text-center" :class="row.amount > 0 ? 'text-green-600' : 'text-red-600'">
-            {{ row.amount }}
-          </span>
-        </template>
-        <template #cell(type_transaction)="{ row }">
-          <template v-if="row.type_transaction">
+      </template>
+    </Table>
 
-            <div v-if="row.type_transaction == 'income'"
-              class="inline-flex border border-green-600  px-2.5 py-0.5 rounded  text-xs bg-green-50">
-              <span class="text-green-600 font-medium">Ingreso</span>
-            </div>
-            <div v-else class="inline-flex border border-red-600  px-2.5 py-0.5 rounded  text-xs bg-red-50">
-              <span class="text-red-600 font-medium">Gasto</span>
-            </div>
-          </template>
-        </template>
-      </Table>
-
-      <!-- <Table class="basis-full w-full lg:basis-4/12" :fields="fieldsCategory" :fetch-data="getSummaryByCategory">
+    <!-- <Table class="basis-full w-full lg:basis-4/12" :fields="fieldsCategory" :fetch-data="getSummaryByCategory">
       </Table> -->
 
     <!-- </div> -->
