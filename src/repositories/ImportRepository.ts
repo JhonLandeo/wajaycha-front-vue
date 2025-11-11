@@ -21,9 +21,9 @@ export default class ImportRepository {
     return response;
   }
 
-  static async getService(){
-    const response = await apiClient.get("/get-service")
-    return response
+  static async getService() {
+    const response = await apiClient.get("/get-service");
+    return response;
   }
 
   static async storeYape(formData: FormData) {
@@ -37,7 +37,7 @@ export default class ImportRepository {
 
   static async download(id: number) {
     const response = await apiClient.get(`/imports/${id}/download`, {
-      responseType: 'blob',
+      responseType: "blob",
     });
     return response;
   }

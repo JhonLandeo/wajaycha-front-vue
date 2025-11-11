@@ -1,12 +1,16 @@
 <template>
   <div class=" p-5">
     <div>
-    </div>
-    <div>
       <FilterTransaction v-model="filterDashboard" />
     </div>
-    <div>
-      <button @click="openDetailModal" class="btn btn-primary">Transacciones frecuentes</button>
+    <div class="flex gap-3">
+
+      <div>
+        <button @click="openDetailModal" class="btn btn-primary">Transacciones frecuentes</button>
+      </div>
+      <div>
+        <button @click="findSuggestions" class="btn btn-primary">Buscar sugerencias</button>
+      </div>
     </div>
     <!-- <div class="flex flex-col lg:flex-row"> -->
 
@@ -33,6 +37,8 @@
             <span v-else>
               {{ row.detail_name }}
             </span>
+            <br>
+            <span>{{ row.suggest_name }}</span>
           </div>
           <div class="flex flex-col gap-2" v-if="row.yape_trans">
             <template v-for="(item, index) in row.yape_trans" :key="index">
@@ -278,6 +284,13 @@ const titleFrequencyGeneral = (data: string): string[] => {
   const parsedData: IFrequencyItem[] = JSON.parse(data);
   return parsedData.map((item: IFrequencyItem) => {
     return `${item.name} - ${item.count} `;
+  });
+}
+
+const findSuggestions = async () => {
+  await TransactionRepository.findSuggestions()
+  toast.success("Se esta realizando la busqueda", {
+    timeout: 2000
   });
 }
 
