@@ -205,65 +205,51 @@ const updateCategory = async (category_id: number, name: string, transaction_id:
     text: "¡No podrás revertir esto!",
     icon: "warning",
     html: `
-        <p>Descripcion: <strong>${name}</strong></p>
-        <p>Fecha: <strong>${date_operation}</strong></p>
-        <p class="inline-block">Monto: <strong>S/ ${amount}</strong></p> -
-        <p class="inline-block">Tipo: <strong>${type_transaction == 'income' ? 'Ingreso' : 'Gasto'}</strong></p>
-        <div class='flex items-center justify-center my-3'>
-          <i>Es recurrente? </i>
-          <div class="flex gap-3 ml-2">
-            <div class="inline-flex items-center">
-              <label class="relative flex items-center cursor-pointer" for="recurrent_yes">
-                <input name="recurrent" type="radio"
-                  class="peer h-5 w-5 cursor-pointer appearance-none rounded-full border border-slate-300 checked:border-slate-400 transition-all"
-                  id="recurrent_yes">
-                <span
-                  class="absolute bg-slate-800 w-3 h-3 rounded-full opacity-0 peer-checked:opacity-100 transition-opacity duration-200 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                </span>
+          <p>Descripcion: <strong>${name}</strong></p>
+          <p>Fecha: <strong>${date_operation}</strong></p>
+          <p class="inline-block">Monto: <strong>S/ ${amount}</strong></p> -
+          <p class="inline-block">Tipo: <strong>${type_transaction == 'income' ? 'Ingreso' : 'Gasto'}</strong></p>
+          <div class='flex items-center justify-center my-3'>
+            <i>Es recurrente? </i>
+            <div class="flex gap-3 ml-2">
+              <label class="relative flex items-center cursor-pointer">
+                <input name="recurrent" type="radio" value="recurrent_yes" class="reason-radio">
+                <span>Si</span>
               </label>
-              <label class="ml-2 text-slate-600 cursor-pointer text-sm" for="recurrent_yes">Si</label>
-            </div>
-
-            <div class="inline-flex items-center">
-              <label class="relative flex items-center cursor-pointer" for="recurrent_no">
-                <input name="recurrent" type="radio"
-                  class="peer h-5 w-5 cursor-pointer appearance-none rounded-full border border-slate-300 checked:border-slate-400 transition-all"
-                  id="recurrent_no" checked="">
-                <span
-                  class="absolute bg-slate-800 w-3 h-3 rounded-full opacity-0 peer-checked:opacity-100 transition-opacity duration-200 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                </span>
+              <label class="relative flex items-center cursor-pointer">
+                <input name="recurrent" type="radio" value="recurrent_no" class="reason-radio" id="recurrent_no" checked>
+                <span>No</span>
               </label>
-              <label class="ml-2 text-slate-600 cursor-pointer text-sm" for="recurrent_no">No</label>
             </div>
           </div>
-        </div>
-       <!-- Radios de motivo -->
-      <div class='mx-auto flex items-center justify-center my-3'>
-        <i>Tuviste algún motivo?</i>
-        <div class="flex gap-3 ml-2">
-          
-          <label class="relative flex items-center cursor-pointer">
-            <input name="reason" type="radio" value="with_reason" class="reason-radio" id="reason_yes">
-            <span>Si</span>
-          </label>
+          <!-- Radios de motivo -->
+          <div class='mx-auto flex items-center justify-center my-3'>
+            <i>Tuviste algún motivo?</i>
+            <div class="flex gap-3 ml-2">
 
-          <label class="relative flex items-center cursor-pointer">
-            <input name="reason" type="radio" value="no_reason" class="reason-radio" id="reason_no" checked>
-            <span>No</span>
-          </label>
+              <label class="relative flex items-center cursor-pointer">
+                <input name="reason" type="radio" value="with_reason" class="reason-radio" id="reason_yes">
+                <span>Si</span>
+              </label>
 
-        </div>
-      </div>
+              <label class="relative flex items-center cursor-pointer">
+                <input name="reason" type="radio" value="no_reason" class="reason-radio" id="reason_no" checked>
+                <span>No</span>
+              </label>
 
-      <!-- Select SOLO visible cuando eligen "Si" -->
-      <div id="reason_container" class="hidden mt-2">
-        <label class="block mb-1">Motivo:</label>
-        <select id="reason_select" class="form-input w-full">
-          <option value="">Seleccione un motivo</option>
-          ${optionsTags}
-        </select>
-        <small id="reason_error" class="text-red-500 hidden">Debes seleccionar un motivo.</small>
-      </div>
+            </div>
+          </div>
+
+
+          <!-- Select SOLO visible cuando eligen "Si" -->
+          <div id="reason_container" class="hidden mt-2">
+            <label class="block mb-1">Motivo:</label>
+            <select id="reason_select" class="form-input w-full">
+              <option value="">Seleccione un motivo</option>
+              ${optionsTags}
+            </select>
+            <small id="reason_error" class="text-red-500 hidden">Debes seleccionar un motivo.</small>
+          </div>
     `,
     didOpen: () => {
       const radios = document.querySelectorAll('.reason-radio');
@@ -287,6 +273,8 @@ const updateCategory = async (category_id: number, name: string, transaction_id:
     preConfirm: () => {
       const reasonEl = document.querySelector('input[name="reason"]:checked') as HTMLInputElement | null;
       const reasonValue = reasonEl?.value;
+      const recurrentEl = document.querySelector('input[name="recurrent"]:checked') as HTMLInputElement | null;
+      const is_frequent = recurrentEl?.value === "recurrent_yes" ? true : false;
       const select = document.getElementById('reason_select') as HTMLSelectElement | null;
       const error = document.getElementById('reason_error') as HTMLElement | null;
 
@@ -301,6 +289,7 @@ const updateCategory = async (category_id: number, name: string, transaction_id:
       return {
         reason: reasonValue,
         tag_id: (select && select.value) ? Number(select.value) : null,
+        is_frequent
       };
     },
     showCancelButton: true,
@@ -309,7 +298,7 @@ const updateCategory = async (category_id: number, name: string, transaction_id:
   if (!question.value) return;
 
   // Valores enviados por preConfirm()
-  const { reason, tag_id } = question.value;
+  const { reason, tag_id, is_frequent } = question.value;
 
   const params = {
     category_id,
@@ -320,6 +309,7 @@ const updateCategory = async (category_id: number, name: string, transaction_id:
     year: filterDashboard.filterDate?.year,
     reason,
     tag_id,
+    is_frequent
   };
   await TransactionRepository.update(transaction_id, params);
   toast.success("Categoria actualizado exitosamente", {
