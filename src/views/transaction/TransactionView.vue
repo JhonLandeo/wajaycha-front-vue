@@ -29,7 +29,7 @@
               {{ row.frequency }}
             </span>
             <span v-if="row.frequency_general" class="text-green-800 font-bold underline"
-              v-tooltip="`${titleFrequencyGeneral(row.frequency_general)}`">
+              v-tooltip="`${titleFrequencyGeneral(row.frequency_general, row.source_type)}`">
               {{ row.detail_name }}
             </span>
             <span v-else>
@@ -346,7 +346,10 @@ interface IFrequencyItem {
   count: number;
 }
 
-const titleFrequencyGeneral = (data: string): string[] => {
+const titleFrequencyGeneral = (data: string, source_type: string): string[] => {
+  if(source_type === 'yape_unmatched'){
+    return ['Transaccion de Yape'];
+  }
   const parsedData: IFrequencyItem[] = JSON.parse(data);
   return parsedData.map((item: IFrequencyItem) => {
     return `${item.name} - ${item.count} `;
@@ -363,7 +366,6 @@ const findSuggestions = async () => {
 import type TablePaginate from "@/components/TablePaginate.vue";
 import type { ComponentPublicInstance } from "vue";
 import TagRepository from "@/repositories/TagRepository";
-import { get } from "http";
 
 const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
 
