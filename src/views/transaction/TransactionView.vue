@@ -180,13 +180,9 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   return data;
 };
 
-const getCategory = async (ctx = { per_page: 50, page: 1 }) => {
-  const params = {
-    per_page: ctx.per_page,
-    page: ctx.page
-  }
-  const { data } = await CategoryRepository.index(params);
-  optionsCategory.value = data.data;
+const getCategory = async () => {
+  const { data } = await CategoryRepository.all();
+  optionsCategory.value = data;
 };
 
 const getTags = async () => {

@@ -5,6 +5,10 @@ export default class CategoryRepository {
         return await apiClient.get("/categories", { params });
     }
 
+    static async all() {
+        return await apiClient.get("/all-categories");
+    }
+
     static async store(category: ICategoryStore) {
         return await apiClient.post("/categories", category);
     }
