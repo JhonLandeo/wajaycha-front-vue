@@ -3,16 +3,16 @@
     <FilterDashboard v-model="filterDashboard" />
   </div>
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 p-5">
-    <CardExpense v-for="card in cardData" :key="card.title" :title="card.title" :amount="card.amount"
+    <CardMovements v-for="card in cardData" :key="card.title" :title="card.title" :amount="card.amount"
       :typeTransaction="card.type" />
   </div>
   <div class="grid grid-cols-5 gap-4 p-5">
     <div class="shadow-md border col-span-full lg:col-span-2">
-      <ExpensesByWeek :dataWeekly="weeklyData" v-model:is-checked-weekly="isCheckedWeekly" />
+      <MovementsByWeek :dataWeekly="weeklyData" v-model:is-checked-weekly="isCheckedWeekly" />
     </div>
 
     <div class="shadow-md border col-span-full lg:col-span-3">
-      <ExpensesByMonth :dataMonthly="monthlyData" v-model:isChecked="isChecked" />
+      <MovementsByMonth :dataMonthly="monthlyData" v-model:isChecked="isChecked" />
     </div>
   </div>
   <div class="grid grid-cols-8 gap-4 p-5">
@@ -32,13 +32,12 @@
 </template>
 
 <script setup lang="ts">
-import ExpensesByWeek from "@/views/dashboard/components/ExpensesByWeek.vue";
-// import ExpensesByHour from "@/views/dashboard/components/ExpensesByHour.vue";
+import MovementsByWeek from "@/views/dashboard/components/MovementsByWeek.vue";
 import TransactionByCategory from "@/views/dashboard/components/TransactionByCategory.vue";
-import ExpensesByMonth from "@/views/dashboard/components/ExpensesByMonth.vue";
+import MovementsByMonth from "@/views/dashboard/components/MovementsByMonth.vue";
 import RecurringExpenses from "@/views/dashboard/components/RecurringExpenses.vue";
 import RecurringIncome from "@/views/dashboard/components/RecurringIncome.vue";
-import CardExpense from "@/views/dashboard/components/CardExpense.vue";
+import CardMovements from "@/views/dashboard/components/CardMovements.vue";
 import FilterDashboard from "./components/FilterDashboard.vue";
 import { ref, watch, type Ref } from "vue";
 import DashboardRepository from "@/repositories/DashboardRepository";

@@ -17,7 +17,7 @@
       <table class="w-full border-collapse text-sm text-left text-gray-500">
         <thead class="text-xs text-gray-700 uppercase bg-primary" style="position: sticky; top: 0;">
           <tr>
-            <th scope="col" class="px-6 py-3 font-medium" v-for="(field, index) in fields" :key="index">
+            <th scope="col" class="px-6 py-3 font-medium" :class="field.class" v-for="(field, index) in fields" :key="index">
               {{ field.name }}
             </th>
           </tr>
@@ -32,7 +32,7 @@
             <template v-for="(item, rowIndex) in data.data" :key="rowIndex">
               <tr class="bg-white border-b hover:bg-gray-50">
                 <td class="px-6 py-4" v-for="(field, colIndex) in fields" :key="colIndex"
-                  :style="[showDetails && field.key === 'details' ? { width: '10px' } : null]">
+                  :style="[showDetails && field.key === 'details' ? { width: '10px' } : null]" :class="field.class">
                   <template v-if="$slots[`cell(${field.key})`]">
                     <slot :name="`cell(${field.key})`" :row="item" :field="field" :value="item[field.key]"></slot>
                   </template>
@@ -134,6 +134,7 @@ import { ref, onMounted, defineExpose } from "vue";
 export interface Field {
   key: string;
   name: string;
+  class?: string;
 }
 
 interface Data {

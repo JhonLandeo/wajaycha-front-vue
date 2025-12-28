@@ -83,9 +83,11 @@ const option = computed(() => ({
   },
   xAxis: {
     type: "category",
-    data: props.dataMonthly.map((item) => item.name_month),
+    data: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
     axisLabel: {
-      // rotate: 45,
+      color: "#3f3b3c",
+      fontSize: 15,
+      show: true,
       interval: 0, 
     },
   },

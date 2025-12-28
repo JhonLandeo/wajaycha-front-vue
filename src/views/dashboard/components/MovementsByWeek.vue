@@ -77,7 +77,7 @@ const option = computed(() => ({
   },
   xAxis: {
     type: "category",
-    data: props.dataWeekly.map((item) => item.name_day),
+    data: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
     axisLabel: {
       color: "#3f3b3c",
       fontSize: 14,

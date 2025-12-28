@@ -1,5 +1,8 @@
 <template>
   <div class="p-5">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 p-5">
+      <FilterCategory v-model="filterCategory" />
+    </div>
 
     <div>
       <button class="btn-primary" @click="openModal('create')">
@@ -10,37 +13,45 @@
       <Table :fields="fields" :fetch-data="getCategory" ref="tableRef">
         <template #cell(name)="{ row }">
           <span>{{ row.name }}</span>
-          <v-icon v-if="row.pareto_classification.name == 'Ahorro'" fill="green" name="md-savings-outlined" />
+          <!-- <v-icon v-if="row.pareto_classification.name == 'Ahorro'" fill="green" name="md-savings-outlined" />
           <v-icon v-if="row.pareto_classification.name == 'Variables'" fill="green" name="bi-coin" />
-          <v-icon v-if="row.pareto_classification.name == 'Fijos'" fill="green" name="gi-take-my-money" />
+          <v-icon v-if="row.pareto_classification.name == 'Fijos'" fill="green" name="gi-take-my-money" /> -->
         </template>
         <template #cell(monthly_budget)="{ row }">
           <span class="text-center">S/. {{ row.monthly_budget }}</span>
         </template>
         <template #cell(monthly_spent)="{ row }">
-          <span class="text-center">S/. {{ row.monthly_budget }}</span>
+          <span class="text-center">S/. {{ row.spent }}</span>
         </template>
         <template #cell(available)="{ row }">
-          <span class="text-center">S/. {{ row.monthly_budget }}</span>
+          <span class="text-center">S/. {{ row.available_budget }}</span>
         </template>
         <template #cell(status)="{ row }">
-          <div class="w-full bg-gray-200 rounded-full dark:bg-gray-700">
-            <div class="bg-blue-600 text-xs font-medium text-blue-100 text-center p-0.5 leading-none rounded-full"
-              style="width: 45%"> 45%</div>
+          <div>
+            <div class="inline-block mb-2 ms-[calc(25%-20px)] py-0.5 px-1.5  border  text-xs font-medium  rounded-lg "
+              :class="textProgress(row.percentage_spent)">
+              {{ row.percentage_spent }}%
+            </div>
+            <div class="flex w-full h-2 bg-gray-200 rounded-full overflow-hidden dark:bg-neutral-700" role="progressbar"
+              aria-valuenow="25" aria-valuemin="0" aria-valuemax="100">
+              <div
+                class="flex flex-col justify-center rounded-full overflow-hidden bg-blue-600 text-xs text-white text-center whitespace-nowrap transition duration-500 dark:bg-blue-500"
+                :class="bgProgress(row.percentage_spent)" :style="{ width: row.percentage_spent + '%' }"></div>
+            </div>
           </div>
-       </template>
-        <template #cell(categorization_rules_count)="{ row }" class="text-center">
-          <span
+        </template>
+        <template #cell(categorization_rules_count)="{ row }">
+          <span @click="openRuleModal(row.id)"
             class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full border border-orange-400 cursor-pointer">
-            {{ row.categorization_rules_count }}
+            {{ row.rule_quantity }}
           </span>
 
         </template>
         <template #cell(actions)="{ row }">
           <div class="flex gap-5">
-            <button @click="openRuleModal(row.id)" v-tooltip="'Reglas de categorizacion'">
+            <!-- <button @click="openRuleModal(row.id)" v-tooltip="'Reglas de categorizacion'">
               <v-icon fill="gray" name="md-settings-outlined" />
-            </button>
+            </button> -->
             <button @click="openModal('edit', row)">
               <v-icon fill="orange" name="fa-edit" />
             </button>
@@ -61,7 +72,7 @@
             <label for="pareto" class="block mb-2 text-sm font-medium text-gray-900 ">Clasificacion pareto</label>
             <select v-model="pareto" class="form-input">
               <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
-              }}
+                }}
               </option>
             </select>
           </form>
@@ -115,8 +126,9 @@
 <script lang="ts" setup>
 import Modal from "@/components/ModalDialog.vue";
 import Table from "@/components/TablePaginate.vue";
+import FilterCategory from "@/views/category/components/FilterCategory.vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
-import { onMounted, ref, type ComponentPublicInstance, type Ref } from "vue";
+import { onMounted, ref, watch, type ComponentPublicInstance, type Ref } from "vue";
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 import type { ICategory } from "./interfaces/ICategory";
@@ -157,6 +169,7 @@ const fields = [
   {
     name: "Reglas asignadas",
     key: "categorization_rules_count",
+    class: "text-center"
   },
   {
     name: "Acciones",
@@ -186,9 +199,38 @@ const fieldsSuggestions = [
   },
 ];
 
+const filterCategory: Ref<{ year: number, month: number }> = ref({
+  year: new Date().getFullYear(),
+  month: new Date().getMonth() + 1,
+})
+
 const paginate = ref({});
 const paretoClassification: Ref<ICategory[]> = ref([]);
 const pareto: Ref<number> = ref(0);
+
+const bgProgress = (percentage: number) => {
+  if (percentage <= 50) {
+    return 'bg-green-600';
+  } else if (percentage > 50 && percentage <= 80) {
+    return 'bg-yellow-600';
+  } else if (percentage > 80 && percentage <= 100) {
+    return 'bg-orange-600';
+  } else {
+    return 'bg-red-600';
+  }
+};
+
+const textProgress = (percentage: number) => {
+  if (percentage <= 50) {
+    return 'text-green-600 bg-green-50 border-green-200 dark:bg-green-800/30 dark:border-green-800 dark:text-green-500';
+  } else if (percentage > 50 && percentage <= 80) {
+    return 'text-yellow-600 bg-yellow-50 border-yellow-200 dark:bg-yellow-800/30 dark:border-yellow-800 dark:text-yellow-500';
+  } else if (percentage > 80 && percentage <= 100) {
+    return 'text-orange-600 bg-orange-50 border-orange-200 dark:bg-orange-800/30 dark:border-orange-800 dark:text-orange-500';
+  } else {
+    return 'text-red-600 bg-red-50 border-red-200 dark:bg-red-800/30 dark:border-red-800 dark:text-red-500';
+  }
+};
 
 const createOrUpdateCategory = async () => {
   if (typeAction.value == 'create') await CategoryRepository.store({ name: name.value, pareto_classification_id: pareto.value, monthly_budget: budget.value });
@@ -205,7 +247,9 @@ const createOrUpdateCategory = async () => {
 const getCategory = async (ctx = { per_page: 10, page: 1 }) => {
   const params = {
     per_page: ctx.per_page,
-    page: ctx.page
+    page: ctx.page,
+    year: filterCategory.value.year,
+    month: filterCategory.value.month
   }
   const { data } = await CategoryRepository.index(params);
   paginate.value = data;
@@ -290,9 +334,21 @@ const syncRule = async (rules: object) => {
   }
 }
 
-
 onMounted(() => {
   getCategory();
   getParetoClassification();
 });
+
+watch(
+  () => ({ ...filterCategory.value }),
+  async (newVal, oldVal) => {
+    if (tableRef.value && newVal != oldVal) {
+      (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+    }
+  },
+  {
+    immediate: true
+  }
+);
+
 </script>
