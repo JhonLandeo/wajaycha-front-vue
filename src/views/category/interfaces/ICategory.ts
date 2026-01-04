@@ -1,6 +1,7 @@
 export interface ICategory {
     id: number;
     name: string;
-    created_at: string;
-    updated_at: string;
+    monthly_budget: number;
+    pareto_classification_id: number;
+    type: 'income' | 'expense';
 }

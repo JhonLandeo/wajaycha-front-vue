@@ -26,7 +26,7 @@
           <slot name="body"></slot>
         </div>
         <!-- Modal footer -->
-        <div class="flex items-center p-6 space-x-3 rtl:space-x-reverse border-t border-gray-200 rounded-b ">
+        <div class="flex items-center p-6 space-x-3 rtl:space-x-reverse border-t border-gray-200 rounded-b" v-if="!hideFooter">
           <button @click.prevent="$emit('ok')" type="submit"
             class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center ">
             <slot name="ok"></slot> Guardar
@@ -48,7 +48,11 @@ defineProps({
   size: {
     type: String,
     default: "sm",
-  }
+  },
+  hideFooter: {
+    type: Boolean,
+    default: false,
+  },
 });
 const closeModal = () => {
   modal.value = false;

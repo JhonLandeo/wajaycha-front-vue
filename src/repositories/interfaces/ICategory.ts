@@ -5,4 +5,5 @@ export interface ICategoryStore {
     id?: number;
     pareto_classification_id: number,
     monthly_budget: number;
+    type: 'income' | 'expense';
 }

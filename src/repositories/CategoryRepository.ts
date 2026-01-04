@@ -21,6 +21,10 @@ export default class CategoryRepository {
         return await apiClient.put(`/categories/${id}`, category);
     }
 
+    static async show(id: number) {
+        return await apiClient.get(`/categories/${id}`);
+    }
+
     static async getRules(categoryId: number, params: object) {
         return await apiClient.get(`/categories/${categoryId}/rules`, { params });
     }
