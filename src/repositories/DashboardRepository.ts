@@ -11,10 +11,6 @@ export default class DashboardRepository {
         return apiClient.post('/top-data', params);
     }
 
-    static async getHourlyData(params: IDashboard): Promise<AxiosResponse> {
-        return apiClient.post('/hourly-data', params);
-    }
-
     static async getWeeklyData(params: IDashboard): Promise<AxiosResponse> {
         return apiClient.post('/weekly-data', params);
     }

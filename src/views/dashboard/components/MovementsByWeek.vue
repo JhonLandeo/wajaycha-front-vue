@@ -77,7 +77,7 @@ const option = computed(() => ({
   },
   xAxis: {
     type: "category",
-    data: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+    data: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
     axisLabel: {
       color: "#3f3b3c",
       fontSize: 14,

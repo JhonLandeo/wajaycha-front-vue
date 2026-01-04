@@ -16,9 +16,20 @@
                     </button>
                 </template>
                 <template #cell(financial_name)="{ row }">
-                    <span>{{ row.financial_name }}</span>
-                    <span v-if="row.payment_service_name">({{ row.payment_service_name }})</span>
-
+                    <span v-if="row.payment_service">({{ row.payment_service }})</span>
+                    <span v-if="row.financial_entity">{{ row.financial_entity }}</span>
+                </template>
+                <template #cell(status)="{ row }">
+                    <span
+                        :class="{
+                            'text-green-500': row.status === 'completed',
+                            'text-red-500': row.status === 'error',
+                            'text-yellow-500': row.status === 'pending',
+                            'text-gray-500': row.status === 'canceled',
+                            'text-blue-500': row.status === 'processing',
+                        }">
+                        {{ row.status }}
+                    </span>
                 </template>
             </Table>
 
@@ -162,7 +173,7 @@ const openModalYape = () => {
 }
 
 const handleFileChange = (event: Event) => {
-    const target = event.target as HTMLInputElement; // Aseguramos que el target es un input
+    const target = event.target as HTMLInputElement;
     const files = target.files;
 
     if (files && files.length > 0) {

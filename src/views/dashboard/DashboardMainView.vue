@@ -53,7 +53,6 @@ const isCheckedWeekly = ref(false)
 const cardData: Ref<ICard[]> = ref([]);
 const topDataExpense: Ref<TopFive[]> = ref([]);
 const topDataIncome = ref([]);
-const hourlyData = ref([]);
 const weeklyData = ref([]);
 const monthlyData = ref([]);
 const categoryByTransaction = ref([])
@@ -78,15 +77,6 @@ async function getTopData() {
     const response = await DashboardRepository.getTopData(filterDashboard.value);
     topDataExpense.value = response.data.top_five_expenses;
     topDataIncome.value = response.data.top_five_incomes;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-async function getHourlyData() {
-  try {
-    const response = await DashboardRepository.getHourlyData(filterDashboard.value);
-    hourlyData.value = response.data;
   } catch (error) {
     console.log(error);
   }
@@ -130,7 +120,6 @@ async function getTransactionByCategory() {
 
 watch(filterDashboard, async () => {
   getDataKpi();
-  getHourlyData();
   getMonthly();
   getWeeklyData();
   getTopData();
@@ -147,7 +136,6 @@ watch(isCheckedWeekly, async () => {
 
 getDataKpi();
 getTopData();
-getHourlyData();
 getWeeklyData();
 getMonthly();
 getTransactionByCategory();
