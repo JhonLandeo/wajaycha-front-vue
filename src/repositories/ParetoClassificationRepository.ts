@@ -16,4 +16,8 @@ export default class ParetoClassificationRepository {
   static async update(id: number, pareto: object) {
     return await apiClient.put(`/pareto-classification/${id}`, pareto);
   }
+
+  static async show(id: number) {
+    return await apiClient.get(`/pareto-classification/${id}`);
+  }
 }
