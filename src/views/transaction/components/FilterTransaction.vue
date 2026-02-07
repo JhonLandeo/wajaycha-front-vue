@@ -107,7 +107,7 @@ const optionsType = [
 
 const optionsCategory = ref([{
     id: null,
-    name: 'Todas las categorias'
+    name: 'Todas las cat.'
 }, {
     id: 'without_category',
     name: 'Sin categorias '

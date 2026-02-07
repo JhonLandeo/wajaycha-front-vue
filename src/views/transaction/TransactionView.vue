@@ -4,7 +4,6 @@
       <FilterTransaction v-model="filterDashboard" />
     </div>
     <div class="flex gap-3">
-
       <div>
         <button @click="openDetailModal" class="btn btn-primary">Transacciones frecuentes</button>
       </div>
@@ -35,6 +34,7 @@
             <span v-else>
               {{ row.detail_name }}
             </span>
+            <strong v-if="row.message"> ({{ row.message }})</strong>
             <br>
             <span>{{ row.suggest_name }}</span>
             <div class="flex gap-1 flex-wrap mt-1" v-if="row.tags">
