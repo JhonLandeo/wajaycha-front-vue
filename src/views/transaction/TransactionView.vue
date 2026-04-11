@@ -10,6 +10,9 @@
       <div>
         <button @click="findSuggestions" class="btn btn-primary">Buscar sugerencias</button>
       </div>
+      <div>
+        <button @click="openCreateModal" class="btn btn-primary">Nuevo</button>
+      </div>
     </div>
     <Table class="basis-full w-full" :fields="fields" :fetch-data="getTransaction" ref="tableRef"
       :showDetails="filterDashboard.recurring">
@@ -40,7 +43,7 @@
             <div class="flex gap-1 flex-wrap mt-1" v-if="row.tags">
               <span v-for="{ tag } in row.tags"
                 class="bg-blue-200 border border-blue-500 text-blue-900 text-xs font-medium px-1.5 py-0.5 rounded">{{
-                tag }}</span>
+                  tag }}</span>
             </div>
           </div>
           <div class="flex flex-col gap-2" v-if="row.yape_trans">
@@ -83,20 +86,31 @@
           </div>
         </template>
       </template>
+      <template #cell(actions)="{ row }">
+        <div class="flex gap-2">
+          <button @click="openEditModal(row.id)" class="text-blue-600 hover:text-blue-800">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+          </button>
+        </div>
+      </template>
     </Table>
   </div>
-  <DetailModal v-if="modalDetail" @close="modalDetail = false">
-
-  </DetailModal>
+  <DetailModal v-if="modalDetail" @close="modalDetail = false" />
+  <TransactionModal v-if="modalTransaction" :transaction="transactionToEdit"
+    @close="modalTransaction = false; transactionToEdit = null" @saved="refreshTable" />
 </template>
 <script lang="ts" setup>
 import Table from "@/components/TablePaginate.vue";
 import FilterTransaction from "@/views/transaction/components/FilterTransaction.vue";
 import DetailModal from "@/views/transaction/components/DetailModal.vue";
+import TransactionModal from "@/views/transaction/components/TransactionModal.vue";
 import { onMounted, reactive, ref, watch, type Ref } from "vue";
 import TransactionRepository from "@/repositories/TransactionRepository";
 import CategoryRepository from "@/repositories/CategoryRepository";
-import DetailRepository from "@/repositories/DetailRepository";
 import { useToast } from "vue-toastification";
 import { useAuthStore } from "@/stores/auth";
 import { storeToRefs } from "pinia";
@@ -127,11 +141,17 @@ const fields = [
     name: "Categoria",
     key: "category",
   },
+  {
+    name: "Acciones",
+    key: "actions",
+  }
 ];
 
 const optionsCategory: Ref<ICategory[]> = ref([])
 
 const modalDetail = ref(false);
+const modalTransaction = ref(false);
+const transactionToEdit = ref<any>(null);
 
 const paginate: Ref<IPaginate> = ref({} as IPaginate);
 
@@ -320,6 +340,23 @@ const openDetailModal = () => {
   modalDetail.value = true;
 }
 
+const refreshTable = () => {
+  if (tableRef.value) {
+    (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+  }
+}
+
+const openCreateModal = () => {
+  transactionToEdit.value = null;
+  modalTransaction.value = true;
+}
+
+const openEditModal = async (id: number) => {
+  const { data } = await TransactionRepository.show(id);
+  transactionToEdit.value = data;
+  modalTransaction.value = true;
+}
+
 const options: Intl.DateTimeFormatOptions = {
   weekday: 'long',
   year: 'numeric',
@@ -343,7 +380,7 @@ interface IFrequencyItem {
 }
 
 const titleFrequencyGeneral = (data: string, source_type: string): string[] => {
-  if(source_type === 'yape_unmatched'){
+  if (source_type === 'yape_unmatched') {
     return ['Transaccion de Yape'];
   }
   const parsedData: IFrequencyItem[] = JSON.parse(data);
