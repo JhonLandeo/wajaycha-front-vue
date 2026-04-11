@@ -11,11 +11,7 @@
     </div>
 
     <div>
-      <TablePaginate 
-        ref="tableRef" 
-        :fields="fields" 
-        :fetch-data="getCategory"
-      >
+      <TablePaginate ref="tableRef" :fields="fields" :fetch-data="getCategory">
         <template #cell(name)="{ row }">
           <span class="font-medium text-gray-700 dark:text-gray-200">{{ row.name }}</span>
         </template>
@@ -27,34 +23,31 @@
           <span class="text-center block">{{ formatCurrency(row.spent) }}</span>
         </template>
         <template #cell(available)="{ row }">
-          <span class="text-center block font-bold" :class="row.available_budget < 0 ? 'text-red-500' : 'text-green-600'">
+          <span class="text-center block font-bold"
+            :class="row.available_budget < 0 ? 'text-red-500' : 'text-green-600'">
             {{ formatCurrency(row.available_budget) }}
           </span>
         </template>
 
         <template #cell(status)="{ row }">
           <div class="w-full max-w-[140px]">
-            <div 
-              class="inline-block mb-2 py-0.5 px-1.5 border text-xs font-medium rounded-lg"
-              :class="textProgress(row.percentage_spent)"
-            >
+            <div class="inline-block mb-2 py-0.5 px-1.5 border text-xs font-medium rounded-lg"
+              :class="textProgress(row.percentage_spent)">
               {{ row.percentage_spent }}%
             </div>
-            <div class="flex w-full h-2 bg-gray-200 rounded-full overflow-hidden dark:bg-neutral-700" role="progressbar">
+            <div class="flex w-full h-2 bg-gray-200 rounded-full overflow-hidden dark:bg-neutral-700"
+              role="progressbar">
               <div
                 class="flex flex-col justify-center rounded-full overflow-hidden text-xs text-white text-center whitespace-nowrap transition-all duration-500"
-                :class="bgProgress(row.percentage_spent)" 
-                :style="{ width: `${Math.min(row.percentage_spent, 100)}%` }"
-              ></div>
+                :class="bgProgress(row.percentage_spent)" :style="{ width: `${Math.min(row.percentage_spent, 100)}%` }">
+              </div>
             </div>
           </div>
         </template>
 
         <template #cell(categorization_rules_count)="{ row }">
-          <button 
-            @click="openRuleModal(row.id)"
-            class="bg-orange-100 hover:bg-orange-200 text-orange-800 text-xs font-medium px-2 py-0.5 rounded-full border border-orange-400 transition-colors"
-          >
+          <button @click="openRuleModal(row.id)"
+            class="bg-orange-100 hover:bg-orange-200 text-orange-800 text-xs font-medium px-2 py-0.5 rounded-full border border-orange-400 transition-colors">
             {{ row.rule_quantity }} reglas
           </button>
         </template>
@@ -73,20 +66,10 @@
     </div>
   </div>
 
-  <EditOrCreateCategoryModal 
-    v-if="modal" 
-    v-model:modal="modal" 
-    :categoryId="currentCategoryId" 
-    :typeAction="currentAction" 
-    :pareto-options="paretoClassification"
-    @saved="refreshTable"
-  />
+  <EditOrCreateCategoryModal v-if="modal" v-model:modal="modal" :categoryId="currentCategoryId"
+    :typeAction="currentAction" :pareto-options="paretoClassification" @saved="refreshTable" />
 
-  <RuleCategoryModal 
-    v-if="ruleModal" 
-    v-model:ruleModal="ruleModal" 
-    :categoryId="currentCategoryId" 
-  />
+  <RuleCategoryModal v-if="ruleModal" v-model:ruleModal="ruleModal" :categoryId="currentCategoryId" />
 </template>
 
 <script lang="ts" setup>
@@ -142,10 +125,10 @@ const fields = [
 
 // Formateador de moneda nativo (Más limpio que concatenar "S/.")
 const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('es-PE', { 
-    style: 'currency', 
+  return new Intl.NumberFormat('es-PE', {
+    style: 'currency',
     currency: 'PEN',
-    minimumFractionDigits: 2 
+    minimumFractionDigits: 2
   }).format(value);
 };
 
@@ -196,14 +179,9 @@ const deleteCategory = async (idToDelete: number) => {
   });
 
   if (result.isConfirmed) {
-    try {
-      await CategoryRepository.delete(idToDelete);
-      toast.success("Categoría eliminada correctamente");
-      refreshTable();
-    } catch (error) {
-      toast.error("Hubo un error al eliminar la categoría");
-      console.error(error);
-    }
+    await CategoryRepository.delete(idToDelete);
+    toast.success("Categoría eliminada correctamente");
+    refreshTable();
   }
 };
 
@@ -236,8 +214,8 @@ onMounted(() => {
 });
 
 watch(filterCategory, () => {
-    refreshTable();
-  }, 
+  refreshTable();
+},
   { deep: true }
 );
 </script>

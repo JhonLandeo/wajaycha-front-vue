@@ -1,5 +1,5 @@
 <template>
-  <Modal @close="closeModal" :title="'Reglas'" :hide-footer="true">
+  <Modal @close="closeModal" :title="'Reglas'" :hide-footer="true" :loading="loadingData">
     <template #body>
       <div class="border-b border-gray-200">
         <ul class="flex flex-wrap -mb-px text-sm font-medium text-center text-gray-500 dark:text-gray-400">
@@ -54,6 +54,7 @@ const props = defineProps<{
 
 const toast = useToast();
 const currentTab = ref("assigned");
+const loadingData = ref(false);
 const paginate = ref({});
 const tableTabRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
 

@@ -1,6 +1,6 @@
 <template>
     <Modal :size="'md'" :title="transaction ? 'Editar Transacción' : 'Nueva Transacción'" @ok="submit"
-        @close="emit('close')">
+        :loading="loadingData" @close="emit('close')">
         <template #body>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Monto</label>
@@ -46,6 +46,7 @@ const props = defineProps<{
 const emit = defineEmits(['close', 'saved']);
 const toast = useToast();
 const loading = ref(false);
+const loadingData = ref(false);
 
 const form = reactive({
     amount: null as number | null,
@@ -137,6 +138,7 @@ watch(() => props.transaction, (newVal) => {
 }, { immediate: true });
 
 onMounted(async () => {
+    loadingData.value = true;
     try {
         await Promise.all([fetchCategories(), fetchDetails()]);
 
@@ -147,6 +149,8 @@ onMounted(async () => {
         }
     } catch (error) {
         console.error('Error in TransactionModal onMounted:', error);
+    } finally {
+        loadingData.value = false;
     }
 });
 </script>

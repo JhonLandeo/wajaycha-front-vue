@@ -20,14 +20,13 @@
                     <span v-if="row.financial_entity">{{ row.financial_entity }}</span>
                 </template>
                 <template #cell(status)="{ row }">
-                    <span
-                        :class="{
-                            'text-green-500': row.status === 'completed',
-                            'text-red-500': row.status === 'error',
-                            'text-yellow-500': row.status === 'pending',
-                            'text-gray-500': row.status === 'canceled',
-                            'text-blue-500': row.status === 'processing',
-                        }">
+                    <span :class="{
+                        'text-green-500': row.status === 'completed',
+                        'text-red-500': row.status === 'error',
+                        'text-yellow-500': row.status === 'pending',
+                        'text-gray-500': row.status === 'canceled',
+                        'text-blue-500': row.status === 'processing',
+                    }">
                         {{ row.status }}
                     </span>
                 </template>
@@ -35,7 +34,7 @@
 
         </div>
     </div>
-    <Modal v-if="modal" @close="modal = false" :title="'Importar PDF'" @ok="handleOk">
+    <Modal v-if="modal" @close="modal = false" :title="'Importar PDF'" @ok="handleOk" :loading="loadingData">
         <template #body>
 
             <form class="mx-auto">
@@ -63,7 +62,8 @@
         </template>
     </Modal>
 
-    <Modal v-if="modalYape" @close="modalYape = false" :title="'Import Report Yape'" @ok="handleOkYape">
+    <Modal v-if="modalYape" @close="modalYape = false" :title="'Import Report Yape'" @ok="handleOkYape"
+        :loading="loadingData">
         <template #body>
 
             <form class="mx-auto">
@@ -125,6 +125,7 @@ const password = ref('')
 
 const modal = ref(false);
 const modalYape = ref(false);
+const loadingData = ref(false);
 const paginate = ref({});
 const file = ref<File | null>(null);
 
@@ -250,9 +251,12 @@ const iconExtension = (extension: string) => {
 };
 
 
-onMounted(() => {
-    myProvider();
-    getBank();
-    getService()
+onMounted(async () => {
+    loadingData.value = true;
+    try {
+        await Promise.all([myProvider(), getBank(), getService()]);
+    } finally {
+        loadingData.value = false;
+    }
 });
 </script>

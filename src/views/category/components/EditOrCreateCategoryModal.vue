@@ -1,6 +1,6 @@
 <template>
     <Modal @close="closeModal" :title="typeAction == 'edit' ? 'Editar categoria' : 'Crear categoria'"
-        @ok="createOrUpdateCategory">
+        @ok="createOrUpdateCategory" :loading="loadingData">
         <template #body>
             <form class="mx-auto">
                 <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
@@ -12,7 +12,7 @@
                 <label for="pareto" class="block mb-2 text-sm font-medium text-gray-900 ">Clasificacion pareto</label>
                 <select v-model="categoryData.pareto_classification_id" class="form-input">
                     <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
-                        }}
+                    }}
                     </option>
                 </select>
                 <label class="block mt-4 text-sm font-medium text-gray-900 ">Tipo</label>
@@ -31,6 +31,8 @@ import CategoryRepository from "@/repositories/CategoryRepository";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";
 import type { ICategory } from "../interfaces/ICategory";
+
+const loadingData = ref(false);
 
 const props = defineProps<{
     categoryId: number;
@@ -95,10 +97,16 @@ const closeModal = () => {
     emit("update:modal", false);
 };
 
-onMounted(() => {
-    if (props.typeAction == 'edit') {
-        getCategoryById();
+onMounted(async () => {
+    loadingData.value = true;
+    try {
+        const promises = [getParetoClassification()];
+        if (props.typeAction == 'edit') {
+            promises.push(getCategoryById());
+        }
+        await Promise.all(promises);
+    } finally {
+        loadingData.value = false;
     }
-    getParetoClassification();
 });
 </script>

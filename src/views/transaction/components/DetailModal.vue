@@ -1,5 +1,5 @@
 <template>
-    <Modal :size="'lg'" title="Transacciones frecuentes">
+    <Modal :size="'lg'" title="Transacciones frecuentes" :loading="loadingData">
         <template #body>
             <div>
                 <Table ref="tableRef" :fields="fields" :fetch-data="myProvider">
@@ -27,6 +27,7 @@ import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 import CategoryRepository from "@/repositories/CategoryRepository";
 const toast = useToast();
+const loadingData = ref(false);
 
 const fields = [
     {
@@ -92,7 +93,12 @@ const getCategory = async (ctx = { per_page: 50, page: 1 }) => {
     optionsCategory.value = data.data;
 };
 
-onMounted(() => {
-    getCategory();
+onMounted(async () => {
+    loadingData.value = true;
+    try {
+        await getCategory();
+    } finally {
+        loadingData.value = false;
+    }
 });
 </script>
