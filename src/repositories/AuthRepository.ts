@@ -30,41 +30,26 @@ export default class AuthRepository {
       last_name,
       password_confirmation,
     };
-    try {
-      const res = await apiClient.post("/register", params);
-      if (res.data.token) {
-        useAuthStore().setAuth(res.data);
-        localStorage.setItem("token", res.data.token);
-      }
-      return Boolean(res.data.token);
-    } catch (error) {
-      console.log(error);
-      return false;
+    const res = await apiClient.post("/register", params);
+    if (res.data.token) {
+      useAuthStore().setAuth(res.data);
+      localStorage.setItem("token", res.data.token);
     }
+    return Boolean(res.data.token);
   }
 
   static async login(email: string, password: string): Promise<boolean> {
-    try {
-      const res = await apiClient.post<ILogin>("/login", { email, password });
-      if (res.data.token) {
-        useAuthStore().setAuth(res.data);
-        localStorage.setItem("token", res.data.token);
-      }
-      return Boolean(res.data.token);
-    } catch (error) {
-      console.log(error);
-      return false;
+    const res = await apiClient.post<ILogin>("/login", { email, password });
+    if (res.data.token) {
+      useAuthStore().setAuth(res.data);
+      localStorage.setItem("token", res.data.token);
     }
+    return Boolean(res.data.token);
   }
 
   static async logout(): Promise<boolean> {
-    try {
-       localStorage.removeItem("token");
-       return await apiClient.post("/logout")
-    } catch (error) {
-      console.log(error);
-      return false;
-    }
+    localStorage.removeItem("token");
+    return await apiClient.post("/logout")
   }
 
   static isAuthenticated(): boolean {

@@ -1,43 +1,56 @@
 <template>
-    <Modal :size="'md'" :title="transaction ? 'Editar Transacción' : 'Nueva Transacción'" @ok="submit"
+    <Modal :size="'md'" :title="transaction ? 'Editar Transacción' : 'Nueva Transacción'" @ok="onSubmit"
         :loading="loadingData" @close="emit('close')">
         <template #body>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Monto</label>
-                <input v-model="form.amount" type="number" step="0.01" class="form-input w-full" required />
+                <input v-model="amount" type="number" step="0.01" class="form-input w-full"
+                    :class="{ 'border-red-500': errors.amount }" />
+                <span class="text-xs text-red-500 mt-1" v-if="errors.amount">{{ errors.amount }}</span>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Fecha</label>
-                <input v-model="form.date_operation" type="date" class="form-input w-full" required />
+                <input v-model="date_operation" type="date" class="form-input w-full"
+                    :class="{ 'border-red-500': errors.date_operation }" />
+                <span class="text-xs text-red-500 mt-1" v-if="errors.date_operation">{{ errors.date_operation }}</span>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Tipo</label>
-                <select v-model="form.type_transaction" class="form-input w-full" required>
+                <select v-model="type_transaction" class="form-input w-full"
+                    :class="{ 'border-red-500': errors.type_transaction }">
                     <option value="expense">Gasto</option>
                     <option value="income">Ingreso</option>
                 </select>
+                <span class="text-xs text-red-500 mt-1" v-if="errors.type_transaction">{{ errors.type_transaction
+                }}</span>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Categoría</label>
-                <v-select v-model="form.category_id" :options="categories" label="name"
-                    :reduce="(option: ICategory) => option.id" class="w-full" />
+                <v-select v-model="category_id" :options="categories" label="name"
+                    :reduce="(option: ICategory) => option.id" class="w-full"
+                    :class="{ 'border-red-500 border rounded-lg': errors.category_id }" />
+                <span class="text-xs text-red-500 mt-1" v-if="errors.category_id">{{ errors.category_id }}</span>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Detalle</label>
-                <v-select v-model="selectedDetail" :options="details" label="name" taggable class="w-full" />
+                <v-select v-model="selectedDetail" :options="details" label="name" taggable class="w-full"
+                    :class="{ 'border-red-500 border rounded-lg': errors.selectedDetail }" />
+                <span class="text-xs text-red-500 mt-1" v-if="errors.selectedDetail">{{ errors.selectedDetail }}</span>
             </div>
         </template>
     </Modal>
 </template>
 
 <script lang="ts" setup>
-import { reactive, ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import Modal from "@/components/ModalDialog.vue";
 import type { ICategory } from "@/views/category/interfaces/ICategory";
 import TransactionRepository from "@/repositories/TransactionRepository";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import DetailRepository from "@/repositories/DetailRepository";
 import { useToast } from "vue-toastification";
+import { useForm, useField } from 'vee-validate';
+import * as yup from 'yup';
 
 const props = defineProps<{
     transaction?: any
@@ -48,17 +61,31 @@ const toast = useToast();
 const loading = ref(false);
 const loadingData = ref(false);
 
-const form = reactive({
-    amount: null as number | null,
-    date_operation: new Date().toISOString().substr(0, 10),
-    type_transaction: 'expense',
-    category_id: null as number | null,
-    detail_id: null as number | null,
-    detail_description: null as string | null,
-    is_frequent: false,
+const schema = yup.object({
+    amount: yup.number().required('El monto es obligatorio').positive('El monto debe ser positivo').typeError('Monto inválido'),
+    date_operation: yup.string().required('La fecha es obligatoria'),
+    type_transaction: yup.string().required('El tipo es obligatorio'),
+    category_id: yup.number().nullable().required('La categoría es obligatoria'),
+    selectedDetail: yup.mixed().required('El detalle es obligatorio'),
 });
 
-const selectedDetail = ref<any>(null);
+const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm({
+    validationSchema: schema,
+    initialValues: {
+        amount: null,
+        date_operation: new Date().toISOString().substr(0, 10),
+        type_transaction: 'expense',
+        category_id: null,
+        selectedDetail: null,
+    }
+});
+
+const { value: amount } = useField<number | null>('amount');
+const { value: date_operation } = useField<string>('date_operation');
+const { value: type_transaction } = useField<string>('type_transaction');
+const { value: category_id } = useField<number | null>('category_id');
+const { value: selectedDetail } = useField<any>('selectedDetail');
+
 const categories = ref<ICategory[]>([]);
 const details = ref<any[]>([]);
 
@@ -72,68 +99,78 @@ const fetchDetails = async () => {
     details.value = data.data;
 };
 
-watch(() => selectedDetail.value, (newVal: any) => {
-    if (newVal) {
-        if (newVal.id) {
-            form.detail_id = newVal.id;
-            form.detail_description = null;
-        } else {
-            const description = typeof newVal === 'string' ? newVal : (newVal.name || newVal.description);
-            form.detail_id = null;
-            form.detail_description = description;
-        }
-    } else {
-        form.detail_id = null;
-        form.detail_description = null;
-    }
-}, { deep: true });
-
-const submit = async () => {
+const onSubmit = handleSubmit(async (values) => {
     if (loading.value) return;
     loading.value = true;
     try {
+        const payload: any = {
+            amount: values.amount,
+            date_operation: values.date_operation,
+            type_transaction: values.type_transaction,
+            category_id: values.category_id,
+        };
+
+        if (values.selectedDetail) {
+            if (values.selectedDetail.id) {
+                payload.detail_id = values.selectedDetail.id;
+                payload.detail_description = null;
+            } else {
+                const description = typeof values.selectedDetail === 'string'
+                    ? values.selectedDetail
+                    : (values.selectedDetail.name || values.selectedDetail.description);
+                payload.detail_id = null;
+                payload.detail_description = description;
+            }
+        }
+
         if (props.transaction) {
             await TransactionRepository.update(props.transaction.id, {
-                ...form,
+                ...payload,
                 transaction_id: props.transaction.id
             });
             toast.success("Transacción actualizada exitosamente");
         } else {
-            await TransactionRepository.store(form);
+            await TransactionRepository.store(payload);
             toast.success("Transacción creada exitosamente");
         }
         emit('saved');
         emit('close');
-    } catch (error) {
-        toast.error("Error al procesar la transacción");
+    } catch (error: any) {
+        if (error.response?.status === 422) {
+            setErrors(error.response.data.errors);
+        } else {
+            toast.error("Error al procesar la transacción");
+        }
     } finally {
         loading.value = false;
     }
-};
+});
 
 watch(() => props.transaction, (newVal) => {
     if (newVal) {
-        form.amount = newVal.amount;
-        form.date_operation = newVal.date_operation ? newVal.date_operation.substr(0, 10) : new Date().toISOString().substr(0, 10);
-        form.type_transaction = newVal.type_transaction;
-        form.category_id = newVal.category_id;
-        form.detail_id = newVal.detail_id;
+        setValues({
+            amount: newVal.amount,
+            date_operation: newVal.date_operation ? newVal.date_operation.substr(0, 10) : new Date().toISOString().substr(0, 10),
+            type_transaction: newVal.type_transaction,
+            category_id: newVal.category_id,
+        });
 
         // Find selected detail
         if (newVal.detail_id) {
             const detailDescription = newVal.detail?.description || newVal.detail?.name || newVal.detail_name || newVal.name;
-            selectedDetail.value = details.value.find(d => d.id === newVal.detail_id) || { id: newVal.detail_id, name: detailDescription };
+            const detailObj = details.value.find(d => d.id === newVal.detail_id) || { id: newVal.detail_id, name: detailDescription };
+            setValues({ selectedDetail: detailObj });
         }
     } else {
-        // Reset form for "New" mode
-        form.amount = null;
-        form.date_operation = new Date().toISOString().substr(0, 10);
-        form.type_transaction = 'expense';
-        form.category_id = null;
-        form.detail_id = null;
-        form.detail_description = null;
-        form.is_frequent = false;
-        selectedDetail.value = null;
+        resetForm({
+            values: {
+                amount: null,
+                date_operation: new Date().toISOString().substr(0, 10),
+                type_transaction: 'expense',
+                category_id: null,
+                selectedDetail: null,
+            }
+        });
     }
 }, { immediate: true });
 
@@ -145,7 +182,8 @@ onMounted(async () => {
         // Re-run the initialization logic after details are loaded
         if (props.transaction && props.transaction.detail_id) {
             const detailDescription = props.transaction.detail?.description || props.transaction.detail?.name || props.transaction.detail_name || props.transaction.name;
-            selectedDetail.value = details.value.find(d => d.id === props.transaction.detail_id) || { id: props.transaction.detail_id, name: detailDescription };
+            const detailObj = details.value.find(d => d.id === props.transaction.detail_id) || { id: props.transaction.detail_id, name: detailDescription };
+            setValues({ selectedDetail: detailObj });
         }
     } catch (error) {
         console.error('Error in TransactionModal onMounted:', error);

@@ -33,18 +33,23 @@
           <form class="space-y-4 md:space-y-6" action="#">
             <div>
               <label for="email" class="block mb-2 text-sm font-medium text-gray-900 ">Email</label>
-              <input type="email" name="email" id="email" class="form-input" placeholder="name@company.com"
-                v-model="email" />
+              <input type="email" name="email" id="email" class="form-input" :class="{ 'border-red-500': errors.email }"
+                placeholder="name@company.com" v-model="email" />
+              <span class="text-xs text-red-500 mt-1" v-if="errors.email">{{ errors.email }}</span>
             </div>
             <div>
               <label for="password" class="block mb-2 text-sm font-medium text-gray-900 ">Contraseña</label>
-              <div class="flex relative">
-                <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
-                  class="form-input" v-model="password" style="padding-right: 4vh !important;" />
-                <button type="button" class="absolute right-0 top-0 mt-[10px] mr-2" aria-label="Show password"
-                  @click="showPassword = !showPassword">
-                  <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
-                </button>
+              <div class="flex flex-col relative">
+                <div class="flex relative">
+                  <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
+                    class="form-input" :class="{ 'border-red-500': errors.password }" v-model="password"
+                    style="padding-right: 4vh !important;" />
+                  <button type="button" class="absolute right-0 top-0 mt-[10px] mr-2" aria-label="Show password"
+                    @click="showPassword = !showPassword">
+                    <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
+                  </button>
+                </div>
+                <span class="text-xs text-red-500 mt-1" v-if="errors.password">{{ errors.password }}</span>
               </div>
             </div>
             <div class="flex items-center justify-between">
@@ -60,9 +65,9 @@
               <a href="#" class="text-sm font-medium text-blue-500 hover:underline">¿Has olvidado tu contraseña?</a>
             </div>
             <button type="submit"
-              class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl hover:bg-primaryDark"
-              @click.prevent="loginUser">
-              Iniciar sesión
+              class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl hover:bg-primaryDark disabled:opacity-50"
+              @click.prevent="onSubmit" :disabled="isSubmitting">
+              {{ isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión' }}
             </button>
           </form>
           <!-- others auth -->
@@ -107,18 +112,41 @@
 import { ref } from "vue";
 import AuthRepository from "@/repositories/AuthRepository";
 import { useRouter } from "vue-router";
+import { useForm, useField } from 'vee-validate';
+import * as yup from 'yup';
+import { useToast } from "vue-toastification";
+
 const router = useRouter();
-const email = ref("");
-const password = ref("");
+const toast = useToast();
 
-const loginUser = async () => {
-  const res =  AuthRepository.login(email.value, password.value);
-  if(await res){
-    router.push("/dashboard");
+const schema = yup.object({
+  email: yup.string().required('El email es obligatorio').email('Formato de email inválido'),
+  password: yup.string().required('La contraseña es obligatoria'),
+});
+
+const { handleSubmit, errors, setErrors, isSubmitting } = useForm({
+  validationSchema: schema,
+});
+
+const { value: email } = useField<string>('email');
+const { value: password } = useField<string>('password');
+
+const onSubmit = handleSubmit(async (values) => {
+  try {
+    const success = await AuthRepository.login(values.email, values.password);
+    if (success) {
+      router.push("/dashboard");
+    }
+  } catch (error: any) {
+    if (error.response?.status === 422) {
+      setErrors(error.response.data.errors);
+    } else {
+      toast.error(error.response?.data?.message || "Error al iniciar sesión");
+    }
   }
-};
-const showPassword = ref<boolean>(false);
+});
 
+const showPassword = ref<boolean>(false);
 </script>
 <style lang="css" scoped>
 .before::before {
