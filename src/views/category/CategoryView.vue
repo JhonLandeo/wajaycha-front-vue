@@ -30,7 +30,7 @@
         </template>
 
         <template #cell(status)="{ row }">
-          <div class="w-full max-w-[140px]">
+          <div class="w-full max-w-[140px] text-center">
             <div class="inline-block mb-2 py-0.5 px-1.5 border text-xs font-medium rounded-lg"
               :class="textProgress(row.percentage_spent)">
               {{ row.percentage_spent }}%

@@ -61,7 +61,7 @@ const paretoClassification: Ref<any[]> = ref([]);
 
 const schema = yup.object({
     name: yup.string().required('El nombre es obligatorio'),
-    monthly_budget: yup.number().required('El presupuesto es obligatorio').min(0, 'Debe ser positivo').typeError('Monto inválido'),
+    monthly_budget: yup.number().required('El presupuesto es obligatorio').min(1, 'Debe ser mayor a 0').typeError('Monto inválido'),
     pareto_classification_id: yup.number().required('La clasificación es obligatoria').typeError('Seleccione una clasificación'),
     type: yup.string().required('El tipo es obligatorio'),
 });
