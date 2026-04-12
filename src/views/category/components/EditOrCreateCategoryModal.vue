@@ -19,7 +19,7 @@
                 <select v-model="pareto_classification_id" class="form-input"
                     :class="{ 'border-red-500': errors.pareto_classification_id }">
                     <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
-                        }}
+                    }}
                     </option>
                 </select>
                 <span class="text-xs text-red-500 mt-1" v-if="errors.pareto_classification_id">{{
@@ -42,6 +42,7 @@ import CategoryRepository from "@/repositories/CategoryRepository";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";
 import type { ICategory } from "../interfaces/ICategory";
+import type { ICategoryStore } from "@/repositories/interfaces/ICategory";
 import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
 
@@ -66,7 +67,14 @@ const schema = yup.object({
     type: yup.string().required('El tipo es obligatorio'),
 });
 
-const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm({
+interface ICategoryForm {
+    name: string;
+    monthly_budget: number;
+    pareto_classification_id: number | null;
+    type: string;
+}
+
+const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm<ICategoryForm>({
     validationSchema: schema,
     initialValues: {
         name: "",
@@ -103,11 +111,12 @@ const getParetoClassification = async () => {
 
 const onSubmit = handleSubmit(async (values) => {
     try {
+        const payload = values as unknown as ICategoryStore;
         if (props.typeAction == 'create') {
-            await CategoryRepository.store(values);
+            await CategoryRepository.store(payload);
         }
         else {
-            await CategoryRepository.update(props.categoryId, values);
+            await CategoryRepository.update(props.categoryId, payload);
         }
         toast.success(props.typeAction == 'create' ? "Registro creado exitosamente" : "Registro actualizado exitosamente");
         emit("saved");

@@ -9,4 +9,5 @@ export interface IPareto {
     category_names: string[];
     total_income: number;
     total_expense: number;
+    showAllCategories: boolean;
 }

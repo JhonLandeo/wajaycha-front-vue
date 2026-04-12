@@ -23,11 +23,16 @@
               class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
               {{ cat }}
             </span>
-            <span v-if="row.category_names?.length > 3"
-              class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-medium cursor-help"
-              v-tooltip="row.category_names.slice(3).join(', ')">
-              +{{ row.category_names.length - 3 }}
+            <span @click="row.showAllCategories = !row.showAllCategories" v-if="row.category_names?.length > 3"
+              class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-medium cursor-pointer">
+              {{ row.showAllCategories ? 'Ver menos' : `+${row.category_names.length - 3}` }}
             </span>
+            <template v-if="row.category_names?.length > 3 && row.showAllCategories">
+              <span v-for="cat in row.category_names.slice(3)" :key="cat"
+                class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
+                {{ cat }}
+              </span>
+            </template>
             <span v-if="!row.category_names || row.category_names.length === 0" class="text-gray-400 italic text-xs">
               Sin categorías
             </span>
@@ -124,6 +129,9 @@ const getParetoClassification = async (ctx: IParetoClassificationContext = { per
   }
   const { data } = await ParetoClassificationRepository.index(params);
   paretoData.value = data.data;
+  paretoData.value.forEach(p => {
+    p.showAllCategories = false;
+  });
   return data;
 };
 
@@ -167,7 +175,4 @@ const refreshTable = () => {
   tableRef.value?.refresh();
 };
 
-onMounted(() => {
-  // El Table component ya llama a fetchData (getParetoClassification)
-});
 </script>

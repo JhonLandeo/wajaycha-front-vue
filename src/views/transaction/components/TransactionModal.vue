@@ -22,7 +22,7 @@
                     <option value="income">Ingreso</option>
                 </select>
                 <span class="text-xs text-red-500 mt-1" v-if="errors.type_transaction">{{ errors.type_transaction
-                }}</span>
+                    }}</span>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Categoría</label>
@@ -69,7 +69,15 @@ const schema = yup.object({
     selectedDetail: yup.mixed().required('El detalle es obligatorio'),
 });
 
-const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm({
+interface ITransactionForm {
+    amount: number | null;
+    date_operation: string;
+    type_transaction: string;
+    category_id: number | null;
+    selectedDetail: any;
+}
+
+const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm<ITransactionForm>({
     validationSchema: schema,
     initialValues: {
         amount: null,
