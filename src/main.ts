@@ -9,9 +9,6 @@ import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
 import App from "@/App.vue";
 import router from "./router";
 
-import { initializeApp } from "firebase/app";
-
-// import aws_exports from '@/aws-exports';
 import VueCookies from "vue-cookies";
 
 // datepicker
@@ -110,17 +107,6 @@ addIcons(
   RiCheckboxCircleLine
 );
 
-// Amplify.configure(aws_exports);
-const firebaseConfig = {
-  apiKey: "AIzaSyDUUb0yxilG84zHKxql8JnX_PHbZ_FHwc8",
-  authDomain: "expenses-f5cb3.firebaseapp.com",
-  projectId: "expenses-f5cb3",
-  storageBucket: "expenses-f5cb3.firebasestorage.app",
-  messagingSenderId: "709714605832",
-  appId: "1:709714605832:web:4069f07bcb48be79e91ebd",
-  measurementId: "G-XG6KP8YKD7",
-};
-initializeApp(firebaseConfig);
 const app = createApp(App);
 const pinia = createPinia();
 pinia.use(piniaPluginPersistedstate);

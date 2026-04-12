@@ -1,7 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LoginFirebaseView from '@/views/auth/LoginFirebaseView.vue'
-import LoginSocialView from '@/views/auth/LoginSocialView.vue'
-import LoginAws from '@/views/auth/LoginAws.vue'
+import LoginApp from '@/views/auth/LoginApp.vue'
 import NotFound from '@/views/pages/NotFound.vue'
 import AuthRepository from '@/repositories/AuthRepository'
 
@@ -22,31 +20,7 @@ const router = createRouter({
     {
       path: '/login',
       name: 'login',
-      component: () => import('@/views/auth/LoginApp.vue'),
-      meta: {
-        requireAuth: false
-      }
-    },
-    {
-      path: '/login-firebase',
-      name: 'login-firebase',
-      component: () => LoginFirebaseView,
-      meta: {
-        requireAuth: false
-      }
-    },
-    {
-      path: '/login-social',
-      name: 'login-social',
-      component: () => LoginSocialView,
-      meta: {
-        requireAuth: false
-      }
-    },
-    {
-      path: '/login-aws',
-      name: 'login-aws',
-      component: () => LoginAws,
+      component: () => LoginApp,
       meta: {
         requireAuth: false
       }
