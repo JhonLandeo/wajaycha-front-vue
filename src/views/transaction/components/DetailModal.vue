@@ -51,13 +51,11 @@ const optionsCategory: Ref<ICategory[]> = ref([])
 const tableRef = ref<InstanceType<typeof Table> | null>(null);
 const store = useAuthStore()
 const { auth } = storeToRefs(store)
-const userId = auth.value.user.id
 const paginate: Ref<IPaginate> = ref({} as IPaginate);
 const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     const params = {
         per_page: ctx.per_page,
         page: ctx.page,
-        user_id: userId
     }
     const { data } = await DetailRepository.index(params);
     paginate.value = data;

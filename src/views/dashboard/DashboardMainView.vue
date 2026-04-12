@@ -62,7 +62,6 @@ const filterDashboard: Ref<{ year: number, month: number }> = ref({
 })
 
 const { auth } = storeToRefs(store)
-const userId = auth.value.user.id
 
 async function getDataKpi() {
   try {

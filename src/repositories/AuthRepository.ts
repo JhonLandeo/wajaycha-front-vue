@@ -48,8 +48,15 @@ export default class AuthRepository {
   }
 
   static async logout(): Promise<boolean> {
-    localStorage.removeItem("token");
-    return await apiClient.post("/logout")
+    try {
+      await apiClient.post("/logout");
+    } catch (error) {
+      console.error("Logout API error:", error);
+    } finally {
+      localStorage.removeItem("token");
+      useAuthStore().setAuth(null);
+    }
+    return true;
   }
 
   static isAuthenticated(): boolean {

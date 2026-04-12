@@ -88,7 +88,6 @@ const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null)
 const toast = useToast();
 const store = useAuthStore();
 const { auth } = storeToRefs(store);
-const userId = auth.value.user.id;
 
 const modal = ref(false);
 const modalYape = ref(false);
@@ -148,7 +147,6 @@ const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
     const params = {
         per_page: ctx.per_page,
         page: ctx.page,
-        user_id: userId
     }
     const { data } = await ImportRepository.index(params);
     paginate.value = data;
@@ -219,7 +217,6 @@ const onPdfSubmit = pdfForm.handleSubmit(async (values) => {
     const form = new FormData();
     if (values.file && (values.file as any) instanceof File) {
         form.append('file', values.file as any);
-        form.append('user_id', String(userId));
         form.append('password', values.password || '');
         form.append('financial', values.financialSelected);
 
@@ -238,7 +235,6 @@ const onYapeSubmit = yapeForm.handleSubmit(async (values) => {
     const form = new FormData();
     if (values.file && (values.file as any) instanceof File) {
         form.append('file', values.file as any);
-        form.append('user_id', String(userId));
         try {
             await ImportRepository.storeYape(form);
             toast.success("Importacion exitosa", { timeout: 2000 });

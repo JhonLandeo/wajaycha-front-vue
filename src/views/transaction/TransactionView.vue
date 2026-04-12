@@ -169,7 +169,6 @@ let filterDashboard = reactive({
 
 const store = useAuthStore()
 const { auth } = storeToRefs(store)
-const userId = auth.value.user.id
 
 const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
   const params = {
@@ -181,7 +180,6 @@ const getTransaction = async (ctx = { per_page: 10, page: 1 }) => {
     amount: filterDashboard.amount,
     search: filterDashboard.search,
     category: filterDashboard.category,
-    user_id: userId,
     recurring: filterDashboard.recurring,
     weekend: filterDashboard.weekend,
     workday: filterDashboard.workday
