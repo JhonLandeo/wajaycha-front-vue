@@ -7,10 +7,17 @@
                     class="text-lg font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary transition-colors">
                     {{ name }}
                 </h3>
-                <span
-                    class="text-xs font-medium px-2 py-1 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-                    Meta: {{ percentage }}%
-                </span>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <span
+                        class="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-100 dark:border-blue-800"
+                        title="Tu meta establecida">
+                        Meta: {{ percentage }}%
+                    </span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-md border" :class="percentageDiffClass"
+                        :title="`Porcentaje real basado en tus categorías: ${actualPercentage}%`">
+                        Configurado: {{ actualPercentage }}%
+                    </span>
+                </div>
             </div>
             <div class="flex gap-2">
                 <button
@@ -65,6 +72,7 @@ import { computed } from 'vue';
 const props = defineProps<{
     name: string;
     percentage: number;
+    actualPercentage: number;
     budget: number;
     spent: number;
     percentageSpent: number;
@@ -81,5 +89,12 @@ const progressColor = computed(() => {
     if (props.percentageSpent >= 100) return 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]';
     if (props.percentageSpent >= 80) return 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.3)]';
     return 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.3)]';
+});
+
+const percentageDiffClass = computed(() => {
+    const diff = Math.abs(props.actualPercentage - props.percentage);
+    if (diff <= 2) return 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400 border-green-100 dark:border-green-800';
+    if (diff <= 5) return 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/20 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800';
+    return 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400 border-red-100 dark:border-red-800';
 });
 </script>

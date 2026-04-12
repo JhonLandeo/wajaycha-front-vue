@@ -25,9 +25,9 @@
 
     <div v-if="paretoData.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <ParetoCard v-for="item in paretoData" :key="item.id" :name="item.name" :percentage="item.percentage"
-        :budget="item.monthly_budget" :spent="item.spent" :percentage-spent="item.percentage_spent"
-        :category-count="item.category_names?.length || 0" @view-categories="viewCategories(item)"
-        @edit="openModal(ActionTypeEnum.EDIT, { id: item.id })" />
+        :actual-percentage="item.actual_percentage" :budget="item.monthly_budget" :spent="item.spent"
+        :percentage-spent="item.percentage_spent" :category-count="item.category_names?.length || 0"
+        @view-categories="viewCategories(item)" @edit="openModal(ActionTypeEnum.EDIT, { id: item.id })" />
     </div>
 
     <div v-else-if="!loading"
