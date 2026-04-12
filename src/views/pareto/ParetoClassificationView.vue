@@ -1,89 +1,58 @@
 <template>
   <div class="p-5">
-    <div class="mb-8">
-      <PiggySaving v-if="savingsData" :total-income="savingsData.totalIncome" :total-savings="savingsData.totalSavings"
-        :savings-goal-percentage="savingsData.goalPercentage" />
-    </div>
 
     <div class="flex justify-between items-center mb-5">
-      <button class="btn btn-primary flex items-center gap-2" @click="openModal(ActionType.CREATE)">
-        <v-icon name="hi-solid-plus" /> Agregar
-      </button>
+      <div class="flex items-center gap-4">
+        <button class="btn btn-primary flex items-center gap-2" @click="openModal(ActionTypeEnum.CREATE)">
+          <v-icon name="hi-solid-plus" /> Agregar
+        </button>
+        <div class="flex gap-2">
+          <select v-model="filterMonth" class="form-input w-40">
+            <option :value="null">Todos los meses</option>
+            <option v-for="(month, index) in months" :key="index" :value="index + 1">
+              {{ month }}
+            </option>
+          </select>
+          <select v-model="filterYear" class="form-input w-32">
+            <option :value="null">Todos los años</option>
+            <option v-for="year in years" :key="year" :value="year">
+              {{ year }}
+            </option>
+          </select>
+        </div>
+      </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-      <Table :fields="fields" :fetch-data="getParetoClassification" ref="tableRef">
-        <template #cell(percentage)="{ row }">
-          <span class="font-semibold text-gray-700">{{ row.percentage }}%</span>
-        </template>
-
-        <template #cell(category_names)="{ row }">
-          <div class="flex flex-wrap gap-1 max-w-xs">
-            <span v-for="cat in row.category_names?.slice(0, 3)" :key="cat"
-              class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
-              {{ cat }}
-            </span>
-            <span @click="row.showAllCategories = !row.showAllCategories" v-if="row.category_names?.length > 3"
-              class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded text-xs font-medium cursor-pointer">
-              {{ row.showAllCategories ? 'Ver menos' : `+${row.category_names.length - 3}` }}
-            </span>
-            <template v-if="row.category_names?.length > 3 && row.showAllCategories">
-              <span v-for="cat in row.category_names.slice(3)" :key="cat"
-                class="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
-                {{ cat }}
-              </span>
-            </template>
-            <span v-if="!row.category_names || row.category_names.length === 0" class="text-gray-400 italic text-xs">
-              Sin categorías
-            </span>
-          </div>
-        </template>
-
-        <template #cell(budget)="{ row }">
-          <div class="w-48">
-            <div class="flex justify-between text-xs mb-1">
-              <span :class="row.percentage_spent > 100 ? 'text-red-600 font-bold' : 'text-gray-500'">
-                {{ formatCurrency(row.spent) }}
-              </span>
-              <span class="text-gray-400">/ {{ formatCurrency(row.monthly_budget) }}</span>
-            </div>
-            <div class="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-              <div class="h-full rounded-full transition-all duration-500"
-                :class="getProgressColor(row.percentage_spent)"
-                :style="{ width: `${Math.min(100, row.percentage_spent)}%` }"></div>
-            </div>
-          </div>
-        </template>
-
-        <template #cell(actions)="{ row }">
-          <div class="flex gap-3">
-            <button @click="openModal(ActionType.EDIT, { id: row.id })"
-              class="p-1.5 hover:bg-orange-50 rounded-lg transition-colors" title="Editar">
-              <v-icon fill="#f97316" name="fa-edit" />
-            </button>
-            <button @click="deleteParetoClassification(row.id)"
-              class="p-1.5 hover:bg-red-50 rounded-lg transition-colors" title="Eliminar">
-              <v-icon fill="#ef4444" name="fa-trash-alt" />
-            </button>
-          </div>
-        </template>
-      </Table>
+    <div v-if="paretoData.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <ParetoCard v-for="item in paretoData" :key="item.id" :name="item.name" :percentage="item.percentage"
+        :budget="item.monthly_budget" :spent="item.spent" :percentage-spent="item.percentage_spent"
+        :category-count="item.category_names?.length || 0" @view-categories="viewCategories(item)"
+        @edit="openModal(ActionTypeEnum.EDIT, { id: item.id })" />
     </div>
+
+    <div v-else-if="!loading"
+      class="flex flex-col items-center justify-center py-20 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 w-full">
+      <v-icon name="hi-solid-search" scale="2.5" class="text-gray-300 mb-4" />
+      <p class="text-gray-500">No se encontraron clasificaciones.</p>
+    </div>
+
+    <EditOrCreateParetoModal v-if="modal" :typeAction="currentAction" :paretoId="currentParetoId" v-model:modal="modal"
+      @saved="refreshTable" />
+
+    <ParetoCategoriesModal v-if="categoryModal && selectedPareto" v-model="categoryModal"
+      :pareto-name="selectedPareto?.name || ''" :pareto-id="selectedPareto?.id || 0" />
   </div>
-  <EditOrCreateParetoModal v-if="modal" :typeAction="currentAction" :paretoId="currentParetoId" v-model:modal="modal"
-    @saved="refreshTable()" />
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, computed, type ComponentPublicInstance, type Ref } from "vue";
+import { onMounted, ref, computed, watch, type Ref } from "vue";
 
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 
-import type TablePaginate from "@/components/TablePaginate.vue";
-import Table from "@/components/TablePaginate.vue";
+import ParetoCard from "@/views/pareto/components/ParetoCard.vue";
+import ParetoCategoriesModal from "@/views/pareto/components/ParetoCategoriesModal.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
-import PiggySaving from "@/views/pareto/components/PiggySaving.vue";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 
 import type { IParetoClassificationContext } from "@/repositories/interfaces/IParetoClassification";
@@ -94,76 +63,55 @@ enum ActionType {
   EDIT = 'edit'
 }
 
+const ActionTypeEnum = ActionType;
+
 const toast = useToast();
 const modal = ref(false);
-const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
+const categoryModal = ref(false);
+const selectedPareto = ref<IPareto | null>(null);
+const loading = ref(false);
 const currentParetoId: Ref<number> = ref(0);
 const currentAction = ref<ActionType>(ActionType.CREATE);
 const paretoData = ref<IPareto[]>([]);
 
-const fields = [
-  { name: "Nombre", key: "name" },
-  { name: "Meta %", key: "percentage" },
-  { name: "Categorías", key: "category_names" },
-  { name: "Presupuesto (Gasto/Mes)", key: "budget" },
-  { name: "Acciones", key: "actions" },
+const filterMonth = ref<number | null>(new Date().getMonth() + 1);
+const filterYear = ref<number | null>(new Date().getFullYear());
+
+const months = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
 ];
 
-const savingsData = computed(() => {
-  const ahorroPareto = paretoData.value.find(p => p.name.toLocaleLowerCase().includes('ahorro'));
-  if (!ahorroPareto && paretoData.value.length === 0) return null;
-
-  return {
-    totalIncome: paretoData.value[0]?.total_income || 0,
-    totalSavings: ahorroPareto?.spent || 0,
-    goalPercentage: ahorroPareto?.percentage || 20
-  };
+const years = computed(() => {
+  const currentYear = new Date().getFullYear();
+  const startYear = 2024;
+  const yearsArray = [];
+  for (let y = startYear; y <= currentYear + 1; y++) {
+    yearsArray.push(y);
+  }
+  return yearsArray;
 });
 
 const getParetoClassification = async (ctx: IParetoClassificationContext = { per_page: 10, page: 1 }) => {
-  const params = {
-    per_page: ctx.per_page,
-    page: ctx.page,
-    month: new Date().getMonth() + 1,
-    year: new Date().getFullYear()
-  }
-  const { data } = await ParetoClassificationRepository.index(params);
-  paretoData.value = data.data;
-  paretoData.value.forEach(p => {
-    p.showAllCategories = false;
-  });
-  return data;
-};
-
-const getProgressColor = (percentage: number) => {
-  if (percentage >= 100) return 'bg-red-500';
-  if (percentage >= 80) return 'bg-orange-500';
-  return 'bg-green-500';
-};
-
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(value);
-};
-
-const deleteParetoClassification = async (id: number) => {
-  const response = await Swal.fire({
-    title: "¿Estás seguro?",
-    text: "¡No podrás revertir esto!",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: 'Sí, eliminar',
-    cancelButtonText: 'Cancelar'
-  })
-  if (response.isConfirmed) {
-    try {
-      await ParetoClassificationRepository.delete(id);
-      toast.success("Registro eliminado correctamente");
-      refreshTable();
-    } catch (error) {
-      toast.error("No se pudo eliminar el registro");
+  loading.value = true;
+  try {
+    const params = {
+      per_page: ctx.per_page,
+      page: ctx.page,
+      month: filterMonth.value,
+      year: filterYear.value
     }
+    const { data } = await ParetoClassificationRepository.index(params);
+    paretoData.value = data.data;
+    return data;
+  } finally {
+    loading.value = false;
   }
-}
+};
+
+const refreshTable = () => {
+  getParetoClassification();
+};
 
 const openModal = (type: ActionType, data?: { id: number }) => {
   currentAction.value = type;
@@ -171,8 +119,16 @@ const openModal = (type: ActionType, data?: { id: number }) => {
   modal.value = true;
 };
 
-const refreshTable = () => {
-  tableRef.value?.refresh();
+const viewCategories = (item: IPareto) => {
+  selectedPareto.value = item;
+  categoryModal.value = true;
 };
 
+onMounted(() => {
+  getParetoClassification();
+});
+
+watch([filterMonth, filterYear], () => {
+  refreshTable();
+});
 </script>

@@ -19,7 +19,7 @@
                 <select v-model="pareto_classification_id" class="form-input"
                     :class="{ 'border-red-500': errors.pareto_classification_id }">
                     <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
-                    }}
+                        }}
                     </option>
                 </select>
                 <span class="text-xs text-red-500 mt-1" v-if="errors.pareto_classification_id">{{
@@ -63,7 +63,12 @@ const paretoClassification: Ref<any[]> = ref([]);
 const schema = yup.object({
     name: yup.string().required('El nombre es obligatorio'),
     monthly_budget: yup.number().required('El presupuesto es obligatorio').min(1, 'Debe ser mayor a 0').typeError('Monto inválido'),
-    pareto_classification_id: yup.number().required('La clasificación es obligatoria').typeError('Seleccione una clasificación'),
+    pareto_classification_id: yup.number()
+        .when('type', {
+            is: 'expense',
+            then: (schema) => schema.required('La clasificación es obligatoria').typeError('Seleccione una clasificación'),
+            otherwise: (schema) => schema.nullable().notRequired()
+        }),
     type: yup.string().required('El tipo es obligatorio'),
 });
 
