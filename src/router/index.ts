@@ -20,7 +20,7 @@ const router = createRouter({
     {
       path: '/login',
       name: 'login',
-      component: () => LoginApp,
+      component: LoginApp,
       meta: {
         requireAuth: false
       }
