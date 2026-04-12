@@ -1,24 +1,41 @@
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from "vue";
+import { useForm, useField } from 'vee-validate';
+import * as yup from 'yup';
 
 // Meta de ahorro
 const SAVINGS_GOAL = 1000;
 
 // Estados reactivos
 const savings = ref(0);
-const amount = ref("");
+
+const schema = yup.object({
+    amount: yup.number()
+        .required('El monto es obligatorio')
+        .positive('El monto debe ser positivo')
+        .typeError('Monto inválido'),
+});
+
+const { handleSubmit, errors, resetField } = useForm({
+    validationSchema: schema,
+    initialValues: {
+        amount: undefined,
+    }
+});
+
+const { value: amount } = useField<number | undefined>('amount');
 
 // Cálculo del porcentaje ahorrado
 const percentageSaved = computed(() => (savings.value / SAVINGS_GOAL) * 100);
 
 // Manejo de la adición de dinero
-const handleAddMoney = () => {
-    const amountToAdd = parseFloat(amount.value);
-    if (!isNaN(amountToAdd) && amountToAdd > 0) {
+const handleAddMoney = handleSubmit((values) => {
+    const amountToAdd = values.amount;
+    if (amountToAdd) {
         savings.value = Math.min(SAVINGS_GOAL, savings.value + amountToAdd);
-        amount.value = ""; // Limpiar el campo
+        resetField('amount');
     }
-};
+});
 </script>
 
 <template>
@@ -96,20 +113,24 @@ const handleAddMoney = () => {
                     <div class="flex justify-between items-center">
                         <span class="text-lg font-semibold text-purple-700">Progress:</span>
                         <span class="text-lg font-semibold text-purple-700">${{ savings.toFixed(2) }} / ${{ SAVINGS_GOAL
-                            }}</span>
+                        }}</span>
                     </div>
                     <div class="h-3 bg-gray-200 rounded-full">
                         <div class="h-3 bg-purple-600 rounded-full" :style="{ width: `${percentageSaved}%` }"></div>
                     </div>
 
                     <!-- Campo de entrada y botón -->
-                    <div class="flex gap-2">
-                        <input type="number" placeholder="Enter amount" v-model="amount"
-                            class="flex-grow text-lg p-2 border border-gray-300 rounded" />
-                        <button @click="handleAddMoney"
-                            class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded flex items-center">
-                            <span class="mr-2">+</span> Add
-                        </button>
+                    <div class="flex flex-col space-y-2">
+                        <div class="flex gap-2">
+                            <input type="number" placeholder="Enter amount" v-model="amount"
+                                class="flex-grow text-lg p-2 border border-gray-300 rounded"
+                                :class="{ 'border-red-500': errors.amount }" />
+                            <button @click="handleAddMoney"
+                                class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded flex items-center">
+                                <span class="mr-2">+</span> Add
+                            </button>
+                        </div>
+                        <span class="text-xs text-red-500" v-if="errors.amount">{{ errors.amount }}</span>
                     </div>
 
                     <div class="text-center">

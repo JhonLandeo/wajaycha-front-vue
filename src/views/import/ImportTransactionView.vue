@@ -34,50 +34,40 @@
 
         </div>
     </div>
-    <Modal v-if="modal" @close="modal = false" :title="'Importar PDF'" @ok="handleOk" :loading="loadingData">
+    <Modal v-if="modal" @close="modal = false" :title="'Importar PDF'" @ok="onPdfSubmit" :loading="loadingData">
         <template #body>
 
             <form class="mx-auto">
-                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Banco</label>
-                <select class="form-input" v-model="financialSelected">
+                <label for="financialSelected" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Banco</label>
+                <select id="financialSelected" class="form-input" v-model="financialSelected"
+                    :class="{ 'border-red-500': pdfErrors.financialSelected }">
                     <option v-for="(item, index) in financial" :key="index" :value="item.id"> {{ item.name }}
                     </option>
                 </select>
+                <span class="text-xs text-red-500 mt-1" v-if="pdfErrors.financialSelected">{{
+                    pdfErrors.financialSelected
+                }}</span>
 
-                <!-- <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Servicio</label>
-                <select class="form-input">
-                    <option v-for="(item, index) in services" :key="index"> {{ item.name }}
-                    </option>
-                </select> -->
+                <label for="pdfFile" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
+                <input id="pdfFile" @change="handlePdfFileChange" type="file" class="form-input"
+                    :class="{ 'border-red-500': pdfErrors.file }" />
+                <span class="text-xs text-red-500 mt-1" v-if="pdfErrors.file">{{ pdfErrors.file }}</span>
 
-                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
-
-                <input @change="handleFileChange" type="file" class="form-input" />
-
-                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Contraseña</label>
-
-                <input type="text" v-model="password" class="form-input" />
-
+                <label for="pdfPassword" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Contraseña</label>
+                <input id="pdfPassword" type="text" v-model="pdfPassword" class="form-input" />
             </form>
         </template>
     </Modal>
 
-    <Modal v-if="modalYape" @close="modalYape = false" :title="'Import Report Yape'" @ok="handleOkYape"
+    <Modal v-if="modalYape" @close="modalYape = false" :title="'Import Report Yape'" @ok="onYapeSubmit"
         :loading="loadingData">
         <template #body>
 
             <form class="mx-auto">
-
-                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Servicio</label>
-                <select class="form-input">
-                    <option v-for="(item, index) in services" :key="index"> {{ item.name }}
-                    </option>
-                </select>
-
-                <label class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
-
-                <input @change="handleFileChange" type="file" class="form-input" />
-
+                <label for="yapeFile" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
+                <input id="yapeFile" @change="handleYapeFileChange" type="file" class="form-input"
+                    :class="{ 'border-red-500': yapeErrors.file }" />
+                <span class="text-xs text-red-500 mt-1" v-if="yapeErrors.file">{{ yapeErrors.file }}</span>
             </form>
         </template>
     </Modal>
@@ -91,9 +81,115 @@ import { useAuthStore } from "@/stores/auth";
 import { storeToRefs } from "pinia";
 import { useToast } from "vue-toastification";
 import type TablePaginate from "@/components/TablePaginate.vue";
-const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
+import { useForm, useField } from 'vee-validate';
+import * as yup from 'yup';
 
+const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
 const toast = useToast();
+const store = useAuthStore();
+const { auth } = storeToRefs(store);
+const userId = auth.value.user.id;
+
+const modal = ref(false);
+const modalYape = ref(false);
+const loadingData = ref(false);
+const paginate = ref({});
+
+interface Financial {
+    id: string;
+    name: string;
+}
+
+const financial: Ref<Financial[]> = ref([]);
+
+interface Service {
+    id: string;
+    name: string;
+}
+const services: Ref<Service[]> = ref([]);
+
+// PDF Form
+const pdfSchema = yup.object({
+    financialSelected: yup.string().required('El banco es obligatorio'),
+    file: yup.mixed().required('El archivo es obligatorio'),
+    password: yup.string().optional(),
+});
+
+const pdfForm = useForm({
+    validationSchema: pdfSchema,
+    initialValues: {
+        financialSelected: '',
+        file: null,
+        password: '',
+    }
+});
+
+const { value: financialSelected } = useField<string>('financialSelected', undefined, { form: pdfForm });
+const { value: pdfFile } = useField<any>('file', undefined, { form: pdfForm });
+const { value: pdfPassword } = useField<string>('password', undefined, { form: pdfForm });
+const pdfErrors = pdfForm.errors;
+
+// Yape Form
+const yapeSchema = yup.object({
+    file: yup.mixed().required('El archivo es obligatorio'),
+});
+
+const yapeForm = useForm({
+    validationSchema: yapeSchema,
+    initialValues: {
+        file: null,
+    }
+});
+
+const { value: yapeFile } = useField<any>('file', undefined, { form: yapeForm });
+const yapeErrors = yapeForm.errors;
+
+const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
+    const params = {
+        per_page: ctx.per_page,
+        page: ctx.page,
+        user_id: userId
+    }
+    const { data } = await ImportRepository.index(params);
+    paginate.value = data;
+    return data;
+};
+
+const getBank = async () => {
+    const { data } = await ImportRepository.getBank()
+    financial.value = data
+}
+
+const getService = async () => {
+    const { data } = await ImportRepository.getService()
+    services.value = data
+}
+
+const openModal = () => {
+    pdfForm.resetForm();
+    modal.value = true;
+}
+
+const openModalYape = () => {
+    yapeForm.resetForm();
+    modalYape.value = true;
+}
+
+const handlePdfFileChange = (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    const files = target.files;
+    if (files && files.length > 0) {
+        pdfFile.value = files[0];
+    }
+};
+
+const handleYapeFileChange = (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    const files = target.files;
+    if (files && files.length > 0) {
+        yapeFile.value = files[0];
+    }
+};
 
 const fields = [
     {
@@ -118,111 +214,41 @@ const fields = [
     },
 
 ];
-const store = useAuthStore()
-const { auth } = storeToRefs(store)
-const userId = auth.value.user.id
-const password = ref('')
 
-const modal = ref(false);
-const modalYape = ref(false);
-const loadingData = ref(false);
-const paginate = ref({});
-const file = ref<File | null>(null);
-
-const financialSelected = ref('');
-
-interface Financial {
-    id: string;
-    name: string;
-}
-
-const financial: Ref<Financial[]> = ref([]);
-
-interface Service {
-    id: string;
-    name: string;
-}
-const services: Ref<Service[]> = ref([]);
-
-const myProvider = async (ctx = { per_page: 10, page: 1 }) => {
-    const params = {
-        per_page: ctx.per_page,
-        page: ctx.page,
-        user_id: userId
-    }
-    const { data } = await ImportRepository.index(params);
-    paginate.value = data;
-    return data;
-};
-
-const getBank = async () => {
-    const { data } = await ImportRepository.getBank()
-    financial.value = data
-}
-
-const getService = async () => {
-    const { data } = await ImportRepository.getService()
-    services.value = data
-}
-
-const openModal = () => {
-    modal.value = true;
-}
-
-const openModalYape = () => {
-    modalYape.value = true;
-}
-
-const handleFileChange = (event: Event) => {
-    const target = event.target as HTMLInputElement;
-    const files = target.files;
-
-    if (files && files.length > 0) {
-        file.value = files[0];
-    }
-};
-
-
-const handleOk = async () => {
+const onPdfSubmit = pdfForm.handleSubmit(async (values) => {
     const form = new FormData();
-
-    if (file.value && file.value instanceof File) {
-        form.append('file', file.value);
-
+    if (values.file && (values.file as any) instanceof File) {
+        form.append('file', values.file as any);
         form.append('user_id', String(userId));
+        form.append('password', values.password || '');
+        form.append('financial', values.financialSelected);
 
-        form.append('password', password.value);
-
-        form.append('financial', financialSelected.value);
-
-        await ImportRepository.store(form);
-
-        toast.success("Importacion exitosa", {
-            timeout: 2000
-        });
-
-        modal.value = false;
-        if (tableRef.value) {
-            (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+        try {
+            await ImportRepository.store(form);
+            toast.success("Importacion exitosa", { timeout: 2000 });
+            modal.value = false;
+            tableRef.value?.refresh();
+        } catch (error) {
+            toast.error("Error en la importacion");
         }
     }
-}
+});
 
-const handleOkYape = async () => {
+const onYapeSubmit = yapeForm.handleSubmit(async (values) => {
     const form = new FormData();
-    if (file.value && file.value instanceof File) {
-        form.append('file', file.value);
+    if (values.file && (values.file as any) instanceof File) {
+        form.append('file', values.file as any);
         form.append('user_id', String(userId));
-        await ImportRepository.storeYape(form);
-        toast.success("Importacion exitosa", {
-            timeout: 2000
-        });
-        modalYape.value = false;
-        if (tableRef.value) {
-            (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
+        try {
+            await ImportRepository.storeYape(form);
+            toast.success("Importacion exitosa", { timeout: 2000 });
+            modalYape.value = false;
+            tableRef.value?.refresh();
+        } catch (error) {
+            toast.error("Error en la importacion");
         }
     }
-}
+});
 
 const downloadFile = async (id: number, name: string) => {
     const response = await ImportRepository.download(id);
@@ -249,7 +275,6 @@ const iconExtension = (extension: string) => {
             return 'file';
     }
 };
-
 
 onMounted(async () => {
     loadingData.value = true;
