@@ -6,7 +6,6 @@
     </div>
 
     <div class="flex justify-between items-center mb-5">
-      <h1 class="text-2xl font-bold text-gray-800">Clasificación de Pareto</h1>
       <button class="btn btn-primary flex items-center gap-2" @click="openModal(ActionType.CREATE)">
         <v-icon name="hi-solid-plus" /> Agregar
       </button>
