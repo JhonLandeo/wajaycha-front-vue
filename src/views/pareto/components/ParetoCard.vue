@@ -81,6 +81,10 @@ const props = defineProps<{
 
 const emit = defineEmits(['view-categories', 'edit']);
 
+const handleViewCategories = () => {
+    emit('view-categories');
+};
+
 const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(value);
 };

@@ -1,7 +1,7 @@
 <template>
     <Modal @close="closeModal"
         :title="typeAction == 'edit' ? 'Editar clasificacion de pareto' : 'Crear clasificacion de pareto'"
-        @ok="onSubmit" :loading="loadingData">
+        @ok="handleSave" :loading="loadingData">
         <template #body>
             <form class="mx-auto">
                 <label for="name" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
@@ -97,6 +97,10 @@ const onSubmit = handleSubmit(async (values) => {
         }
     }
 });
+
+const handleSave = async () => {
+    await onSubmit();
+};
 
 const closeModal = () => {
     emit("update:modal", false);

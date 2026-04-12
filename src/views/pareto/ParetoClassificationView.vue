@@ -93,6 +93,7 @@ const years = computed(() => {
 });
 
 const getParetoClassification = async (ctx: IParetoClassificationContext = { per_page: 10, page: 1 }) => {
+  if (loading.value) return;
   loading.value = true;
   try {
     const params = {
@@ -101,9 +102,14 @@ const getParetoClassification = async (ctx: IParetoClassificationContext = { per
       month: filterMonth.value,
       year: filterYear.value
     }
-    const { data } = await ParetoClassificationRepository.index(params);
-    paretoData.value = data.data;
-    return data;
+    const response = await ParetoClassificationRepository.index(params);
+    if (response && response.data) {
+      paretoData.value = response.data.data || [];
+      return response.data;
+    }
+  } catch (error) {
+    console.error("Error fetching Pareto classifications:", error);
+    toast.error("Error al cargar las clasificaciones");
   } finally {
     loading.value = false;
   }
@@ -124,8 +130,8 @@ const viewCategories = (item: IPareto) => {
   categoryModal.value = true;
 };
 
-onMounted(() => {
-  getParetoClassification();
+onMounted(async () => {
+  await getParetoClassification();
 });
 
 watch([filterMonth, filterYear], () => {

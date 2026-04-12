@@ -1,5 +1,5 @@
 <template>
-    <Modal @close="closeModal" :title="typeAction == 'edit' ? 'Editar categoria' : 'Crear categoria'" @ok="onSubmit"
+    <Modal @close="closeModal" :title="typeAction == 'edit' ? 'Editar categoria' : 'Crear categoria'" @ok="handleSave"
         :loading="loadingData">
         <template #body>
             <form class="mx-auto">
@@ -134,6 +134,10 @@ const onSubmit = handleSubmit(async (values) => {
         }
     }
 });
+
+const handleSave = async () => {
+    await onSubmit();
+};
 
 const closeModal = () => {
     emit("update:modal", false);
