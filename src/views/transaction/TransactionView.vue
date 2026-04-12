@@ -5,9 +5,6 @@
     </div>
     <div class="flex gap-3">
       <div>
-        <button @click="openDetailModal" class="btn btn-primary">Transacciones frecuentes</button>
-      </div>
-      <div>
         <button @click="findSuggestions" class="btn btn-primary">Buscar sugerencias</button>
       </div>
       <div>
@@ -95,14 +92,12 @@
       </template>
     </Table>
   </div>
-  <DetailModal v-if="modalDetail" @close="modalDetail = false" />
   <TransactionModal v-if="modalTransaction" :transaction="transactionToEdit"
     @close="modalTransaction = false; transactionToEdit = null" @saved="refreshTable" />
 </template>
 <script lang="ts" setup>
 import Table from "@/components/TablePaginate.vue";
 import FilterTransaction from "@/views/transaction/components/FilterTransaction.vue";
-import DetailModal from "@/views/transaction/components/DetailModal.vue";
 import TransactionModal from "@/views/transaction/components/TransactionModal.vue";
 import { onMounted, reactive, ref, watch, type Ref } from "vue";
 import TransactionRepository from "@/repositories/TransactionRepository";
@@ -328,10 +323,6 @@ const updateCategory = async (category_id: number, name: string, transaction_id:
   if (tableRef.value) {
     (tableRef.value as ComponentPublicInstance<typeof TablePaginate> | null)?.refresh();
   }
-}
-
-const openDetailModal = () => {
-  modalDetail.value = true;
 }
 
 const refreshTable = () => {

@@ -19,7 +19,7 @@
                 <select v-model="pareto_classification_id" class="form-input"
                     :class="{ 'border-red-500': errors.pareto_classification_id }">
                     <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
-                    }}
+                        }}
                     </option>
                 </select>
                 <span class="text-xs text-red-500 mt-1" v-if="errors.pareto_classification_id">{{
@@ -97,8 +97,8 @@ const getCategoryById = async () => {
 };
 
 const getParetoClassification = async () => {
-    const { data } = await ParetoClassificationRepository.index();
-    paretoClassification.value = data.data;
+    const { data } = await ParetoClassificationRepository.all();
+    paretoClassification.value = data;
 }
 
 const onSubmit = handleSubmit(async (values) => {

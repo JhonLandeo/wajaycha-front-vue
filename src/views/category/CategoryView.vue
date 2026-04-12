@@ -67,7 +67,7 @@
   </div>
 
   <EditOrCreateCategoryModal v-if="modal" v-model:modal="modal" :categoryId="currentCategoryId"
-    :typeAction="currentAction" :pareto-options="paretoClassification" @saved="refreshTable" />
+    :typeAction="currentAction" @saved="refreshTable" />
 
   <RuleCategoryModal v-if="ruleModal" v-model:ruleModal="ruleModal" :categoryId="currentCategoryId" />
 </template>
@@ -84,7 +84,6 @@ import RuleCategoryModal from "@/views/category/components/RuleCategoryModal.vue
 
 // Repositorios y Utilidades
 import CategoryRepository from "@/repositories/CategoryRepository";
-import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 
@@ -101,7 +100,6 @@ const modal = ref(false);
 const ruleModal = ref(false);
 const currentCategoryId = ref(0);
 const currentAction = ref<ActionType>(ActionType.CREATE);
-const paretoClassification = ref<ICategory[]>([]);
 
 // Referencia tipada al componente Tabla para acceder a sus métodos
 const tableRef = ref<InstanceType<typeof TablePaginate> | null>(null);
@@ -185,14 +183,6 @@ const deleteCategory = async (idToDelete: number) => {
   }
 };
 
-const getParetoClassification = async () => {
-  try {
-    const { data } = await ParetoClassificationRepository.index();
-    paretoClassification.value = data.data;
-  } catch (error) {
-    console.error("Error loading pareto:", error);
-  }
-};
 
 // --- ACCIONES DE MODAL ---
 
@@ -208,10 +198,6 @@ const openRuleModal = (id: number) => {
 };
 
 // --- LIFECYCLE & WATCHERS ---
-
-onMounted(() => {
-  getParetoClassification();
-});
 
 watch(filterCategory, () => {
   refreshTable();

@@ -5,6 +5,10 @@ export default class ParetoClassificationRepository {
     return await apiClient.get("/pareto-classification", { params });
   }
 
+  static async all() {
+    return await apiClient.get("/all-pareto-classification");
+  }
+
   static async store(pareto: IParetoClassificationStore) {
     return await apiClient.post("/pareto-classification", pareto);
   }

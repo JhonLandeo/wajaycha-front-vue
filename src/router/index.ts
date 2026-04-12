@@ -30,7 +30,8 @@ const router = createRouter({
       name: 'dashboard',
       component: () => import('@/views/dashboard/DashboardMainView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Dashboard'
       }
     },
     {
@@ -38,7 +39,8 @@ const router = createRouter({
       name: 'pareto',
       component: () => import('@/views/pareto/ParetoClassificationView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Pareto'
       }
     },
     {
@@ -46,7 +48,8 @@ const router = createRouter({
       name: 'category',
       component: () => import('@/views/category/CategoryView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Categoría'
       }
     },
     {
@@ -54,7 +57,8 @@ const router = createRouter({
       name: 'transaction',
       component: () => import('@/views/transaction/TransactionView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Movimientos'
       }
     },
     {
@@ -62,7 +66,8 @@ const router = createRouter({
       name: 'import',
       component: () => import('@/views/import/ImportTransactionView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Importaciones'
       }
     }
   ]
