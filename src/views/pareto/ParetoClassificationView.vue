@@ -24,10 +24,11 @@
     </div>
 
     <div v-if="paretoData.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <ParetoCard v-for="item in paretoData" :key="item.id" :name="item.name" :percentage="item.percentage"
-        :actual-percentage="item.actual_percentage" :budget="item.monthly_budget" :spent="item.spent"
-        :percentage-spent="item.percentage_spent" :category-count="item.category_names?.length || 0"
-        @view-categories="viewCategories(item)" @edit="openModal(ActionTypeEnum.EDIT, { id: item.id })" />
+      <ParetoCard v-for="item in paretoData" :key="item.id" :id="item.id" :name="item.name"
+        :percentage="item.percentage" :actual-percentage="item.actual_percentage" :budget="item.monthly_budget"
+        :spent="item.spent" :percentage-spent="item.percentage_spent" :categories="item.categories"
+        @category-reassigned="handleCategoryReassigned" @edit-category="handleEditCategory" @refresh="refreshTable"
+        @edit="openModal(ActionTypeEnum.EDIT, { id: item.id })" />
     </div>
 
     <div v-else-if="!loading"
@@ -39,24 +40,24 @@
     <EditOrCreateParetoModal v-if="modal" :typeAction="currentAction" :paretoId="currentParetoId" v-model:modal="modal"
       @saved="refreshTable" />
 
-    <ParetoCategoriesModal v-if="categoryModal && selectedPareto" v-model="categoryModal"
-      :pareto-name="selectedPareto?.name || ''" :pareto-id="selectedPareto?.id || 0" />
+    <EditOrCreateCategoryModal v-if="categoryModal" v-model:modal="categoryModal" :categoryId="currentCategoryIdForEdit"
+      :typeAction="categoryAction" @saved="refreshTable" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { onMounted, ref, computed, watch, type Ref } from "vue";
 
-import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 
 import ParetoCard from "@/views/pareto/components/ParetoCard.vue";
-import ParetoCategoriesModal from "@/views/pareto/components/ParetoCategoriesModal.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
+import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
+import CategoryRepository from "@/repositories/CategoryRepository";
 
 import type { IParetoClassificationContext } from "@/repositories/interfaces/IParetoClassification";
-import type { IPareto } from "@/views/pareto/interfaces/IPareto";
+import type { IPareto, IParetoCategory } from "@/views/pareto/interfaces/IPareto";
 
 enum ActionType {
   CREATE = 'create',
@@ -68,10 +69,11 @@ const ActionTypeEnum = ActionType;
 const toast = useToast();
 const modal = ref(false);
 const categoryModal = ref(false);
-const selectedPareto = ref<IPareto | null>(null);
 const loading = ref(false);
 const currentParetoId: Ref<number> = ref(0);
+const currentCategoryIdForEdit = ref(0);
 const currentAction = ref<ActionType>(ActionType.CREATE);
+const categoryAction = ref<ActionType>(ActionType.EDIT);
 const paretoData = ref<IPareto[]>([]);
 
 const filterMonth = ref<number | null>(new Date().getMonth() + 1);
@@ -125,8 +127,21 @@ const openModal = (type: ActionType, data?: { id: number }) => {
   modal.value = true;
 };
 
-const viewCategories = (item: IPareto) => {
-  selectedPareto.value = item;
+const handleCategoryReassigned = async ({ categoryId, newParetoId }: { categoryId: number, newParetoId: number }) => {
+  try {
+    await CategoryRepository.patchPareto(categoryId, newParetoId);
+    toast.success("Categoría reasignada correctamente");
+    refreshTable();
+  } catch (error) {
+    console.error("Error reassigning category:", error);
+    toast.error("Error al reasignar la categoría");
+    refreshTable(); // Refresh to restore state
+  }
+};
+
+const handleEditCategory = (category: IParetoCategory) => {
+  currentCategoryIdForEdit.value = category.id;
+  categoryAction.value = ActionTypeEnum.EDIT;
   categoryModal.value = true;
 };
 

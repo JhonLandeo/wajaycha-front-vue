@@ -21,6 +21,12 @@ export default class CategoryRepository {
         return await apiClient.put(`/categories/${id}`, category);
     }
 
+    static async patchPareto(id: number, paretoId: number | null) {
+        return await apiClient.patch(`/categories/${id}/pareto`, {
+            pareto_classification_id: paretoId
+        });
+    }
+
     static async show(id: number) {
         return await apiClient.get(`/categories/${id}`);
     }

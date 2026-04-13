@@ -73,7 +73,9 @@ import {
   MdRuleRound,
   RiCheckboxCircleLine,
   HiHome,
-  HiChevronRight
+  HiChevronRight,
+  HiMenu,
+  HiChevronDown
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -112,7 +114,9 @@ addIcons(
   MdRuleRound,
   RiCheckboxCircleLine,
   HiHome,
-  HiChevronRight
+  HiChevronRight,
+  HiMenu,
+  HiChevronDown
 );
 
 const app = createApp(App);

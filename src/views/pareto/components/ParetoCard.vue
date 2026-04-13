@@ -57,32 +57,141 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2 text-sm text-primary hover:text-primary-hover font-medium cursor-pointer py-2 px-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all duration-300 border border-transparent hover:border-primary/20"
-            @click.stop="$emit('view-categories')">
-            <v-icon name="hi-solid-collection" scale="0.95" />
-            <span>{{ categoryCount }} categorías asociadas</span>
-            <v-icon name="hi-solid-chevron-right" scale="0.8" class="ml-auto opacity-50" />
+        <div>
+            <button
+                class="flex items-center gap-2 text-sm text-primary hover:text-primary-hover font-medium w-full py-2 px-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all duration-300 border border-transparent hover:border-primary/20 mb-3"
+                @click="expanded = !expanded">
+                <v-icon :name="expanded ? 'hi-solid-chevron-down' : 'hi-solid-chevron-right'" scale="0.95" />
+                <span>{{ categories.length }} categorías asociadas</span>
+            </button>
+
+            <div v-show="expanded" class="space-y-2">
+                <draggable v-model="localCategories" group="categories" item-key="id" class="min-h-[50px] space-y-2"
+                    ghost-class="opacity-50" drag-class="rotate-2" @change="onDragChange">
+                    <template #item="{ element }">
+                        <div
+                            class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/30 rounded-lg border border-gray-100 dark:border-gray-600 cursor-move hover:bg-white dark:hover:bg-gray-700 hover:shadow-sm transition-all group/item">
+                            <div class="flex items-center gap-3 flex-1">
+                                <v-icon name="hi-solid-menu" scale="0.8"
+                                    class="text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
+                                <div class="flex-1">
+                                    <template v-if="editingId === element.id">
+                                        <input v-model="editingName"
+                                            class="text-sm font-semibold w-full bg-white dark:bg-gray-800 border-primary/30 rounded px-1 mb-1 focus:border-primary outline-none"
+                                            @keyup.enter="saveInline(element)" />
+                                        <div class="flex items-center gap-2">
+                                            <input v-model.number="editingBudget" type="number"
+                                                class="text-[10px] w-24 bg-white dark:bg-gray-800 border-primary/30 rounded px-1 focus:border-primary outline-none"
+                                                @keyup.enter="saveInline(element)" />
+                                            <button @click.stop="saveInline(element)"
+                                                class="text-green-500 hover:text-green-600" title="Guardar">
+                                                <v-icon name="ri-checkbox-circle-line" scale="0.8" />
+                                            </button>
+                                            <button @click.stop="cancelInline" class="text-red-500 hover:text-red-600"
+                                                title="Cancelar">
+                                                <v-icon name="hi-solid-plus" scale="0.8" class="rotate-45" />
+                                            </button>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-200"
+                                            @click="$emit('edit-category', element)">
+                                            {{ element.name }}
+                                        </p>
+                                        <div class="flex items-center gap-1.5 mt-0.5"
+                                            @click.stop="startInline(element)">
+                                            <p class="text-[10px] text-gray-500 uppercase font-bold">{{
+                                                formatCurrency(element.monthly_budget) }}</p>
+                                            <v-icon name="fa-edit" scale="0.6"
+                                                class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="text-right" v-if="editingId !== element.id">
+                                <p class="text-xs font-bold text-primary">
+                                    {{ budget > 0 ? ((element.monthly_budget * 100) / budget).toFixed(1) : 0 }}%
+                                </p>
+                                <p class="text-[10px] text-gray-400">del grupo</p>
+                            </div>
+                        </div>
+                    </template>
+                </draggable>
+                <div v-if="localCategories.length === 0"
+                    class="text-center py-6 text-gray-400 text-xs border-2 border-dashed border-gray-100 dark:border-gray-700 rounded-lg">
+                    Arrastra categorías aquí
+                </div>
+            </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
+import draggable from 'vuedraggable';
+import type { IParetoCategory } from '../interfaces/IPareto';
+import CategoryRepository from "@/repositories/CategoryRepository";
+import { useToast } from 'vue-toastification';
 
 const props = defineProps<{
+    id: number;
     name: string;
     percentage: number;
     actualPercentage: number;
     budget: number;
     spent: number;
     percentageSpent: number;
-    categoryCount: number;
+    categories: IParetoCategory[];
 }>();
 
-const emit = defineEmits(['view-categories', 'edit']);
+const emit = defineEmits(['edit', 'category-reassigned', 'edit-category', 'refresh']);
 
-const handleViewCategories = () => {
-    emit('view-categories');
+const toast = useToast();
+const expanded = ref(false);
+const localCategories = ref([...props.categories]);
+
+const editingId = ref<number | null>(null);
+const editingName = ref('');
+const editingBudget = ref(0);
+
+const startInline = (category: IParetoCategory) => {
+    editingId.value = category.id;
+    editingName.value = category.name;
+    editingBudget.value = category.monthly_budget;
+};
+
+const cancelInline = () => {
+    editingId.value = null;
+};
+
+const saveInline = async (category: IParetoCategory) => {
+    try {
+        await CategoryRepository.update(category.id, {
+            name: editingName.value,
+            monthly_budget: editingBudget.value,
+            type: category.type,
+            pareto_classification_id: props.id
+        });
+        toast.success("Categoría actualizada");
+        editingId.value = null;
+        emit('refresh');
+    } catch (error) {
+        console.error("Error updating category inline:", error);
+        toast.error("Error al actualizar la categoría");
+    }
+};
+
+watch(() => props.categories, (newVal) => {
+    localCategories.value = [...newVal];
+}, { deep: true });
+
+const onDragChange = (evt: any) => {
+    if (evt.added) {
+        emit('category-reassigned', {
+            categoryId: evt.added.element.id,
+            newParetoId: props.id
+        });
+    }
 };
 
 const formatCurrency = (value: number) => {

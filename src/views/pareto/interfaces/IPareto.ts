@@ -1,3 +1,11 @@
+export interface IParetoCategory {
+    id: number;
+    name: string;
+    monthly_budget: number;
+    spent: number;
+    type: string;
+}
+
 export interface IPareto {
     id: number;
     name: string;
@@ -6,7 +14,7 @@ export interface IPareto {
     spent: number;
     available_budget: number;
     percentage_spent: number;
-    category_names: string[];
+    categories: IParetoCategory[];
     actual_percentage: number;
     total_income: number;
     total_expense: number;
