@@ -34,6 +34,10 @@
             <span v-else>
               {{ row.detail_name }}
             </span>
+            <span v-if="row.is_manual"
+              class="ml-2 bg-indigo-100 text-indigo-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-indigo-200">
+              MANUAL
+            </span>
             <strong v-if="row.message"> ({{ row.message }})</strong>
             <br>
             <span>{{ row.suggest_name }}</span>
@@ -62,7 +66,7 @@
       <template #cell(category)="{ row }">
         <div class="justify-center" style="width: 100%;">
           <v-select class="w-full" :options="optionsCategory" label="name" :reduce="(option: ICategory) => option.id"
-            v-model="row.category_id"
+            v-model="row.category_id" :disabled="!row.is_manual"
             @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type, row.amount, row.type_transaction, row.date_operation)" />
         </div>
       </template>
@@ -85,9 +89,17 @@
       </template>
       <template #cell(actions)="{ row }">
         <div class="flex gap-2">
-          <button @click="openEditModal(row.id)" class="text-blue-600 hover:text-blue-800">
+          <button v-if="row.is_manual" @click="openEditModal(row.id)" class="text-blue-600 hover:text-blue-800"
+            title="Editar">
             <v-icon fill="orange" name="fa-edit" />
           </button>
+          <button v-if="row.is_manual" @click="deleteTransaction(row.id)" class="text-red-600 hover:text-red-800"
+            title="Eliminar">
+            <v-icon name="fa-trash-alt" />
+          </button>
+          <span v-else class="text-gray-400 cursor-not-allowed" v-tooltip="'Solo manuales'">
+            <v-icon name="fa-edit" class="opacity-30" />
+          </span>
         </div>
       </template>
     </Table>
@@ -340,6 +352,29 @@ const openEditModal = async (id: number) => {
   const { data } = await TransactionRepository.show(id);
   transactionToEdit.value = data;
   modalTransaction.value = true;
+}
+
+const deleteTransaction = async (id: number) => {
+  const result = await Swal.fire({
+    title: '¿Estás seguro?',
+    text: "No podrás revertir esta acción",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33',
+    confirmButtonText: 'Sí, eliminar',
+    cancelButtonText: 'Cancelar'
+  });
+
+  if (result.isConfirmed) {
+    try {
+      await TransactionRepository.destroy(id);
+      toast.success("Transacción eliminada exitosamente");
+      refreshTable();
+    } catch (error) {
+      toast.error("Error al eliminar la transacción");
+    }
+  }
 }
 
 const options: Intl.DateTimeFormatOptions = {

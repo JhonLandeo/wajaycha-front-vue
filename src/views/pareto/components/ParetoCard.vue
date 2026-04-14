@@ -61,7 +61,7 @@
             <button
                 class="flex items-center gap-2 text-sm text-primary hover:text-primary-hover font-medium w-full py-2 px-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all duration-300 border border-transparent hover:border-primary/20 mb-3"
                 @click="expanded = !expanded">
-                <v-icon :name="expanded ? 'hi-solid-chevron-down' : 'hi-solid-chevron-right'" scale="0.95" />
+                <v-icon :name="expanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
                 <span>{{ categories.length }} categorías asociadas</span>
             </button>
 
@@ -72,36 +72,51 @@
                         <div
                             class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/30 rounded-lg border border-gray-100 dark:border-gray-600 cursor-move hover:bg-white dark:hover:bg-gray-700 hover:shadow-sm transition-all group/item">
                             <div class="flex items-center gap-3 flex-1">
-                                <v-icon name="hi-solid-menu" scale="0.8"
+                                <v-icon name="hi-menu" scale="0.8"
                                     class="text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
                                 <div class="flex-1">
                                     <template v-if="editingId === element.id">
-                                        <input v-model="editingName"
-                                            class="text-sm font-semibold w-full bg-white dark:bg-gray-800 border-primary/30 rounded px-1 mb-1 focus:border-primary outline-none"
-                                            @keyup.enter="saveInline(element)" />
-                                        <div class="flex items-center gap-2">
-                                            <input v-model.number="editingBudget" type="number"
-                                                class="text-[10px] w-24 bg-white dark:bg-gray-800 border-primary/30 rounded px-1 focus:border-primary outline-none"
-                                                @keyup.enter="saveInline(element)" />
-                                            <button @click.stop="saveInline(element)"
-                                                class="text-green-500 hover:text-green-600" title="Guardar">
-                                                <v-icon name="ri-checkbox-circle-line" scale="0.8" />
-                                            </button>
-                                            <button @click.stop="cancelInline" class="text-red-500 hover:text-red-600"
-                                                title="Cancelar">
-                                                <v-icon name="hi-solid-plus" scale="0.8" class="rotate-45" />
-                                            </button>
+                                        <div class="space-y-2">
+                                            <input v-model="editingName"
+                                                class="text-sm font-semibold w-full bg-white dark:bg-gray-800 border-2 border-primary/20 rounded-lg px-2 py-1 focus:border-primary outline-none shadow-sm transition-all"
+                                                placeholder="Nombre de categoría" @keyup.enter="saveInline(element)"
+                                                :disabled="loadingInline" />
+                                            <div class="flex items-center gap-2">
+                                                <div class="relative flex-1 max-w-[140px]">
+                                                    <span
+                                                        class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-[10px] font-bold">S/</span>
+                                                    <input v-model.number="editingBudget" type="number"
+                                                        class="text-[11px] w-full bg-white dark:bg-gray-800 border-2 border-primary/20 rounded-lg pl-6 pr-2 py-1 focus:border-primary outline-none shadow-sm transition-all font-bold"
+                                                        @keyup.enter="saveInline(element)" :disabled="loadingInline" />
+                                                </div>
+                                                <div class="flex items-center gap-1">
+                                                    <button @click.stop="saveInline(element)"
+                                                        class="p-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-md transition-colors disabled:opacity-50"
+                                                        title="Guardar" :disabled="loadingInline">
+                                                        <v-icon v-if="loadingInline" name="hi-refresh"
+                                                            class="animate-spin" scale="0.8" />
+                                                        <v-icon v-else name="ri-checkbox-circle-line" scale="0.9" />
+                                                    </button>
+                                                    <button @click.stop="cancelInline"
+                                                        class="p-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-md transition-colors"
+                                                        title="Cancelar" :disabled="loadingInline">
+                                                        <v-icon name="hi-plus" scale="0.9" class="rotate-45" />
+                                                    </button>
+                                                </div>
+                                            </div>
                                         </div>
                                     </template>
                                     <template v-else>
-                                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-200"
+                                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 cursor-pointer hover:text-primary transition-colors"
                                             @click="$emit('edit-category', element)">
                                             {{ element.name }}
                                         </p>
-                                        <div class="flex items-center gap-1.5 mt-0.5"
+                                        <div class="flex items-center gap-1.5 mt-0.5 cursor-pointer group/budget"
                                             @click.stop="startInline(element)">
-                                            <p class="text-[10px] text-gray-500 uppercase font-bold">{{
-                                                formatCurrency(element.monthly_budget) }}</p>
+                                            <p
+                                                class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
+                                                {{ formatCurrency(element.monthly_budget) }}
+                                            </p>
                                             <v-icon name="fa-edit" scale="0.6"
                                                 class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
                                         </div>
@@ -153,6 +168,7 @@ const localCategories = ref([...props.categories]);
 const editingId = ref<number | null>(null);
 const editingName = ref('');
 const editingBudget = ref(0);
+const loadingInline = ref(false);
 
 const startInline = (category: IParetoCategory) => {
     editingId.value = category.id;
@@ -165,6 +181,9 @@ const cancelInline = () => {
 };
 
 const saveInline = async (category: IParetoCategory) => {
+    if (loadingInline.value) return;
+
+    loadingInline.value = true;
     try {
         await CategoryRepository.update(category.id, {
             name: editingName.value,
@@ -178,6 +197,8 @@ const saveInline = async (category: IParetoCategory) => {
     } catch (error) {
         console.error("Error updating category inline:", error);
         toast.error("Error al actualizar la categoría");
+    } finally {
+        loadingInline.value = false;
     }
 };
 

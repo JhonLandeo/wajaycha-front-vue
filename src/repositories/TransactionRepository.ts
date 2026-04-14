@@ -24,4 +24,7 @@ export default class TransactionRepository {
     const response = await apiClient.post("/yape/find-suggestions");
     return response;
   }
+  static async destroy(transactionId: number) {
+    return await apiClient.delete(`/transactions/${transactionId}`);
+  }
 }

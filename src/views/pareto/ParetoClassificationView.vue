@@ -4,7 +4,7 @@
     <div class="flex justify-between items-center mb-5">
       <div class="flex items-center gap-4">
         <button class="btn btn-primary flex items-center gap-2" @click="openModal(ActionTypeEnum.CREATE)">
-          <v-icon name="hi-solid-plus" /> Agregar
+          <v-icon name="hi-plus" /> Agregar
         </button>
         <div class="flex gap-2">
           <select v-model="filterMonth" class="form-input w-40">
