@@ -51,6 +51,12 @@
               <span class="text-xs text-red-500 mt-1" v-if="errors.email">{{ errors.email }}</span>
             </div>
             <div>
+              <label for="whatsapp_phone" class="block mb-2 text-sm font-medium text-gray-900 ">N° WhatsApp (con código, ej. 51...) *</label>
+              <input type="text" name="whatsapp_phone" id="whatsapp_phone" class="form-input" :class="{ 'border-red-500': errors.whatsapp_phone }"
+                placeholder="51987654321" v-model="whatsapp_phone" />
+              <span class="text-xs text-red-500 mt-1" v-if="errors.whatsapp_phone">{{ errors.whatsapp_phone }}</span>
+            </div>
+            <div>
               <label for="password" class="block mb-2 text-sm font-medium text-gray-900 ">Contraseña *</label>
               <div class="flex flex-col relative">
                 <div class="flex relative">
@@ -111,6 +117,7 @@ const schema = yup.object({
   name: yup.string().required('El nombre es obligatorio'),
   lastName: yup.string().required('El apellido es obligatorio'),
   email: yup.string().required('El email es obligatorio').email('Formato de email inválido'),
+  whatsapp_phone: yup.string().nullable().matches(/^[0-9]+$/, { message: 'Solo números', excludeEmptyString: true }).max(20, 'Máximo 20 caracteres'),
   password: yup.string().required('La contraseña es obligatoria').min(8, 'Debe tener al menos 8 caracteres'),
   password_confirmation: yup.string()
     .required('Debe confirmar la contraseña')
@@ -124,6 +131,7 @@ const { handleSubmit, errors, setErrors, isSubmitting } = useForm({
 const { value: name } = useField<string>('name');
 const { value: lastName } = useField<string>('lastName');
 const { value: email } = useField<string>('email');
+const { value: whatsapp_phone } = useField<string>('whatsapp_phone');
 const { value: password } = useField<string>('password');
 const { value: password_confirmation } = useField<string>('password_confirmation');
 
@@ -134,7 +142,8 @@ const onSubmit = handleSubmit(async (values) => {
       values.password,
       values.name,
       values.password_confirmation,
-      values.lastName
+      values.lastName,
+      values.whatsapp_phone
     );
     if (success) {
       router.push("/dashboard");

@@ -21,7 +21,8 @@ export default class AuthRepository {
     password: string,
     name: string,
     password_confirmation: string,
-    last_name: string
+    last_name: string,
+    whatsapp_phone?: string,
   ): Promise<boolean> {
     const params = {
       email,
@@ -29,6 +30,7 @@ export default class AuthRepository {
       name,
       last_name,
       password_confirmation,
+      whatsapp_phone,
     };
     const res = await apiClient.post("/register", params);
     if (res.data.token) {
