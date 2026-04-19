@@ -4,31 +4,31 @@
       <!-- Contenedor principal con 'relative' para el posicionamiento -->
       <button type="button"
         class="text-sm absolute top-0 right-0 bg-gray-400 rounded-full focus:ring-4 focus:ring-gray-300"
-        @click="toggleDropdown"
-        id="user-menu-button"
-        data-dropdown-toggle="user-dropdown"
+        @click="toggleDropdown" id="user-menu-button" data-dropdown-toggle="user-dropdown"
         data-dropdown-placement="bottom">
         <span class="sr-only">Open user menu</span>
         <!-- <img class="w-8 h-8 rounded-full"
           src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdI5h6LZxis-xvMA-mioIFBUdBqrofceIn1A&s"
           alt="user photo" /> -->
-          <v-icon name="fa-user" scale="1.5" class="p-1" />
+        <v-icon name="fa-user" scale="1.5" class="p-1" />
       </button>
 
-      <div v-if="isOpen" class="absolute top-0 right-0 z-50 my-10 text-base list-none bg-white divide-y divide-gray-100 rounded-lg shadow"
+      <div v-if="isOpen"
+        class="absolute top-0 right-0 z-50 my-10 text-base list-none bg-white divide-y divide-gray-100 rounded-lg shadow"
         id="user-dropdown">
-        <div class="px-4 py-3">
+        <div class="px-4 py-3" v-if="auth">
           <span class="block text-sm text-gray-900">{{ auth.user.name }}</span>
           <span class="block text-sm text-gray-500 truncate">{{ auth.user.email }}</span>
         </div>
         <ul class="py-2" aria-labelledby="user-menu-button">
-        
+
           <!-- <li>
             <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
           </li> -->
-         
+
           <li>
-            <a @click="logout()" class="block px-4 py-2 text-sm cursor-pointer text-gray-700 hover:bg-gray-100">Cerrar sesión</a>
+            <a @click="logout()" class="block px-4 py-2 text-sm cursor-pointer text-gray-700 hover:bg-gray-100">Cerrar
+              sesión</a>
           </li>
         </ul>
       </div>
@@ -41,7 +41,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue';
 import { useAuthStore } from "@/stores/auth";
 import { storeToRefs } from 'pinia';
 import AuthRepository from "@/repositories/AuthRepository";
-import router  from '@/router'
+import router from '@/router'
 
 const store = useAuthStore();
 const { auth } = storeToRefs(store)
@@ -71,9 +71,8 @@ onBeforeUnmount(() => {
 
 const logout = async () => {
   await AuthRepository.logout();
-  router.push({name: 'login'})
+  router.push({ name: 'login' })
 }
 </script>
 
-<style scoped>
-</style>
+<style scoped></style>

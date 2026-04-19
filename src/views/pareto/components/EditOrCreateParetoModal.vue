@@ -1,26 +1,30 @@
 <template>
-    <Modal @close="closeModal" :title="typeAction == 'edit' ? 'Editar clasificacion de pareto' : 'Crear clasificacion de pareto'"
-        @ok="createOrUpdatePareto">
+    <Modal @close="closeModal"
+        :title="typeAction == 'edit' ? 'Editar clasificacion de pareto' : 'Crear clasificacion de pareto'"
+        @ok="handleSave" :loading="loadingData">
         <template #body>
-           <form class="mx-auto">
-            <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
+            <form class="mx-auto">
+                <label for="name" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
+                <input v-model="name" id="name" type="text" class="form-input"
+                    :class="{ 'border-red-500': errors.name }" placeholder="Fijo" />
+                <span class="text-xs text-red-500 mt-1" v-if="errors.name">{{ errors.name }}</span>
 
-            <input v-model="paretoData.name" type="text" class="form-input" placeholder="Fijo" />
-
-            <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Porcentaje</label>
-
-            <input v-model="paretoData.percentage" type="number" class="form-input" placeholder="20" />
-          </form>
+                <label for="percentage" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Porcentaje</label>
+                <input v-model="percentage" id="percentage" type="number" class="form-input"
+                    :class="{ 'border-red-500': errors.percentage }" placeholder="20" />
+                <span class="text-xs text-red-500 mt-1" v-if="errors.percentage">{{ errors.percentage }}</span>
+            </form>
         </template>
     </Modal>
 </template>
 <script lang="ts" setup>
 import Modal from "@/components/ModalDialog.vue";
-import { onMounted, ref, type Ref } from "vue";
+import { onMounted, ref } from "vue";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";
 import type { IPareto } from "@/views/pareto/interfaces/IPareto";
-
+import { useForm, useField } from 'vee-validate';
+import * as yup from 'yup';
 
 const props = defineProps<{
     paretoId: number;
@@ -28,22 +32,41 @@ const props = defineProps<{
 }>();
 
 const toast = useToast();
-
-const paretoData: Ref<IPareto> = ref({
-    id: 0,
-    name: "",
-    percentage: 0,
-});
+const loadingData = ref(false);
 
 const emit = defineEmits<{
     (e: "update:modal", value: boolean): void;
     (e: "saved"): void;
 }>();
 
+const schema = yup.object({
+    name: yup.string().required('El nombre es obligatorio'),
+    percentage: yup.number()
+        .required('El porcentaje es obligatorio')
+        .min(0, 'Debe ser mayor o igual a 0')
+        .max(100, 'Debe ser menor o igual a 100')
+        .typeError('El porcentaje debe ser un número'),
+});
+
+const { handleSubmit, errors, setErrors, setValues } = useForm({
+    validationSchema: schema,
+    initialValues: {
+        name: "",
+        percentage: 0,
+    }
+});
+
+const { value: name } = useField<string>('name');
+const { value: percentage } = useField<number>('percentage');
+
 const getParetoById = async () => {
     try {
         const { data } = await ParetoClassificationRepository.show(props.paretoId);
-        paretoData.value = data as IPareto;
+        const pareto = data as IPareto;
+        setValues({
+            name: pareto.name,
+            percentage: pareto.percentage,
+        });
     } catch (error) {
         toast.error("Error al obtener los datos de la categoria", {
             timeout: 2000
@@ -51,34 +74,46 @@ const getParetoById = async () => {
     }
 };
 
-const createOrUpdatePareto = async () => {
+const onSubmit = handleSubmit(async (values) => {
     try {
         if (props.typeAction == 'create') {
-           await ParetoClassificationRepository.store({ name: paretoData.value.name, percentage: paretoData.value.percentage });
+            await ParetoClassificationRepository.store(values);
         }
         else {
-            await ParetoClassificationRepository.update(props.paretoId, { name: paretoData.value.name, percentage: paretoData.value.percentage });
+            await ParetoClassificationRepository.update(props.paretoId, values);
         }
         toast.success(props.typeAction == 'create' ? "Registro creado exitosamente" : "Registro actualizado exitosamente", {
             timeout: 2000
         });
         emit("saved");
         emit("update:modal", false);
-    } catch (error) {
-        toast.error("Error al guardar los datos de la categoria", {
-            timeout: 2000
-        });
+    } catch (error: any) {
+        if (error.response?.status === 422) {
+            setErrors(error.response.data.errors);
+        } else {
+            toast.error("Error al guardar los datos de la categoria", {
+                timeout: 2000
+            });
+        }
     }
+});
 
+const handleSave = async () => {
+    await onSubmit();
 };
 
 const closeModal = () => {
     emit("update:modal", false);
 };
 
-onMounted(() => {
-    if (props.typeAction == 'edit') {
-        getParetoById();
+onMounted(async () => {
+    loadingData.value = true;
+    try {
+        if (props.typeAction == 'edit') {
+            await getParetoById();
+        }
+    } finally {
+        loadingData.value = false;
     }
 });
 </script>

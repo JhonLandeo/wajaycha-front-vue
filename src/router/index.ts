@@ -1,7 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LoginFirebaseView from '@/views/auth/LoginFirebaseView.vue'
-import LoginSocialView from '@/views/auth/LoginSocialView.vue'
-import LoginAws from '@/views/auth/LoginAws.vue'
+import LoginApp from '@/views/auth/LoginApp.vue'
 import NotFound from '@/views/pages/NotFound.vue'
 import AuthRepository from '@/repositories/AuthRepository'
 
@@ -22,31 +20,7 @@ const router = createRouter({
     {
       path: '/login',
       name: 'login',
-      component: () => import('@/views/auth/LoginApp.vue'),
-      meta: {
-        requireAuth: false
-      }
-    },
-    {
-      path: '/login-firebase',
-      name: 'login-firebase',
-      component: () => LoginFirebaseView,
-      meta: {
-        requireAuth: false
-      }
-    },
-    {
-      path: '/login-social',
-      name: 'login-social',
-      component: () => LoginSocialView,
-      meta: {
-        requireAuth: false
-      }
-    },
-    {
-      path: '/login-aws',
-      name: 'login-aws',
-      component: () => LoginAws,
+      component: LoginApp,
       meta: {
         requireAuth: false
       }
@@ -56,7 +30,8 @@ const router = createRouter({
       name: 'dashboard',
       component: () => import('@/views/dashboard/DashboardMainView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Dashboard'
       }
     },
     {
@@ -64,7 +39,8 @@ const router = createRouter({
       name: 'pareto',
       component: () => import('@/views/pareto/ParetoClassificationView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Pareto'
       }
     },
     {
@@ -72,7 +48,8 @@ const router = createRouter({
       name: 'category',
       component: () => import('@/views/category/CategoryView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Categoría'
       }
     },
     {
@@ -80,7 +57,8 @@ const router = createRouter({
       name: 'transaction',
       component: () => import('@/views/transaction/TransactionView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Movimientos'
       }
     },
     {
@@ -88,7 +66,8 @@ const router = createRouter({
       name: 'import',
       component: () => import('@/views/import/ImportTransactionView.vue'),
       meta: {
-        requireAuth: true
+        requireAuth: true,
+        breadcrumb: 'Importaciones'
       }
     }
   ]

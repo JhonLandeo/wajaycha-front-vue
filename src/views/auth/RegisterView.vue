@@ -34,44 +34,63 @@
           <form class="space-y-4 md:space-y-6" action="#">
             <div>
               <label for="name" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre *</label>
-              <input type="text" name="name" id="name" class="form-input" placeholder="John Doe" v-model="name" />
+              <input type="text" name="name" id="name" class="form-input" :class="{ 'border-red-500': errors.name }"
+                placeholder="John Doe" v-model="name" />
+              <span class="text-xs text-red-500 mt-1" v-if="errors.name">{{ errors.name }}</span>
             </div>
             <div>
               <label for="Last-name" class="block mb-2 text-sm font-medium text-gray-900 ">Apellido *</label>
-              <input type="text" name="lastName" id="Last-name" class="form-input" placeholder="John Doe"
-                v-model="lastName" />
+              <input type="text" name="lastName" id="Last-name" class="form-input"
+                :class="{ 'border-red-500': errors.lastName }" placeholder="John Doe" v-model="lastName" />
+              <span class="text-xs text-red-500 mt-1" v-if="errors.lastName">{{ errors.lastName }}</span>
             </div>
             <div>
               <label for="email" class="block mb-2 text-sm font-medium text-gray-900 ">Email *</label>
-              <input type="email" name="email" id="email" class="form-input" placeholder="name@company.com"
-                v-model="email" />
+              <input type="email" name="email" id="email" class="form-input" :class="{ 'border-red-500': errors.email }"
+                placeholder="name@company.com" v-model="email" />
+              <span class="text-xs text-red-500 mt-1" v-if="errors.email">{{ errors.email }}</span>
+            </div>
+            <div>
+              <label for="whatsapp_phone" class="block mb-2 text-sm font-medium text-gray-900 ">N° WhatsApp (con código, ej. 51...) *</label>
+              <input type="text" name="whatsapp_phone" id="whatsapp_phone" class="form-input" :class="{ 'border-red-500': errors.whatsapp_phone }"
+                placeholder="51987654321" v-model="whatsapp_phone" />
+              <span class="text-xs text-red-500 mt-1" v-if="errors.whatsapp_phone">{{ errors.whatsapp_phone }}</span>
             </div>
             <div>
               <label for="password" class="block mb-2 text-sm font-medium text-gray-900 ">Contraseña *</label>
-              <div class="flex relative">
-                <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
-                  class="form-input" v-model="password" />
-                <button type="button" class="absolute right-0 top-0 mt-[10px] mr-2" aria-label="Show password"
-                  @click="showPassword = !showPassword">
-                  <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
-                </button>
+              <div class="flex flex-col relative">
+                <div class="flex relative">
+                  <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
+                    class="form-input" :class="{ 'border-red-500': errors.password }" v-model="password" />
+                  <button type="button" class="absolute right-0 top-0 mt-[10px] mr-2" aria-label="Show password"
+                    @click="showPassword = !showPassword">
+                    <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
+                  </button>
+                </div>
+                <span class="text-xs text-red-500 mt-1" v-if="errors.password">{{ errors.password }}</span>
               </div>
             </div>
             <div>
-              <label for="password" class="block mb-2 text-sm font-medium text-gray-900 ">Confirmar contraseña *</label>
-              <div class="flex relative">
-                <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
-                  class="form-input" v-model="password_confirmation" />
-                <button type="button" class="absolute right-0 top-0 mt-[10px] mr-2" aria-label="Show password"
-                  @click="showPassword = !showPassword">
-                  <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
-                </button>
+              <label for="password_confirmation" class="block mb-2 text-sm font-medium text-gray-900 ">Confirmar
+                contraseña *</label>
+              <div class="flex flex-col relative">
+                <div class="flex relative">
+                  <input :type="showPassword ? 'text' : 'password'" name="password_confirmation"
+                    id="password_confirmation" placeholder="••••••••" class="form-input"
+                    :class="{ 'border-red-500': errors.password_confirmation }" v-model="password_confirmation" />
+                  <button type="button" class="absolute right-0 top-0 mt-[10px] mr-2" aria-label="Show password"
+                    @click="showPassword = !showPassword">
+                    <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
+                  </button>
+                </div>
+                <span class="text-xs text-red-500 mt-1" v-if="errors.password_confirmation">{{
+                  errors.password_confirmation }}</span>
               </div>
             </div>
             <button type="submit"
-              class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl hover:bg-primaryDark"
-              @click.prevent="registerUser">
-              Regístrate ahora
+              class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl hover:bg-primaryDark disabled:opacity-50"
+              @click.prevent="onSubmit" :disabled="isSubmitting">
+              {{ isSubmitting ? 'Registrando...' : 'Regístrate ahora' }}
             </button>
           </form>
           <!-- sign up -->
@@ -89,24 +108,53 @@
 import { ref } from "vue";
 import AuthRepository from "@/repositories/AuthRepository";
 import { useRouter } from "vue-router";
+import { useForm, useField } from 'vee-validate';
+import * as yup from 'yup';
 
 const router = useRouter();
-const lastName = ref<string>("");
-const email = ref("");
-const password = ref("");
-const name = ref("");
-const password_confirmation = ref("");
 
-const registerUser = async () => {
-  await AuthRepository.signUpUser(
-    email.value,
-    password.value,
-    name.value,
-    password_confirmation.value,
-    lastName.value
-  );
-  router.push("/dashboard");
-};
+const schema = yup.object({
+  name: yup.string().required('El nombre es obligatorio'),
+  lastName: yup.string().required('El apellido es obligatorio'),
+  email: yup.string().required('El email es obligatorio').email('Formato de email inválido'),
+  whatsapp_phone: yup.string().nullable().matches(/^[0-9]+$/, { message: 'Solo números', excludeEmptyString: true }).max(20, 'Máximo 20 caracteres'),
+  password: yup.string().required('La contraseña es obligatoria').min(8, 'Debe tener al menos 8 caracteres'),
+  password_confirmation: yup.string()
+    .required('Debe confirmar la contraseña')
+    .oneOf([yup.ref('password')], 'Las contraseñas no coinciden'),
+});
+
+const { handleSubmit, errors, setErrors, isSubmitting } = useForm({
+  validationSchema: schema,
+});
+
+const { value: name } = useField<string>('name');
+const { value: lastName } = useField<string>('lastName');
+const { value: email } = useField<string>('email');
+const { value: whatsapp_phone } = useField<string>('whatsapp_phone');
+const { value: password } = useField<string>('password');
+const { value: password_confirmation } = useField<string>('password_confirmation');
+
+const onSubmit = handleSubmit(async (values) => {
+  try {
+    const success = await AuthRepository.signUpUser(
+      values.email,
+      values.password,
+      values.name,
+      values.password_confirmation,
+      values.lastName,
+      values.whatsapp_phone
+    );
+    if (success) {
+      router.push("/dashboard");
+    }
+  } catch (error: any) {
+    if (error.response?.status === 422) {
+      setErrors(error.response.data.errors);
+    }
+  }
+});
+
 const showPassword = ref<boolean>(false);
 </script>
 <style lang="css" scoped>

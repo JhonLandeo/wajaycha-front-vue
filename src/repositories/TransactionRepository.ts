@@ -11,11 +11,20 @@ export default class TransactionRepository {
       params,
     });
   }
+  static async show(transactionId: number) {
+    return await apiClient.get(`/transactions/${transactionId}`);
+  }
   static async update(transactionId: number, data: object) {
     return await apiClient.put(`/transactions/${transactionId}`, data);
+  }
+  static async store(data: object) {
+    return await apiClient.post("/transactions", data);
   }
   static async findSuggestions() {
     const response = await apiClient.post("/yape/find-suggestions");
     return response;
+  }
+  static async destroy(transactionId: number) {
+    return await apiClient.delete(`/transactions/${transactionId}`);
   }
 }

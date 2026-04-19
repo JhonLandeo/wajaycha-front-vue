@@ -21,7 +21,8 @@ export default class AuthRepository {
     password: string,
     name: string,
     password_confirmation: string,
-    last_name: string
+    last_name: string,
+    whatsapp_phone?: string,
   ): Promise<boolean> {
     const params = {
       email,
@@ -29,42 +30,35 @@ export default class AuthRepository {
       name,
       last_name,
       password_confirmation,
+      whatsapp_phone,
     };
-    try {
-      const res = await apiClient.post("/register", params);
-      if (res.data.token) {
-        useAuthStore().setAuth(res.data);
-        localStorage.setItem("token", res.data.token);
-      }
-      return Boolean(res.data.token);
-    } catch (error) {
-      console.log(error);
-      return false;
+    const res = await apiClient.post("/register", params);
+    if (res.data.token) {
+      useAuthStore().setAuth(res.data);
+      localStorage.setItem("token", res.data.token);
     }
+    return Boolean(res.data.token);
   }
 
   static async login(email: string, password: string): Promise<boolean> {
-    try {
-      const res = await apiClient.post<ILogin>("/login", { email, password });
-      if (res.data.token) {
-        useAuthStore().setAuth(res.data);
-        localStorage.setItem("token", res.data.token);
-      }
-      return Boolean(res.data.token);
-    } catch (error) {
-      console.log(error);
-      return false;
+    const res = await apiClient.post<ILogin>("/login", { email, password });
+    if (res.data.token) {
+      useAuthStore().setAuth(res.data);
+      localStorage.setItem("token", res.data.token);
     }
+    return Boolean(res.data.token);
   }
 
   static async logout(): Promise<boolean> {
     try {
-       localStorage.removeItem("token");
-       return await apiClient.post("/logout")
+      await apiClient.post("/logout");
     } catch (error) {
-      console.log(error);
-      return false;
+      console.error("Logout API error:", error);
+    } finally {
+      localStorage.removeItem("token");
+      useAuthStore().setAuth(null);
     }
+    return true;
   }
 
   static isAuthenticated(): boolean {

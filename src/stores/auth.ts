@@ -3,20 +3,10 @@ import { defineStore } from "pinia";
 import { ref, type Ref } from "vue";
 
 export const useAuthStore = defineStore('auth', () => {
-    const auth: Ref<ILogin> = ref({
-        token: '',
-        user: {
-            created_at: '',
-            email: '',
-            email_verified_at: '',
-            id: 0,
-            name: '',
-            updated_at: '',
-        },
-    });
+    const auth: Ref<ILogin | null> = ref(null);
 
 
-    const setAuth = (data: ILogin) => {
+    const setAuth = (data: ILogin | null) => {
         auth.value = data;
     };
 

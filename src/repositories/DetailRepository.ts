@@ -13,4 +13,7 @@ export default class DetailRepository {
   static async update(id: number, detail: object) {
     return await apiClient.put(`/details/${id}`, detail);
   }
+  static async store(detail: object) {
+    return await apiClient.post("/details", detail);
+  }
 }
