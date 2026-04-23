@@ -22,7 +22,7 @@ import Modal from "@/components/ModalDialog.vue";
 import { onMounted, ref } from "vue";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";
-import type { IPareto } from "@/views/pareto/interfaces/IPareto";
+import type { IPareto } from "@/interfaces/IPareto";
 import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
 

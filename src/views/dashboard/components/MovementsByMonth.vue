@@ -31,7 +31,7 @@ import {
 } from "echarts/components";
 import VChart from "vue-echarts";
 import { computed } from "vue";
-import type { IByMonth } from "../interfaces/IByMonth";
+import type { IByMonth } from "@/interfaces/IDashboard";
 
 use([
   CanvasRenderer,

@@ -1,5 +1,5 @@
 import apiClient from "@/axiosConfig";
-import type { IParetoClassificationStore } from "./interfaces/IParetoClassification";
+import type { IParetoClassificationStore } from "@/interfaces/IPareto";
 export default class ParetoClassificationRepository {
   static async index(params = { per_page: 0, page: 0 }) {
     return await apiClient.get("/pareto-classification", { params });

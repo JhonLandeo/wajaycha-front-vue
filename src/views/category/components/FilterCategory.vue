@@ -16,7 +16,7 @@
 
 <script lang="ts" setup>
 import { ref, type Ref } from 'vue';
-import type { IOptionsMonths, IOptionsYears } from '@/views/dashboard/interfaces/IOptionsFilter';
+import type { IOptionsMonths, IOptionsYears } from '@/interfaces/IDashboard';
 
 const model = defineModel<{
     year: number;

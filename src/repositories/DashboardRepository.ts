@@ -1,25 +1,25 @@
 import apiClient from "@/axiosConfig";
 import type { AxiosResponse } from "axios"; // Importar AxiosResponse solo como tipo
-import type { IDashboard } from "./interfaces/IDashboard";
+import type { IDashboardFilter } from "@/interfaces/IDashboard";
 
 export default class DashboardRepository {
-    static async getKpiData(params: IDashboard): Promise<AxiosResponse> {
+    static async getKpiData(params: IDashboardFilter): Promise<AxiosResponse> {
         return apiClient.post('/kpi-data', params);
     }
 
-    static async getTopData(params: IDashboard): Promise<AxiosResponse> {
+    static async getTopData(params: IDashboardFilter): Promise<AxiosResponse> {
         return apiClient.post('/top-data', params);
     }
 
-    static async getWeeklyData(params: IDashboard): Promise<AxiosResponse> {
+    static async getWeeklyData(params: IDashboardFilter): Promise<AxiosResponse> {
         return apiClient.post('/weekly-data', params);
     }
 
-    static async getMonthlyData(params: IDashboard): Promise<AxiosResponse> {
+    static async getMonthlyData(params: IDashboardFilter): Promise<AxiosResponse> {
         return apiClient.post('/monthly-data', params);
     }
 
-    static async getTransactionByCategory(params: IDashboard): Promise<AxiosResponse> {
+    static async getTransactionByCategory(params: IDashboardFilter): Promise<AxiosResponse> {
         return apiClient.post('/transaction-by-category', params);
     }
 }

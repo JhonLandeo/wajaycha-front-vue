@@ -14,7 +14,7 @@ import {
 } from "echarts/components";
 import VChart from "vue-echarts";
 import { computed } from "vue";
-import type { ICategory } from "../interfaces/ICategory";
+import type { IDashboardCategory } from "@/interfaces/IDashboard";
 
 use([
   CanvasRenderer,
@@ -28,7 +28,7 @@ use([
 ]);
 
 const props = defineProps<{
-  data: ICategory[]; // Define que es un array de IByMonth
+  data: IDashboardCategory[]; // Define que es un array de IDashboardCategory
 }>();
 
 const option = computed(() => ({

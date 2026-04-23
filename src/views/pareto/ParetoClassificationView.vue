@@ -46,110 +46,36 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, computed, watch, type Ref } from "vue";
-
-import { useToast } from "vue-toastification";
-
+import { onMounted } from "vue";
 import ParetoCard from "@/views/pareto/components/ParetoCard.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
-import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
-import CategoryRepository from "@/repositories/CategoryRepository";
 
-import type { IParetoClassificationContext } from "@/repositories/interfaces/IParetoClassification";
-import type { IPareto, IParetoCategory } from "@/views/pareto/interfaces/IPareto";
+import { usePareto, ActionType } from "@/composables/usePareto";
 
-enum ActionType {
-  CREATE = 'create',
-  EDIT = 'edit'
-}
+const {
+  modal,
+  categoryModal,
+  loading,
+  currentParetoId,
+  currentCategoryIdForEdit,
+  currentAction,
+  categoryAction,
+  paretoData,
+  filterMonth,
+  filterYear,
+  months,
+  years,
+  getParetoClassification,
+  refreshTable,
+  openModal,
+  handleCategoryReassigned,
+  handleEditCategory
+} = usePareto();
 
 const ActionTypeEnum = ActionType;
 
-const toast = useToast();
-const modal = ref(false);
-const categoryModal = ref(false);
-const loading = ref(false);
-const currentParetoId: Ref<number> = ref(0);
-const currentCategoryIdForEdit = ref(0);
-const currentAction = ref<ActionType>(ActionType.CREATE);
-const categoryAction = ref<ActionType>(ActionType.EDIT);
-const paretoData = ref<IPareto[]>([]);
-
-const filterMonth = ref<number | null>(new Date().getMonth() + 1);
-const filterYear = ref<number | null>(new Date().getFullYear());
-
-const months = [
-  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-];
-
-const years = computed(() => {
-  const currentYear = new Date().getFullYear();
-  const startYear = 2024;
-  const yearsArray = [];
-  for (let y = startYear; y <= currentYear + 1; y++) {
-    yearsArray.push(y);
-  }
-  return yearsArray;
-});
-
-const getParetoClassification = async (ctx: IParetoClassificationContext = { per_page: 10, page: 1 }) => {
-  if (loading.value) return;
-  loading.value = true;
-  try {
-    const params = {
-      per_page: ctx.per_page,
-      page: ctx.page,
-      month: filterMonth.value,
-      year: filterYear.value
-    }
-    const response = await ParetoClassificationRepository.index(params);
-    if (response && response.data) {
-      paretoData.value = response.data.data || [];
-      return response.data;
-    }
-  } catch (error) {
-    console.error("Error fetching Pareto classifications:", error);
-    toast.error("Error al cargar las clasificaciones");
-  } finally {
-    loading.value = false;
-  }
-};
-
-const refreshTable = () => {
-  getParetoClassification();
-};
-
-const openModal = (type: ActionType, data?: { id: number }) => {
-  currentAction.value = type;
-  currentParetoId.value = data?.id ?? 0;
-  modal.value = true;
-};
-
-const handleCategoryReassigned = async ({ categoryId, newParetoId }: { categoryId: number, newParetoId: number }) => {
-  try {
-    await CategoryRepository.patchPareto(categoryId, newParetoId);
-    toast.success("Categoría reasignada correctamente");
-    refreshTable();
-  } catch (error) {
-    console.error("Error reassigning category:", error);
-    toast.error("Error al reasignar la categoría");
-    refreshTable(); // Refresh to restore state
-  }
-};
-
-const handleEditCategory = (category: IParetoCategory) => {
-  currentCategoryIdForEdit.value = category.id;
-  categoryAction.value = ActionTypeEnum.EDIT;
-  categoryModal.value = true;
-};
-
 onMounted(async () => {
   await getParetoClassification();
-});
-
-watch([filterMonth, filterYear], () => {
-  refreshTable();
 });
 </script>

@@ -39,105 +39,20 @@ import RecurringExpenses from "@/views/dashboard/components/RecurringExpenses.vu
 import RecurringIncome from "@/views/dashboard/components/RecurringIncome.vue";
 import CardMovements from "@/views/dashboard/components/CardMovements.vue";
 import FilterDashboard from "./components/FilterDashboard.vue";
-import { ref, watch, type Ref } from "vue";
-import DashboardRepository from "@/repositories/DashboardRepository";
-import type { ICard } from "./interfaces/ICard";
-import type { TopFive } from "./interfaces/ITopTransaction";
-import { useAuthStore } from "@/stores/auth";
-import { storeToRefs } from "pinia";
 
-const store = useAuthStore()
+import { useDashboard } from "@/composables/useDashboard";
 
-const isChecked = ref(false)
-const isCheckedWeekly = ref(false)
-const cardData: Ref<ICard[]> = ref([]);
-const topDataExpense: Ref<TopFive[]> = ref([]);
-const topDataIncome = ref([]);
-const weeklyData = ref([]);
-const monthlyData = ref([]);
-const categoryByTransaction = ref([])
-const filterDashboard: Ref<{ year: number, month: number }> = ref({
-  year: new Date().getFullYear(),
-  month: new Date().getMonth(),
-})
-
-const { auth } = storeToRefs(store)
-
-async function getDataKpi() {
-  try {
-    const response = await DashboardRepository.getKpiData(filterDashboard.value);
-    cardData.value = response.data;
-  } catch (error) {
-    console.log(error);
-  }
-}
-async function getTopData() {
-  try {
-    const response = await DashboardRepository.getTopData(filterDashboard.value);
-    topDataExpense.value = response.data.top_five_expenses;
-    topDataIncome.value = response.data.top_five_incomes;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-async function getWeeklyData() {
-  try {
-    const params = {
-      ...filterDashboard.value,
-      isChecked: isCheckedWeekly.value
-    }
-    const response = await DashboardRepository.getWeeklyData(params);
-    weeklyData.value = response.data;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-async function getMonthly() {
-  try {
-    const params = {
-      ...filterDashboard.value,
-      isChecked: isChecked.value
-    }
-    const response = await DashboardRepository.getMonthlyData(params);
-    monthlyData.value = response.data;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-async function getTransactionByCategory() {
-  try {
-    const response = await DashboardRepository.getTransactionByCategory(filterDashboard.value);
-    categoryByTransaction.value = response.data;
-  } catch (error) {
-    console.log(error);
-  }
-}
-
-
-watch(filterDashboard, async () => {
-  getDataKpi();
-  getMonthly();
-  getWeeklyData();
-  getTopData();
-  getTransactionByCategory();
-}, { deep: true });
-
-watch(isChecked, async () => {
-  getMonthly();
-})
-
-watch(isCheckedWeekly, async () => {
-  getWeeklyData();
-})
-
-getDataKpi();
-getTopData();
-getWeeklyData();
-getMonthly();
-getTransactionByCategory();
+const {
+  filterDashboard,
+  isChecked,
+  isCheckedWeekly,
+  cardData,
+  topDataExpense,
+  topDataIncome,
+  weeklyData,
+  monthlyData,
+  categoryByTransaction
+} = useDashboard();
 </script>
 
 <style scoped></style>

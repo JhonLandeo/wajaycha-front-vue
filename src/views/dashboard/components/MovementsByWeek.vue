@@ -32,7 +32,7 @@ import {
 } from "echarts/components";
 import VChart from "vue-echarts";
 import { computed } from "vue";
-import type { IByWeek } from "../interfaces/IByWeek";
+import type { IByWeek } from "@/interfaces/IDashboard";
 
 use([
   CanvasRenderer,
