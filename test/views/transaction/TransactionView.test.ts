@@ -1,0 +1,80 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { mount } from '@vue/test-utils';
+import TransactionView from '@/views/transaction/TransactionView.vue';
+import { createTestingPinia } from '@pinia/testing';
+import TransactionRepository from '@/repositories/TransactionRepository';
+import CategoryRepository from '@/repositories/CategoryRepository';
+
+vi.mock('@/repositories/TransactionRepository', () => ({
+  default: {
+    index: vi.fn(),
+    show: vi.fn(),
+    destroy: vi.fn(),
+    update: vi.fn(),
+    findSuggestions: vi.fn()
+  }
+}));
+
+vi.mock('@/repositories/CategoryRepository', () => ({
+  default: {
+    all: vi.fn()
+  }
+}));
+
+vi.mock('@/repositories/TagRepository', () => ({
+  default: {
+    index: vi.fn()
+  }
+}));
+
+vi.mock('sweetalert2', () => ({
+  default: {
+    fire: vi.fn()
+  }
+}));
+
+vi.mock('vue-toastification', () => ({
+  useToast: vi.fn(() => ({
+    success: vi.fn(),
+    error: vi.fn()
+  }))
+}));
+
+describe('TransactionView.vue', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Simulate API responses needed on init (category repository and transaction index due to watch immediate)
+    (TransactionRepository.index as any).mockResolvedValue({ data: { data: [] } });
+    (CategoryRepository.all as any).mockResolvedValue({ data: [] });
+  });
+
+  it('renders buttons correctly and calls Repositories on mount', async () => {
+    const wrapper = mount(TransactionView, {
+      global: {
+        plugins: [createTestingPinia({ createSpy: vi.fn })],
+        stubs: {
+          'Table': true,
+          'FilterTransaction': true,
+          'TransactionModal': true,
+          'v-icon': true,
+          'v-select': true
+        },
+        directives: {
+          lazy: {},
+          tooltip: {}
+        }
+      }
+    });
+
+    // Wait for internal async resolution
+    await new Promise(r => setTimeout(r, 0));
+    
+    // Test base UI
+    const buttons = wrapper.findAll('button');
+    expect(buttons[0].text()).toContain('Buscar sugerencias');
+    expect(buttons[1].text()).toContain('Nuevo');
+    
+    // On Mount it should have asked for category data
+    expect(CategoryRepository.all).toHaveBeenCalled();
+  });
+});

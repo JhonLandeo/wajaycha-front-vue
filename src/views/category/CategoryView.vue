@@ -73,8 +73,8 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref, watch } from "vue";
-import type { ICategory } from "./interfaces/ICategory";
+import { ref } from "vue";
+import { formatCurrency } from "@/utils/formatters";
 
 // Componentes
 import TablePaginate from "@/components/TablePaginate.vue";
@@ -82,32 +82,26 @@ import FilterCategory from "@/views/category/components/FilterCategory.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 import RuleCategoryModal from "@/views/category/components/RuleCategoryModal.vue";
 
-// Repositorios y Utilidades
-import CategoryRepository from "@/repositories/CategoryRepository";
-import Swal from 'sweetalert2';
-import { useToast } from "vue-toastification";
+import { useCategories, ActionType } from "@/composables/useCategories";
 
-// --- TIPOS Y CONSTANTES ---
-enum ActionType {
-  CREATE = 'create',
-  EDIT = 'edit'
-}
-
-const toast = useToast();
-
-// --- ESTADO (REACTIVE STATE) ---
-const modal = ref(false);
-const ruleModal = ref(false);
-const currentCategoryId = ref(0);
-const currentAction = ref<ActionType>(ActionType.CREATE);
-
-// Referencia tipada al componente Tabla para acceder a sus métodos
+// --- ESTADO Y TABLA ---
 const tableRef = ref<InstanceType<typeof TablePaginate> | null>(null);
 
-const filterCategory = ref({
-  year: new Date().getFullYear(),
-  month: new Date().getMonth() + 1,
-});
+const refreshTable = () => {
+  tableRef.value?.refresh();
+};
+
+const {
+  modal,
+  ruleModal,
+  currentCategoryId,
+  currentAction,
+  filterCategory,
+  getCategory,
+  deleteCategory,
+  openModal,
+  openRuleModal
+} = useCategories(refreshTable);
 
 const fields = [
   { name: "Nombre", key: "name" },
@@ -119,20 +113,10 @@ const fields = [
   { name: "Acciones", key: "actions", class: "text-center" },
 ];
 
-// --- HELPERS ---
-
-// Formateador de moneda nativo (Más limpio que concatenar "S/.")
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('es-PE', {
-    style: 'currency',
-    currency: 'PEN',
-    minimumFractionDigits: 2
-  }).format(value);
-};
-
+// --- HELPERS (Puros) ---
 const bgProgress = (percentage: number) => {
   if (percentage <= 50) return 'bg-green-600 dark:bg-green-500';
-  if (percentage <= 80) return 'bg-yellow-500 dark:bg-yellow-500'; // Ajuste visual yellow
+  if (percentage <= 80) return 'bg-yellow-500 dark:bg-yellow-500';
   return 'bg-red-600 dark:bg-red-500';
 };
 
@@ -141,67 +125,4 @@ const textProgress = (percentage: number) => {
   if (percentage <= 80) return 'text-yellow-700 bg-yellow-100 border-yellow-300 dark:bg-yellow-900/40 dark:border-yellow-700 dark:text-yellow-400';
   return 'text-red-700 bg-red-100 border-red-300 dark:bg-red-900/40 dark:border-red-700 dark:text-red-400';
 };
-
-// --- MÉTODOS DE DATOS ---
-
-const getCategory = async (ctx = { per_page: 10, page: 1 }) => {
-  try {
-    const params = {
-      per_page: ctx.per_page,
-      page: ctx.page,
-      year: filterCategory.value.year,
-      month: filterCategory.value.month
-    };
-    const { data } = await CategoryRepository.index(params);
-    return data;
-  } catch (error) {
-    console.error("Error fetching categories:", error);
-    return { data: [], total: 0 }; // Estructura fallback segura
-  }
-};
-
-const refreshTable = () => {
-  tableRef.value?.refresh();
-};
-
-const deleteCategory = async (idToDelete: number) => {
-  const result = await Swal.fire({
-    title: "¿Estás seguro?",
-    text: "Esta acción eliminará la categoría permanentemente.",
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: '#d33',
-    cancelButtonColor: '#3085d6',
-    confirmButtonText: 'Sí, eliminar',
-    cancelButtonText: 'Cancelar'
-  });
-
-  if (result.isConfirmed) {
-    await CategoryRepository.delete(idToDelete);
-    toast.success("Categoría eliminada correctamente");
-    refreshTable();
-  }
-};
-
-
-// --- ACCIONES DE MODAL ---
-
-const openModal = (type: ActionType, data?: { id: number }) => {
-  currentAction.value = type;
-  currentCategoryId.value = data?.id ?? 0;
-  modal.value = true;
-};
-
-const openRuleModal = (id: number) => {
-  currentCategoryId.value = id;
-  ruleModal.value = true;
-};
-
-// --- LIFECYCLE & WATCHERS ---
-
-watch(filterCategory, () => {
-  refreshTable();
-},
-  { deep: true }
-);
 </script>

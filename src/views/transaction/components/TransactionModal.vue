@@ -44,7 +44,8 @@
 <script lang="ts" setup>
 import { ref, onMounted, watch } from 'vue';
 import Modal from "@/components/ModalDialog.vue";
-import type { ICategory } from "@/views/category/interfaces/ICategory";
+import type { ICategory } from "@/interfaces/ICategory";
+import type { ITransaction, ITransactionUpdateDTO } from "@/interfaces/ITransaction";
 import TransactionRepository from "@/repositories/TransactionRepository";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import DetailRepository from "@/repositories/DetailRepository";
@@ -53,7 +54,7 @@ import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
 
 const props = defineProps<{
-    transaction?: any
+    transaction?: ITransaction | null
 }>();
 
 const emit = defineEmits(['close', 'saved']);
@@ -74,7 +75,7 @@ interface ITransactionForm {
     date_operation: string;
     type_transaction: string;
     category_id: number | null;
-    selectedDetail: any;
+    selectedDetail: Record<string, any> | string | null;
 }
 
 const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm<ITransactionForm>({
@@ -92,10 +93,10 @@ const { value: amount } = useField<number | null>('amount');
 const { value: date_operation } = useField<string>('date_operation');
 const { value: type_transaction } = useField<string>('type_transaction');
 const { value: category_id } = useField<number | null>('category_id');
-const { value: selectedDetail } = useField<any>('selectedDetail');
+const { value: selectedDetail } = useField<Record<string, any> | string | null>('selectedDetail');
 
 const categories = ref<ICategory[]>([]);
-const details = ref<any[]>([]);
+const details = ref<Record<string, any>[]>([]);
 
 const fetchCategories = async () => {
     const { data } = await CategoryRepository.all();
@@ -111,7 +112,7 @@ const onSubmit = handleSubmit(async (values) => {
     if (loading.value) return;
     loading.value = true;
     try {
-        const payload: any = {
+        const payload: Record<string, any> = {
             amount: values.amount,
             date_operation: values.date_operation,
             type_transaction: values.type_transaction,
@@ -119,7 +120,7 @@ const onSubmit = handleSubmit(async (values) => {
         };
 
         if (values.selectedDetail) {
-            if (values.selectedDetail.id) {
+            if (typeof values.selectedDetail !== 'string' && values.selectedDetail.id) {
                 payload.detail_id = values.selectedDetail.id;
                 payload.detail_description = null;
             } else {
@@ -135,7 +136,7 @@ const onSubmit = handleSubmit(async (values) => {
             await TransactionRepository.update(props.transaction.id, {
                 ...payload,
                 transaction_id: props.transaction.id
-            });
+            } as ITransactionUpdateDTO);
             toast.success("Transacción actualizada exitosamente");
         } else {
             await TransactionRepository.store(payload);
@@ -189,8 +190,8 @@ onMounted(async () => {
 
         // Re-run the initialization logic after details are loaded
         if (props.transaction && props.transaction.detail_id) {
-            const detailDescription = props.transaction.detail?.description || props.transaction.detail?.name || props.transaction.detail_name || props.transaction.name;
-            const detailObj = details.value.find(d => d.id === props.transaction.detail_id) || { id: props.transaction.detail_id, name: detailDescription };
+            const detailDescription = props.transaction.detail?.description || props.transaction.detail?.name || props.transaction.name;
+            const detailObj = details.value.find(d => d.id === props.transaction?.detail_id) || { id: props.transaction?.detail_id, name: detailDescription };
             setValues({ selectedDetail: detailObj });
         }
     } catch (error) {

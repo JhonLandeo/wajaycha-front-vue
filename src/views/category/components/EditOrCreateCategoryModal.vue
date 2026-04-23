@@ -41,8 +41,7 @@ import Modal from "@/components/ModalDialog.vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";
-import type { ICategory } from "../interfaces/ICategory";
-import type { ICategoryStore } from "@/repositories/interfaces/ICategory";
+import type { ICategory, ICategoryStore } from "@/interfaces/ICategory";
 import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
 
