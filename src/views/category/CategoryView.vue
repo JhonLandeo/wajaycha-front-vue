@@ -18,9 +18,8 @@
           <button @click="showFilters = !showFilters"
             :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700/50']"
             class="flex items-center justify-center w-10 h-10 rounded-2xl transition-all border shadow-sm active:scale-95 group"
-            title="Filtros"
-            aria-label="Mostrar filtros">
-            <v-icon name="hi-adjustments" :class="{'scale-110': showFilters}" class="transition-transform" />
+            title="Filtros" aria-label="Mostrar filtros">
+            <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" />
           </button>
         </div>
 

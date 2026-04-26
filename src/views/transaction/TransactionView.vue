@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen bg-gray-50/50 dark:bg-neutral-900/50 p-4 md:p-6 overflow-hidden flex flex-col">
+  <div class="h-full bg-gray-50/50 dark:bg-neutral-900/50 p-4 md:p-6 overflow-hidden flex flex-col gap-4">
     <!-- Header Section -->
     <div class="flex-shrink-0 mb-4">
       <div
@@ -26,7 +26,7 @@
         <div class="flex items-center gap-2">
           <button @click="findSuggestions"
             class="px-4 h-10 rounded-xl text-xs font-bold bg-orange-100 text-orange-600 hover:bg-orange-200 transition-colors">
-            Sugerencias
+            SUGERENCIAS
           </button>
           <button @click="openCreateModal"
             class="btn-primary flex items-center gap-2 px-6 h-10 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all text-sm font-bold">
@@ -62,7 +62,7 @@
         <template #cell(category)="{ row }">
           <div class="justify-center" style="width: 100%;">
             <v-select class="w-full" :options="optionsCategory" label="name" :reduce="(option: ICategory) => option.id"
-              v-model="row.category_id" :disabled="!row.is_manual"
+              v-model="row.category_id"
               @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type, row.amount, row.type_transaction, row.date_operation)" />
           </div>
         </template>
@@ -91,8 +91,8 @@
         </template>
       </Table>
     </div>
-    <TransactionModal v-if="modalTransaction" v-model:modal="modalTransaction" :transactionId="transactionToEdit"
-      @saved="refreshTable" />
+    <TransactionModal v-if="modalTransaction" v-model:modal="modalTransaction" :transaction="transactionToEdit"
+      @saved="refreshTable" @close="modalTransaction = false" />
     <UpdateCategoryModal :show="modalUpdateCategoryOpen" :transactionData="transactionToUpdateCategory" :tags="tags"
       @close="modalUpdateCategoryOpen = false; transactionToUpdateCategory = null" @confirm="onConfirmUpdateCategory" />
   </div>

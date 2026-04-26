@@ -15,13 +15,12 @@ export function useDashboard() {
 
   const filterDashboard: Ref<{ year: number; month: number }> = ref({
     year: new Date().getFullYear(),
-    month: new Date().getMonth(),
+    month: new Date().getMonth() + 1,
   });
 
   const getKpiData = async () => {
     try {
       const { data } = await DashboardRepository.getKpiData(filterDashboard.value);
-      console.log(data)
       cardData.value = data
     } catch (e) {
       console.error(e);

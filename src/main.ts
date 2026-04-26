@@ -74,13 +74,15 @@ import {
   RiCheckboxCircleLine,
   HiHome,
   HiChevronRight,
+  HiChevronLeft,
   HiMenu,
   HiChevronDown,
   HiLogout,
   HiViewGrid,
   HiViewList,
   HiX,
-  HiAdjustments
+  HiAdjustments,
+  FaCog
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -126,7 +128,9 @@ addIcons(
   HiViewGrid,
   HiViewList,
   HiX,
-  HiAdjustments
+  HiAdjustments,
+  HiChevronLeft,
+  FaCog
 );
 
 const app = createApp(App);

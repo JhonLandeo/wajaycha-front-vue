@@ -3,14 +3,14 @@
     class="group relative bg-white dark:bg-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-neutral-700 hover:-translate-y-1">
 
     <!-- Top Section: Initial & Name -->
-    <div class="flex items-start justify-between mb-4">
-      <div class="flex items-center gap-4">
+    <div class="flex items-center mb-4">
+      <div class="flex items-center gap-4 flex-1 min-w-0">
         <div
-          :class="[getInitialBg(category.name), 'w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-inner']">
+          :class="[getInitialBg(category.name), 'w-12 h-12 flex-shrink-0 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-inner']">
           {{ category.name.charAt(0).toUpperCase() }}
         </div>
-        <div>
-          <h3 class="text-lg leading-tight group-hover:text-primary transition-colors">
+        <div class="min-w-0 flex-1">
+          <h3 class="text-lg leading-tight group-hover:text-primary transition-colors truncate" v-tooltip="category.name">
             {{ category.name }}
           </h3>
           <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">
@@ -19,22 +19,23 @@
         </div>
       </div>
 
-      <!-- Actions (Visible on hover on Desktop) -->
-      <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+      <!-- Actions (Absolute on hover) -->
+      <div
+        class="absolute top-4 right-4 flex gap-1 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 bg-white/90 dark:bg-neutral-800/90 backdrop-blur-sm p-1.5 rounded-xl shadow-lg border border-gray-100 dark:border-neutral-700/50 z-10">
         <button @click="$emit('edit', category)"
-          class="p-2 hover:bg-orange-50 dark:hover:bg-orange-900/30 rounded-lg text-orange-500 transition-colors"
+          class="p-1.5 hover:bg-orange-50 dark:hover:bg-orange-900/30 rounded-lg text-orange-500 transition-colors"
           title="Editar">
-          <v-icon name="fa-edit" scale="0.9" />
+          <v-icon name="fa-edit" scale="0.8" />
         </button>
         <button @click="$emit('rules', category.id)"
-          class="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg text-blue-500 transition-colors"
+          class="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg text-blue-500 transition-colors"
           title="Reglas">
-          <v-icon name="fa-cog" scale="0.9" />
+          <v-icon name="fa-cog" scale="0.8" />
         </button>
         <button @click="$emit('delete', category.id)"
-          class="p-2 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg text-red-500 transition-colors"
+          class="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg text-red-500 transition-colors"
           title="Eliminar">
-          <v-icon name="fa-trash-alt" scale="0.9" />
+          <v-icon name="fa-trash-alt" scale="0.8" />
         </button>
       </div>
     </div>

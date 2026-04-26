@@ -1,5 +1,5 @@
 <template>
-    <Modal :size="'md'" :title="transaction ? 'Editar Transacción' : 'Nueva Transacción'" @ok="onSubmit"
+    <Modal :size="'md'" :title="transaction ? 'Editar Movimiento' : 'Nuevo Movimiento'" @ok="onSubmit"
         :loading="loadingData" @close="emit('close')">
         <template #body>
             <div class="mb-4">

@@ -27,7 +27,7 @@
                         'text-gray-500': row.status === 'canceled',
                         'text-blue-500': row.status === 'processing',
                     }">
-                        {{ row.status }}
+                        {{ row.status_label }}
                     </span>
                 </template>
             </Table>
@@ -46,7 +46,7 @@
                 </select>
                 <span class="text-xs text-red-500 mt-1" v-if="pdfErrors.financialSelected">{{
                     pdfErrors.financialSelected
-                }}</span>
+                    }}</span>
 
                 <label for="pdfFile" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
                 <input id="pdfFile" @change="handlePdfFileChange" type="file" class="form-input"

@@ -1,19 +1,21 @@
 <template>
-  <div class="flex flex-col h-full relative">
+  <div class="flex flex-col relative" style="height: 72vh;">
     <!-- Header -->
     <div v-if="$slots.header" class="flex items-center mb-6 shrink-0">
       <slot name="header"></slot>
     </div>
 
     <!-- Content -->
-    <div class="flex-1 min-h-0 overflow-y-auto rounded-xl border border-gray-100 dark:border-neutral-700 shadow-sm bg-white dark:bg-neutral-800">
+    <div
+      class="flex-1 min-h-0 overflow-y-auto rounded-xl border border-gray-100 dark:border-neutral-700 shadow-sm bg-white dark:bg-neutral-800">
 
       <template v-if="$slots['custom-display']">
         <slot name="custom-display" :items="data.data" :loading="loading"></slot>
       </template>
 
       <table v-else class="w-full border-collapse text-sm text-left text-gray-500 dark:text-neutral-400">
-        <thead class="text-xs text-gray-700 dark:text-neutral-300 uppercase bg-gray-50 dark:bg-neutral-900/50" style="position: sticky; top: 0; z-index: 10;">
+        <thead class="text-xs text-gray-700 dark:text-neutral-300 uppercase bg-gray-50 dark:bg-neutral-900/50"
+          style="position: sticky; top: 0; z-index: 10;">
           <tr>
             <th scope="col" class="px-6 py-4 font-bold" :class="field.class" v-for="(field, index) in fields"
               :key="index">
@@ -34,7 +36,8 @@
           </template>
           <template v-else-if="data.data.length">
             <template v-for="(item, rowIndex) in data.data" :key="rowIndex">
-              <tr class="bg-white dark:bg-neutral-800 hover:bg-gray-50/50 dark:hover:bg-neutral-700/30 transition-colors">
+              <tr
+                class="bg-white dark:bg-neutral-800 hover:bg-gray-50/50 dark:hover:bg-neutral-700/30 transition-colors">
                 <td class="px-6 py-4" v-for="(field, colIndex) in fields" :key="colIndex"
                   :style="[showDetails && field.key === 'details' ? { width: '10px' } : null]" :class="field.class">
                   <template v-if="$slots[`cell(${field.key})`]">
@@ -43,7 +46,8 @@
                   <template v-else>
                     <template v-if="showDetails && field.key === 'details'">
                       <div class="inline-flex">
-                        <v-icon name="bi-chevron-down" fill="currentColor" class="cursor-pointer transition-transform duration-300"
+                        <v-icon name="bi-chevron-down" fill="currentColor"
+                          class="cursor-pointer transition-transform duration-300"
                           :class="{ 'rotate-180': openRow === rowIndex }" @click="toggleAccordion(rowIndex)" />
                       </div>
                     </template>
@@ -54,21 +58,24 @@
               <transition name="fade">
                 <tr v-if="openRow === rowIndex" class="bg-gray-50/30 dark:bg-neutral-900/10">
                   <td class="p-0" :colspan="fields.length">
-                     <div class="px-6 py-4">
-                        <slot name="accordion-content" :row="item"></slot>
-                        <template v-if="!$slots['accordion-content']">
-                            <table class="w-full text-xs">
-                                <tr v-for="(subItem, index) in item.child_transactions" :key="index" class="border-t border-gray-100 dark:border-neutral-700">
-                                    <td v-for="(field, colIndex) in fields" :key="colIndex" class="px-6 py-3" :class="field.class">
-                                        <template v-if="$slots[`cell(${field.key})`]">
-                                            <slot :name="`cell(${field.key})`" :row="subItem" :field="field" :value="subItem[field.key]"></slot>
-                                        </template>
-                                        <template v-else>{{ subItem[field.key] }}</template>
-                                    </td>
-                                </tr>
-                            </table>
-                        </template>
-                     </div>
+                    <div class="px-6 py-4">
+                      <slot name="accordion-content" :row="item"></slot>
+                      <template v-if="!$slots['accordion-content']">
+                        <table class="w-full text-xs">
+                          <tr v-for="(subItem, index) in item.child_transactions" :key="index"
+                            class="border-t border-gray-100 dark:border-neutral-700">
+                            <td v-for="(field, colIndex) in fields" :key="colIndex" class="px-6 py-3"
+                              :class="field.class">
+                              <template v-if="$slots[`cell(${field.key})`]">
+                                <slot :name="`cell(${field.key})`" :row="subItem" :field="field"
+                                  :value="subItem[field.key]"></slot>
+                              </template>
+                              <template v-else>{{ subItem[field.key] }}</template>
+                            </td>
+                          </tr>
+                        </table>
+                      </template>
+                    </div>
                   </td>
                 </tr>
               </transition>
@@ -87,15 +94,14 @@
     </div>
 
     <!-- Paginación + Refresh -->
-    <nav class="flex items-center justify-between p-4 w-full mt-4 shrink-0 bg-white dark:bg-neutral-800 rounded-2xl border border-gray-100 dark:border-neutral-700" aria-label="Table navigation" v-if="data.total > 0 || loading">
+    <nav
+      class="flex items-center justify-between p-4 w-full mt-4 shrink-0 bg-white dark:bg-neutral-800 rounded-2xl border border-gray-100 dark:border-neutral-700"
+      aria-label="Table navigation" v-if="data.total > 0 || loading">
       <div class="flex items-center gap-4">
-        <button 
-          class="p-2.5 rounded-xl bg-gray-50 dark:bg-neutral-900 text-gray-500 hover:text-primary hover:bg-primary/10 transition-all border border-gray-100 dark:border-neutral-700" 
-          @click="refresh()" 
-          :disabled="loading"
-          title="Refrescar datos"
-        >
-          <v-icon :class="{'animate-spin': loading}" name="hi-refresh" />
+        <button
+          class="p-2.5 rounded-xl bg-gray-50 dark:bg-neutral-900 text-gray-500 hover:text-primary hover:bg-primary/10 transition-all border border-gray-100 dark:border-neutral-700"
+          @click="refresh()" :disabled="loading" title="Refrescar datos">
+          <v-icon :class="{ 'animate-spin': loading }" name="hi-refresh" />
         </button>
         <span class="text-sm font-medium text-gray-500 dark:text-neutral-400">
           Mostrando <span class="text-gray-900 dark:text-neutral-100 font-bold">{{ data.from }}-{{ data.to }}</span> de
@@ -104,31 +110,35 @@
       </div>
 
       <ul class="inline-flex items-center gap-1.5 h-10">
-        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors" @click.prevent="changePage(1)" :disabled="data.current_page === 1">
+        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
+          @click.prevent="changePage(1)" :disabled="data.current_page === 1">
           <v-icon name="md-skipprevious-sharp" />
         </button>
-        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors" :disabled="data.current_page === 1" @click.prevent="changePage(data.current_page - 1)">
+        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
+          :disabled="data.current_page === 1" @click.prevent="changePage(data.current_page - 1)">
           <v-icon name="hi-chevron-left" />
         </button>
-        
+
         <li v-for="(item, index) in paginationPages" :key="index">
           <template v-if="item === '...'">
             <span class="px-3 text-gray-400">...</span>
           </template>
           <button v-else @click.prevent="changePage(Number(item))" :class="[
-              item === data.current_page
-                ? 'bg-primary text-white shadow-lg shadow-primary/20 scale-105'
-                : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-700',
-              'flex items-center justify-center w-9 h-9 rounded-xl font-bold text-sm transition-all'
-            ]">
-              {{ item }}
+            item === data.current_page
+              ? 'bg-primary text-white shadow-lg shadow-primary/20 scale-105'
+              : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-700',
+            'flex items-center justify-center w-9 h-9 rounded-xl font-bold text-sm transition-all'
+          ]">
+            {{ item }}
           </button>
         </li>
 
-        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors" :disabled="data.current_page === data.last_page" @click.prevent="changePage(data.current_page + 1)">
+        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
+          :disabled="data.current_page === data.last_page" @click.prevent="changePage(data.current_page + 1)">
           <v-icon name="hi-chevron-right" />
         </button>
-        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors" @click.prevent="changePage(data.last_page)" :disabled="data.current_page === data.last_page">
+        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
+          @click.prevent="changePage(data.last_page)" :disabled="data.current_page === data.last_page">
           <v-icon name="md-skipnext-sharp" />
         </button>
       </ul>

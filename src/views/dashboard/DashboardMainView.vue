@@ -1,5 +1,5 @@
 <template>
-  <div class="h-screen bg-gray-50/50 dark:bg-neutral-900/50 p-3 md:p-4 overflow-hidden flex flex-col gap-3 md:gap-4">
+  <div class="h-full bg-gray-50/50 dark:bg-neutral-900/50 p-3 md:p-4 flex flex-col gap-3 md:gap-4 overflow-y-auto">
     <!-- Compact Header -->
     <header
       class="flex-shrink-0 flex items-center justify-between bg-white dark:bg-neutral-800 px-5 py-3 rounded-2xl shadow-sm border border-gray-100 dark:border-neutral-700/50">
@@ -17,22 +17,22 @@
 
     <!-- Content Area: Fixed Height with Overflow control -->
     <div
-      class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 grid-rows-none md:grid-rows-6 gap-3 md:gap-4 overflow-y-auto md:overflow-hidden pr-1">
+      class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 pr-1">
 
       <!-- Main Activity Chart (Weekly) -->
       <div
-        class="md:col-span-6 md:row-span-3 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[300px]">
+        class="md:col-span-6 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[350px]">
         <MovementsByWeek :dataWeekly="weeklyData" v-model:is-checked-weekly="isCheckedWeekly" class="h-full" />
       </div>
 
       <!-- Category Distribution -->
       <div
-        class="md:col-span-4 md:row-span-3 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[300px]">
+        class="md:col-span-4 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[350px]">
         <TransactionByCategory :data="categoryByTransaction" class="h-full" />
       </div>
 
       <!-- KPI Cards Stack (Vertical) -->
-      <div class="md:col-span-2 md:row-span-3 flex flex-col justify-between gap-2">
+      <div class="md:col-span-2 flex flex-col gap-2 min-h-[350px]">
         <CardMovements 
           v-for="card in cardData" 
           :key="card.title" 
@@ -45,12 +45,12 @@
 
       <!-- Monthly Summary (Compact) -->
       <div
-        class="md:col-span-12 md:row-span-3 lg:col-span-7 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[250px]">
+        class="md:col-span-7 lg:col-span-7 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[350px]">
         <MovementsByMonth :dataMonthly="monthlyData" v-model:isChecked="isChecked" class="h-full" />
       </div>
 
       <!-- Distribution Donuts (Recurring) -->
-      <div class="md:col-span-6 lg:col-span-5 md:row-span-3 grid grid-cols-2 gap-3">
+      <div class="md:col-span-5 lg:col-span-5 grid grid-cols-2 gap-3 min-h-[320px]">
         <div
           class="bg-white dark:bg-neutral-800 rounded-3xl p-3 shadow-sm border border-gray-100 dark:border-neutral-700/50">
           <RecurringExpenses :topData="topDataExpense" class="h-full" />
