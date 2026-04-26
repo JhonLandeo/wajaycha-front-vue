@@ -3,7 +3,7 @@
     <div class="flex items-center justify-between">
       <h3 class="text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">Resumen semanal</h3>
       <div class="inline-flex p-1 bg-gray-100 dark:bg-neutral-900 rounded-xl">
-        <button v-for="option in toggleOptions" :key="option.value" @click="model = option.value" :class="[
+        <button v-for="option in toggleOptions" :key="option.label" @click="model = option.value" :class="[
           model === option.value
             ? 'bg-white dark:bg-neutral-800 text-primary shadow-sm'
             : 'text-gray-500 hover:text-gray-700 dark:hover:text-neutral-300'
