@@ -19,6 +19,7 @@ export function useCategories(onRefreshTable: () => void) {
   const filterCategory = ref({
     year: new Date().getFullYear(),
     month: new Date().getMonth() + 1,
+    search: '',
   });
 
   const getCategory = async (ctx = { per_page: 10, page: 1 }) => {
@@ -27,7 +28,8 @@ export function useCategories(onRefreshTable: () => void) {
         per_page: ctx.per_page,
         page: ctx.page,
         year: filterCategory.value.year,
-        month: filterCategory.value.month
+        month: filterCategory.value.month,
+        search: filterCategory.value.search
       };
       const { data } = await CategoryRepository.index(params);
       return data;

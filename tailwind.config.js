@@ -18,9 +18,20 @@ export default {
         primaryDark: '#218F50',
       },
       fontFamily: {
-        sans: ['Poppins', 'sans-serif'],
-        mono: ['Poppins', 'monospace'],
-      }
+        sans: ['Poppins', 'Inter', 'sans-serif'],
+        mono: ['Fira Code', 'monospace'],
+      },
+      fontSize: {
+        'xs': ['0.75rem', { lineHeight: '1rem' }],
+        'sm': ['clamp(0.875rem, 0.85rem + 0.125vw, 0.9375rem)', { lineHeight: '1.5' }],
+        'base': ['clamp(1rem, 0.95rem + 0.25vw, 1.125rem)', { lineHeight: '1.6' }],
+        'lg': ['clamp(1.125rem, 1rem + 0.625vw, 1.25rem)', { lineHeight: '1.6' }],
+        'xl': ['clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem)', { lineHeight: '1.4' }],
+        '2xl': ['clamp(1.5rem, 1.25rem + 1.25vw, 2rem)', { lineHeight: '1.3' }],
+        '3xl': ['clamp(1.875rem, 1.5rem + 1.875vw, 2.75rem)', { lineHeight: '1.2' }],
+        '4xl': ['clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)', { lineHeight: '1.1' }],
+        '5xl': ['clamp(3rem, 2.25rem + 3.75vw, 4.5rem)', { lineHeight: '1.1' }],
+      },
     },
   },
   plugins: [

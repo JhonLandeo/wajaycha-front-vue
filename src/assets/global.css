@@ -1,6 +1,7 @@
 .btn-primary {
-    @apply bg-primary text-black hover:text-white rounded px-5 py-1;
+    @apply bg-primary text-white font-bold rounded-2xl px-6 py-2.5 shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2;
 }
+
 .form-input {
-    @apply bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5
+    @apply bg-gray-50 dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700 text-gray-900 dark:text-neutral-100 text-sm rounded-2xl block w-full px-4 py-2.5 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all;
 }

@@ -1,164 +1,161 @@
 <template>
-  <div class="flex justify-end">
-    <label
-      class=" shadow-two relative inline-flex cursor-pointer select-none items-center justify-center rounded-md bg-white p-1">
-      <input type="checkbox" class="sr-only" @change="handleCheckboxChange" />
-      <span class=" flex items-center space-x-[6px] rounded py-2 px-[18px] text-sm font-medium"
-        :class="isCheckedWeekly ? 'bg-black text-white' : 'bg-gray-200 text-gray-800'">
-
-        Cantidad
-      </span>
-      <span class=" flex items-center space-x-[6px] rounded py-2 px-[18px] text-sm font-medium"
-        :class="!isCheckedWeekly ? 'bg-black text-white' : 'bg-gray-200 text-gray-800'">
-
-        Monto
-      </span>
-    </label>
+  <div class="flex flex-col gap-2 h-full">
+    <div class="flex items-center justify-between">
+      <h3 class="text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">Resumen semanal</h3>
+      <div class="inline-flex p-1 bg-gray-100 dark:bg-neutral-900 rounded-xl">
+        <button v-for="option in toggleOptions" :key="option.value" @click="model = option.value" :class="[
+          model === option.value
+            ? 'bg-white dark:bg-neutral-800 text-primary shadow-sm'
+            : 'text-gray-500 hover:text-gray-700 dark:hover:text-neutral-300'
+        ]" class="px-4 py-1.5 text-xs font-bold rounded-lg transition-all duration-300">
+          {{ option.label }}
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 min-h-[300px]">
+      <v-chart class="chart" :option="option" autoresize />
+    </div>
   </div>
-  <v-chart class="chart" :option="option" autoresize />
 </template>
 
 <script setup lang="ts">
 import { use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
-import { PieChart, BarChart } from "echarts/charts";
-import { GridComponent } from "echarts/components";
+import { BarChart } from "echarts/charts";
 import {
-  TitleComponent,
+  GridComponent,
   TooltipComponent,
   LegendComponent,
-  MarkLineComponent,
-  MarkPointComponent,
 } from "echarts/components";
 import VChart from "vue-echarts";
-import { computed } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
 import type { IByWeek } from "@/interfaces/IDashboard";
 
-use([
-  CanvasRenderer,
-  PieChart,
-  TitleComponent,
-  TooltipComponent,
-  LegendComponent,
-  BarChart,
-  LegendComponent,
-  GridComponent,
-  MarkLineComponent,
-  MarkPointComponent,
-]);
+use([CanvasRenderer, BarChart, GridComponent, TooltipComponent, LegendComponent]);
+
 const props = defineProps<{
   dataWeekly: IByWeek[];
 }>();
-const option = computed(() => ({
-  title: {
-    text: "Resumen semanal",
-    left: "center",
-    top: "5%",
-    textStyle: {
-      color: "#3f3b3c",
-      fontSize: 20,
-    },
-  },
-  tooltip: {
-    trigger: "axis",
-  },
-  legend: {
-    data: ["Ingresos", "Gastos"],
-    show: true,
-    top: "10%",
-    left: "center",
-    orient: "horizontal",
-  },
-  grid: {
-    top: "30%",
-    left: "10%",
-    right: "10%",
-    bottom: "10%",
-  },
-  xAxis: {
-    type: "category",
-    data: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
-    axisLabel: {
-      color: "#3f3b3c",
-      fontSize: 14,
-      show: true,
-    },
-  },
-  yAxis: {
-    type: "value",
-  },
-  series: [
-    {
-      data: props.dataWeekly.map((item) => !model.value ? item.sum_weekly_income : item.count_weekly_income),
-      type: "bar",
-      name: "Ingresos",
-      itemStyle: {
-        color: "#9fe080",
-        borderRadius: [20, 20, 0, 0],
-      },
-      markLine: {
-        data: [{ type: "average", name: "AVG" }],
-        label: {
-          formatter: "{b}: {c}",
-        },
-      },
-      markPoint: {
-        data: props.dataWeekly.map((item, index) => ({
-          coord: [index, !model.value ? item.sum_weekly_income : item.count_weekly_income],
-          value: !model.value ? item.sum_weekly_income : item.count_weekly_income,
-          name: item.name_day,
-        })),
-        symbol: "pin",
-        symbolSize: 60,
-        label: {
-          show: true,
-          color: "#fff",
-        },
-      },
-    },
-    {
-      data: props.dataWeekly.map((item) => !model.value ? item.sum_weekly_expense : item.count_weekly_expense),
-      type: "bar",
-      name: "Gastos",
-      itemStyle: {
-        color: "#ff7070",
-        borderRadius: [20, 20, 0, 0],
-      },
-      markLine: {
-        data: [{ type: "average", name: "AVG" }],
-        label: {
-          formatter: "{b}: {c}",
-        },
-      },
-      markPoint: {
-        data: props.dataWeekly.map((item, index) => ({
-          coord: [index, !model.value ? item.sum_weekly_expense : item.count_weekly_expense],
-          value: !model.value ? item.sum_weekly_expense : item.count_weekly_expense,
-          name: item.name_day,
-        })),
-        symbol: "pin",
-        symbolSize: 60, 
-        label: {
-          show: true,
-          color: "#fff",
-        },
-      },
-    },
-  ],
-}));
 
 const model = defineModel('isCheckedWeekly', {
   type: Boolean,
   default: false
 });
 
-const handleCheckboxChange = () => {
-  model.value = !model.value;
+const toggleOptions = [
+  { label: 'Monto', value: false },
+  { label: 'Cantidad', value: true }
+];
+
+const isDark = ref(false);
+const updateTheme = () => {
+  isDark.value = document.documentElement.classList.contains('dark');
 };
+
+onMounted(() => {
+  updateTheme();
+  const observer = new MutationObserver(updateTheme);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  onUnmounted(() => observer.disconnect());
+});
+
+const option = computed(() => ({
+  backgroundColor: 'transparent',
+  tooltip: {
+    trigger: "axis",
+    backgroundColor: isDark.value ? '#262626' : '#fff',
+    borderColor: isDark.value ? '#404040' : '#f3f4f6',
+    textStyle: { color: isDark.value ? '#f5f5f5' : '#374151' },
+    padding: [12, 16],
+    borderRadius: 12,
+    shadowBlur: 10,
+    shadowColor: 'rgba(0,0,0,0.1)'
+  },
+  legend: {
+    show: true,
+    bottom: 0,
+    itemWidth: 10,
+    itemHeight: 10,
+    itemGap: 24,
+    textStyle: {
+      color: isDark.value ? '#a3a3a3' : '#6b7280',
+      fontSize: 12,
+      fontWeight: 500
+    }
+  },
+  grid: {
+    top: "10%",
+    left: "0%",
+    right: "0%",
+    bottom: "15%",
+    containLabel: true
+  },
+  xAxis: {
+    type: "category",
+    data: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+    axisTick: { show: false },
+    axisLine: { show: false },
+    axisLabel: {
+      color: isDark.value ? '#737373' : '#9ca3af',
+      fontSize: 12,
+      margin: 16
+    }
+  },
+  yAxis: {
+    type: "value",
+    splitLine: {
+      lineStyle: {
+        color: isDark.value ? '#262626' : '#f3f4f6',
+        type: 'dashed'
+      }
+    },
+    axisLabel: {
+      color: isDark.value ? '#737373' : '#9ca3af',
+      fontSize: 12
+    }
+  },
+  series: [
+    {
+      data: props.dataWeekly.map((item) => !model.value ? item.sum_weekly_income : item.count_weekly_income),
+      type: "bar",
+      name: "Ingresos",
+      barWidth: 12,
+      itemStyle: {
+        color: {
+          type: 'linear',
+          x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [
+            { offset: 0, color: '#10b981' },
+            { offset: 1, color: '#34d399' }
+          ]
+        },
+        borderRadius: [6, 6, 0, 0]
+      }
+    },
+    {
+      data: props.dataWeekly.map((item) => !model.value ? item.sum_weekly_expense : item.count_weekly_expense),
+      type: "bar",
+      name: "Gastos",
+      barWidth: 12,
+      itemStyle: {
+        color: {
+          type: 'linear',
+          x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [
+            { offset: 0, color: '#ef4444' },
+            { offset: 1, color: '#f87171' }
+          ]
+        },
+        borderRadius: [6, 6, 0, 0]
+      }
+    },
+  ],
+}));
 </script>
 
 <style scoped>
 .chart {
-  height: 50vh;
+  height: 100%;
+  width: 100%;
 }
 </style>

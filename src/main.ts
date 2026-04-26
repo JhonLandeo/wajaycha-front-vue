@@ -75,7 +75,12 @@ import {
   HiHome,
   HiChevronRight,
   HiMenu,
-  HiChevronDown
+  HiChevronDown,
+  HiLogout,
+  HiViewGrid,
+  HiViewList,
+  HiX,
+  HiAdjustments
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -116,7 +121,12 @@ addIcons(
   HiHome,
   HiChevronRight,
   HiMenu,
-  HiChevronDown
+  HiChevronDown,
+  HiLogout,
+  HiViewGrid,
+  HiViewList,
+  HiX,
+  HiAdjustments
 );
 
 const app = createApp(App);

@@ -9,7 +9,7 @@
     </div>
     <div>
       <span v-if="transaction.frequency > 1 && (transaction.category_id == null || transaction.category_id === undefined)"
-        class="bg-orange-100 text-orange-800 text-xs font-medium me-2 px-1.5 py-0.5 rounded-full border border-orange-400">
+        class="bg-orange-100 text-orange-800 text-[10px] font-bold me-2 px-1.5 py-0.5 rounded-full border border-orange-400">
         {{ transaction.frequency }}
       </span>
       <span v-if="transaction.frequency_general" class="text-green-800 font-bold underline"
@@ -28,7 +28,7 @@
       <span>{{ transaction.suggest_name }}</span>
       <div class="flex gap-1 flex-wrap mt-1" v-if="transaction.tags && transaction.tags.length > 0">
         <span v-for="({ tag }, idx) in transaction.tags" :key="idx"
-          class="bg-blue-200 border border-blue-500 text-blue-900 text-xs font-medium px-1.5 py-0.5 rounded">
+          class="bg-blue-200 border border-blue-500 text-blue-900 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-widest">
           {{ tag }}
         </span>
       </div>

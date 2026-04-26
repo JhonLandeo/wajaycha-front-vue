@@ -1,17 +1,77 @@
 <template>
-  <div class="p-5">
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 p-5">
-      <FilterCategory v-model="filterCategory" />
+  <div class="h-screen bg-gray-50/50 dark:bg-neutral-900/50 p-4 md:p-6 overflow-hidden flex flex-col">
+    <!-- Header Section -->
+    <div class="flex-shrink-0 mb-4">
+      <div
+        class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-neutral-800 p-4 rounded-3xl shadow-sm border border-gray-100 dark:border-neutral-700">
+
+        <div class="flex flex-1 items-center gap-3">
+          <!-- Search Bar (Always visible) -->
+          <div class="relative flex-1 max-w-md">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+              <v-icon name="hi-search" class="text-gray-400" />
+            </span>
+            <input v-model="filterCategory.search" type="text" placeholder="Buscar..."
+              class="form-input !pl-12 w-full bg-gray-50 dark:bg-neutral-900 border-transparent rounded-2xl h-10 text-sm focus:bg-white" />
+          </div>
+
+          <button @click="showFilters = !showFilters"
+            :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700/50']"
+            class="flex items-center justify-center w-10 h-10 rounded-2xl transition-all border shadow-sm active:scale-95 group"
+            title="Filtros"
+            aria-label="Mostrar filtros">
+            <v-icon name="hi-adjustments" :class="{'scale-110': showFilters}" class="transition-transform" />
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- View Toggle (Independent Buttons) -->
+          <div class="flex items-center gap-2">
+            <button @click="viewMode = 'grid'"
+              :class="[viewMode === 'grid' ? 'bg-primary text-white shadow-md shadow-primary/20 scale-105' : 'bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-500 hover:bg-gray-50']"
+              class="flex items-center gap-2 px-3 h-10 rounded-xl transition-all" title="Vista de tarjetas">
+              <v-icon name="hi-view-grid" />
+            </button>
+            <button @click="viewMode = 'table'"
+              :class="[viewMode === 'table' ? 'bg-primary text-white shadow-md shadow-primary/20 scale-105' : 'bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-500 hover:bg-gray-50']"
+              class="flex items-center gap-2 px-3 h-10 rounded-xl transition-all" title="Vista de tabla">
+              <v-icon name="hi-view-list" />
+            </button>
+          </div>
+
+          <button @click="openModal(ActionType.CREATE)"
+            class="btn-primary flex items-center gap-2 px-6 h-10 rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all text-sm font-bold">
+            <v-icon name="hi-plus" />
+            <span>Nueva</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliding Filter Drawer -->
+      <BaseDrawer v-model="showFilters" title="Filtros de categorías">
+        <BaseDynamicFilter v-model="filterCategory" :config="filterConfig" grid-class="grid grid-cols-1 gap-4" />
+      </BaseDrawer>
     </div>
 
-    <div>
-      <button class="btn-primary" @click="openModal(ActionType.CREATE)">
-        Agregar
-      </button>
-    </div>
+    <div class="flex-1 min-h-0 overflow-hidden">
+      <TablePaginate ref="tableRef" :fields="fields" :fetch-data="getCategory" class="h-full">
 
-    <div>
-      <TablePaginate ref="tableRef" :fields="fields" :fetch-data="getCategory">
+        <template #custom-display="{ items, loading }" v-if="viewMode === 'grid'">
+          <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div v-for="i in 8" :key="i" class="h-64 bg-gray-100 dark:bg-neutral-800 animate-pulse rounded-2xl"></div>
+          </div>
+          <div v-else-if="items.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-1">
+            <CategoryCard v-for="item in items" :key="item.id" :category="item"
+              @edit="openModal(ActionType.EDIT, $event)" @delete="deleteCategory" @rules="openRuleModal" />
+          </div>
+          <div v-else class="flex flex-col items-center justify-center p-20 text-gray-400">
+            <v-icon name="hi-search" scale="3" class="mb-4 opacity-20" />
+            <p class="text-xl font-medium">No se encontraron categorías</p>
+            <p class="text-sm">Intenta ajustar los filtros o el término de búsqueda</p>
+          </div>
+        </template>
+
+        <!-- Table Cells (Used only in table mode) -->
         <template #cell(name)="{ row }">
           <span class="font-medium text-gray-700 dark:text-gray-200">{{ row.name }}</span>
         </template>
@@ -47,7 +107,7 @@
 
         <template #cell(categorization_rules_count)="{ row }">
           <button @click="openRuleModal(row.id)"
-            class="bg-orange-100 hover:bg-orange-200 text-orange-800 text-xs font-medium px-2 py-0.5 rounded-full border border-orange-400 transition-colors">
+            class="bg-orange-100 dark:bg-orange-900/30 hover:bg-orange-200 dark:hover:bg-orange-900/50 text-orange-800 dark:text-orange-500 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border border-orange-400 dark:border-orange-800 transition-colors">
             {{ row.rule_quantity }} reglas
           </button>
         </template>
@@ -73,18 +133,23 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { formatCurrency } from "@/utils/formatters";
 
 // Componentes
 import TablePaginate from "@/components/TablePaginate.vue";
-import FilterCategory from "@/views/category/components/FilterCategory.vue";
+import BaseDrawer from "@/components/BaseDrawer.vue";
+import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
+import type { FilterItem } from "@/components/BaseDynamicFilter.vue";
+import CategoryCard from "@/views/category/components/CategoryCard.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 import RuleCategoryModal from "@/views/category/components/RuleCategoryModal.vue";
 
 import { useCategories, ActionType } from "@/composables/useCategories";
 
 // --- ESTADO Y TABLA ---
+const viewMode = ref<'table' | 'grid'>('grid');
+const showFilters = ref(false);
 const tableRef = ref<InstanceType<typeof TablePaginate> | null>(null);
 
 const refreshTable = () => {
@@ -102,6 +167,41 @@ const {
   openModal,
   openRuleModal
 } = useCategories(refreshTable);
+
+const filterConfig = computed<FilterItem[]>(() => [
+  {
+    key: 'year',
+    label: 'Año',
+    type: 'select',
+    options: [
+      { id: null, name: 'Todos' },
+      ...Array.from({ length: new Date().getFullYear() - 2021 + 1 }, (_, i) => ({
+        id: 2021 + i,
+        name: 2021 + i
+      })).reverse()
+    ]
+  },
+  {
+    key: 'month',
+    label: 'Mes',
+    type: 'select',
+    options: [
+      { id: null, name: 'Todos' },
+      { id: 1, name: 'Enero' },
+      { id: 2, name: 'Febrero' },
+      { id: 3, name: 'Marzo' },
+      { id: 4, name: 'Abril' },
+      { id: 5, name: 'Mayo' },
+      { id: 6, name: 'Junio' },
+      { id: 7, name: 'Julio' },
+      { id: 8, name: 'Agosto' },
+      { id: 9, name: 'Septiembre' },
+      { id: 10, name: 'Octubre' },
+      { id: 11, name: 'Noviembre' },
+      { id: 12, name: 'Diciembre' }
+    ]
+  }
+]);
 
 const fields = [
   { name: "Nombre", key: "name" },

@@ -1,122 +1,111 @@
 <template>
-  <v-chart class="chart" :option="option" autoresize />
+    <div class="flex flex-col gap-2 h-full">
+            <h3 class="text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight text-center">Top gastos</h3>
+    <div class="flex-1 min-h-[250px]">
+      <v-chart class="chart" :option="option" autoresize />
+    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
 import { use } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
-import { PieChart, BarChart } from "echarts/charts";
-import { GridComponent } from "echarts/components";
+import { PieChart } from "echarts/charts";
 import {
-  TitleComponent,
   TooltipComponent,
   LegendComponent,
   GraphicComponent,
 } from "echarts/components";
 import VChart from "vue-echarts";
-import { computed } from "vue";
+import { computed, ref, onMounted, onUnmounted } from "vue";
 
-use([
-  CanvasRenderer,
-  PieChart,
-  TitleComponent,
-  TooltipComponent,
-  LegendComponent,
-  BarChart,
-  GridComponent,
-  GraphicComponent,
-]);
-const totalValue = computed(() =>
-  props.topData
-    .reduce((sum, item) => sum + item.value, 0)
-    .toFixed(2)
-);
+use([CanvasRenderer, PieChart, TooltipComponent, LegendComponent, GraphicComponent]);
+
 const props = defineProps<{
   topData: Array<{ value: number; name: string }>;
 }>();
 
+const totalValue = computed(() =>
+  props.topData
+    .reduce((sum, item) => sum + item.value, 0)
+    .toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+);
+
+const isDark = ref(false);
+const updateTheme = () => {
+  isDark.value = document.documentElement.classList.contains('dark');
+};
+
+onMounted(() => {
+  updateTheme();
+  const observer = new MutationObserver(updateTheme);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  onUnmounted(() => observer.disconnect());
+});
+
 const option = computed(() => ({
-  title: {
-    text: "Top 5 gastos",
-    left: "center",
-    top: "5%",
-  },
+  backgroundColor: 'transparent',
   tooltip: {
-    show: true,
     trigger: "item",
-    formatter: "{a} <br/>{b} :S/. {c} ({d}%)",
-  },
-  legend: {
-    orient: "vertical",
-    show: false,
-    bottom: 10,
-    left: "center",
-    backgroundColor: "#fff",
-    borderColor: "#ccc",
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: [10, 15],
-    textStyle: {
-      color: "#333",
-      fontSize: 12,
-    },
+    backgroundColor: isDark.value ? '#262626' : '#fff',
+    borderColor: isDark.value ? '#404040' : '#f3f4f6',
+    textStyle: { color: isDark.value ? '#f5f5f5' : '#374151' },
+    padding: [12, 16],
+    borderRadius: 12,
+    formatter: "{b}: <b>S/. {c}</b> ({d}%)"
   },
   series: [
     {
-      data: [...props.topData].sort((a, b) => a.value - b.value),
+      name: "Gastos",
       type: "pie",
-      name: "Access From",
-      radius: ["40%", "60%"],
-      color: ["#ffc7c7", "#ffa0a0", "#ff7070", "#f83b3b", "#e51d1d"],
-      padAngle: 5,
+      radius: ["65%", "85%"],
+      center: ["50%", "50%"],
+      avoidLabelOverlap: false,
       itemStyle: {
         borderRadius: 10,
+        borderColor: isDark.value ? '#262626' : '#fff',
+        borderWidth: 2
       },
-      label: {
-        alignTo: "edge",
-        formatter: "{name|{b}}\n{time|{d}% ({c} S/.)}",
-        minMargin: 5,
-        edgeDistance: 10,
-        lineHeight: 15,
-        rich: {
-          time: {
-            fontSize: 12,
-            color: "#999",
-          },
-        },
-      },
+      label: { show: false },
       emphasis: {
         label: {
-          show: true,
-          fontWeight: "bold",
-        },
+          show: false
+        }
       },
-      labelLine: {
-        length: 15,
-        length2: 0,
-        maxSurfaceAngle: 80,
-      },
+      data: [...props.topData].sort((a, b) => b.value - a.value),
+      color: ["#f87171", "#fb7185", "#f43f5e", "#e11d48", "#be123c"]
     },
   ],
-  graphic: {
-    type: "text",
-    left: "center",
-    top: "center",
-    style: {
-      text: `Total\n S/.${totalValue.value}`,
-      fontSize: 18,
-      fontWeight: "bold",
-      textAlign: "center",
-      textVerticalAlign: "middle",
-      fill: "#333",
+  graphic: [
+    {
+      type: "text",
+      left: "center",
+      top: "42%",
+      style: {
+        text: "Total",
+        fontSize: 12,
+        fontWeight: "500",
+        fill: isDark.value ? '#737373' : '#9ca3af',
+      },
     },
-  },
+    {
+      type: "text",
+      left: "center",
+      top: "52%",
+      style: {
+        text: `S/. ${totalValue.value}`,
+        fontSize: 16,
+        fontWeight: "900",
+        fill: isDark.value ? '#f5f5f5' : '#1f2937',
+      },
+    }
+  ],
 }));
-
 </script>
 
 <style scoped>
 .chart {
-  height: 50vh;
+  height: 100%;
+  width: 100%;
 }
 </style>

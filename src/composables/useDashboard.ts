@@ -21,7 +21,8 @@ export function useDashboard() {
   const getKpiData = async () => {
     try {
       const { data } = await DashboardRepository.getKpiData(filterDashboard.value);
-      cardData.value = data;
+      console.log(data)
+      cardData.value = data
     } catch (e) {
       console.error(e);
     }

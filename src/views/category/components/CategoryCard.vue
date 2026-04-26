@@ -1,0 +1,126 @@
+<template>
+  <div
+    class="group relative bg-white dark:bg-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-neutral-700 hover:-translate-y-1">
+
+    <!-- Top Section: Initial & Name -->
+    <div class="flex items-start justify-between mb-4">
+      <div class="flex items-center gap-4">
+        <div
+          :class="[getInitialBg(category.name), 'w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-inner']">
+          {{ category.name.charAt(0).toUpperCase() }}
+        </div>
+        <div>
+          <h3 class="text-lg leading-tight group-hover:text-primary transition-colors">
+            {{ category.name }}
+          </h3>
+          <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">
+            {{ category.type === 'expense' ? 'Gasto' : 'Ingreso' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Actions (Visible on hover on Desktop) -->
+      <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <button @click="$emit('edit', category)"
+          class="p-2 hover:bg-orange-50 dark:hover:bg-orange-900/30 rounded-lg text-orange-500 transition-colors"
+          title="Editar">
+          <v-icon name="fa-edit" scale="0.9" />
+        </button>
+        <button @click="$emit('rules', category.id)"
+          class="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg text-blue-500 transition-colors"
+          title="Reglas">
+          <v-icon name="fa-cog" scale="0.9" />
+        </button>
+        <button @click="$emit('delete', category.id)"
+          class="p-2 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg text-red-500 transition-colors"
+          title="Eliminar">
+          <v-icon name="fa-trash-alt" scale="0.9" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Middle Section: Finances -->
+    <div class="grid grid-cols-2 gap-4 mb-5">
+      <div class="flex flex-col">
+        <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Presupuesto</span>
+        <span class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
+          {{ formatCurrency(category.monthly_budget) }}
+        </span>
+      </div>
+      <div class="flex flex-col items-end">
+        <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Disponible</span>
+        <span :class="[category.available_budget < 0 ? 'text-red-500' : 'text-green-600', 'text-sm font-bold']">
+          {{ formatCurrency(category.available_budget) }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Bottom Section: Progress Bar -->
+    <div class="space-y-2">
+      <div class="flex justify-between items-end">
+        <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Consumo</span>
+        <span
+          :class="[textProgress(category.percentage_spent), 'text-xs font-bold font-mono px-2 py-0.5 rounded-full']">
+          {{ category.percentage_spent }}%
+        </span>
+      </div>
+      <div class="w-full h-2.5 bg-gray-100 dark:bg-neutral-700 rounded-full overflow-hidden">
+        <div class="h-full rounded-full transition-all duration-1000 ease-out"
+          :class="bgProgress(category.percentage_spent)"
+          :style="{ width: `${Math.min(category.percentage_spent, 100)}%` }"></div>
+      </div>
+      <div class="flex justify-between text-[10px] text-gray-400 font-medium whitespace-nowrap">
+        <span>0%</span>
+        <span>Gasto: {{ formatCurrency(category.spent) }}</span>
+        <span>100%</span>
+      </div>
+    </div>
+
+    <!-- Rule Badge (if any) -->
+    <div v-if="category.rule_quantity > 0"
+      class="mt-4 pt-4 border-t border-gray-50 dark:border-neutral-700/50 flex justify-end">
+      <button @click="$emit('rules', category.id)"
+        class="text-[10px] bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 px-2 py-1 rounded-md font-bold uppercase tracking-widest hover:bg-indigo-100 transition-colors">
+        {{ category.rule_quantity }} REGLAS ACTIVAS
+      </button>
+    </div>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { formatCurrency } from "@/utils/formatters";
+
+defineProps<{
+  category: any;
+}>();
+
+defineEmits(['edit', 'delete', 'rules']);
+
+const getInitialBg = (name: string) => {
+  const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const colors = [
+    'bg-blue-500', 'bg-purple-500', 'bg-indigo-500',
+    'bg-teal-500', 'bg-emerald-500', 'bg-orange-500',
+    'bg-rose-500', 'bg-violet-500'
+  ];
+  return colors[hash % colors.length];
+};
+
+const bgProgress = (percentage: number) => {
+  if (percentage <= 50) return 'bg-gradient-to-r from-green-400 to-green-600';
+  if (percentage <= 80) return 'bg-gradient-to-r from-yellow-400 to-yellow-600';
+  return 'bg-gradient-to-r from-red-400 to-red-600';
+};
+
+const textProgress = (percentage: number) => {
+  if (percentage <= 50) return 'text-green-600 bg-green-50 dark:bg-green-900/20';
+  if (percentage <= 80) return 'text-yellow-600 bg-yellow-50 dark:bg-yellow-900/20';
+  return 'text-red-600 bg-red-50 dark:bg-red-900/20';
+};
+</script>
+
+<style scoped>
+.group:hover .shadow-xl {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+}
+</style>

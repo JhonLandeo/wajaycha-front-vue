@@ -2,6 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  h1 {
+    @apply text-4xl font-black tracking-tighter text-gray-900 dark:text-neutral-50;
+  }
+
+  h2 {
+    @apply text-3xl font-extrabold tracking-tight text-gray-800 dark:text-neutral-100;
+  }
+
+  h3 {
+    @apply text-2xl font-bold text-gray-800 dark:text-neutral-100;
+  }
+
+  h4 {
+    @apply text-xl font-bold text-gray-700 dark:text-neutral-200;
+  }
+
+  h5 {
+    @apply text-lg font-semibold text-gray-700 dark:text-neutral-200;
+  }
+
+  h6 {
+    @apply text-base font-semibold text-gray-600 dark:text-neutral-300;
+  }
+
+  p {
+    @apply text-base text-gray-500 dark:text-neutral-400 leading-relaxed;
+  }
+
+  small {
+    @apply text-sm text-gray-400 dark:text-neutral-500;
+  }
+}
+
 /* color palette from <https://github.com/vuejs/theme> */
 :root {
   --vt-c-white: #ffffff;
