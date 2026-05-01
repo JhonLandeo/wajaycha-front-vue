@@ -57,7 +57,7 @@ export function useCategories(onRefreshTable: () => void) {
         toast.success("Categoría eliminada correctamente");
         onRefreshTable();
       } catch (e) {
-        toast.error("Error al eliminar la categoría");
+        console.error("Error deleting category:", e);
       }
     }
   };

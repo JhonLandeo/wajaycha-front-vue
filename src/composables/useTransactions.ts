@@ -88,13 +88,16 @@ export function useTransactions(onRefreshTable: () => void) {
   const onConfirmUpdateCategory = async (payload: { reason: string, tag_id: number | null, is_frequent: boolean }) => {
     if (!transactionToUpdateCategory.value) return;
     const { reason, tag_id, is_frequent } = payload;
-    const { category_id, name, transaction_id, source_type } = transactionToUpdateCategory.value;
+    const { category_id, name, transaction_id, source_type, amount, type_transaction, date_operation } = transactionToUpdateCategory.value;
 
     const updatePayload = {
       category_id,
       name,
       transaction_id,
       source_type,
+      amount,
+      type_transaction,
+      date_operation,
       month: filterDashboard.filterDate?.month + 1,
       year: filterDashboard.filterDate?.year,
       reason,
@@ -103,7 +106,7 @@ export function useTransactions(onRefreshTable: () => void) {
     };
 
     modalUpdateCategoryOpen.value = false;
-    
+
     try {
       await TransactionRepository.update(transaction_id, updatePayload);
       toast.success("Categoría actualizada exitosamente", { timeout: 2000 });
