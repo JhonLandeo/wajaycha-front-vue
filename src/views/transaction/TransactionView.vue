@@ -166,8 +166,8 @@ const filterConfig = computed<FilterItem[]>(() => [
     type: 'v-select',
     colSpan: 'col-span-12',
     options: [
-      { id: 0, name: 'Todas las categorías' },
-      { id: -1, name: 'Sin categorías' },
+      { id: null, name: 'Todas las categorías' },
+      { id: 'without_category', name: 'Sin categorías' },
       ...optionsCategory.value
     ],
     props: {
