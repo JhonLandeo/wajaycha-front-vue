@@ -1,6 +1,6 @@
 <template>
     <div
-        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 p-6 border border-gray-100 dark:border-gray-700 group">
+        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 p-6 border border-gray-100 dark:border-gray-700 group flex flex-col h-full">
         <div class="flex justify-between items-start mb-4">
             <div class="flex-1">
                 <h3
@@ -57,7 +57,7 @@
             </div>
         </div>
 
-        <div>
+        <div class="flex-1 flex flex-col">
             <button
                 class="flex items-center gap-2 text-sm text-primary hover:text-primary-hover font-medium w-full py-2 px-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all duration-300 border border-transparent hover:border-primary/20 mb-3"
                 @click="expanded = !expanded">
@@ -65,9 +65,10 @@
                 <span>{{ categories.length }} categorías asociadas</span>
             </button>
 
-            <div v-show="expanded" class="space-y-2">
-                <draggable v-model="localCategories" group="categories" item-key="id" class="min-h-[50px] space-y-2"
-                    ghost-class="opacity-50" drag-class="rotate-2" @change="onDragChange">
+            <div v-show="expanded" class="flex-1 flex flex-col min-h-[100px]">
+                <draggable v-model="localCategories" group="categories" item-key="id"
+                    class="flex-1 space-y-2" ghost-class="opacity-50"
+                    drag-class="rotate-2" @change="onDragChange">
                     <template #item="{ element }">
                         <div
                             class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/30 rounded-lg border border-gray-100 dark:border-gray-600 cursor-move hover:bg-white dark:hover:bg-gray-700 hover:shadow-sm transition-all group/item">
@@ -131,11 +132,13 @@
                             </div>
                         </div>
                     </template>
+                    <template #footer>
+                        <div v-if="localCategories.length === 0"
+                            class="text-center py-8 text-gray-400 text-xs border-2 border-dashed border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50/50 dark:bg-gray-800/30 mt-2">
+                            Arrastra categorías aquí
+                        </div>
+                    </template>
                 </draggable>
-                <div v-if="localCategories.length === 0"
-                    class="text-center py-6 text-gray-400 text-xs border-2 border-dashed border-gray-100 dark:border-gray-700 rounded-lg">
-                    Arrastra categorías aquí
-                </div>
             </div>
         </div>
     </div>
@@ -162,7 +165,7 @@ const props = defineProps<{
 const emit = defineEmits(['edit', 'category-reassigned', 'edit-category', 'refresh']);
 
 const toast = useToast();
-const expanded = ref(false);
+const expanded = ref(true);
 const localCategories = ref([...props.categories]);
 
 const editingId = ref<number | null>(null);
