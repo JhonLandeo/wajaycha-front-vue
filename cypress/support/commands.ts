@@ -1,46 +1,26 @@
 /// <reference types="cypress" />
-// ***********************************************
-// This example commands.ts shows you how to
-// create various custom commands and overwrite
-// existing commands.
-//
-// For more comprehensive examples of custom
-// commands please read more here:
-// https://on.cypress.io/custom-commands
-// ***********************************************
-//
-//
-// -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => { ... })
-//
-//
-// -- This is a child command --
-// Cypress.Commands.add('drag', { prevSubject: 'element'}, (subject, options) => { ... })
-//
-//
-// -- This is a dual command --
-// Cypress.Commands.add('dismiss', { prevSubject: 'optional'}, (subject, options) => { ... })
-//
-//
-// -- This will overwrite an existing command --
-// Cypress.Commands.overwrite('visit', (originalFn, url, options) => { ... })
-//
-// declare global {
-//   namespace Cypress {
-//     interface Chainable {
-//       login(email: string, password: string): Chainable<void>
-//       drag(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
-//       dismiss(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
-//       visit(originalFn: CommandOriginalFn, url: string, options: Partial<VisitOptions>): Chainable<Element>
-//     }
-//   }
-// }
 
-Cypress.Commands.add('login', (email, password) => {
-    cy.visit('/login')
-    cy.get('#email').type(email)
-    cy.get('#password').type(password)
-    cy.get('button').click()
-});
+declare global {
+  namespace Cypress {
+    interface Chainable {
+      /**
+       * Fills in the login form and submits it.
+       *
+       * Deliberately asserts nothing about the outcome: callers decide whether
+       * they expect a redirect to the dashboard or to stay on the login page.
+       */
+      login(email: string, password: string): Chainable<void>
+    }
+  }
+}
 
-export {};
+Cypress.Commands.add('login', (email: string, password: string) => {
+  cy.visit('/login')
+  cy.get('#email').type(email)
+  cy.get('#password').type(password)
+  // The password-visibility toggle is the first button inside the form, so the
+  // submit button has to be targeted explicitly.
+  cy.get('button[type="submit"]').click()
+})
+
+export {}
