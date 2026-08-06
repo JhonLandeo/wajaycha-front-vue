@@ -69,11 +69,13 @@ describe('TransactionView.vue', () => {
     // Wait for internal async resolution
     await new Promise(r => setTimeout(r, 0));
     
-    // Test base UI
-    const buttons = wrapper.findAll('button');
-    expect(buttons[0].text()).toContain('Buscar sugerencias');
-    expect(buttons[1].text()).toContain('Nuevo');
-    
+    // Assert which actions the view offers, not the order they render in.
+    const buttonLabels = wrapper.findAll('button').map((button) => button.text());
+    expect(wrapper.find('button[aria-label="Mostrar filtros"]').exists()).toBe(true);
+    expect(buttonLabels).toContain('SUGERENCIAS');
+    expect(buttonLabels).toContain('Nueva');
+
+
     // On Mount it should have asked for category data
     expect(CategoryRepository.all).toHaveBeenCalled();
   });
