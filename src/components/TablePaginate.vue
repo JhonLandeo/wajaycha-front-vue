@@ -17,7 +17,7 @@
         <thead class="text-xs text-gray-700 dark:text-neutral-300 uppercase bg-gray-50 dark:bg-neutral-900/50"
           style="position: sticky; top: 0; z-index: 10;">
           <tr>
-            <th scope="col" class="px-6 py-4 font-bold" :class="field.class" v-for="(field, index) in fields"
+            <th scope="col" class="px-6 py-4 font-bold" :class="field.class" v-for="(field, index) in columns"
               :key="index">
               {{ field.name }}
             </th>
@@ -26,7 +26,7 @@
         <tbody class="divide-y divide-gray-100 dark:divide-neutral-700">
           <template v-if="loading">
             <tr>
-              <td :colspan="fields.length" class="text-center p-20">
+              <td :colspan="columns.length" class="text-center p-20">
                 <div class="flex flex-col items-center gap-3">
                   <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                   <span class="text-gray-400 font-medium">Cargando datos...</span>
@@ -38,7 +38,7 @@
             <template v-for="(item, rowIndex) in data.data" :key="rowIndex">
               <tr
                 class="bg-white dark:bg-neutral-800 hover:bg-gray-50/50 dark:hover:bg-neutral-700/30 transition-colors">
-                <td class="px-6 py-4" v-for="(field, colIndex) in fields" :key="colIndex"
+                <td class="px-6 py-4" v-for="(field, colIndex) in columns" :key="colIndex"
                   :style="[showDetails && field.key === 'details' ? { width: '10px' } : null]" :class="field.class">
                   <template v-if="$slots[`cell(${field.key})`]">
                     <slot :name="`cell(${field.key})`" :row="item" :field="field" :value="item[field.key]"></slot>
@@ -57,14 +57,14 @@
               </tr>
               <transition name="fade">
                 <tr v-if="openRow === rowIndex" class="bg-gray-50/30 dark:bg-neutral-900/10">
-                  <td class="p-0" :colspan="fields.length">
+                  <td class="p-0" :colspan="columns.length">
                     <div class="px-6 py-4">
                       <slot name="accordion-content" :row="item"></slot>
                       <template v-if="!$slots['accordion-content']">
                         <table class="w-full text-xs">
                           <tr v-for="(subItem, index) in item.child_transactions" :key="index"
                             class="border-t border-gray-100 dark:border-neutral-700">
-                            <td v-for="(field, colIndex) in fields" :key="colIndex" class="px-6 py-3"
+                            <td v-for="(field, colIndex) in columns" :key="colIndex" class="px-6 py-3"
                               :class="field.class">
                               <template v-if="$slots[`cell(${field.key})`]">
                                 <slot :name="`cell(${field.key})`" :row="subItem" :field="field"
@@ -83,7 +83,7 @@
           </template>
           <template v-else>
             <tr>
-              <td :colspan="fields.length" class="text-center p-20 text-gray-400">
+              <td :colspan="columns.length" class="text-center p-20 text-gray-400">
                 <v-icon name="hi-database" scale="2" class="mb-2 opacity-20" />
                 <p>No hay datos disponibles.</p>
               </td>
@@ -147,7 +147,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, watch } from "vue";
+import { computed } from "vue";
 import { ref, onMounted, } from "vue";
 
 export interface Field {
@@ -244,16 +244,20 @@ onMounted(() => {
   loadData();
 });
 
-watch(() => props.showDetails, (newVal) => {
-  if (newVal && !props.fields.some((field) => field.key === 'details')) {
-    props.fields.unshift({
-      key: 'details',
-      name: ''
-    });
-  }
-  if (!newVal && props.fields.some((field) => field.key === 'details')) {
-    props.fields.splice(0, 1);
-  }
+/**
+ * The columns this table renders, derived rather than assembled in place.
+ *
+ * This used to `unshift` and `splice` the `fields` prop, which changed the caller's own
+ * array without telling it. Deriving is also simpler: any stale `details` entry is
+ * dropped and one is prepended when it is wanted, so the result depends only on the
+ * current props and not on the order the toggle happened to be flipped in.
+ */
+const columns = computed<Field[]>(() => {
+  const withoutDetails = props.fields.filter((field) => field.key !== 'details');
+
+  return props.showDetails
+    ? [{ key: 'details', name: '' }, ...withoutDetails]
+    : withoutDetails;
 });
 
 
