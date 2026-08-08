@@ -72,8 +72,13 @@ describe('TransactionView.vue', () => {
     // Assert which actions the view offers, not the order they render in.
     const buttonLabels = wrapper.findAll('button').map((button) => button.text());
     expect(wrapper.find('button[aria-label="Mostrar filtros"]').exists()).toBe(true);
-    expect(buttonLabels).toContain('SUGERENCIAS');
     expect(buttonLabels).toContain('Nueva');
+
+    // The SUGERENCIAS button was removed with the endpoint behind it. That endpoint
+    // dispatched a job which crashed on the first row it tried to write — the column it
+    // set lives on `transaction_yapes`, not `transactions` — so the toast promising a
+    // search was the only thing that ever happened.
+    expect(buttonLabels).not.toContain('SUGERENCIAS');
 
 
     // On Mount it should have asked for category data
