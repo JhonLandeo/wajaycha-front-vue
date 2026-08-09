@@ -14,9 +14,6 @@ dist-ssr
 coverage
 *.local
 
-/cypress/videos/
-/cypress/screenshots/
-cypress.env.json
 
 # Editor directories and files
 .vscode/*
@@ -56,3 +53,11 @@ amplifytools.xcconfig
 .env
 .env.backup
 .env.production
+
+# Mutation testing sandbox and reports
+.stryker-tmp
+reports
+
+# Playwright
+test-results
+playwright-report

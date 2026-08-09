@@ -53,18 +53,35 @@ error path is incomplete.
 
 ## Testing
 
-Two runners, and they do not overlap:
+Three runners, and they do not overlap:
 
-- **Vitest** (`npm run test:unit`) — pure logic: formatters such as Soles
-  currency output, validators, composables. Component behaviour through
-  `@testing-library/vue`, from the user's point of view — that an element renders
-  and responds to a click, not how it does it internally.
-- **Cypress** (`npm run test:e2e`) — end-to-end flows.
+- **Vitest** (`npm run test:unit`, `npm run coverage`) — pure logic: formatters
+  such as Soles currency output, validators, composables. Component behaviour
+  through `@testing-library/vue`, from the user's point of view — that an element
+  renders and responds to a click, not how it does it internally. `coverage` is
+  the command that enforces the thresholds; `test:unit` does not.
+- **Playwright** (`npm run test:e2e`) — browser flows against a production build,
+  with the API answered by `page.route` so no test can reach a real environment.
+  Specs live in `e2e/`.
+- **Stryker** (`npm run test:mutation`) — mutation testing. It is the only number
+  that says whether the assertions are worth anything; coverage only says a line
+  was executed. Runs on a schedule in CI, not per pull request.
 
-**Jest is not installed and is not an option.** `@testing-library/jest-dom` is a
-matcher library; its name is not a runner. There is no `format` script and
-Prettier is not a dependency — `npm run lint` (ESLint) is the only formatting
-gate that exists.
+**Cypress was removed on 2026-08-08.** Playwright is the only E2E runner; do not
+reintroduce a second one. **Jest is not installed and is not an option.**
+`@testing-library/jest-dom` is a matcher library; its name is not a runner. There
+is no `format` script and Prettier is not a dependency — `npm run lint` (ESLint)
+is the only formatting gate that exists.
+
+Two rules that are easy to get wrong:
+
+- Testing Library only auto-cleans when Vitest runs with `globals: true`, which
+  this project does not use. `vitest.setup.ts` calls `afterEach(cleanup)`; without
+  it, renders pile up in `document.body` and `screen` matches leftovers.
+- Prefer `await flushPromises()` then `getBy*` over `findBy*`. A `findBy*` can
+  resolve with a node Vue is about to replace, and the failure reads as
+  "element could not be found in the document", which looks like the opposite
+  problem.
 
 ## Hygiene
 

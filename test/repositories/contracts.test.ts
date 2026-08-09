@@ -1,0 +1,205 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { server } from '../msw/server';
+import TransactionRepository from '@/repositories/TransactionRepository';
+import CategoryRepository from '@/repositories/CategoryRepository';
+import ParetoClassificationRepository from '@/repositories/ParetoClassificationRepository';
+import DashboardRepository from '@/repositories/DashboardRepository';
+import DetailRepository from '@/repositories/DetailRepository';
+import ImportRepository from '@/repositories/ImportRepository';
+import TagRepository from '@/repositories/TagRepository';
+
+vi.mock('vue-toastification', () => ({
+  useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() })
+}));
+
+interface Seen {
+  method: string;
+  path: string;
+  query: Record<string, string>;
+  contentType: string | null;
+  body: string;
+}
+
+let seen: Seen[];
+
+/**
+ * Records whatever the repositories put on the wire. These tests exist to pin
+ * the contract with the Laravel API: a renamed route or a dropped parameter
+ * fails here instead of in production.
+ */
+beforeEach(() => {
+  seen = [];
+  server.use(
+    http.all('*', async ({ request }) => {
+      const url = new URL(request.url);
+      seen.push({
+        method: request.method,
+        path: url.pathname,
+        query: Object.fromEntries(url.searchParams),
+        contentType: request.headers.get('content-type'),
+        body: await request.clone().text()
+      });
+      return HttpResponse.json({ ok: true });
+    })
+  );
+});
+
+const period = { year: 2026, month: 8 };
+
+const ROUTES: [string, () => Promise<unknown>, string, string][] = [
+  ['TransactionRepository.index', () => TransactionRepository.index({} as never), 'GET', '/transactions'],
+  ['TransactionRepository.getSummaryByCategory', () => TransactionRepository.getSummaryByCategory({}), 'GET', '/get-summary-by-category'],
+  ['TransactionRepository.show', () => TransactionRepository.show(7), 'GET', '/transactions/7'],
+  ['TransactionRepository.update', () => TransactionRepository.update(7, {} as never), 'PUT', '/transactions/7'],
+  ['TransactionRepository.store', () => TransactionRepository.store({}), 'POST', '/transactions'],
+  ['TransactionRepository.destroy', () => TransactionRepository.destroy(7), 'DELETE', '/transactions/7'],
+
+  ['CategoryRepository.index', () => CategoryRepository.index({}), 'GET', '/categories'],
+  ['CategoryRepository.all', () => CategoryRepository.all(), 'GET', '/all-categories'],
+  ['CategoryRepository.store', () => CategoryRepository.store({} as never), 'POST', '/categories'],
+  ['CategoryRepository.delete', () => CategoryRepository.delete(3), 'DELETE', '/categories/3'],
+  ['CategoryRepository.update', () => CategoryRepository.update(3, {}), 'PUT', '/categories/3'],
+  ['CategoryRepository.patchPareto', () => CategoryRepository.patchPareto(3, 2), 'PATCH', '/categories/3/pareto'],
+  ['CategoryRepository.show', () => CategoryRepository.show(3), 'GET', '/categories/3'],
+  ['CategoryRepository.getRules', () => CategoryRepository.getRules(3, {}), 'GET', '/categories/3/rules'],
+  ['CategoryRepository.getSuggestions', () => CategoryRepository.getSuggestions(3, {}), 'GET', '/categories/3/suggestions'],
+  ['CategoryRepository.syncRule', () => CategoryRepository.syncRule(3, {}), 'POST', '/categories/3/sync'],
+
+  ['ParetoClassificationRepository.index', () => ParetoClassificationRepository.index(), 'GET', '/pareto-classification'],
+  ['ParetoClassificationRepository.all', () => ParetoClassificationRepository.all(), 'GET', '/all-pareto-classification'],
+  ['ParetoClassificationRepository.store', () => ParetoClassificationRepository.store({} as never), 'POST', '/pareto-classification'],
+  ['ParetoClassificationRepository.delete', () => ParetoClassificationRepository.delete(2), 'DELETE', '/pareto-classification/2'],
+  ['ParetoClassificationRepository.update', () => ParetoClassificationRepository.update(2, {}), 'PUT', '/pareto-classification/2'],
+  ['ParetoClassificationRepository.show', () => ParetoClassificationRepository.show(2), 'GET', '/pareto-classification/2'],
+  ['ParetoClassificationRepository.categories', () => ParetoClassificationRepository.categories(2), 'GET', '/pareto-classification/2/categories'],
+
+  ['DashboardRepository.getKpiData', () => DashboardRepository.getKpiData(period as never), 'POST', '/kpi-data'],
+  ['DashboardRepository.getTopData', () => DashboardRepository.getTopData(period as never), 'POST', '/top-data'],
+  ['DashboardRepository.getWeeklyData', () => DashboardRepository.getWeeklyData(period as never), 'POST', '/weekly-data'],
+  ['DashboardRepository.getMonthlyData', () => DashboardRepository.getMonthlyData(period as never), 'POST', '/monthly-data'],
+  ['DashboardRepository.getTransactionByCategory', () => DashboardRepository.getTransactionByCategory(period as never), 'POST', '/transaction-by-category'],
+
+  ['DetailRepository.index', () => DetailRepository.index({}), 'GET', '/details'],
+  ['DetailRepository.update', () => DetailRepository.update(4, {}), 'PUT', '/details/4'],
+  ['DetailRepository.store', () => DetailRepository.store({}), 'POST', '/details'],
+  ['DetailRepository.updateDetailForName', () => DetailRepository.updateDetailForName({} as never), 'POST', '/update-detail-for-name'],
+
+  ['ImportRepository.index', () => ImportRepository.index({}), 'GET', '/imports'],
+  ['ImportRepository.getBank', () => ImportRepository.getBank(), 'GET', '/get-bank'],
+  ['ImportRepository.getService', () => ImportRepository.getService(), 'GET', '/get-service'],
+  ['ImportRepository.download', () => ImportRepository.download(9), 'GET', '/imports/9/download'],
+
+  ['TagRepository.index', () => TagRepository.index(), 'GET', '/tags']
+];
+
+describe('repository routes', () => {
+  it.each(ROUTES)('%s calls %s %s', async (_label, call, method, path) => {
+    await call();
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0].method).toBe(method);
+    expect(seen[0].path).toBe(path);
+  });
+});
+
+describe('request payloads', () => {
+  it('sends pagination and filters as query parameters', async () => {
+    await TransactionRepository.index({
+      per_page: 25,
+      page: 2,
+      search: 'plaza vea'
+    } as never);
+
+    expect(seen[0].query).toMatchObject({
+      per_page: '25',
+      page: '2',
+      search: 'plaza vea'
+    });
+  });
+
+  it('omits null filters rather than sending the literal string "null"', async () => {
+    await TransactionRepository.index({
+      per_page: 10,
+      page: 1,
+      type: null,
+      category: null
+    } as never);
+
+    expect(seen[0].query).not.toHaveProperty('type');
+    expect(seen[0].query).not.toHaveProperty('category');
+  });
+
+  it('sends booleans the filters rely on in a form Laravel can read', async () => {
+    await TransactionRepository.index({
+      per_page: 10,
+      page: 1,
+      recurring: true,
+      weekend: false
+    } as never);
+
+    expect(seen[0].query.recurring).toBe('true');
+    expect(seen[0].query.weekend).toBe('false');
+  });
+
+  it('names the pareto foreign key exactly as the API expects', async () => {
+    await CategoryRepository.patchPareto(3, 2);
+
+    expect(JSON.parse(seen[0].body)).toEqual({ pareto_classification_id: 2 });
+  });
+
+  it('can detach a category from its pareto class with an explicit null', async () => {
+    await CategoryRepository.patchPareto(3, null);
+
+    expect(JSON.parse(seen[0].body)).toEqual({ pareto_classification_id: null });
+  });
+
+  it('sends the dashboard period in the request body, not the query string', async () => {
+    await DashboardRepository.getKpiData(period as never);
+
+    expect(seen[0].query).toEqual({});
+    expect(JSON.parse(seen[0].body)).toEqual(period);
+  });
+
+  it('flattens the detail params into the request body', async () => {
+    await DetailRepository.updateDetailForName({ name: 'Rappi', detail_id: 4 } as never);
+
+    expect(JSON.parse(seen[0].body)).toEqual({ name: 'Rappi', detail_id: 4 });
+  });
+});
+
+/**
+ * KNOWN GAP — the multipart BODY is deliberately not asserted here.
+ *
+ * Axios hands the FormData to the transport intact (verified separately), but
+ * MSW intercepts XHR under jsdom and the FormData reaches the handler already
+ * stringified to "[object FormData]" with a text/plain content type. Switching
+ * this client to the fetch adapter fails too: jsdom's AbortSignal is not the
+ * one undici expects.
+ *
+ * So the assertions below cover the route only. On this side of the wire, that
+ * the file actually arrives is NOT covered yet — the backend's own Feature tests
+ * for the import endpoints are the only thing checking it today. A Playwright
+ * spec driving a real upload is where that gap belongs.
+ */
+describe('file uploads', () => {
+  const csv = () => {
+    const form = new FormData();
+    form.append('file', new File(['a,b'], 'movimientos.csv', { type: 'text/csv' }));
+    return form;
+  };
+
+  it('uploads a bank statement to the imports endpoint', async () => {
+    await ImportRepository.store(csv());
+
+    expect(seen[0].method).toBe('POST');
+    expect(seen[0].path).toBe('/imports');
+  });
+
+  it('uploads a Yape export to its own endpoint', async () => {
+    await ImportRepository.storeYape(csv());
+
+    expect(seen[0].method).toBe('POST');
+    expect(seen[0].path).toBe('/import-yape');
+  });
+});

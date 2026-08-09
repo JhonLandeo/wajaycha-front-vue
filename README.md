@@ -38,18 +38,41 @@ npm run build
 npm run test:unit
 ```
 
-### Run End-to-End Tests with [Cypress](https://www.cypress.io/)
+To run them with the coverage thresholds enforced — this is what CI runs:
 
 ```sh
-npm run test:e2e:dev
+npm run coverage
 ```
 
-This runs the end-to-end tests against the Vite development server.
-It is much faster than the production build.
+### Run End-to-End Tests with [Playwright](https://playwright.dev/)
 
-But it's still recommended to test the production build with `test:e2e` before deploying (e.g. in CI environments):
+The first run needs the browser:
 
 ```sh
-npm run build
+npx playwright install chromium
+```
+
+```sh
 npm run test:e2e
 ```
+
+Playwright builds the app and serves it itself, so there is nothing to start
+first. The backend is answered by request interception, which means the suite
+needs no API running and can never reach a real environment.
+
+To step through the specs in the interactive runner:
+
+```sh
+npm run test:e2e:ui
+```
+
+### Run Mutation Tests with [Stryker](https://stryker-mutator.io/)
+
+```sh
+npm run test:mutation
+```
+
+Takes a few minutes. It rewrites the source to introduce bugs on purpose and
+reports how many of them the test suite catches — the one number that says
+whether the assertions are worth anything. The HTML report lands in
+`reports/mutation/`.

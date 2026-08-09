@@ -1,0 +1,45 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const PORT = 4173;
+const BASE_URL = `http://localhost:${PORT}`;
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+
+  // A `.only` left behind turns a green pipeline into a lie about what ran.
+  forbidOnly: !!process.env.CI,
+
+  // Retries belong in CI, where a flake costs a rerun of the whole pipeline.
+  // Locally a flake should be seen, not smoothed over.
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+
+  reporter: process.env.CI
+    ? [['github'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
+
+  use: {
+    baseURL: BASE_URL,
+    // Kept only for runs that actually failed, so the artefacts stay small but a
+    // CI failure is still debuggable without reproducing it locally.
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure'
+  },
+
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+
+  webServer: {
+    // The suite runs against a production build, not the dev server: that is what
+    // ships, and it is where a broken build or a bad env substitution shows up.
+    command: `npm run build-only && npm run preview -- --port ${PORT} --strictPort`,
+    url: BASE_URL,
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
+    // Points the built bundle at this same origin, so `page.route` can intercept
+    // every call and no test can ever reach a real environment. Verified to win
+    // over the committed .env, which is never read by this suite.
+    env: { VITE_APP_BACKEND_URL: `${BASE_URL}/api` }
+  }
+});

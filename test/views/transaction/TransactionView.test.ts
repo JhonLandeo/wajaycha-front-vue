@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { mount } from '@vue/test-utils';
 import TransactionView from '@/views/transaction/TransactionView.vue';
 import { createTestingPinia } from '@pinia/testing';
 import TransactionRepository from '@/repositories/TransactionRepository';
 import CategoryRepository from '@/repositories/CategoryRepository';
+import TagRepository from '@/repositories/TagRepository';
 
 vi.mock('@/repositories/TransactionRepository', () => ({
   default: {
@@ -44,8 +45,11 @@ describe('TransactionView.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Simulate API responses needed on init (category repository and transaction index due to watch immediate)
-    (TransactionRepository.index as any).mockResolvedValue({ data: { data: [] } });
-    (CategoryRepository.all as any).mockResolvedValue({ data: [] });
+    (TransactionRepository.index as Mock).mockResolvedValue({ data: { data: [] } });
+    (CategoryRepository.all as Mock).mockResolvedValue({ data: [] });
+    // Without this the tag call resolves to undefined, the composable throws while
+    // reading `.data`, and the failure only shows up as console noise.
+    (TagRepository.index as Mock).mockResolvedValue({ data: [] });
   });
 
   it('renders buttons correctly and calls Repositories on mount', async () => {
