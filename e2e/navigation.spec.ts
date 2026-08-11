@@ -25,7 +25,8 @@ const SECTIONS = [
   ['Pareto', '/pareto'],
   ['Categoria', '/category'],
   ['Movimientos', '/transaction'],
-  ['Importaciones', '/import']
+  ['Importaciones', '/import'],
+  ['Telegram', '/telegram']
 ] as const;
 
 test.beforeEach(async ({ page }) => {
@@ -40,7 +41,7 @@ test.describe('the sidebar', () => {
 
     const sections = page.getByRole('complementary').getByRole('list').getByRole('link');
 
-    await expect(sections).toHaveCount(5);
+    await expect(sections).toHaveCount(6);
   });
 
   test('names each section once the sidebar is expanded', async ({ page }) => {

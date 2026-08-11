@@ -85,6 +85,7 @@ const routes = ref([
     icon: "la-money-bill-wave-alt-solid",
   },
   { name: "Importaciones", route: "import", icon: "hi-solid-cloud-upload" },
+  { name: "Telegram", route: "telegram", icon: "ri-telegram-fill" },
 ]);
 const emits = defineEmits(["update-expanded"]);
 

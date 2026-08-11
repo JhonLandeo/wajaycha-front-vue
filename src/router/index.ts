@@ -69,6 +69,15 @@ const router = createRouter({
         requireAuth: true,
         breadcrumb: 'Importaciones'
       }
+    },
+    {
+      path: '/telegram',
+      name: 'telegram',
+      component: () => import('@/views/channel/TelegramLinkView.vue'),
+      meta: {
+        requireAuth: true,
+        breadcrumb: 'Telegram'
+      }
     }
   ]
 })
