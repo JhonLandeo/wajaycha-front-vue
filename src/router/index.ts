@@ -78,6 +78,15 @@ const router = createRouter({
         requireAuth: true,
         breadcrumb: 'Telegram'
       }
+    },
+    {
+      path: '/duplicates',
+      name: 'duplicates',
+      component: () => import('@/views/reconciliation/ReconciliationView.vue'),
+      meta: {
+        requireAuth: true,
+        breadcrumb: 'Duplicados'
+      }
     }
   ]
 })

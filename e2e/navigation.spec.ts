@@ -18,6 +18,8 @@ async function stubEverySection(page: Page) {
   await stub(page, '/imports', emptyPage);
   await stub(page, '/get-bank', []);
   await stub(page, '/get-service', []);
+  await stub(page, '/reconciliation-candidates', { data: [] });
+  await stub(page, '/reconciliation-candidates/auto-merged', { data: [] });
 }
 
 const SECTIONS = [
@@ -26,7 +28,8 @@ const SECTIONS = [
   ['Categoria', '/category'],
   ['Movimientos', '/transaction'],
   ['Importaciones', '/import'],
-  ['Telegram', '/telegram']
+  ['Telegram', '/telegram'],
+  ['Duplicados', '/duplicates']
 ] as const;
 
 test.beforeEach(async ({ page }) => {
@@ -41,7 +44,7 @@ test.describe('the sidebar', () => {
 
     const sections = page.getByRole('complementary').getByRole('list').getByRole('link');
 
-    await expect(sections).toHaveCount(6);
+    await expect(sections).toHaveCount(7);
   });
 
   test('names each section once the sidebar is expanded', async ({ page }) => {

@@ -8,6 +8,8 @@ import DashboardRepository from '@/repositories/DashboardRepository';
 import DetailRepository from '@/repositories/DetailRepository';
 import ImportRepository from '@/repositories/ImportRepository';
 import TagRepository from '@/repositories/TagRepository';
+import ReconciliationRepository from '@/repositories/ReconciliationRepository';
+import ChannelLinkRepository from '@/repositories/ChannelLinkRepository';
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() })
@@ -90,7 +92,18 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['ImportRepository.getService', () => ImportRepository.getService(), 'GET', '/get-service'],
   ['ImportRepository.download', () => ImportRepository.download(9), 'GET', '/imports/9/download'],
 
-  ['TagRepository.index', () => TagRepository.index(), 'GET', '/tags']
+  ['TagRepository.index', () => TagRepository.index(), 'GET', '/tags'],
+
+  // Faltaban: `useChannelLink` mockea el repositorio, asi que sus rutas no las
+  // ejercitaba nadie y un renombre en la API no rompia ningun test.
+  ['ChannelLinkRepository.issue', () => ChannelLinkRepository.issue(), 'POST', '/channel-link-token'],
+  ['ChannelLinkRepository.identities', () => ChannelLinkRepository.identities(), 'GET', '/channel-identities'],
+
+  ['ReconciliationRepository.pending', () => ReconciliationRepository.pending(), 'GET', '/reconciliation-candidates'],
+  ['ReconciliationRepository.confirm', () => ReconciliationRepository.confirm(4), 'POST', '/reconciliation-candidates/4/confirm'],
+  ['ReconciliationRepository.reject', () => ReconciliationRepository.reject(4), 'POST', '/reconciliation-candidates/4/reject'],
+  ['ReconciliationRepository.autoMerged', () => ReconciliationRepository.autoMerged(), 'GET', '/reconciliation-candidates/auto-merged'],
+  ['ReconciliationRepository.undo', () => ReconciliationRepository.undo(4), 'POST', '/reconciliation-candidates/4/undo']
 ];
 
 describe('repository routes', () => {

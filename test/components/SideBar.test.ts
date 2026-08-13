@@ -72,14 +72,15 @@ describe('SideBar', () => {
     // Labels only render once expanded, so assert on the navigation list.
     const sections = within(screen.getByRole('list')).getAllByRole('link');
 
-    expect(sections).toHaveLength(6);
+    expect(sections).toHaveLength(7);
     expect(sections.map((link) => link.getAttribute('href'))).toEqual([
       '/dashboard',
       '/pareto',
       '/category',
       '/transaction',
       '/import',
-      '/telegram'
+      '/telegram',
+      '/duplicates'
     ]);
   });
 
@@ -88,7 +89,7 @@ describe('SideBar', () => {
 
     await userEvent.hover(screen.getByRole('complementary'));
 
-    for (const label of ['Dashboard', 'Pareto', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram']) {
+    for (const label of ['Dashboard', 'Pareto', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados']) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });
