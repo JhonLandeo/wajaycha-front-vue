@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import { mount } from '@vue/test-utils';
 import TransactionView from '@/views/transaction/TransactionView.vue';
 import { createTestingPinia } from '@pinia/testing';
 import TransactionRepository from '@/repositories/TransactionRepository';
 import CategoryRepository from '@/repositories/CategoryRepository';
+import TagRepository from '@/repositories/TagRepository';
 
 vi.mock('@/repositories/TransactionRepository', () => ({
   default: {
@@ -44,8 +45,11 @@ describe('TransactionView.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Simulate API responses needed on init (category repository and transaction index due to watch immediate)
-    (TransactionRepository.index as any).mockResolvedValue({ data: { data: [] } });
-    (CategoryRepository.all as any).mockResolvedValue({ data: [] });
+    (TransactionRepository.index as Mock).mockResolvedValue({ data: { data: [] } });
+    (CategoryRepository.all as Mock).mockResolvedValue({ data: [] });
+    // Without this the tag call resolves to undefined, the composable throws while
+    // reading `.data`, and the failure only shows up as console noise.
+    (TagRepository.index as Mock).mockResolvedValue({ data: [] });
   });
 
   it('renders buttons correctly and calls Repositories on mount', async () => {
@@ -69,11 +73,18 @@ describe('TransactionView.vue', () => {
     // Wait for internal async resolution
     await new Promise(r => setTimeout(r, 0));
     
-    // Test base UI
-    const buttons = wrapper.findAll('button');
-    expect(buttons[0].text()).toContain('Buscar sugerencias');
-    expect(buttons[1].text()).toContain('Nuevo');
-    
+    // Assert which actions the view offers, not the order they render in.
+    const buttonLabels = wrapper.findAll('button').map((button) => button.text());
+    expect(wrapper.find('button[aria-label="Mostrar filtros"]').exists()).toBe(true);
+    expect(buttonLabels).toContain('Nueva');
+
+    // The SUGERENCIAS button was removed with the endpoint behind it. That endpoint
+    // dispatched a job which crashed on the first row it tried to write — the column it
+    // set lives on `transaction_yapes`, not `transactions` — so the toast promising a
+    // search was the only thing that ever happened.
+    expect(buttonLabels).not.toContain('SUGERENCIAS');
+
+
     // On Mount it should have asked for category data
     expect(CategoryRepository.all).toHaveBeenCalled();
   });

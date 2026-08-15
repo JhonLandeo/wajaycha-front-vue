@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "testRunner": "vitest",
+  "reporters": ["html", "clear-text", "progress"],
+  "htmlReporter": { "fileName": "reports/mutation/index.html" },
+  "coverageAnalysis": "perTest",
+  "concurrency": 6,
+  "timeoutMS": 20000,
+  "mutate": [
+    "src/composables/**/*.ts",
+    "src/stores/**/*.ts",
+    "src/utils/**/*.ts",
+    "src/repositories/**/*.ts",
+    "src/axiosConfig.ts",
+    "!src/**/interfaces/**"
+  ],
+  "thresholds": { "high": 85, "low": 70, "break": 70 }
+}

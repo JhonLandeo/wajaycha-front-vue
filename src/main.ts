@@ -82,7 +82,12 @@ import {
   HiViewList,
   HiX,
   HiAdjustments,
-  FaCog
+  FaCog,
+  RiTelegramFill,
+  HiClipboardCopy,
+  RiFileCopy2Line,
+  RiLinksLine,
+  RiScissorsCutLine
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -130,7 +135,12 @@ addIcons(
   HiX,
   HiAdjustments,
   HiChevronLeft,
-  FaCog
+  FaCog,
+  RiTelegramFill,
+  HiClipboardCopy,
+  RiFileCopy2Line,
+  RiLinksLine,
+  RiScissorsCutLine
 );
 
 const app = createApp(App);

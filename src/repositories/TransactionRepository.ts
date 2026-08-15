@@ -22,10 +22,6 @@ export default class TransactionRepository {
   static async store(data: Partial<ITransaction>): Promise<AxiosResponse<ITransaction>> {
     return await apiClient.post("/transactions", data);
   }
-  static async findSuggestions(): Promise<AxiosResponse> {
-    const response = await apiClient.post("/yape/find-suggestions");
-    return response;
-  }
   static async destroy(transactionId: number): Promise<AxiosResponse> {
     return await apiClient.delete(`/transactions/${transactionId}`);
   }

@@ -1,6 +1,5 @@
 import axios from "axios";
 import type { AxiosInstance } from "axios";
-import AuthRepository from "./repositories/AuthRepository";
 import { useToast } from "vue-toastification";
 
 const apiClient: AxiosInstance = axios.create({

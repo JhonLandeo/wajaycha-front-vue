@@ -24,10 +24,6 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button @click="findSuggestions"
-            class="px-4 h-10 rounded-xl text-xs font-bold bg-orange-100 text-orange-600 hover:bg-orange-200 transition-colors">
-            SUGERENCIAS
-          </button>
           <button @click="openCreateModal"
             class="btn-primary flex items-center gap-2 px-6 h-10 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all text-sm font-bold">
             <v-icon name="hi-plus" />
@@ -135,8 +131,7 @@ const {
   onConfirmUpdateCategory,
   openCreateModal,
   openEditModal,
-  deleteTransaction,
-  findSuggestions
+  deleteTransaction
 } = useTransactions(refreshTable);
 
 const filterConfig = computed<FilterItem[]>(() => [

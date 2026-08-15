@@ -154,11 +154,6 @@ export function useTransactions(onRefreshTable: () => void) {
     }
   };
 
-  const findSuggestions = async () => {
-    await TransactionRepository.findSuggestions();
-    toast.success("Se está realizando la búsqueda", { timeout: 2000 });
-  };
-
   watch(
     () => ({ ...filterDashboard }),
     async (newVal, oldVal) => {
@@ -188,7 +183,6 @@ export function useTransactions(onRefreshTable: () => void) {
     onConfirmUpdateCategory,
     openCreateModal,
     openEditModal,
-    deleteTransaction,
-    findSuggestions
+    deleteTransaction
   };
 }

@@ -3,20 +3,35 @@
         :loading="loadingData">
         <template #body>
             <form class="mx-auto">
-                <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
-                <input v-model="name" type="text" class="form-input" :class="{ 'border-red-500': errors.name }"
+                <label for="category-name" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
+                <input id="category-name" v-model="name" type="text" class="form-input" :class="{ 'border-red-500': errors.name }"
                     placeholder="Comida" />
                 <span class="text-xs text-red-500 mt-1" v-if="errors.name">{{ errors.name }}</span>
 
-                <label for="email-address-icon" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Presupuesto
-                    mensual</label>
-                <input v-model="monthly_budget" type="number" class="form-input"
+                <label for="budget-amount" class="block mb-2 text-sm font-medium text-gray-900 mt-4">{{ budgetLabel
+                }}</label>
+                <input id="budget-amount" v-model="monthly_budget" type="number" class="form-input"
                     :class="{ 'border-red-500': errors.monthly_budget }" placeholder="100" />
                 <span class="text-xs text-red-500 mt-1" v-if="errors.monthly_budget">{{ errors.monthly_budget }}</span>
 
+                <template v-if="type === 'expense'">
+                    <label for="budget-period" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Periodo del
+                        presupuesto</label>
+                    <select id="budget-period" v-model="budget_period" class="form-input"
+                        :class="{ 'border-red-500': errors.budget_period }">
+                        <option value="monthly">Mensual</option>
+                        <option value="yearly">Anual</option>
+                    </select>
+                    <span class="text-xs text-red-500 mt-1" v-if="errors.budget_period">{{ errors.budget_period }}</span>
+                    <p class="text-xs text-gray-500 mt-1">
+                        Elige anual para gastos que no se repiten todos los meses: salud, seguros, mantenimiento,
+                        matrículas. Se miden contra el año, no contra el mes.
+                    </p>
+                </template>
+
                 <label for="pareto" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Clasificacion
                     pareto</label>
-                <select v-model="pareto_classification_id" class="form-input"
+                <select id="pareto" v-model="pareto_classification_id" class="form-input"
                     :class="{ 'border-red-500': errors.pareto_classification_id }">
                     <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
                         }}
@@ -25,8 +40,8 @@
                 <span class="text-xs text-red-500 mt-1" v-if="errors.pareto_classification_id">{{
                     errors.pareto_classification_id }}</span>
 
-                <label class="block mt-4 text-sm font-medium text-gray-900 ">Tipo</label>
-                <select v-model="type" class="form-input" :class="{ 'border-red-500': errors.type }">
+                <label for="category-type" class="block mt-4 text-sm font-medium text-gray-900 ">Tipo</label>
+                <select id="category-type" v-model="type" class="form-input" :class="{ 'border-red-500': errors.type }">
                     <option value="income">Ingreso</option>
                     <option value="expense">Gasto</option>
                 </select>
@@ -36,12 +51,12 @@
     </Modal>
 </template>
 <script lang="ts" setup>
-import { onMounted, ref, type Ref, watch } from "vue";
+import { computed, onMounted, ref, type Ref, watch } from "vue";
 import Modal from "@/components/ModalDialog.vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";
-import type { ICategory, ICategoryStore } from "@/interfaces/ICategory";
+import type { BudgetPeriod, ICategory, ICategoryStore } from "@/interfaces/ICategory";
 import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
 
@@ -62,6 +77,7 @@ const paretoClassification: Ref<any[]> = ref([]);
 const schema = yup.object({
     name: yup.string().required('El nombre es obligatorio'),
     monthly_budget: yup.number().required('El presupuesto es obligatorio').min(1, 'Debe ser mayor a 0').typeError('Monto inválido'),
+    budget_period: yup.string().oneOf(['monthly', 'yearly'], 'Periodo inválido').required('El periodo es obligatorio'),
     pareto_classification_id: yup.number()
         .when('type', {
             is: 'expense',
@@ -74,6 +90,7 @@ const schema = yup.object({
 interface ICategoryForm {
     name: string;
     monthly_budget: number;
+    budget_period: BudgetPeriod;
     pareto_classification_id: number | null;
     type: string;
 }
@@ -83,6 +100,7 @@ const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm<ICateg
     initialValues: {
         name: "",
         monthly_budget: 0,
+        budget_period: "monthly",
         pareto_classification_id: null,
         type: "expense"
     }
@@ -90,8 +108,25 @@ const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm<ICateg
 
 const { value: name } = useField<string>('name');
 const { value: monthly_budget } = useField<number>('monthly_budget');
+const { value: budget_period } = useField<BudgetPeriod>('budget_period');
 const { value: pareto_classification_id } = useField<number | null>('pareto_classification_id');
 const { value: type } = useField<string>('type');
+
+// El monto es el mismo campo en los dos casos, asi que la etiqueta es lo unico
+// que separa S/ 1200 al mes de S/ 1200 al año. Sin esto el usuario carga un
+// presupuesto anual creyendo que puso uno mensual.
+const budgetLabel = computed(() =>
+    budget_period.value === 'yearly' ? 'Presupuesto anual' : 'Presupuesto mensual'
+);
+
+// Un sobre anual solo tiene sentido en un gasto: el coach nunca evalua ingresos,
+// asi que un 'yearly' que sobreviva a cambiar el tipo viaja al backend como un
+// dato que nada lee y que reaparece al reabrir el modal.
+watch(type, (newType) => {
+    if (newType !== 'expense') {
+        budget_period.value = 'monthly';
+    }
+});
 
 const getCategoryById = async () => {
     try {
@@ -100,6 +135,7 @@ const getCategoryById = async () => {
         setValues({
             name: category.name,
             monthly_budget: category.monthly_budget,
+            budget_period: category.budget_period ?? 'monthly',
             pareto_classification_id: category.pareto_classification_id,
             type: category.type
         });

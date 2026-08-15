@@ -9,12 +9,14 @@
     },
     {
       "path": "./tsconfig.vitest.json"
+    },
+    {
+      "path": "./e2e/tsconfig.json"
     }
   ],
   "compilerOptions": {
     "module": "NodeNext",
     "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "types": ["jest"]
-  },
+    "esModuleInterop": true
+  }
 }
