@@ -16,6 +16,10 @@
           <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">
             {{ category.type === 'expense' ? 'Gasto' : 'Ingreso' }}
           </span>
+          <span v-if="isYearly"
+            class="ml-2 text-[10px] uppercase font-bold tracking-widest text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-1.5 py-0.5 rounded">
+            Anual
+          </span>
         </div>
       </div>
 
@@ -43,21 +47,39 @@
     <!-- Middle Section: Finances -->
     <div class="grid grid-cols-2 gap-4 mb-5">
       <div class="flex flex-col">
-        <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Presupuesto</span>
+        <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">
+          {{ isYearly ? 'Presupuesto anual' : 'Presupuesto' }}
+        </span>
         <span class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
           {{ formatCurrency(category.monthly_budget) }}
         </span>
       </div>
       <div class="flex flex-col items-end">
-        <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Disponible</span>
-        <span :class="[category.available_budget < 0 ? 'text-red-500' : 'text-green-600', 'text-sm font-bold']">
+        <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">
+          {{ isYearly ? 'Gasto del mes' : 'Disponible' }}
+        </span>
+        <span v-if="isYearly" class="text-sm font-bold text-gray-700 dark:text-neutral-300">
+          {{ formatCurrency(category.spent) }}
+        </span>
+        <span v-else :class="[category.available_budget < 0 ? 'text-red-500' : 'text-green-600', 'text-sm font-bold']">
           {{ formatCurrency(category.available_budget) }}
         </span>
       </div>
     </div>
 
+    <!--
+      La barra se oculta en un presupuesto anual, no se re-etiqueta.
+      Este reporte es mensual: `spent` es de este mes y `percentage_spent` lo
+      divide entre el presupuesto, que aca es del año. Esa barra siempre se veria
+      casi vacia sin importar cuanto quede del sobre, y una barra tranquilizadora
+      es peor que ninguna barra. El consumo real del año lo narra el coach.
+    -->
+    <p v-if="isYearly" class="text-xs text-gray-500 dark:text-neutral-400">
+      Se mide contra el año, no contra el mes.
+    </p>
+
     <!-- Bottom Section: Progress Bar -->
-    <div class="space-y-2">
+    <div v-else class="space-y-2">
       <div class="flex justify-between items-end">
         <span class="text-[10px] uppercase font-bold tracking-widest text-gray-400">Consumo</span>
         <span
@@ -89,13 +111,18 @@
 </template>
 
 <script lang="ts" setup>
+import { computed } from "vue";
 import { formatCurrency } from "@/utils/formatters";
 
-defineProps<{
+const props = defineProps<{
   category: any;
 }>();
 
 defineEmits(['edit', 'delete', 'rules']);
+
+// Defensivo con el ausente: las filas creadas antes de la columna y cualquier
+// respuesta que no la traiga son mensuales, que es lo que ya significaban.
+const isYearly = computed(() => props.category.budget_period === 'yearly');
 
 const getInitialBg = (name: string) => {
   const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);

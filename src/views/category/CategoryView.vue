@@ -76,7 +76,16 @@
         </template>
 
         <template #cell(monthly_budget)="{ row }">
-          <span class="text-center block">{{ formatCurrency(row.monthly_budget) }}</span>
+          <span class="text-center block">
+            {{ formatCurrency(row.monthly_budget) }}
+            <!--
+              La columna se llama "Presupuesto" y la de al lado "Gastado" trae el
+              mes. Sin esta marca, S/ 1,200.00 al año se lee al lado de un gasto
+              mensual como si fueran la misma unidad.
+            -->
+            <span v-if="row.budget_period === 'yearly'"
+              class="ml-1 text-[10px] uppercase font-bold tracking-widest text-amber-600">/ año</span>
+          </span>
         </template>
         <template #cell(monthly_spent)="{ row }">
           <span class="text-center block">{{ formatCurrency(row.spent) }}</span>
