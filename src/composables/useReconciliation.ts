@@ -127,6 +127,9 @@ export function useReconciliation() {
         pendingCount,
         autoMergedCount,
         hasNothingToShow,
+        // El recibo de lo unificado recibe la lista entera y decide por tarjeta, asi
+        // que necesita los ids y no el predicado.
+        resolving,
         isResolving,
         load,
         confirm,

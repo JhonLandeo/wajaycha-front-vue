@@ -79,6 +79,24 @@ describe('DuplicateCandidateCard', () => {
     expect(emitted().confirm).toBeUndefined();
   });
 
+  it('nombra el estado de cuenta cuando el par vino del PDF del banco', () => {
+    // El importador de PDF pasó a cruzarse con el resto, así que este par dejó de
+    // ser hipotético y es el más frecuente. Y las horas de diferencia son parte
+    // del caso: el banco asienta cuando asienta, no cuando pagaste.
+    renderCard({
+      candidate: {
+        ...candidate.candidate,
+        source_type: 'import_statement',
+        description: 'PANA BODE a 060684',
+        date_operation: '2026-08-10T05:00:00.000Z'
+      }
+    });
+
+    expect(screen.getByText('Estado de cuenta')).toBeInTheDocument();
+    expect(screen.getByText('Excel de Yape')).toBeInTheDocument();
+    expect(screen.getByText('PANA BODE a 060684')).toBeInTheDocument();
+  });
+
   it('no se queda en blanco ante un origen que el backend agregue después', () => {
     renderCard({
       candidate: { ...candidate.candidate, source_type: 'algo_nuevo', description: null }

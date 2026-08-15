@@ -4,10 +4,12 @@
             <h1 class="text-2xl font-black tracking-tight text-gray-900 dark:text-neutral-100">
                 Posibles duplicados
             </h1>
+            <!-- Las tres puertas van nombradas y no resumidas: el usuario reconoce el
+                 par por donde entro cada lado, y la tarjeta rotula justamente eso. -->
             <p class="mt-2 text-sm text-gray-500 dark:text-neutral-400">
-                Un mismo pago puede llegar dos veces: por la foto que le mandas al bot y por el
-                Excel de Yape. Los que llegan con segundos de diferencia los unimos solos;
-                cuando la coincidencia no alcanza, te preguntamos.
+                Un mismo pago puede llegar más de una vez: por la foto que le mandas al bot,
+                por el Excel de Yape y por el estado de cuenta del banco. Cuando no queda
+                duda los unimos solos; cuando la coincidencia no alcanza, te preguntamos.
             </p>
         </header>
 
@@ -46,6 +48,9 @@
 
                 <!-- Mientras un par sigue pendiente los dos movimientos siguen sumando.
                      Callarlo dejaria al usuario mirando un total que no entiende. -->
+                <!-- Esta lista ya no recibe el caso frecuente: los pagos de Yape contra el
+                     estado de cuenta se resuelven solos. Lo que llega aca es lo que de
+                     verdad no se puede decidir sin una persona, y por eso deberia ser corto. -->
                 <p class="mb-4 rounded-xl bg-amber-50 dark:bg-amber-900/10 p-3 text-sm text-amber-700 dark:text-amber-500"
                     role="status">
                     Hasta que decidas, estos movimientos siguen sumando dos veces en tus reportes.
@@ -62,25 +67,10 @@
                 </ul>
             </section>
 
-            <section v-if="autoMergedCount > 0">
-                <h2 class="mb-2 text-sm font-black uppercase tracking-wide text-gray-900 dark:text-neutral-100">
-                    Unificados automáticamente
-                </h2>
-                <p class="mb-4 text-sm text-gray-500 dark:text-neutral-400">
-                    Llegaron con segundos de diferencia, así que los unimos sin preguntarte.
-                    Si alguno estuvo mal, sepáralo y vuelve a contar por separado.
-                </p>
-
-                <ul class="space-y-4">
-                    <li v-for="candidate in autoMerged" :key="candidate.id">
-                        <DuplicateCandidateCard
-                            mode="merged"
-                            :candidate="candidate"
-                            :resolving="isResolving(candidate.id)"
-                            @undo="undo(candidate.id)" />
-                    </li>
-                </ul>
-            </section>
+            <AutoMergedReceipt v-if="autoMergedCount > 0"
+                :candidates="autoMerged"
+                :resolving-ids="resolving"
+                @undo="undo" />
         </template>
     </div>
 </template>
@@ -88,6 +78,7 @@
 <script lang="ts" setup>
 import { useReconciliation } from "@/composables/useReconciliation";
 import DuplicateCandidateCard from "./components/DuplicateCandidateCard.vue";
+import AutoMergedReceipt from "./components/AutoMergedReceipt.vue";
 
 const {
     loading,
@@ -97,6 +88,7 @@ const {
     pendingCount,
     autoMergedCount,
     hasNothingToShow,
+    resolving,
     isResolving,
     load,
     confirm,

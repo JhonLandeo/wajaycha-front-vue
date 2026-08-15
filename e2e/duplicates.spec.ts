@@ -137,20 +137,38 @@ test('no muestra nada por revisar cuando no hay sospechas', async ({ page }) => 
   await expect(page.getByText('No hay nada por revisar')).toBeVisible();
 });
 
-test('muestra lo que el sistema unificó por su cuenta', async ({ page }) => {
+/** El recibo dice cuantos, y el detalle recien aparece si el usuario lo pide. */
+const expandReceipt = (page: Page) => page.getByRole('button', { name: /unificamos/i }).click();
+
+test('resume lo que el sistema unificó en una sola línea', async ({ page }) => {
   await withAutoMerged(page);
   await page.goto('/duplicates');
 
-  // Sin esta seccion, decidir solo seria decidir en silencio.
+  // Sin esta seccion, decidir solo seria decidir en silencio. Pero un acierto no
+  // deberia cobrarle atencion al usuario: el recibo dice que paso, plegado.
   await expect(page.getByText('Unificados automáticamente')).toBeVisible();
+  await expect(page.getByRole('button', { name: /unificamos 1 movimiento/i })).toBeVisible();
+  await expect(page.getByText('No hay nada por revisar')).toBeHidden();
+
+  // ESTE es el caso: el detalle no está, y por lo tanto tampoco su botón. Con
+  // decenas de unificaciones esta pantalla era una pared de tarjetas con acción.
+  await expect(page.getByText('pollería del jirón')).toBeHidden();
+  await expect(page.getByRole('button', { name: /sepáralos/i })).toBeHidden();
+});
+
+test('abre el detalle de lo unificado cuando el usuario lo pide', async ({ page }) => {
+  await withAutoMerged(page);
+  await page.goto('/duplicates');
+  await expandReceipt(page);
+
   await expect(page.getByText('pollería del jirón')).toBeVisible();
   await expect(page.getByText('ROSA QUISPE MAMANI')).toBeVisible();
-  await expect(page.getByText('No hay nada por revisar')).toBeHidden();
 });
 
 test('no pide decidir sobre lo que ya unificó solo', async ({ page }) => {
   await withAutoMerged(page);
   await page.goto('/duplicates');
+  await expandReceipt(page);
 
   await expect(page.getByRole('button', { name: /sepáralos/i })).toBeVisible();
   await expect(page.getByRole('button', { name: /mismo movimiento/i })).toBeHidden();
@@ -161,6 +179,7 @@ test('separa un par que el sistema había unificado', async ({ page }) => {
   const calls = recordCalls(page, '/reconciliation-candidates');
 
   await page.goto('/duplicates');
+  await expandReceipt(page);
   await page.getByRole('button', { name: /sepáralos/i }).click();
 
   await expect(page.getByText('No hay nada por revisar')).toBeVisible();
