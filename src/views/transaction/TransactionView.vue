@@ -71,12 +71,18 @@
           <TypeTransactionBadge v-if="row.type_transaction" :type="row.type_transaction" />
         </template>
         <template #cell(actions)="{ row }">
-          <div class="flex gap-2">
-            <button v-if="row.is_manual" @click="openEditModal(row.id)" class="text-blue-600 hover:text-blue-800"
+          <!--
+            `p-2 -m-2`: el ícono se ve igual, el área tocable pasa de 19x22 a
+            35x38. El mínimo de WCAG 2.2 AA son 24x24, y uno de estos dos botones
+            BORRA un movimiento — con el dedo, 19 px de ancho al lado de "editar"
+            es pedir un borrado por accidente.
+          -->
+          <div class="flex gap-1">
+            <button v-if="row.is_manual" @click="openEditModal(row.id)" class="text-blue-600 hover:text-blue-800 p-2 -m-2"
               title="Editar" aria-label="Editar transacción">
               <v-icon fill="orange" name="fa-edit" />
             </button>
-            <button v-if="row.is_manual" @click="deleteTransaction(row.id)" class="text-red-600 hover:text-red-800"
+            <button v-if="row.is_manual" @click="deleteTransaction(row.id)" class="text-red-600 hover:text-red-800 p-2 -m-2 ml-3"
               title="Eliminar" aria-label="Eliminar transacción">
               <v-icon name="fa-trash-alt" />
             </button>

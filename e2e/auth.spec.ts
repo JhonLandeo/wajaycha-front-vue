@@ -105,7 +105,7 @@ test.describe('signing in', () => {
 
     await expect(password).toHaveAttribute('type', 'password');
 
-    await page.getByRole('button', { name: 'Show password' }).click();
+    await page.getByRole('button', { name: 'Mostrar u ocultar la contraseña' }).click();
 
     await expect(password).toHaveAttribute('type', 'text');
   });

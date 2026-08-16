@@ -44,7 +44,7 @@
                   <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
                     class="form-input" :class="{ 'border-red-500': errors.password }" v-model="password"
                     style="padding-right: 4vh !important;" />
-                  <button type="button" class="absolute right-0 top-0 mt-[10px] mr-2" aria-label="Show password"
+                  <button type="button" class="absolute right-0 inset-y-0 px-3 flex items-center justify-center text-gray-500 hover:text-gray-700" aria-label="Mostrar u ocultar la contraseña"
                     @click="showPassword = !showPassword">
                     <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
                   </button>

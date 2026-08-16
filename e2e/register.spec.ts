@@ -45,7 +45,7 @@ test.describe('the registration form', () => {
   test('keeps both password fields hidden until asked', async ({ page }) => {
     await expect(page.getByLabel('Contraseña *', { exact: true })).toHaveAttribute('type', 'password');
 
-    await page.getByRole('button', { name: 'Show password' }).first().click();
+    await page.getByRole('button', { name: 'Mostrar u ocultar la contraseña' }).first().click();
 
     await expect(page.getByLabel('Contraseña *', { exact: true })).toHaveAttribute('type', 'text');
     // One flag drives both fields, so the confirmation reveals with it.
