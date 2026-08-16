@@ -35,12 +35,27 @@ beforeEach(() => {
   server.use(
     http.all('*', async ({ request }) => {
       const url = new URL(request.url);
+      const contentType = request.headers.get('content-type');
+
       seen.push({
         method: request.method,
         path: url.pathname,
         query: Object.fromEntries(url.searchParams),
-        contentType: request.headers.get('content-type'),
-        body: await request.clone().text()
+        contentType,
+        /**
+         * A multipart body is skipped, and it is not an omission.
+         *
+         * `.text()` has to drain the request stream, and a multipart body here
+         * carries a `File` — a Blob-backed stream that jsdom and undici hand
+         * over slowly enough to blow the 5-second case timeout on a CI runner.
+         * Locally the whole file runs in 2.5 s and it passed; in CI both upload
+         * cases timed out, on every run since 2026-08-15.
+         *
+         * Nothing reads it either: the four assertions on `body` all parse JSON,
+         * and the two upload cases compare the method and the path. Recording a
+         * body nobody looks at was buying a timeout for free.
+         */
+        body: contentType?.includes('multipart/form-data') ? '' : await request.clone().text()
       });
       return HttpResponse.json({ ok: true });
     })

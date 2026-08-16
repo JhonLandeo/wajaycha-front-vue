@@ -2,10 +2,23 @@ import { describe, it, expect } from 'vitest';
 import { titleYape, titleFrequencyGeneral, formatCurrency } from '@/utils/formatters';
 import type { IYapeTransaction } from '@/views/transaction/components/interfaces/Itransaction';
 
-// `es-PE` currency and `es-ES` date output separate their parts with a
-// NON-BREAKING space (U+00A0), not a plain one. Every literal below spells it
-// out on purpose — comparing against a normal space fails for invisible reasons.
-const NBSP = ' ';
+/**
+ * Every Unicode space separator collapsed to a plain one, before comparing.
+ *
+ * `Intl` takes that separator from ICU, and ICU CHANGES IT between releases.
+ * The space before `a. m.` was plain, became U+202F in ICU 72, and reads U+00A0
+ * under ICU 77. So Node 20 and Node 24 disagree about a string that looks
+ * character-for-character identical on screen.
+ *
+ * That is exactly how this suite came to be green on a developer's machine and
+ * red in CI for a day, on an assertion nobody could see was wrong. Pinning the
+ * literal — which is what these cases used to do — pins an ICU implementation
+ * detail, and every case here is about the WORDS.
+ *
+ * The one case that genuinely is about the separator asserts on it directly,
+ * without this helper.
+ */
+const withPlainSpaces = (value: string) => value.replace(/\p{Zs}/gu, ' ');
 
 // The suite pins TZ to America/Lima (see vitest.config.ts), so these are stable.
 describe('Formatters Utils', () => {
@@ -14,13 +27,13 @@ describe('Formatters Utils', () => {
       ({ date_operation, detail_name: 'Test', amount: '10' }) as IYapeTransaction;
 
     it('renders the operation timestamp in full Spanish, in Lima time', () => {
-      expect(titleYape(yapeAt('2023-11-01T15:30:00Z')))
-        .toBe(`miércoles, 1 de noviembre de 2023, 10:30:00 a.${NBSP}m.`);
+      expect(withPlainSpaces(titleYape(yapeAt('2023-11-01T15:30:00Z'))))
+        .toBe('miércoles, 1 de noviembre de 2023, 10:30:00 a. m.');
     });
 
     it('renders afternoon operations as p. m.', () => {
-      expect(titleYape(yapeAt('2023-11-01T20:15:00Z')))
-        .toBe(`miércoles, 1 de noviembre de 2023, 03:15:00 p.${NBSP}m.`);
+      expect(withPlainSpaces(titleYape(yapeAt('2023-11-01T20:15:00Z'))))
+        .toBe('miércoles, 1 de noviembre de 2023, 03:15:00 p. m.');
     });
 
     it('keeps a late-night operation on its local day', () => {
@@ -61,42 +74,51 @@ describe('Formatters Utils', () => {
 
   describe('formatCurrency', () => {
     it('renders soles with the S/ symbol and two decimals', () => {
-      expect(formatCurrency(1234.5)).toBe(`S/${NBSP}1,234.50`);
+      expect(withPlainSpaces(formatCurrency(1234.5))).toBe('S/ 1,234.50');
     });
 
     it('groups thousands with commas', () => {
-      expect(formatCurrency(1000000)).toBe(`S/${NBSP}1,000,000.00`);
+      expect(withPlainSpaces(formatCurrency(1000000))).toBe('S/ 1,000,000.00');
     });
 
     it('pads whole amounts to two decimals', () => {
-      expect(formatCurrency(42)).toBe(`S/${NBSP}42.00`);
+      expect(withPlainSpaces(formatCurrency(42))).toBe('S/ 42.00');
     });
 
     it('renders zero rather than an empty string', () => {
-      expect(formatCurrency(0)).toBe(`S/${NBSP}0.00`);
+      expect(withPlainSpaces(formatCurrency(0))).toBe('S/ 0.00');
     });
 
     it('puts the minus sign before the symbol for refunds', () => {
-      expect(formatCurrency(-45.9)).toBe(`-S/${NBSP}45.90`);
+      expect(withPlainSpaces(formatCurrency(-45.9))).toBe('-S/ 45.90');
     });
 
     it('rounds a third decimal up at the halfway point', () => {
-      expect(formatCurrency(10.005)).toBe(`S/${NBSP}10.01`);
+      expect(withPlainSpaces(formatCurrency(10.005))).toBe('S/ 10.01');
     });
 
     it('rounds a third decimal down below the halfway point', () => {
-      expect(formatCurrency(10.004)).toBe(`S/${NBSP}10.00`);
+      expect(withPlainSpaces(formatCurrency(10.004))).toBe('S/ 10.00');
     });
 
+    /**
+     * The one assertion that is about the character rather than the words, so it
+     * does not normalise. WHICH non-breaking space ICU picks is its business and
+     * changes between versions; what must never change is that it is not a plain
+     * one, because a plain space is what lets `S/` and the amount land on
+     * different lines.
+     */
     it('separates the symbol with a non-breaking space so the amount never wraps', () => {
-      expect(formatCurrency(9.9)).toContain(NBSP);
-      expect(formatCurrency(9.9)).not.toContain('S/ '); // plain space
+      const separator = formatCurrency(9.9).charAt(2);
+
+      expect(separator).toMatch(/\p{Zs}/u);
+      expect(separator).not.toBe(' ');
     });
 
     // Characterisation, not endorsement: the helper has no numeric guard, so a
     // missing amount reaches the user as the literal text "S/ NaN".
     it('renders NaN verbatim because it does not guard its input', () => {
-      expect(formatCurrency(Number.NaN)).toBe(`S/${NBSP}NaN`);
+      expect(withPlainSpaces(formatCurrency(Number.NaN))).toBe('S/ NaN');
     });
   });
 });
