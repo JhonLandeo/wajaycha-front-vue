@@ -229,10 +229,26 @@ test.describe('the movements table on a phone', () => {
       { ...MOVEMENTS[0], name: 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA', detail_name: 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA' }
     ]);
 
-    const cell = await page.getByRole('cell', { name: 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA' }).boundingBox();
+    // Se cuentan las LÍNEAS que ocupa el texto, no el alto de la celda.
+    //
+    // La primera versión medía el alto y quedó calibrada al de la fila de
+    // entonces. Cuando los botones de acción crecieron a 35x38 por el mínimo
+    // táctil, la fila entera pasó a 60 px y el caso se puso rojo sin que nada
+    // se hubiera envuelto: estaba midiendo la celda más alta de la fila, no
+    // esta. Un `Range` sobre el texto devuelve un rectángulo por línea, que es
+    // exactamente la pregunta.
+    // Acotado al span DEL NOMBRE, no a la celda: `TransactionNameCell` mete un
+    // `<br>` y un span de sugerencia debajo, así que la celda entera siempre
+    // ocupa dos líneas y medirla no diría nada.
+    const lines = await page
+      .getByText('SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA', { exact: true })
+      .evaluate((span) => {
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        return range.getClientRects().length;
+      });
 
-    // Una línea más el padding vertical. Envuelto en cuatro, esto pasa de 100.
-    expect(cell!.height).toBeLessThan(60);
+    expect(lines).toBe(1);
   });
 
   test('scrolls sideways to reach the far columns', async ({ page }) => {

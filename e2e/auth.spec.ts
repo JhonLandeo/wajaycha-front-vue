@@ -49,8 +49,13 @@ test.describe('signing in', () => {
   test('rejects an address that is not an email', async ({ page }) => {
     await page.goto('/login');
 
+        // `exact` porque `getByLabel` empareja por substring: el ojo de ver la
+    // contraseña anuncia "Mostrar u ocultar la contraseña", que también
+    // contiene la palabra. La etiqueta del botón se queda como está — un lector
+    // de pantalla necesita saber QUÉ alterna, y recortarla para que el test sea
+    // más fácil de escribir es resolver el problema al revés.
     await page.getByLabel('Email').fill('esto-no-es-un-email');
-    await page.getByLabel('Contraseña').fill('cualquier-cosa');
+    await page.getByLabel('Contraseña', { exact: true }).fill('cualquier-cosa');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
 
     await expect(page.getByText('Formato de email inválido')).toBeVisible();
@@ -61,7 +66,7 @@ test.describe('signing in', () => {
     await page.goto('/login');
 
     await page.getByLabel('Email').fill('nobody@example.com');
-    await page.getByLabel('Contraseña').fill('definitely-not-the-password');
+    await page.getByLabel('Contraseña', { exact: true }).fill('definitely-not-the-password');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
 
     await expect(page.getByText('Credenciales incorrectas')).toBeVisible();
@@ -74,7 +79,7 @@ test.describe('signing in', () => {
     await page.goto('/login');
 
     await page.getByLabel('Email').fill('jhon@wajaycha.pe');
-    await page.getByLabel('Contraseña').fill('hunter2');
+    await page.getByLabel('Contraseña', { exact: true }).fill('hunter2');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
 
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -90,7 +95,7 @@ test.describe('signing in', () => {
     );
 
     await page.getByLabel('Email').fill('jhon@wajaycha.pe');
-    await page.getByLabel('Contraseña').fill('hunter2');
+    await page.getByLabel('Contraseña', { exact: true }).fill('hunter2');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
 
     expect((await submitted).postDataJSON()).toEqual({
@@ -101,7 +106,7 @@ test.describe('signing in', () => {
 
   test('keeps the password hidden until the user asks to see it', async ({ page }) => {
     await page.goto('/login');
-    const password = page.getByLabel('Contraseña');
+    const password = page.getByLabel('Contraseña', { exact: true });
 
     await expect(password).toHaveAttribute('type', 'password');
 
@@ -118,7 +123,7 @@ test.describe('staying signed in', () => {
     await page.goto('/login');
 
     await page.getByLabel('Email').fill('jhon@wajaycha.pe');
-    await page.getByLabel('Contraseña').fill('hunter2');
+    await page.getByLabel('Contraseña', { exact: true }).fill('hunter2');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
