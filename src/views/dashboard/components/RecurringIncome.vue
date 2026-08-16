@@ -1,6 +1,6 @@
 <template>
     <div class="flex flex-col gap-2 h-full">
-            <h3 class="text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight text-center">Top ingresos</h3>
+            <h3 class="text-base md:text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight text-center">Top ingresos</h3>
     <div class="flex-1">
       <v-chart class="chart" :option="option" autoresize />
     </div>

@@ -1,7 +1,12 @@
 <template>
   <div class="flex flex-col gap-2 h-full">
-    <div class="flex items-center justify-between">
-      <h3 class="text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">Resumen semanal</h3>
+    <!--
+      `flex-wrap`: el título y el toggle suman unos 290 px y la tarjeta ofrece
+      296 en un teléfono. Sin envolver, `justify-between` los empuja uno sobre
+      otro en vez de bajarlos de línea.
+    -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-base md:text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">Resumen semanal</h3>
       <div class="inline-flex p-1 bg-gray-100 dark:bg-neutral-900 rounded-xl">
         <button v-for="option in toggleOptions" :key="option.label" @click="model = option.value" :class="[
           model === option.value

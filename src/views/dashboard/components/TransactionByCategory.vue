@@ -1,7 +1,12 @@
 <template>
   <div class="flex flex-col gap-6 h-full">
-    <div class="flex items-center justify-between">
-      <h3 class="text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">Transacciones por categoría</h3>
+    <!--
+      `flex-wrap`: el título y el toggle suman unos 290 px y la tarjeta ofrece
+      296 en un teléfono. Sin envolver, `justify-between` los empuja uno sobre
+      otro en vez de bajarlos de línea.
+    -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h3 class="text-base md:text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">Transacciones por categoría</h3>
     </div>
     <div class="flex-1">
       <v-chart class="chart" :option="option" autoresize />
@@ -93,7 +98,18 @@ const option = computed(() => ({
     axisLabel: {
       color: isDark.value ? '#737373' : '#9ca3af',
       fontSize: 11,
-      interval: 0,
+      /**
+       * Sin `interval: 0`.
+       *
+       * Ese valor obliga a dibujar TODAS las etiquetas pase lo que pase. Con
+       * ocho barras truncadas a ocho caracteres son unos 400 px de texto, y en
+       * un teléfono el eje mide 320: echarts las dibujaba igual, encimadas, y
+       * el resultado no era una etiqueta apretada sino una mancha.
+       *
+       * El valor por defecto es `'auto'`, que oculta las que se solaparían. En
+       * escritorio entran las ocho y no cambia nada; en un teléfono se saltea
+       * las que no entran, que es una etiqueta menos en vez de ninguna legible.
+       */
       formatter: (value: string) => {
         return value.length > 8 ? value.substring(0, 8) + '..' : value;
       },

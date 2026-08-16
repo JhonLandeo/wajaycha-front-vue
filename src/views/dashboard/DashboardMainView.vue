@@ -49,14 +49,25 @@
         <MovementsByMonth :dataMonthly="monthlyData" v-model:isChecked="isChecked" class="h-full" />
       </div>
 
-      <!-- Distribution Donuts (Recurring) -->
-      <div class="md:col-span-5 lg:col-span-5 grid grid-cols-2 gap-3 min-h-[320px]">
+      <!--
+        Distribution Donuts (Recurring).
+
+        `grid-cols-2` era incondicional: en 360 px cada dona quedaba con unos
+        165 px, y como el total va escrito DENTRO del agujero, "S/. 12,345.67"
+        a 16 px medía más que el hueco y se montaba sobre el anillo. Apiladas
+        hasta sm cada una recibe el ancho completo y el número entra sobrado.
+
+        El alto mínimo pasó del contenedor a cada tarjeta. En el contenedor,
+        apilar dos donas dentro de un `min-h-[320px]` les dejaba ~155 px a cada
+        una, que es peor que el problema que se estaba arreglando.
+      -->
+      <div class="md:col-span-5 lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div
-          class="bg-white dark:bg-neutral-800 rounded-3xl p-3 shadow-sm border border-gray-100 dark:border-neutral-700/50">
+          class="bg-white dark:bg-neutral-800 rounded-3xl p-3 shadow-sm border border-gray-100 dark:border-neutral-700/50 min-h-[280px]">
           <RecurringExpenses :topData="topDataExpense" class="h-full" />
         </div>
         <div
-          class="bg-white dark:bg-neutral-800 rounded-3xl p-3 shadow-sm border border-gray-100 dark:border-neutral-700/50">
+          class="bg-white dark:bg-neutral-800 rounded-3xl p-3 shadow-sm border border-gray-100 dark:border-neutral-700/50 min-h-[280px]">
           <RecurringIncome :topData="topDataIncome" class="h-full" />
         </div>
       </div>
