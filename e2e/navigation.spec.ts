@@ -69,6 +69,89 @@ test.describe('the sidebar', () => {
   }
 });
 
+/**
+ * The only place the phone fix can actually be proven: a real browser, real
+ * Tailwind, a 360 px viewport. Everything below is invisible to jsdom, which
+ * never computes a media query or a transform.
+ *
+ * The shell used to assume a mouse. The sidebar only widened on hover, and a
+ * phone has no hover — so navigation was unlabelled icons with no way to read
+ * them, behind a margin that ate up to 71% of the screen.
+ */
+test.describe('the sidebar on a phone', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  /**
+   * `toBeHidden()` would not work here and the reason is worth recording: a
+   * translated element still has a bounding box, so Playwright counts it as
+   * visible. Off-screen is a position, not a visibility — assert the position.
+   */
+  test('stays off the screen until it is asked for', async ({ page }) => {
+    await page.goto('/dashboard');
+
+    const box = await page.getByRole('complementary').boundingBox();
+
+    expect(box!.x + box!.width).toBeLessThanOrEqual(0);
+  });
+
+  /**
+   * THE regression this change exists to prevent: `ml-16`/`ml-64` with no
+   * breakpoint left the content permanently pushed off a 360 px screen.
+   */
+  test('does not push the content off the screen', async ({ page }) => {
+    await page.goto('/dashboard');
+
+    const main = await page.locator('main').boundingBox();
+
+    expect(main!.x).toBe(0);
+    expect(main!.width).toBe(360);
+  });
+
+  test('opens from the menu button and names every section', async ({ page }) => {
+    await page.goto('/dashboard');
+
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+
+    for (const [label] of SECTIONS) {
+      await expect(page.getByRole('link', { name: label })).toBeVisible();
+    }
+  });
+
+  test('closes when the section is chosen, instead of covering it', async ({ page }) => {
+    await page.goto('/dashboard');
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+
+    await page.getByRole('link', { name: 'Pareto' }).click();
+
+    await expect(page).toHaveURL(/\/pareto$/);
+    await expect(async () => {
+      const box = await page.getByRole('complementary').boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(0);
+    }).toPass();
+  });
+
+  test('closes from its own button', async ({ page }) => {
+    await page.goto('/dashboard');
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+
+    await page.getByRole('button', { name: 'Cerrar menú' }).click();
+
+    await expect(async () => {
+      const box = await page.getByRole('complementary').boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(0);
+    }).toPass();
+  });
+
+  /** Without the lock the page scrolls behind the open drawer. */
+  test('stops the page scrolling behind the open drawer', async ({ page }) => {
+    await page.goto('/dashboard');
+
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+  });
+});
+
 test.describe('breadcrumbs', () => {
   test('always offer a way back home', async ({ page }) => {
     await page.goto('/transaction');
