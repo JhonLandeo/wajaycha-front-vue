@@ -183,6 +183,18 @@ describe('TablePaginate.vue', () => {
       expect(within(pager()).getByText('30')).toBeInTheDocument();
     });
 
+    /**
+     * What a phone gets instead of the numbered list, which reaches fifteen
+     * 36 px buttons — 540 px of row on a 360 px screen. The four arrows still
+     * reach any page, first and last included, so nothing is lost but the jump.
+     */
+    it('says where the user is standing, for a screen with no room for the page list', async () => {
+      mountTable(FIELDS, false, vi.fn(() => Promise.resolve(threePages({ current_page: 2 }))));
+      await flushPromises();
+
+      expect(within(pager()).getByText('2 / 3')).toBeInTheDocument();
+    });
+
     it('requests the page the user picked', async () => {
       const fetchData = vi.fn(() => Promise.resolve(threePages()));
       mountTable(FIELDS, false, fetchData);

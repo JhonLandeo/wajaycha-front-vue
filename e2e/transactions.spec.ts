@@ -203,3 +203,78 @@ test.describe('the filter drawer', () => {
       .toBe('hidden');
   });
 });
+
+/**
+ * The table on a phone. Like the sidebar, none of this is visible to jsdom: it
+ * never lays out a column, never resolves a media query, never overflows a box.
+ *
+ * The movements table carries six columns. On 360 px `w-full` alone squeezed
+ * every one of them until the padding outweighed the text — unreadable by
+ * arithmetic rather than by design.
+ */
+test.describe('the movements table on a phone', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  /**
+   * THE assertion, and the one that took two attempts to get right.
+   *
+   * "The table is wider than its box" proves nothing: six columns of content
+   * already overflow 360 px whether or not anything was fixed. What `min-w-max`
+   * actually changes is WRAPPING — without it a long merchant name folds into
+   * four stacked lines inside a squeezed column, which is what made the table
+   * unreadable. So the measurement is the cell's HEIGHT: one line, not four.
+   */
+  test('keeps a long name on one line instead of folding the column', async ({ page }) => {
+    await openTransactions(page, [
+      { ...MOVEMENTS[0], name: 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA', detail_name: 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA' }
+    ]);
+
+    const cell = await page.getByRole('cell', { name: 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA' }).boundingBox();
+
+    // Una línea más el padding vertical. Envuelto en cuatro, esto pasa de 100.
+    expect(cell!.height).toBeLessThan(60);
+  });
+
+  test('scrolls sideways to reach the far columns', async ({ page }) => {
+    await openTransactions(page);
+
+    const scroller = page.locator('table').first().locator('xpath=..');
+
+    expect(await scroller.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+
+    await scroller.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+
+    expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
+  /** Nothing may push the PAGE sideways — only the table's own box scrolls. */
+  test('never makes the page itself scroll sideways', async ({ page }) => {
+    await openTransactions(page);
+
+    const overflows = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+
+    expect(overflows).toBe(false);
+  });
+
+  /**
+   * The numbered list reaches fifteen 36 px buttons: 540 px of row inside 360.
+   * A phone gets the position instead, and the arrows still reach every page.
+   */
+  test('replaces the page list with the position it is at', async ({ page }) => {
+    await signIn(page);
+    await stub(page, '/all-categories', CATEGORIES);
+    await stub(page, '/tags', []);
+    await stub(page, '/transactions', pageOf(MOVEMENTS, { total: 200, last_page: 20, to: 10 }));
+    await page.goto('/transaction');
+
+    const pager = page.getByRole('navigation', { name: 'Table navigation' });
+
+    await expect(pager.getByText('1 / 20')).toBeVisible();
+    await expect(pager.getByRole('button', { name: '15' })).toBeHidden();
+
+    const box = await pager.boundingBox();
+    expect(box!.width).toBeLessThanOrEqual(360);
+  });
+})

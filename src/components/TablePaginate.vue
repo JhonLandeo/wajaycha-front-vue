@@ -1,23 +1,45 @@
 <template>
-  <div class="flex flex-col relative" style="height: 72vh;">
+  <!--
+    `dvh` y no `vh`: en un navegador móvil `100vh` cuenta la altura CON la barra
+    de direcciones retraída, así que `72vh` puede medir más que lo que se ve y
+    empujar la paginación abajo del pliegue. `dvh` sigue al viewport real y en
+    escritorio vale exactamente lo mismo.
+  -->
+  <div class="flex flex-col relative h-[72dvh]">
     <!-- Header -->
-    <div v-if="$slots.header" class="flex items-center mb-6 shrink-0">
+    <div v-if="$slots.header" class="flex items-center mb-4 md:mb-6 shrink-0">
       <slot name="header"></slot>
     </div>
 
-    <!-- Content -->
+    <!--
+      `overflow-auto`, no solo `overflow-y-auto`. Antes el eje horizontal
+      dependía de que el navegador derivara `overflow-x: auto` a partir del
+      vertical, que es lo que dice la especificación pero no lo que se lee en el
+      código: quien pasara por acá veía "scroll vertical" y no tenía por qué
+      saber que el horizontal existía.
+    -->
     <div
-      class="flex-1 min-h-0 overflow-y-auto rounded-xl border border-gray-100 dark:border-neutral-700 shadow-sm bg-white dark:bg-neutral-800">
+      class="flex-1 min-h-0 overflow-auto rounded-xl border border-gray-100 dark:border-neutral-700 shadow-sm bg-white dark:bg-neutral-800">
 
       <template v-if="$slots['custom-display']">
         <slot name="custom-display" :items="data.data" :loading="loading"></slot>
       </template>
 
-      <table v-else class="w-full border-collapse text-sm text-left text-gray-500 dark:text-neutral-400">
+      <!--
+        `w-full min-w-max` es el arreglo de fondo para un teléfono, y son dos
+        reglas que se turnan: cuando el contenido entra, `w-full` la estira para
+        ocupar todo; cuando no entra, `min-w-max` le deja su ancho natural y el
+        contenedor la scrollea.
+
+        Con `w-full` solo, una tabla de cinco columnas en 360 px se comprimía
+        hasta que cada celda tenía más padding que texto. No era ilegible por
+        diseño: era ilegible por aritmética.
+      -->
+      <table v-else class="w-full min-w-max border-collapse text-sm text-left text-gray-500 dark:text-neutral-400">
         <thead class="text-xs text-gray-700 dark:text-neutral-300 uppercase bg-gray-50 dark:bg-neutral-900/50"
           style="position: sticky; top: 0; z-index: 10;">
           <tr>
-            <th scope="col" class="px-6 py-4 font-bold" :class="field.class" v-for="(field, index) in columns"
+            <th scope="col" class="px-4 py-3 md:px-6 md:py-4 font-bold" :class="field.class" v-for="(field, index) in columns"
               :key="index">
               {{ field.name }}
             </th>
@@ -26,7 +48,7 @@
         <tbody class="divide-y divide-gray-100 dark:divide-neutral-700">
           <template v-if="loading">
             <tr>
-              <td :colspan="columns.length" class="text-center p-20">
+              <td :colspan="columns.length" class="text-center p-10 md:p-20">
                 <div class="flex flex-col items-center gap-3">
                   <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
                   <span class="text-gray-400 font-medium">Cargando datos...</span>
@@ -38,7 +60,7 @@
             <template v-for="(item, rowIndex) in data.data" :key="rowIndex">
               <tr
                 class="bg-white dark:bg-neutral-800 hover:bg-gray-50/50 dark:hover:bg-neutral-700/30 transition-colors">
-                <td class="px-6 py-4" v-for="(field, colIndex) in columns" :key="colIndex"
+                <td class="px-4 py-3 md:px-6 md:py-4" v-for="(field, colIndex) in columns" :key="colIndex"
                   :style="[showDetails && field.key === 'details' ? { width: '10px' } : null]" :class="field.class">
                   <template v-if="$slots[`cell(${field.key})`]">
                     <slot :name="`cell(${field.key})`" :row="item" :field="field" :value="item[field.key]"></slot>
@@ -58,13 +80,13 @@
               <transition name="fade">
                 <tr v-if="openRow === rowIndex" class="bg-gray-50/30 dark:bg-neutral-900/10">
                   <td class="p-0" :colspan="columns.length">
-                    <div class="px-6 py-4">
+                    <div class="px-4 py-3 md:px-6 md:py-4">
                       <slot name="accordion-content" :row="item"></slot>
                       <template v-if="!$slots['accordion-content']">
                         <table class="w-full text-xs">
                           <tr v-for="(subItem, index) in item.child_transactions" :key="index"
                             class="border-t border-gray-100 dark:border-neutral-700">
-                            <td v-for="(field, colIndex) in columns" :key="colIndex" class="px-6 py-3"
+                            <td v-for="(field, colIndex) in columns" :key="colIndex" class="px-4 py-2 md:px-6 md:py-3"
                               :class="field.class">
                               <template v-if="$slots[`cell(${field.key})`]">
                                 <slot :name="`cell(${field.key})`" :row="subItem" :field="field"
@@ -83,7 +105,7 @@
           </template>
           <template v-else>
             <tr>
-              <td :colspan="columns.length" class="text-center p-20 text-gray-400">
+              <td :colspan="columns.length" class="text-center p-10 md:p-20 text-gray-400">
                 <v-icon name="hi-database" scale="2" class="mb-2 opacity-20" />
                 <p>No hay datos disponibles.</p>
               </td>
@@ -93,11 +115,17 @@
       </table>
     </div>
 
-    <!-- Paginación + Refresh -->
+    <!--
+      Paginación + Refresh.
+
+      En columna hasta md y en fila desde ahí. Con `justify-between` sobre una
+      sola fila, el bloque de páginas quedaba compitiendo por 360 px contra el
+      contador y ganaba la superposición.
+    -->
     <nav
-      class="flex items-center justify-between p-4 w-full mt-4 shrink-0 bg-white dark:bg-neutral-800 rounded-2xl border border-gray-100 dark:border-neutral-700"
+      class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between p-3 md:p-4 w-full mt-3 md:mt-4 shrink-0 bg-white dark:bg-neutral-800 rounded-2xl border border-gray-100 dark:border-neutral-700"
       aria-label="Table navigation" v-if="data.total > 0 || loading">
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-3 md:gap-4">
         <button
           class="p-2.5 rounded-xl bg-gray-50 dark:bg-neutral-900 text-gray-500 hover:text-primary hover:bg-primary/10 transition-all border border-gray-100 dark:border-neutral-700"
           @click="refresh()" :disabled="loading" title="Refrescar datos">
@@ -109,7 +137,7 @@
         </span>
       </div>
 
-      <ul class="inline-flex items-center gap-1.5 h-10">
+      <ul class="inline-flex items-center justify-center gap-1.5 h-10">
         <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
           @click.prevent="changePage(1)" :disabled="data.current_page === 1">
           <v-icon name="md-skipprevious-sharp" />
@@ -119,7 +147,14 @@
           <v-icon name="hi-chevron-left" />
         </button>
 
-        <li v-for="(item, index) in paginationPages" :key="index">
+        <!--
+          La lista numerada llega a quince botones de 36 px: 540 px de fila en
+          una pantalla de 360. Se esconde por CSS y no con `v-if` a propósito —
+          jsdom no evalúa media queries, así que un `v-if` por breakpoint dejaría
+          los botones fuera del DOM y las cuatro aserciones que ya existen sobre
+          qué páginas se ofrecen dejarían de medir algo.
+        -->
+        <li v-for="(item, index) in paginationPages" :key="index" class="hidden md:block">
           <template v-if="item === '...'">
             <span class="px-3 text-gray-400">...</span>
           </template>
@@ -131,6 +166,15 @@
           ]">
             {{ item }}
           </button>
+        </li>
+
+        <!--
+          Lo que ve el teléfono en su lugar: dónde está parado, sin ofrecer un
+          salto que no entra. Las cuatro flechas siguen alcanzando cualquier
+          página, incluidas la primera y la última.
+        -->
+        <li class="md:hidden px-3 text-sm font-bold text-gray-900 dark:text-neutral-100 whitespace-nowrap">
+          {{ data.current_page }} / {{ data.last_page }}
         </li>
 
         <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
