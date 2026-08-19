@@ -14,7 +14,7 @@
                         Meta: {{ percentage }}%
                     </span>
                     <span class="text-xs font-semibold px-2 py-0.5 rounded-md border" :class="percentageDiffClass"
-                        :title="`Porcentaje real basado en tus categorías: ${actualPercentage}%`">
+                        :title="`Porcentaje real basado en tus categorías, con los sobres anuales contados a un doceavo: ${actualPercentage}%`">
                         Configurado: {{ actualPercentage }}%
                     </span>
                 </div>
@@ -30,8 +30,9 @@
 
         <div class="grid grid-cols-2 gap-4 mb-6">
             <div>
-                <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 font-semibold">
-                    Presupuesto</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 font-semibold"
+                    title="Solo las categorías de ritmo mensual. Los sobres anuales se listan aparte.">
+                    Presupuesto mensual</p>
                 <p class="text-lg font-bold text-gray-900 dark:text-gray-100">{{ formatCurrency(budget) }}</p>
             </div>
             <div>
@@ -62,11 +63,11 @@
                 class="flex items-center gap-2 text-sm text-primary hover:text-primary-hover font-medium w-full py-2 px-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all duration-300 border border-transparent hover:border-primary/20 mb-3"
                 @click="expanded = !expanded">
                 <v-icon :name="expanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
-                <span>{{ categories.length }} categorías asociadas</span>
+                <span>{{ rhythmCategories.length }} categorías mensuales</span>
             </button>
 
-            <div v-show="expanded" class="flex-1 flex flex-col min-h-[100px]">
-                <draggable v-model="localCategories" group="categories" item-key="id"
+            <div v-show="expanded" class="flex flex-col min-h-[100px]">
+                <draggable v-model="rhythmCategories" group="categories" item-key="id"
                     class="flex-1 space-y-2" ghost-class="opacity-50"
                     drag-class="rotate-2" @change="onDragChange">
                     <template #item="{ element }">
@@ -77,35 +78,9 @@
                                     class="text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
                                 <div class="flex-1">
                                     <template v-if="editingId === element.id">
-                                        <div class="space-y-2">
-                                            <input v-model="editingName"
-                                                class="text-sm font-semibold w-full bg-white dark:bg-gray-800 border-2 border-primary/20 rounded-lg px-2 py-1 focus:border-primary outline-none shadow-sm transition-all"
-                                                placeholder="Nombre de categoría" @keyup.enter="saveInline(element)"
-                                                :disabled="loadingInline" />
-                                            <div class="flex items-center gap-2">
-                                                <div class="relative flex-1 max-w-[140px]">
-                                                    <span
-                                                        class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-[10px] font-bold">S/</span>
-                                                    <input v-model.number="editingBudget" type="number"
-                                                        class="text-[11px] w-full bg-white dark:bg-gray-800 border-2 border-primary/20 rounded-lg pl-6 pr-2 py-1 focus:border-primary outline-none shadow-sm transition-all font-bold"
-                                                        @keyup.enter="saveInline(element)" :disabled="loadingInline" />
-                                                </div>
-                                                <div class="flex items-center gap-1">
-                                                    <button @click.stop="saveInline(element)"
-                                                        class="p-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-md transition-colors disabled:opacity-50"
-                                                        title="Guardar" :disabled="loadingInline">
-                                                        <v-icon v-if="loadingInline" name="hi-refresh"
-                                                            class="animate-spin" scale="0.8" />
-                                                        <v-icon v-else name="ri-checkbox-circle-line" scale="0.9" />
-                                                    </button>
-                                                    <button @click.stop="cancelInline"
-                                                        class="p-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-md transition-colors"
-                                                        title="Cancelar" :disabled="loadingInline">
-                                                        <v-icon name="hi-plus" scale="0.9" class="rotate-45" />
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        <InlineBudgetEditor v-model:name="editingName" v-model:budget="editingBudget"
+                                            :loading="loadingInline" :period="element.budget_period"
+                                            @save="saveInline(element)" @cancel="cancelInline" />
                                     </template>
                                     <template v-else>
                                         <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 cursor-pointer hover:text-primary transition-colors"
@@ -113,6 +88,7 @@
                                             {{ element.name }}
                                         </p>
                                         <div class="flex items-center gap-1.5 mt-0.5 cursor-pointer group/budget"
+                                            :title="`Editar el presupuesto mensual de ${element.name}`"
                                             @click.stop="startInline(element)">
                                             <p
                                                 class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
@@ -125,21 +101,88 @@
                                 </div>
                             </div>
                             <div class="text-right" v-if="editingId !== element.id">
-                                <p class="text-xs font-bold text-primary">
-                                    {{ budget > 0 ? ((element.monthly_budget * 100) / budget).toFixed(1) : 0 }}%
-                                </p>
+                                <p class="text-xs font-bold text-primary">{{ shareOfBand(element) }}%</p>
                                 <p class="text-[10px] text-gray-400">del grupo</p>
                             </div>
                         </div>
                     </template>
                     <template #footer>
-                        <div v-if="localCategories.length === 0"
+                        <div v-if="rhythmCategories.length === 0"
                             class="text-center py-8 text-gray-400 text-xs border-2 border-dashed border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50/50 dark:bg-gray-800/30 mt-2">
                             Arrastra categorías aquí
                         </div>
                     </template>
                 </draggable>
             </div>
+
+            <!--
+                Los sobres anuales viven en la misma tarjeta porque siguen perteneciendo
+                a la banda —salud es una necesidad— y su doceavo ya cuenta en
+                "Configurado %". Lo que se separa es la BARRA: un sobre se consume a
+                saltos, y promediarlo contra un mes produce una advertencia sobre un
+                presupuesto que nadie pasó. Por eso cada sobre lleva su propia línea con
+                su consumo del año y no hay barra agregada para el grupo.
+            -->
+            <template v-if="envelopeCategories.length > 0">
+                <button
+                    class="flex items-center gap-2 text-sm text-amber-600 hover:text-amber-700 font-medium w-full py-2 px-3 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-all duration-300 border border-transparent hover:border-amber-200 mt-3 mb-3"
+                    @click="envelopesExpanded = !envelopesExpanded">
+                    <v-icon :name="envelopesExpanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
+                    <span>{{ envelopeCategories.length }} sobres anuales</span>
+                </button>
+
+                <div v-show="envelopesExpanded" class="flex flex-col">
+                    <draggable v-model="envelopeCategories" group="categories" item-key="id"
+                        class="space-y-2" ghost-class="opacity-50" drag-class="rotate-2" @change="onDragChange">
+                        <template #item="{ element }">
+                            <div
+                                class="flex items-center justify-between p-3 bg-amber-50/40 dark:bg-amber-900/10 rounded-lg border border-amber-100 dark:border-amber-900/40 cursor-move hover:bg-white dark:hover:bg-gray-700 hover:shadow-sm transition-all group/item">
+                                <div class="flex items-center gap-3 flex-1">
+                                    <v-icon name="hi-menu" scale="0.8"
+                                        class="text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
+                                    <div class="flex-1">
+                                        <template v-if="editingId === element.id">
+                                            <InlineBudgetEditor v-model:name="editingName"
+                                                v-model:budget="editingBudget" :loading="loadingInline"
+                                                :period="element.budget_period" @save="saveInline(element)"
+                                                @cancel="cancelInline" />
+                                        </template>
+                                        <template v-else>
+                                            <div class="flex items-center gap-2">
+                                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 cursor-pointer hover:text-primary transition-colors"
+                                                    @click="$emit('edit-category', element)">
+                                                    {{ element.name }}
+                                                </p>
+                                                <span
+                                                    class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
+                                                    Al año
+                                                </span>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 mt-0.5 cursor-pointer group/budget"
+                                                :title="`Editar el monto anual de ${element.name}`"
+                                                @click.stop="startInline(element)">
+                                                <p
+                                                    class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
+                                                    {{ formatCurrency(element.spent) }} / {{
+                                                        formatCurrency(element.budget_in_window) }}
+                                                </p>
+                                                <v-icon name="fa-edit" scale="0.6"
+                                                    class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                                <div class="text-right" v-if="editingId !== element.id">
+                                    <p class="text-xs font-bold" :class="envelopeUsageClass(element)">
+                                        {{ envelopeUsage(element) }}%
+                                    </p>
+                                    <p class="text-[10px] text-gray-400">del sobre</p>
+                                </div>
+                            </div>
+                        </template>
+                    </draggable>
+                </div>
+            </template>
         </div>
     </div>
 </template>
@@ -150,6 +193,7 @@ import draggable from 'vuedraggable';
 import type { IParetoCategory } from '@/interfaces/IPareto';
 import CategoryRepository from "@/repositories/CategoryRepository";
 import { useToast } from 'vue-toastification';
+import InlineBudgetEditor from '@/views/pareto/components/InlineBudgetEditor.vue';
 
 const props = defineProps<{
     id: number;
@@ -166,7 +210,15 @@ const emit = defineEmits(['edit', 'category-reassigned', 'edit-category', 'refre
 
 const toast = useToast();
 const expanded = ref(true);
-const localCategories = ref([...props.categories]);
+const envelopesExpanded = ref(true);
+
+const isEnvelope = (category: IParetoCategory) => category.budget_period === 'yearly';
+
+// Dos listas, dos `draggable`, mismo `group`: mover entre bandas sigue funcionando
+// para ambas. El destino no cambia el periodo de la categoría, así que tras el
+// refresh la fila reaparece en la lista que le corresponde por su `budget_period`.
+const rhythmCategories = ref<IParetoCategory[]>(props.categories.filter(c => !isEnvelope(c)));
+const envelopeCategories = ref<IParetoCategory[]>(props.categories.filter(isEnvelope));
 
 const editingId = ref<number | null>(null);
 const editingName = ref('');
@@ -176,6 +228,7 @@ const loadingInline = ref(false);
 const startInline = (category: IParetoCategory) => {
     editingId.value = category.id;
     editingName.value = category.name;
+    // El monto crudo, no el de la ventana: es lo que se reescribe en la columna.
     editingBudget.value = category.monthly_budget;
 };
 
@@ -188,6 +241,9 @@ const saveInline = async (category: IParetoCategory) => {
 
     loadingInline.value = true;
     try {
+        // `budget_period` se omite a propósito: la API lo valida con `sometimes` y
+        // deja el guardado como está. Mandarlo desde acá obligaría a este editor a
+        // decidir un periodo que nunca preguntó.
         await CategoryRepository.update(category.id, {
             name: editingName.value,
             monthly_budget: editingBudget.value,
@@ -206,10 +262,16 @@ const saveInline = async (category: IParetoCategory) => {
 };
 
 watch(() => props.categories, (newVal) => {
-    localCategories.value = [...newVal];
+    rhythmCategories.value = newVal.filter(c => !isEnvelope(c));
+    envelopeCategories.value = newVal.filter(isEnvelope);
 }, { deep: true });
 
-const onDragChange = (evt: any) => {
+/** Lo unico que vuedraggable emite y a esta tarjeta le importa: que llego un item. */
+interface DragChangeEvent {
+    added?: { element: IParetoCategory };
+}
+
+const onDragChange = (evt: DragChangeEvent) => {
     if (evt.added) {
         emit('category-reassigned', {
             categoryId: evt.added.element.id,
@@ -220,6 +282,25 @@ const onDragChange = (evt: any) => {
 
 const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(value);
+};
+
+/** Peso de la categoría dentro de la barra de la banda, en la misma ventana. */
+const shareOfBand = (category: IParetoCategory) => {
+    if (!props.budget) return 0;
+    return ((category.budget_in_window * 100) / props.budget).toFixed(1);
+};
+
+/** Cuánto del sobre se consumió en el año. No es un porcentaje de la banda. */
+const envelopeUsage = (category: IParetoCategory) => {
+    if (!category.budget_in_window) return 0;
+    return ((category.spent * 100) / category.budget_in_window).toFixed(1);
+};
+
+const envelopeUsageClass = (category: IParetoCategory) => {
+    const usage = Number(envelopeUsage(category));
+    if (usage >= 100) return 'text-red-600';
+    if (usage >= 80) return 'text-orange-500';
+    return 'text-amber-600';
 };
 
 const progressColor = computed(() => {
