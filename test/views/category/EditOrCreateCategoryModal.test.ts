@@ -147,3 +147,62 @@ describe('EditOrCreateCategoryModal — periodo del presupuesto', () => {
     );
   });
 });
+
+describe('EditOrCreateCategoryModal — clasificacion pareto', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  /**
+   * La banda vive en `category_pareto_assignments` desde que se desacoplo de
+   * `categories`, y el `show` dejo de devolverla. El select abria vacio sobre una
+   * categoria que si tenia banda, y la validacion de yup entonces bloqueaba
+   * cualquier edicion de un gasto hasta volver a elegirla a mano.
+   */
+  it('preselecciona la banda guardada al editar', async () => {
+    show.mockResolvedValue({
+      data: {
+        id: 5,
+        name: 'Comida',
+        monthly_budget: 400,
+        budget_period: 'monthly',
+        pareto_classification_id: 7,
+        type: 'expense'
+      }
+    });
+
+    renderModal('edit', 5);
+
+    await waitFor(() =>
+      expect((screen.getByLabelText('Clasificacion pareto') as HTMLSelectElement).value).toBe('7')
+    );
+  });
+
+  it('guarda un gasto sin volver a elegir la banda', async () => {
+    show.mockResolvedValue({
+      data: {
+        id: 5,
+        name: 'Comida',
+        monthly_budget: 400,
+        budget_period: 'monthly',
+        pareto_classification_id: 7,
+        type: 'expense'
+      }
+    });
+    update.mockResolvedValue({ data: {} });
+
+    renderModal('edit', 5);
+    await waitFor(() =>
+      expect((screen.getByLabelText('Clasificacion pareto') as HTMLSelectElement).value).toBe('7')
+    );
+
+    await userEvent.click(screen.getByText('Guardar'));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(5, expect.objectContaining({
+        name: 'Comida',
+        pareto_classification_id: 7
+      }))
+    );
+  });
+});

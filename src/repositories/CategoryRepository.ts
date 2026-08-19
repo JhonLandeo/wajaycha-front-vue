@@ -17,8 +17,14 @@ export default class CategoryRepository {
         return await apiClient.delete(`/categories/${id}`);
     }
 
-    static async update(id: number, category: object) {
-        return await apiClient.put(`/categories/${id}`, category);
+    static async update(id: number, category: ICategoryStore) {
+        // `null`, never `undefined`: axios drops undefined keys, and an absent
+        // `pareto_classification_id` reads on the API as "leave the band alone"
+        // rather than "take this category out of every band".
+        return await apiClient.put(`/categories/${id}`, {
+            ...category,
+            pareto_classification_id: category.pareto_classification_id || null
+        });
     }
 
     static async patchPareto(id: number, paretoId: number | null) {

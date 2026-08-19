@@ -16,14 +16,20 @@ export interface ICategory {
     name: string;
     monthly_budget: number;
     budget_period: BudgetPeriod;
-    pareto_classification_id: number;
+    pareto_classification_id: number | null;
     type: 'income' | 'expense';
 }
 
 export interface ICategoryStore {
     name: string;
     monthly_budget: number;
-    budget_period: BudgetPeriod;
+    /**
+     * Opcional a proposito: la API lo valida con `sometimes`, asi que omitirlo en
+     * un update deja el periodo guardado como esta. La edicion inline de
+     * `ParetoCard` no tiene ese campo y depende de eso — mandarlo obligatorio la
+     * forzaria a inventar un `monthly` que pisaria cada sobre anual.
+     */
+    budget_period?: BudgetPeriod;
     pareto_classification_id: number | null;
     type: string;
 }
