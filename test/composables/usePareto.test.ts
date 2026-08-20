@@ -64,6 +64,45 @@ describe('usePareto', () => {
     await inFlight;
   });
 
+  it('reads the report-wide totals off the first band', async () => {
+    indexMock.mockResolvedValue({
+      data: {
+        data: [
+          { id: 1, name: 'Fijos', total_income: 4232.62, total_budgeted: 1724.8 },
+          { id: 2, name: 'Variables', total_income: 4232.62, total_budgeted: 1724.8 }
+        ],
+        total: 2
+      }
+    });
+
+    const [pareto] = withSetup(() => usePareto());
+    await pareto.getParetoClassification();
+
+    expect(pareto.totalIncome.value).toBe(4232.62);
+    expect(pareto.totalBudgeted.value).toBe(1724.8);
+  });
+
+  it('falls back to zero totals when the report is empty', async () => {
+    const [pareto] = withSetup(() => usePareto());
+    await pareto.getParetoClassification();
+
+    expect(pareto.totalIncome.value).toBe(0);
+    expect(pareto.totalBudgeted.value).toBe(0);
+  });
+
+  it('falls back to zero when a deployed backend omits total_budgeted', async () => {
+    // El escenario exacto del 2026-08-19: frontend nuevo, backend viejo.
+    indexMock.mockResolvedValue({
+      data: { data: [{ id: 1, name: 'Fijos', total_income: 4232.62 }], total: 1 }
+    });
+
+    const [pareto] = withSetup(() => usePareto());
+    await pareto.getParetoClassification();
+
+    expect(pareto.totalIncome.value).toBe(4232.62);
+    expect(pareto.totalBudgeted.value).toBe(0);
+  });
+
   it('exposes the fetched rows and clears loading on success', async () => {
     const rows = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }];
     indexMock.mockResolvedValue({ data: { data: rows, total: 2 } });

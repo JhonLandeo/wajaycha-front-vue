@@ -23,6 +23,14 @@
       </div>
     </div>
 
+    <!--
+      Arriba de las tarjetas y no adentro de una: describe el reporte entero, no
+      una banda. Es la unica cifra de esta pantalla cuyo denominador es el
+      ingreso; el badge "Configurado %" de cada tarjeta sigue siendo el reparto
+      interno entre bandas.
+    -->
+    <IncomeAllocationStrip v-if="paretoData.length > 0" :income="totalIncome" :budgeted="totalBudgeted" />
+
     <div v-if="paretoData.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <ParetoCard v-for="item in paretoData" :key="item.id" :id="item.id" :name="item.name"
         :percentage="item.percentage" :actual-percentage="item.actual_percentage" :budget="item.monthly_budget"
@@ -48,6 +56,7 @@
 <script lang="ts" setup>
 import { onMounted } from "vue";
 import ParetoCard from "@/views/pareto/components/ParetoCard.vue";
+import IncomeAllocationStrip from "@/views/pareto/components/IncomeAllocationStrip.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 
@@ -62,6 +71,8 @@ const {
   currentAction,
   categoryAction,
   paretoData,
+  totalIncome,
+  totalBudgeted,
   filterMonth,
   filterYear,
   months,

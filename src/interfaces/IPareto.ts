@@ -49,6 +49,18 @@ export interface IPareto {
     actual_percentage: number;
     total_income: number;
     total_expense: number;
+    /**
+     * TODAS las categorias con presupuesto del usuario —tambien las que no estan
+     * en ninguna banda, porque igual comprometen plata— expresadas en la ventana
+     * filtrada.
+     *
+     * Es el denominador que `actual_percentage` NO usa. Ese badge mide una banda
+     * contra la suma de los presupuestos, no contra el ingreso, asi que las tres
+     * bandas suman 100% aunque la mayor parte de la plata este sin asignar.
+     * Contra `total_income`, este campo es el que contesta cuanto de lo que entra
+     * ya tiene destino.
+     */
+    total_budgeted: number;
     showAllCategories?: boolean;
 }
 

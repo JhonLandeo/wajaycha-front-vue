@@ -1,4 +1,4 @@
-import { ref, computed, watch, type Ref } from "vue";
+import { ref, computed, watch } from "vue";
 import { useToast } from "vue-toastification";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import CategoryRepository from "@/repositories/CategoryRepository";
@@ -61,6 +61,19 @@ export function usePareto() {
     }
   };
 
+  /**
+   * Los totales del REPORTE, no de una banda. El backend los repite en cada fila
+   * porque la respuesta es una lista pelada de bandas, asi que alcanza con leer
+   * la primera.
+   *
+   * El `?? 0` cubre dos casos reales, no una paranoia: la lista vacia mientras
+   * carga, y un backend desplegado que todavia no manda `total_budgeted`. El
+   * 2026-08-19 esa segunda posibilidad llego a produccion y pinto `NaN%` en cada
+   * categoria; `describeAllocation` la vuelve a cubrir aguas abajo.
+   */
+  const totalIncome = computed(() => paretoData.value[0]?.total_income ?? 0);
+  const totalBudgeted = computed(() => paretoData.value[0]?.total_budgeted ?? 0);
+
   const refreshTable = () => {
     getParetoClassification();
   };
@@ -102,6 +115,8 @@ export function usePareto() {
     currentAction,
     categoryAction,
     paretoData,
+    totalIncome,
+    totalBudgeted,
     filterMonth,
     filterYear,
     months,

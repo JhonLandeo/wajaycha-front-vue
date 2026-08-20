@@ -39,7 +39,39 @@ test.beforeEach(async ({ page }) => {
   await refuseUndeclaredCalls(page);
 });
 
+/**
+ * El mismo reporte, con las dos cifras del reparto de ingreso. El backend las
+ * repite en cada banda porque la respuesta es una lista pelada.
+ */
+const WITH_INCOME = CLASSIFICATIONS.map((row) => ({
+  ...row,
+  total_income: 4232.62,
+  total_budgeted: 1724.8
+}));
+
 test.describe('the pareto screen', () => {
+  test('says how much of the income is still unassigned', async ({ page }) => {
+    await openPareto(page, WITH_INCOME);
+
+    // El badge de la banda sigue midiendo el reparto INTERNO: 48% de lo
+    // presupuestado. La franja mide contra el ingreso, y son cifras distintas.
+    await expect(page.getByText('Ingresos del periodo')).toBeVisible();
+    await expect(page.getByText('Sin asignar')).toBeVisible();
+    await expect(page.getByText(/59\.2%/)).toBeVisible();
+
+    await page.screenshot({
+      path: process.env.PARETO_SHOT ?? 'test-results/pareto-strip.png',
+      fullPage: false
+    });
+  });
+
+  test('never shows a percentage when the window has no income', async ({ page }) => {
+    await openPareto(page, CLASSIFICATIONS.map((row) => ({ ...row, total_income: 0, total_budgeted: 1724.8 })));
+
+    await expect(page.getByText('Sin ingresos registrados')).toBeVisible();
+    await expect(page.getByText('NaN')).toHaveCount(0);
+  });
+
   test('shows a card per classification', async ({ page }) => {
     await openPareto(page);
 
