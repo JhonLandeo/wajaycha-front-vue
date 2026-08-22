@@ -7,6 +7,7 @@ import { createPinia } from "pinia";
 import piniaPluginPersistedstate from "pinia-plugin-persistedstate";
 
 import App from "@/App.vue";
+import { useThemeStore } from "@/stores/theme";
 import router from "./router";
 
 import VueCookies from "vue-cookies";
@@ -85,7 +86,10 @@ import {
   HiClipboardCopy,
   RiFileCopy2Line,
   RiLinksLine,
-  RiScissorsCutLine
+  RiScissorsCutLine,
+  HiSun,
+  HiMoon,
+  HiDesktopComputer
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -134,7 +138,10 @@ addIcons(
   HiClipboardCopy,
   RiFileCopy2Line,
   RiLinksLine,
-  RiScissorsCutLine
+  RiScissorsCutLine,
+  HiSun,
+  HiMoon,
+  HiDesktopComputer
 );
 
 const app = createApp(App);
@@ -143,6 +150,12 @@ pinia.use(piniaPluginPersistedstate);
 app.component("VueDatePicker", VueDatePicker);
 app.component("vSelect", vSelect);
 app.use(pinia);
+
+// Se instancia acá y no dentro de un componente: el store es el único dueño de
+// la clase `dark` en `<html>`, y si nadie lo toca su `watch` nunca corre. El
+// script en línea de `index.html` ya puso la clase correcta antes de pintar;
+// esto toma la posta para todo lo que pase después.
+useThemeStore();
 app.component("v-icon", OhVueIcon);
 app.use(router);
 app.use(money);

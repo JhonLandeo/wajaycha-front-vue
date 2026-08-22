@@ -5,6 +5,11 @@ import aspectRatio from '@tailwindcss/aspect-ratio';
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  // Sin esta clave Tailwind 3 usa 'media', y las clases `dark:` responden al
+  // sistema operativo sin que la aplicación pueda decidir nada. Con 'class',
+  // quien manda es `<html class="dark">` — lo que pone y saca `src/stores/theme.ts`,
+  // y lo que los gráficos de ECharts ya observaban con un MutationObserver.
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{vue,js,ts,jsx,tsx}",

@@ -74,18 +74,22 @@
   --section-gap: 160px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: var(--vt-c-black);
-    --color-background-soft: var(--vt-c-black-soft);
-    --color-background-mute: var(--vt-c-black-mute);
+/*
+ * `.dark` y no `@media (prefers-color-scheme: dark)`: con `darkMode: 'class'`
+ * manda la elección de la persona, no el sistema operativo. Con la media query,
+ * quien eligiera tema claro con el SO en oscuro veía estas variables cambiar
+ * igual, y media pantalla se le iba al otro lado.
+ */
+:root.dark {
+  --color-background: var(--vt-c-black);
+  --color-background-soft: var(--vt-c-black-soft);
+  --color-background-mute: var(--vt-c-black-mute);
 
-    --color-border: var(--vt-c-divider-dark-2);
-    --color-border-hover: var(--vt-c-divider-dark-1);
+  --color-border: var(--vt-c-divider-dark-2);
+  --color-border-hover: var(--vt-c-divider-dark-1);
 
-    --color-heading: var(--vt-c-text-dark-1);
-    --color-text: var(--vt-c-text-dark-2);
-  }
+  --color-heading: var(--vt-c-text-dark-1);
+  --color-text: var(--vt-c-text-dark-2);
 }
 
 *,
@@ -121,4 +125,24 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background: #F8F8F8;
+}
+
+/*
+ * El fondo del `body` estaba clavado en claro. En modo oscuro las tarjetas se
+ * iban a `neutral-900` y la página quedaba gris claro detrás: el contraste al
+ * revés y los bordes de cada tarjeta brillando.
+ */
+:root.dark body {
+  background: #171717;
+}
+
+/*
+ * El `body` trae una transicion de medio segundo en color y fondo. Cambiar de
+ * tema con eso puesto es una pantalla entera fundiendose, que es justo lo que
+ * evita quien pidio menos movimiento en su sistema.
+ */
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
 }

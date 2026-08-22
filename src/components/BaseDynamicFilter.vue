@@ -103,8 +103,11 @@ const model = defineModel<Record<string, any>>({ required: true });
 const isDark = ref(false);
 
 const updateTheme = () => {
-  isDark.value = document.documentElement.classList.contains('dark') || 
-                 (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  // Antes esto tambien consultaba `prefers-color-scheme`. Con `darkMode: 'class'`
+  // eso es un error: la clase YA resuelve la preferencia del sistema cuando la
+  // persona eligio 'sistema', y consultarla aparte hacia que este componente se
+  // fuera al oscuro aunque hubiera elegido claro.
+  isDark.value = document.documentElement.classList.contains('dark');
 };
 
 onMounted(() => {

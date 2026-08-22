@@ -11,6 +11,30 @@
       rel="stylesheet"
     />
     <title>Wajaychay</title>
+    <script>
+      /*
+       * Corre antes de que el navegador pinte y mucho antes de que Vue monte.
+       * Sin esto la página arranca clara y salta a oscura cuando la aplicación
+       * arranca: el parpadeo blanco clásico.
+       *
+       * Lee la MISMA clave que `src/stores/theme.ts` (THEME_STORAGE_KEY). Si
+       * una cambia, cambia la otra — son dos lectores del mismo dato y no hay
+       * forma de que el compilador los ate.
+       */
+      (function () {
+        try {
+          var saved = localStorage.getItem('wajaycha-theme');
+          var dark =
+            saved === 'dark' ||
+            ((saved === 'system' || saved === null) &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (e) {
+          /* localStorage bloqueado: queda el tema claro, que es el que ya pinta el CSS. */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>
