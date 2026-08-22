@@ -12,8 +12,8 @@
         barra: sin él, hacer tocables los enlaces empujaba todo el contenido
         20 px hacia abajo en cada pantalla.
     -->
-    <nav class="flex px-4 md:px-5 py-3 text-gray-700 dark:text-neutral-300 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-3">
+    <nav class="flex min-w-0 overflow-x-auto text-gray-700 dark:text-neutral-300" aria-label="Breadcrumb">
+        <ol class="inline-flex items-center space-x-1 md:space-x-3 whitespace-nowrap">
             <li class="inline-flex items-center">
                 <router-link to="/dashboard"
                     class="inline-flex items-center py-2.5 -my-2.5 text-sm font-medium text-gray-700 dark:text-neutral-300 hover:text-primaryDeep dark:hover:text-primary transition-colors">

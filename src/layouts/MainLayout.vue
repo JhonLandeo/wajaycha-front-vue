@@ -29,7 +29,17 @@
       'flex flex-col min-h-screen min-w-0 transition-all duration-300',
       isRailExpanded ? 'md:ml-64' : 'md:ml-16'
     ]">
-      <div class="flex items-center gap-2 px-4 md:px-6 py-2">
+      <!--
+        Esta es la barra superior. El fondo y el borde viven acá y no en
+        `Breadcrumbs`: ahí adentro el `<nav>` es un item flex y se encoge a su
+        contenido, así que su propio `bg-white` con `border-b` se veía como una
+        cajita flotante del ancho de "Inicio" en vez de una barra.
+
+        `py-3` y no `py-2`: los enlaces de adentro usan `py-2.5 -my-2.5` para
+        agrandar el área tocable sin ocupar layout, y con menos aire ese área
+        se derrama sobre el contenido de abajo y le roba clicks.
+      -->
+      <div class="flex items-center gap-2 px-4 md:px-6 py-3 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
         <button
           type="button"
           class="md:hidden p-2 -ml-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors focus:ring-2 focus:ring-primary"
