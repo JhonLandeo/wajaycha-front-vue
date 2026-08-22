@@ -23,22 +23,30 @@
         </div>
       </div>
 
-      <!-- Actions (Absolute on hover) -->
+      <!--
+        Estas acciones estaban escondidas con `opacity-0` hasta el hover. En un
+        teléfono no hay hover: eran invisibles y, aun así, clickeables y
+        enfocables — un botón fantasma que responde al dedo. Editar una
+        categoría desde el celular era imposible salvo por accidente.
+
+        Con `can-hover:` el escondite sólo existe donde hay puntero. Donde no,
+        se ven siempre, que es lo único honesto.
+      -->
       <div
-        class="absolute top-4 right-4 flex gap-1 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 bg-white/90 dark:bg-neutral-800/90 backdrop-blur-sm p-1.5 rounded-xl shadow-lg border border-gray-100 dark:border-neutral-700/50 z-10">
+        class="absolute top-4 right-4 flex gap-1 can-hover:opacity-0 can-hover:translate-x-2 can-hover:group-hover:opacity-100 can-hover:group-hover:translate-x-0 transition-all duration-300 motion-reduce:transition-none bg-white/90 dark:bg-neutral-800/90 backdrop-blur-sm p-1.5 rounded-xl shadow-lg border border-gray-100 dark:border-neutral-700/50 z-10">
         <button @click="$emit('edit', category)"
-          class="p-1.5 hover:bg-orange-50 dark:hover:bg-orange-900/30 rounded-lg text-orange-500 transition-colors"
-          title="Editar">
+          class="p-2.5 md:p-1.5 hover:bg-orange-50 dark:hover:bg-orange-900/30 rounded-lg text-orange-600 dark:text-orange-400 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep"
+          :aria-label="`Editar la categoría ${category.name}`" title="Editar">
           <v-icon name="fa-edit" scale="0.8" />
         </button>
         <button @click="$emit('rules', category.id)"
-          class="p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg text-blue-500 transition-colors"
-          title="Reglas">
+          class="p-2.5 md:p-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep"
+          :aria-label="`Ver las reglas de la categoría ${category.name}`" title="Reglas">
           <v-icon name="fa-cog" scale="0.8" />
         </button>
         <button @click="$emit('delete', category.id)"
-          class="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg text-red-500 transition-colors"
-          title="Eliminar">
+          class="p-2.5 md:p-1.5 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg text-red-600 dark:text-red-400 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep"
+          :aria-label="`Eliminar la categoría ${category.name}`" title="Eliminar">
           <v-icon name="fa-trash-alt" scale="0.8" />
         </button>
       </div>

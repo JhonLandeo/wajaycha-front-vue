@@ -2,6 +2,7 @@
 import typography from '@tailwindcss/typography';
 import forms from '@tailwindcss/forms';
 import aspectRatio from '@tailwindcss/aspect-ratio';
+import plugin from 'tailwindcss/plugin';
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -49,5 +50,18 @@ export default {
     typography,
     forms,
     aspectRatio,
+    /*
+     * `can-hover:` — sólo donde el dispositivo tiene un puntero que puede
+     * posarse. Un breakpoint NO sirve para esto: `md:` pregunta cuán ancha es
+     * la pantalla, y lo que hay que preguntar es si existe el hover. Una
+     * tablet ancha sin mouse contesta distinto a las dos preguntas.
+     *
+     * Existe porque esconder algo detrás de `group-hover` lo vuelve
+     * inalcanzable en táctil — y peor, `opacity-0` sigue siendo clickeable y
+     * enfocable: un botón invisible que igual responde al dedo.
+     */
+    plugin(({ addVariant }) => {
+      addVariant('can-hover', '@media (hover: hover)');
+    }),
   ],
 }
