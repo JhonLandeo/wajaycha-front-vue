@@ -13,14 +13,14 @@
 <template>
     <div class="space-y-2">
         <input v-model="name" :aria-label="`Nombre de ${isYearly ? 'sobre anual' : 'categoría'}`"
-            class="text-sm font-semibold w-full bg-white dark:bg-gray-800 border-2 border-primary/20 rounded-lg px-2 py-1 focus:border-primary outline-none shadow-sm transition-all"
+            class="text-sm font-semibold w-full bg-white dark:bg-neutral-800 border-2 border-primary/20 rounded-lg px-2 py-1 focus:border-primary outline-none shadow-sm transition-all"
             placeholder="Nombre de categoría" @keyup.enter="$emit('save')" :disabled="loading" />
         <div class="flex items-center gap-2">
             <div class="relative flex-1 max-w-[160px]">
                 <span class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-[10px] font-bold">S/</span>
                 <input v-model.number="budget" type="number"
                     :aria-label="isYearly ? 'Presupuesto anual' : 'Presupuesto mensual'"
-                    class="text-[11px] w-full bg-white dark:bg-gray-800 border-2 border-primary/20 rounded-lg pl-6 pr-12 py-1 focus:border-primary outline-none shadow-sm transition-all font-bold"
+                    class="text-[11px] w-full bg-white dark:bg-neutral-800 border-2 border-primary/20 rounded-lg pl-6 pr-12 py-1 focus:border-primary outline-none shadow-sm transition-all font-bold"
                     @keyup.enter="$emit('save')" :disabled="loading" />
                 <span
                     class="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-bold uppercase tracking-wider text-gray-400">

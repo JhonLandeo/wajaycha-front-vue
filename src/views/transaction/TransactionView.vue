@@ -3,7 +3,7 @@
     <!-- Header Section -->
     <div class="flex-shrink-0 mb-4">
       <div
-        class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-neutral-800 p-4 rounded-3xl shadow-sm border border-gray-100 dark:border-neutral-700">
+        class="card-lg flex flex-col md:flex-row md:items-center justify-between gap-4 p-4">
 
         <div class="flex flex-1 items-center gap-3">
           <!-- Search Bar (Always visible) -->

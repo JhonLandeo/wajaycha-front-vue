@@ -1,6 +1,6 @@
 <template>
   <div
-    class="group relative bg-white dark:bg-neutral-800 rounded-2xl p-5 shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-neutral-700 hover:-translate-y-1">
+    class="card group relative p-5 hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
 
     <!-- Top Section: Initial & Name -->
     <div class="flex items-center mb-4">

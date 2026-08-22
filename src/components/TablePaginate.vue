@@ -123,7 +123,7 @@
       contador y ganaba la superposición.
     -->
     <nav
-      class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between p-3 md:p-4 w-full mt-3 md:mt-4 shrink-0 bg-white dark:bg-neutral-800 rounded-2xl border border-gray-100 dark:border-neutral-700"
+      class="card flex flex-col gap-3 md:flex-row md:items-center md:justify-between p-3 md:p-4 w-full mt-3 md:mt-4 shrink-0"
       aria-label="Table navigation" v-if="data.total > 0 || loading">
       <div class="flex items-center gap-3 md:gap-4">
         <button

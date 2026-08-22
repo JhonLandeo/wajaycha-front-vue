@@ -5,7 +5,7 @@
     <div class="relative w-full max-w-2xl max-h-full m-auto"
       :class="{ 'max-w-screen-sm': size == 'sm', 'max-w-screen-md': size == 'md', 'max-w-screen-lg': size == 'lg', 'max-w-screen-xl': size == 'xl', 'max-w-screen-2xl': size == 'xlg' }">
       <!-- Modal content -->
-      <form class="relative bg-white dark:bg-neutral-800 rounded-lg shadow">
+      <form class="card relative shadow-xl">
         <!-- Modal header -->
         <div class="flex items-start justify-between p-4 border-b rounded-t ">
           <h3 class="text-xl font-semibold text-gray-900 dark:text-neutral-100">

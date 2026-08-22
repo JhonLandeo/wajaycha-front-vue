@@ -12,26 +12,26 @@
 -->
 <template>
     <div
-        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-5 mb-6 border border-gray-100 dark:border-gray-700">
+        class="card p-5 mb-6">
         <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-4">
             <div>
-                <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold mb-1">
+                <p class="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-wider font-semibold mb-1">
                     Ingresos del periodo
                 </p>
                 <p v-if="allocation.state === 'unknown-income'"
-                    class="text-lg font-bold text-gray-400 dark:text-gray-500">
+                    class="text-lg font-bold text-gray-400 dark:text-neutral-500">
                     Sin ingresos registrados
                 </p>
-                <p v-else class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                <p v-else class="text-2xl font-bold text-gray-900 dark:text-neutral-100">
                     {{ formatCurrency(allocation.income) }}
                 </p>
             </div>
 
             <div class="text-right">
-                <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold mb-1">
+                <p class="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-wider font-semibold mb-1">
                     Asignado a categorias
                 </p>
-                <p class="text-lg font-bold text-gray-900 dark:text-gray-100">
+                <p class="text-lg font-bold text-gray-900 dark:text-neutral-100">
                     {{ formatCurrency(allocation.budgeted) }}
                     <span v-if="allocation.budgetedShare !== null" class="text-sm font-semibold text-gray-400">
                         · {{ allocation.budgetedShare }}%
@@ -41,7 +41,7 @@
 
             <div class="text-right" v-if="allocation.state !== 'unknown-income'">
                 <p class="text-xs uppercase tracking-wider font-semibold mb-1"
-                    :class="isOver ? 'text-red-500' : 'text-gray-500 dark:text-gray-400'">
+                    :class="isOver ? 'text-red-500' : 'text-gray-500 dark:text-neutral-400'">
                     {{ isOver ? 'Presupuestaste de mas' : 'Sin asignar' }}
                 </p>
                 <p class="text-lg font-bold" :class="isOver ? 'text-red-600' : 'text-primary'">
@@ -59,7 +59,7 @@
             nada" en vez de "no sabemos cuanto entra".
         -->
         <div v-if="allocation.state !== 'unknown-income'"
-            class="w-full bg-gray-200 dark:bg-gray-700/80 rounded-full h-2.5 overflow-hidden shadow-inner"
+            class="w-full bg-gray-200 dark:bg-neutral-700/80 rounded-full h-2.5 overflow-hidden shadow-inner"
             role="progressbar" :aria-valuenow="allocation.budgetedShare ?? 0" aria-valuemin="0" aria-valuemax="100"
             :aria-label="`Porcentaje del ingreso ya asignado a categorias`">
             <div class="h-full transition-all duration-700 ease-out"
@@ -67,7 +67,7 @@
                 :style="{ width: `${barWidth}%` }"></div>
         </div>
 
-        <p v-else class="text-xs text-gray-400 dark:text-gray-500">
+        <p v-else class="text-xs text-gray-400 dark:text-neutral-500">
             Importa o registra un ingreso en este periodo para ver que porcion de tu
             plata ya tiene destino.
         </p>

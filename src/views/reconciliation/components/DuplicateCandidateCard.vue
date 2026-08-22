@@ -1,5 +1,5 @@
 <template>
-    <article class="rounded-2xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-4 shadow-sm">
+    <article class="card p-4">
         <header class="flex flex-wrap items-baseline justify-between gap-2">
             <h2 class="text-sm font-bold text-gray-900 dark:text-neutral-100">
                 {{ amount }}

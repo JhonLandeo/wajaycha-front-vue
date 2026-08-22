@@ -4,7 +4,7 @@
             Unificados automáticamente
         </h2>
 
-        <div class="rounded-2xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 shadow-sm">
+        <div class="card">
             <!-- Un acierto del sistema no debería costarle atención al usuario. Esta
                  línea es un recibo, no una tarea: lo que garantiza el diseño es que el
                  usuario PUEDA ver lo que se unificó, no que TENGA que revisarlo. -->

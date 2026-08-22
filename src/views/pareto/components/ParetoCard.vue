@@ -1,10 +1,10 @@
 <template>
     <div
-        class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 p-6 border border-gray-100 dark:border-gray-700 group flex flex-col h-full">
+        class="card hover:shadow-md transition-shadow duration-300 p-6 group flex flex-col h-full">
         <div class="flex justify-between items-start mb-4">
             <div class="flex-1">
                 <h3
-                    class="text-lg font-bold text-gray-900 dark:text-gray-100 group-hover:text-primary transition-colors">
+                    class="text-lg font-bold text-gray-900 dark:text-neutral-100 group-hover:text-primary transition-colors">
                     {{ name }}
                 </h3>
                 <div class="flex flex-wrap gap-2 mt-2">
@@ -21,7 +21,7 @@
             </div>
             <div class="flex gap-2">
                 <button
-                    class="px-3 py-1.5 bg-gray-50 dark:bg-gray-700/50 hover:bg-primary hover:text-white dark:hover:bg-primary rounded-lg transition-all duration-300 text-gray-500 flex items-center gap-1.5 text-sm font-medium border border-gray-100 dark:border-gray-600 hover:border-primary shadow-sm"
+                    class="px-3 py-1.5 bg-gray-50 dark:bg-neutral-700/50 hover:bg-primary hover:text-white dark:hover:bg-primary rounded-lg transition-all duration-300 text-gray-500 flex items-center gap-1.5 text-sm font-medium border border-gray-100 dark:border-neutral-600 hover:border-primary shadow-sm"
                     title="Editar" @click.stop="$emit('edit')">
                     <v-icon fill="orange" name="fa-edit" />
                 </button>
@@ -30,13 +30,13 @@
 
         <div class="grid grid-cols-2 gap-4 mb-6">
             <div>
-                <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 font-semibold"
+                <p class="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-wider mb-1 font-semibold"
                     title="Solo las categorías de ritmo mensual. Los sobres anuales se listan aparte.">
                     Presupuesto mensual</p>
-                <p class="text-lg font-bold text-gray-900 dark:text-gray-100">{{ formatCurrency(budget) }}</p>
+                <p class="text-lg font-bold text-gray-900 dark:text-neutral-100">{{ formatCurrency(budget) }}</p>
             </div>
             <div>
-                <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1 font-semibold">Gastado
+                <p class="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-wider mb-1 font-semibold">Gastado
                 </p>
                 <p class="text-lg font-bold" :class="spent > budget ? 'text-red-600' : 'text-green-600'">
                     {{ formatCurrency(spent) }}
@@ -46,13 +46,13 @@
 
         <div class="mb-5">
             <div class="flex justify-between items-end mb-2">
-                <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Progreso</span>
+                <span class="text-sm font-medium text-gray-500 dark:text-neutral-400">Progreso</span>
                 <span class="text-sm font-bold"
-                    :class="spent > budget ? 'text-red-500' : 'text-gray-900 dark:text-gray-100'">
+                    :class="spent > budget ? 'text-red-500' : 'text-gray-900 dark:text-neutral-100'">
                     {{ percentageSpent }}%
                 </span>
             </div>
-            <div class="w-full bg-gray-200 dark:bg-gray-700/80 rounded-full h-2.5 overflow-hidden shadow-inner">
+            <div class="w-full bg-gray-200 dark:bg-neutral-700/80 rounded-full h-2.5 overflow-hidden shadow-inner">
                 <div class="h-full transition-all duration-700 ease-out" :class="progressColor"
                     :style="{ width: `${Math.min(percentageSpent, 100)}%` }"></div>
             </div>
@@ -72,7 +72,7 @@
                     drag-class="rotate-2" @change="onDragChange">
                     <template #item="{ element }">
                         <div
-                            class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700/30 rounded-lg border border-gray-100 dark:border-gray-600 cursor-move hover:bg-white dark:hover:bg-gray-700 hover:shadow-sm transition-all group/item">
+                            class="flex items-center justify-between p-3 bg-gray-50 dark:bg-neutral-700/30 rounded-lg border border-gray-100 dark:border-neutral-600 cursor-move hover:bg-white dark:hover:bg-neutral-700 hover:shadow-sm transition-all group/item">
                             <div class="flex items-center gap-3 flex-1">
                                 <v-icon name="hi-menu" scale="0.8"
                                     class="text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
@@ -83,7 +83,7 @@
                                             @save="saveInline(element)" @cancel="cancelInline" />
                                     </template>
                                     <template v-else>
-                                        <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 cursor-pointer hover:text-primary transition-colors"
+                                        <p class="text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
                                             @click="$emit('edit-category', element)">
                                             {{ element.name }}
                                         </p>
@@ -108,7 +108,7 @@
                     </template>
                     <template #footer>
                         <div v-if="rhythmCategories.length === 0"
-                            class="text-center py-8 text-gray-400 text-xs border-2 border-dashed border-gray-100 dark:border-gray-700 rounded-lg bg-gray-50/50 dark:bg-gray-800/30 mt-2">
+                            class="text-center py-8 text-gray-400 text-xs border-2 border-dashed border-gray-100 dark:border-neutral-700 rounded-lg bg-gray-50/50 dark:bg-neutral-800/30 mt-2">
                             Arrastra categorías aquí
                         </div>
                     </template>
@@ -136,7 +136,7 @@
                         class="space-y-2" ghost-class="opacity-50" drag-class="rotate-2" @change="onDragChange">
                         <template #item="{ element }">
                             <div
-                                class="flex items-center justify-between p-3 bg-amber-50/40 dark:bg-amber-900/10 rounded-lg border border-amber-100 dark:border-amber-900/40 cursor-move hover:bg-white dark:hover:bg-gray-700 hover:shadow-sm transition-all group/item">
+                                class="flex items-center justify-between p-3 bg-amber-50/40 dark:bg-amber-900/10 rounded-lg border border-amber-100 dark:border-amber-900/40 cursor-move hover:bg-white dark:hover:bg-neutral-700 hover:shadow-sm transition-all group/item">
                                 <div class="flex items-center gap-3 flex-1">
                                     <v-icon name="hi-menu" scale="0.8"
                                         class="text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
@@ -149,7 +149,7 @@
                                         </template>
                                         <template v-else>
                                             <div class="flex items-center gap-2">
-                                                <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 cursor-pointer hover:text-primary transition-colors"
+                                                <p class="text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
                                                     @click="$emit('edit-category', element)">
                                                     {{ element.name }}
                                                 </p>

@@ -2,7 +2,7 @@
   <div class="h-full bg-gray-50/50 dark:bg-neutral-900/50 p-3 md:p-4 flex flex-col gap-3 md:gap-4 overflow-y-auto">
     <!-- Compact Header -->
     <header
-      class="flex-shrink-0 flex items-center justify-between bg-white dark:bg-neutral-800 px-5 py-3 rounded-2xl shadow-sm border border-gray-100 dark:border-neutral-700/50">
+      class="card flex-shrink-0 flex items-center justify-between px-5 py-3">
       <div class="flex items-center gap-3">
         <div class="w-1 h-6 bg-primary rounded-full"></div>
         <h1 class="text-lg font-black text-gray-900 dark:text-neutral-50 tracking-tight">Dashboard</h1>
@@ -21,13 +21,13 @@
 
       <!-- Main Activity Chart (Weekly) -->
       <div
-        class="md:col-span-6 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[350px]">
+        class="card-lg md:col-span-6 p-4 flex flex-col min-h-[350px]">
         <MovementsByWeek :dataWeekly="weeklyData" v-model:is-checked-weekly="isCheckedWeekly" class="h-full" />
       </div>
 
       <!-- Category Distribution -->
       <div
-        class="md:col-span-4 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[350px]">
+        class="card-lg md:col-span-4 p-4 flex flex-col min-h-[350px]">
         <TransactionByCategory :data="categoryByTransaction" class="h-full" />
       </div>
 
@@ -45,7 +45,7 @@
 
       <!-- Monthly Summary (Compact) -->
       <div
-        class="md:col-span-7 lg:col-span-7 bg-white dark:bg-neutral-800 rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-neutral-700/50 flex flex-col min-h-[350px]">
+        class="card-lg md:col-span-7 lg:col-span-7 p-4 flex flex-col min-h-[350px]">
         <MovementsByMonth :dataMonthly="monthlyData" v-model:isChecked="isChecked" class="h-full" />
       </div>
 
@@ -63,11 +63,11 @@
       -->
       <div class="md:col-span-5 lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div
-          class="bg-white dark:bg-neutral-800 rounded-3xl p-3 shadow-sm border border-gray-100 dark:border-neutral-700/50 min-h-[280px]">
+          class="card-lg p-3 min-h-[280px]">
           <RecurringExpenses :topData="topDataExpense" class="h-full" />
         </div>
         <div
-          class="bg-white dark:bg-neutral-800 rounded-3xl p-3 shadow-sm border border-gray-100 dark:border-neutral-700/50 min-h-[280px]">
+          class="card-lg p-3 min-h-[280px]">
           <RecurringIncome :topData="topDataIncome" class="h-full" />
         </div>
       </div>

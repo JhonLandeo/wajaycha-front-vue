@@ -2,6 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * La tarjeta del proyecto. Antes cada pantalla la escribía a mano y no salían
+ * dos iguales: 18 usaban `dark:bg-neutral-800` y las cuatro de Pareto
+ * `dark:bg-gray-800`. No es un matiz — la escala `gray` de Tailwind tiene tinte
+ * azul (#1f2937: 24 puntos más de azul que de rojo) y `neutral` es acromático
+ * (#262626: R=G=B). Al lado, Pareto se veía frío. Los radios andaban por
+ * `lg`, `xl`, `2xl`, `3xl` y un `[2rem]` suelto.
+ *
+ * Dos niveles y no uno: `card` para lo que vive en una grilla y `card-lg` para
+ * el contenedor de una pantalla entera. Esa diferencia SÍ es jerarquía; el
+ * resto era ruido.
+ *
+ * Van dentro de `@layer components` para que una utilidad suelta en el HTML
+ * pueda sobreescribirlas: sin la capa se definen DESPUÉS de las utilidades y
+ * `.card` le gana a un `shadow-xl` puesto al lado. Y viven acá y no en
+ * `global.css` con `.btn-primary` porque `@layer` exige que el `@tailwind
+ * components` esté en el MISMO archivo — Vite procesa cada CSS por separado,
+ * y en `global.css` el build falla.
+ */
+@layer components {
+    .card {
+        @apply bg-white dark:bg-neutral-800 rounded-2xl border border-gray-100 dark:border-neutral-700 shadow-sm;
+    }
+
+    .card-lg {
+        @apply bg-white dark:bg-neutral-800 rounded-3xl border border-gray-100 dark:border-neutral-700 shadow-sm;
+    }
+}
+
 @layer base {
   h1 {
     @apply text-4xl font-black tracking-tighter text-gray-900 dark:text-neutral-50;

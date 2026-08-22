@@ -40,7 +40,7 @@
     </div>
 
     <div v-else-if="!loading"
-      class="flex flex-col items-center justify-center py-20 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700 w-full">
+      class="flex flex-col items-center justify-center py-20 bg-gray-50 dark:bg-neutral-800/50 rounded-2xl border-2 border-dashed border-gray-200 dark:border-neutral-700 w-full">
       <v-icon name="hi-solid-search" scale="2.5" class="text-gray-300 mb-4" />
       <p class="text-gray-500">No se encontraron clasificaciones.</p>
     </div>

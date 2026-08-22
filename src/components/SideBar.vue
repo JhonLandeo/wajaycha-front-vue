@@ -75,7 +75,7 @@
       <!-- Profile Section -->
       <div class="pt-4 border-t border-gray-100 dark:border-neutral-800">
         <div v-if="auth" class="flex flex-col gap-2">
-            <div class="flex items-center gap-3 p-2 rounded-2xl bg-white dark:bg-neutral-800 shadow-sm border border-gray-100 dark:border-neutral-700">
+            <div class="card flex items-center gap-3 p-2">
                 <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                     <v-icon name="fa-user" />
                 </div>

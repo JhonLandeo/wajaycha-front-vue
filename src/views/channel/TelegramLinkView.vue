@@ -55,7 +55,7 @@
         </p>
 
         <section v-if="link"
-            class="mt-6 rounded-2xl border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-4 shadow-sm">
+            class="card mt-6 p-4">
             <div class="flex items-center justify-between gap-3">
                 <h2 class="text-sm font-bold text-gray-900 dark:text-neutral-100">Tu enlace</h2>
                 <span v-if="!isExpired"
