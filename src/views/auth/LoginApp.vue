@@ -70,31 +70,25 @@
               {{ isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión' }}
             </button>
           </form>
-          <!-- others auth -->
-          <div class="my-6 w-full flex justify-center items-center font-bold text-2xl with-line text-gray-300 relative">
-            O
-          </div>
-          <div class="flex flex-wrap justify-center items-center mt-5">
-            <!-- facebook -->
-            <button
-              class="px-3 py-2 rounded-lg border border-blue-400 transition-all hover:shadow-xl hover:bg-blue-100 mx-2 my-1 group">
-              <v-icon name="bi-facebook" color="#2e86c1" class="group-hover:scale-125 transition-all" />
-            </button>
-            <!-- twitter -->
-            <button
-              class="px-3 py-2 rounded-lg border border-blue-200 transition-all hover:shadow-xl hover:bg-gray-100 mx-2 my-1 group">
-              <v-icon name="bi-twitter" color="skyblue" class="group-hover:scale-125 transition-all" />
-            </button>
-            <!-- google -->
-            <button
-              class="px-3 py-2 rounded-lg border border-red-300 transition-all hover:shadow-lg hover:shadow-red-200 hover:bg-red-100 mx-2 my-1 group">
-              <v-icon name="fc-google" class="group-hover:scale-125 transition-all" />
-            </button>
-            <!-- apple -->
-            <button
-              class="px-3 py-2 rounded-lg border transition-all hover:shadow-xl hover:bg-gray-200 mx-2 my-1 group">
-              <v-icon name="bi-apple" class="group-hover:scale-125 transition-all" />
-            </button>
+          <!--
+            Acá vivían cuatro botones —Facebook, Twitter, Google, Apple— y
+            ninguno tenía un `@click`. Eran borde de color e ícono: prometían
+            cuatro puertas y no abrían ninguna. Queda la única que existe de
+            verdad, y cuando tampoco esa está disponible no se dibuja nada, ni
+            siquiera el separador. Un botón muerto es peor que ningún botón.
+          -->
+          <div v-if="googleStatus !== 'unconfigured'">
+            <div
+              class="my-6 w-full flex justify-center items-center font-bold text-2xl with-line text-gray-300 relative">
+              O
+            </div>
+            <div class="flex flex-col items-center gap-3 mt-5">
+              <div ref="googleHost"></div>
+              <p v-if="googleStatus === 'unavailable'" class="text-xs text-gray-500 text-center max-w-xs">
+                No pudimos cargar el acceso con Google. Revisá tu conexión, o entrá
+                con tu email y contraseña.
+              </p>
+            </div>
           </div>
           <!-- sign up -->
           <div class="mt-20 text-sm font-normal text-gray-500  inline-flex justify-center items-center w-full">
@@ -109,12 +103,13 @@
   </section>
 </template>
 <script lang="ts" setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import AuthRepository from "@/repositories/AuthRepository";
 import { useRouter } from "vue-router";
 import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
 import { useToast } from "vue-toastification";
+import { useGoogleSignIn } from "@/composables/useGoogleSignIn";
 
 const router = useRouter();
 const toast = useToast();
@@ -147,6 +142,34 @@ const onSubmit = handleSubmit(async (values) => {
 });
 
 const showPassword = ref<boolean>(false);
+
+const googleHost = ref<HTMLElement | null>(null);
+
+// La credencial de Google se cambia por el JWT de la API y a partir de ahí el
+// resto de la aplicación no distingue por dónde entró la persona: misma sesión,
+// mismo destino.
+const { status: googleStatus, start: startGoogle } = useGoogleSignIn(async (credential) => {
+  try {
+    const success = await AuthRepository.loginWithGoogle(credential);
+    if (success) {
+      router.push("/dashboard");
+    }
+  } catch (error) {
+    // `unknown` y no `any`: el `any` de arriba es deuda que ya estaba, y este
+    // archivo no es el lugar para agrandarla.
+    const message = (error as { response?: { data?: { message?: string } } })
+      ?.response?.data?.message;
+    toast.error(message || "No pudimos iniciar sesión con Google");
+  }
+});
+
+// En `onMounted` porque `googleHost` es un ref de plantilla: antes del montaje
+// todavía no hay nodo donde Google pueda dibujar su botón.
+onMounted(() => {
+  if (googleHost.value) {
+    void startGoogle(googleHost.value);
+  }
+});
 </script>
 <style lang="css" scoped>
 .before::before {

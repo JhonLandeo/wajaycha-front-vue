@@ -38,12 +38,10 @@ import vSelect from "vue-select";
 // icons
 import { addIcons, OhVueIcon } from "oh-vue-icons";
 import {
-  FcGoogle,
-  BiApple,
+  // FcGoogle, BiApple, BiTwitter y BiFacebook se fueron con los botones sociales
+  // decorativos del login. Google ahora dibuja su propio botón desde su script.
   OiEye,
   OiEyeClosed,
-  BiTwitter,
-  BiFacebook,
   CoDropbox,
   RiPieChart2Fill,
   IoTextSharp,
@@ -91,12 +89,8 @@ import {
 } from "oh-vue-icons/icons";
 
 addIcons(
-  FcGoogle,
-  BiApple,
   OiEye,
   OiEyeClosed,
-  BiTwitter,
-  BiFacebook,
   CoDropbox,
   RiPieChart2Fill,
   IoTextSharp,

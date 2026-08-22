@@ -70,6 +70,53 @@ describe('AuthRepository', () => {
     });
   });
 
+  describe('loginWithGoogle', () => {
+    it('posts the Google credential to /auth/google', async () => {
+      let body: unknown;
+      server.use(
+        http.post(`${API}/auth/google`, async ({ request }) => {
+          body = await request.json();
+          return HttpResponse.json(session);
+        })
+      );
+
+      await AuthRepository.loginWithGoogle('id-token-de-google');
+
+      expect(body).toEqual({ credential: 'id-token-de-google' });
+    });
+
+    it('leaves the same session behind as a password login', async () => {
+      // El resto de la aplicación no debe poder distinguir por dónde entró
+      // alguien: un solo token, en un solo lugar.
+      server.use(http.post(`${API}/auth/google`, () => HttpResponse.json(session)));
+
+      const ok = await AuthRepository.loginWithGoogle('id-token-de-google');
+
+      expect(ok).toBe(true);
+      expect(localStorage.getItem('token')).toBe('jwt-abc-123');
+      expect(useAuthStore().auth).toEqual(session);
+    });
+
+    it('stores nothing when the API answers without a token', async () => {
+      server.use(http.post(`${API}/auth/google`, () => HttpResponse.json({ user: { id: 1 } })));
+
+      const ok = await AuthRepository.loginWithGoogle('id-token-de-google');
+
+      expect(ok).toBe(false);
+      expect(localStorage.getItem('token')).toBeNull();
+      expect(useAuthStore().auth).toBeNull();
+    });
+
+    it('propagates a rejected credential instead of reporting success', async () => {
+      server.use(http.post(`${API}/auth/google`, () => HttpResponse.json({}, { status: 401 })));
+
+      await expect(AuthRepository.loginWithGoogle('forjado')).rejects.toThrow();
+
+      expect(localStorage.getItem('token')).toBeNull();
+      expect(useAuthStore().auth).toBeNull();
+    });
+  });
+
   describe('signUpUser', () => {
     it('posts every registration field, including the optional phone', async () => {
       let body: Record<string, unknown> = {};
