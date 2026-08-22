@@ -1,14 +1,24 @@
 <template>
-  <div tabindex="-1" aria-hidden="true"
+  <!--
+    Este `<div>` venia con `aria-hidden="true"` fijo. Es la marca de Flowbite,
+    que lo alterna con su propio JavaScript; aca la visibilidad la resuelve
+    `v-if`, asi que el atributo nunca se sacaba. Resultado: el modal ENTERO
+    quedaba fuera del arbol de accesibilidad. Seis pantallas usan este
+    componente —categorias, movimientos, pareto, reglas, importaciones— y en
+    las seis un lector de pantalla anunciaba exactamente nada mientras el foco
+    seguia paseando por el formulario de atras.
+  -->
+  <div
     class="fixed top-0 left-0 right-0 z-50 items-center justify-center w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full bg-gray-500 bg-opacity-50 backdrop-blur-sm"
-    v-if="modal">
-    <div class="relative w-full max-w-2xl max-h-full m-auto"
+    v-if="modal" @keydown.esc="closeModal">
+    <div ref="dialog" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1"
+      class="relative w-full max-w-2xl max-h-full m-auto outline-none"
       :class="{ 'max-w-screen-sm': size == 'sm', 'max-w-screen-md': size == 'md', 'max-w-screen-lg': size == 'lg', 'max-w-screen-xl': size == 'xl', 'max-w-screen-2xl': size == 'xlg' }">
       <!-- Modal content -->
       <form class="card relative shadow-xl">
         <!-- Modal header -->
         <div class="flex items-start justify-between p-4 border-b rounded-t ">
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-neutral-100">
+          <h3 :id="titleId" class="text-xl font-semibold text-gray-900 dark:text-neutral-100">
             {{ title }}
           </h3>
           <button type="button"
@@ -18,7 +28,7 @@
               <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6" />
             </svg>
-            <span class="sr-only">Close modal</span>
+            <span class="sr-only">Cerrar</span>
           </button>
         </div>
         <!-- Modal body -->
@@ -45,8 +55,29 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from "vue";
+import { onMounted, ref, useId } from "vue";
+
 const modal = ref(true);
+
+/**
+ * `useId` y no una cadena fija: dos modales montados a la vez compartirian el
+ * id y el `aria-labelledby` del segundo apuntaria al titulo del primero.
+ */
+const titleId = useId();
+
+const dialog = ref<HTMLElement | null>(null);
+
+/**
+ * El foco entra al dialogo al abrirlo. Sin esto queda en el boton que lo
+ * disparo —detras del modal— y para llegar al formulario hay que tabular a
+ * ciegas por toda la pantalla de atras.
+ *
+ * Falta la trampa de foco y devolver el foco al cerrar: el fondo sigue siendo
+ * tabulable. Es el siguiente paso, no este.
+ */
+onMounted(() => {
+    dialog.value?.focus();
+});
 const emit = defineEmits(["close", "ok"]);
 defineProps({
   title: {

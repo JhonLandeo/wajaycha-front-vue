@@ -1,34 +1,38 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/vue';
+import { fireEvent, render, screen } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import ModalDialog from '@/components/ModalDialog.vue';
 
 /**
- * These tests query by TEXT rather than by ROLE, and that is not a style choice.
+ * These queries are role-based, and that is the point.
  *
- * The modal's root element hardcodes `aria-hidden="true"` (see the accessibility
- * test at the bottom of this file), which removes the whole dialog from the
- * accessibility tree. Role-based queries therefore find nothing at all. Once the
- * attribute is bound to the open state instead of pinned to `true`, these can and
- * should be rewritten as `getByRole('heading' | 'button', ...)`.
+ * They could not be, until now. The modal root hardcoded `aria-hidden="true"`
+ * — Flowbite markup whose JavaScript toggles that attribute, kept here where
+ * `v-if` already handles visibility, so it never came off. The whole dialog was
+ * removed from the accessibility tree in the six screens that mount this
+ * component, and every role query found nothing.
+ *
+ * A previous pass characterised that defect in a test and left instructions to
+ * delete it once fixed. It is fixed; the test is gone and the queries below
+ * were rewritten as it asked.
  */
 const open = (props: Record<string, unknown> = {}, slots: Record<string, string> = {}) =>
   render(ModalDialog, { props, slots });
 
-const saveButton = () => screen.getByText('Guardar').closest('button') as HTMLButtonElement;
-const closeButton = () => screen.getByText('Close modal').closest('button') as HTMLButtonElement;
+const saveButton = () => screen.getByRole('button', { name: 'Guardar' });
+const closeButton = () => screen.getByRole('button', { name: 'Cerrar' });
 
 describe('ModalDialog', () => {
   it('shows the title it was given', () => {
     open({ title: 'Editar categoría' });
 
-    expect(screen.getByText('Editar categoría')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Editar categoría' })).toBeInTheDocument();
   });
 
   it('falls back to a generic title', () => {
     open();
 
-    expect(screen.getByText('Modal')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Modal' })).toBeInTheDocument();
   });
 
   it('renders its body slot', () => {
@@ -75,13 +79,13 @@ describe('ModalDialog', () => {
 
     await userEvent.click(closeButton());
 
-    expect(screen.queryByText('Editar')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('hides the footer when the parent supplies its own actions', () => {
     open({ title: 'Editar', hideFooter: true });
 
-    expect(screen.queryByText('Guardar')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull();
   });
 
   it('blocks a second save while the first one is still running', () => {
@@ -102,18 +106,47 @@ describe('ModalDialog', () => {
     expect(screen.queryByText('Cargando datos...')).toBeNull();
   });
 
-  // CHARACTERISATION OF A DEFECT — not the behaviour we want.
-  //
-  // `aria-hidden="true"` is hardcoded on the modal root, so assistive technology
-  // is told the entire dialog does not exist: title, fields and save button
-  // included. The attribute belongs to a closed modal, not an open one.
-  //
-  // When this is fixed, THIS TEST SHOULD FAIL. Delete it then, and switch the
-  // queries above to role-based ones.
-  it('is currently hidden from assistive technology', () => {
+  it('announces itself as a dialog, named by its own title', () => {
+    open({ title: 'Editar' });
+
+    const dialog = screen.getByRole('dialog', { name: 'Editar' });
+
+    // `aria-modal` es lo que le dice a un lector de pantalla que lo de atras no
+    // cuenta mientras esto este abierto.
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+  });
+
+  it('no deja el `aria-hidden` que lo borraba del arbol de accesibilidad', () => {
     const { container } = open({ title: 'Editar' });
 
-    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.queryByRole('heading', { name: 'Editar' })).toBeNull();
+    expect(container.firstElementChild).not.toHaveAttribute('aria-hidden');
+  });
+
+  it('nombra cada dialogo con un id propio', () => {
+    // Los dos dentro de la MISMA aplicacion: `useId` cuenta por instancia de
+    // app y cada `render()` crea una nueva, asi que dos renders sueltos
+    // devuelven el mismo id sin que eso diga nada del componente.
+    const { container } = render({
+      components: { ModalDialog },
+      template: '<div><ModalDialog title="Uno" /><ModalDialog title="Dos" /></div>'
+    });
+
+    const [uno, dos] = Array.from(container.querySelectorAll('[role="dialog"]'));
+
+    expect(uno.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(uno.getAttribute('aria-labelledby')).not.toBe(dos.getAttribute('aria-labelledby'));
+  });
+
+  it('se cierra con la tecla Escape', async () => {
+    const { emitted } = open({ title: 'Editar' });
+
+    // El evento se dispara SOBRE el dialogo y sube hasta el manejador de la
+    // cortina. Con `userEvent.keyboard` iria a `document.activeElement`, y el
+    // foco inicial es lo unico de este componente que jsdom no sostiene: se
+    // verifica en `e2e/touch.spec.ts`, en un navegador de verdad.
+    await fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+
+    expect(emitted().close).toHaveLength(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
