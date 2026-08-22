@@ -93,6 +93,25 @@
               {{ isSubmitting ? 'Registrando...' : 'Regístrate ahora' }}
             </button>
           </form>
+          <!--
+            El mismo boton que el login, y a proposito: con Google no existe un
+            "registrarse" aparte. La primera vez que alguien entra, el backend
+            crea la cuenta; las siguientes la encuentra. Un formulario menos que
+            llenar es la razon entera por la que esto se construyo.
+          -->
+          <div v-if="googleStatus !== 'unconfigured'">
+            <div
+              class="my-6 w-full flex justify-center items-center font-bold text-2xl with-line text-gray-300 relative">
+              O
+            </div>
+            <div class="flex flex-col items-center gap-3 mt-5">
+              <div ref="googleHost"></div>
+              <p v-if="googleStatus === 'unavailable'" class="text-xs text-gray-500 text-center max-w-xs">
+                No pudimos cargar el registro con Google. Revisá tu conexión, o
+                creá tu cuenta con email y contraseña.
+              </p>
+            </div>
+          </div>
           <!-- sign up -->
           <div class="mt-20 text-sm font-normal text-gray-500 inline-flex justify-center items-center w-full">
             ¿Tienes una cuenta?
@@ -105,13 +124,16 @@
   </section>
 </template>
 <script lang="ts" setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import AuthRepository from "@/repositories/AuthRepository";
 import { useRouter } from "vue-router";
 import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
+import { useToast } from "vue-toastification";
+import { useGoogleSignIn } from "@/composables/useGoogleSignIn";
 
 const router = useRouter();
+const toast = useToast();
 
 const schema = yup.object({
   name: yup.string().required('El nombre es obligatorio'),
@@ -156,6 +178,34 @@ const onSubmit = handleSubmit(async (values) => {
 });
 
 const showPassword = ref<boolean>(false);
+
+const googleHost = ref<HTMLElement | null>(null);
+
+// `loginWithGoogle` en una pantalla de registro no es un descuido: el endpoint
+// crea la cuenta si no existe y la encuentra si ya estaba. Quien llega acá por
+// primera vez queda registrado; quien se equivocó de pantalla, entra igual.
+//
+// No se pide WhatsApp, y eso no deja a nadie a medias: el registro con
+// contraseña ya lo acepta vacío, y el vínculo se hace después desde la
+// aplicación.
+const { status: googleStatus, start: startGoogle } = useGoogleSignIn(async (credential) => {
+  try {
+    const success = await AuthRepository.loginWithGoogle(credential);
+    if (success) {
+      router.push("/dashboard");
+    }
+  } catch (error) {
+    const message = (error as { response?: { data?: { message?: string } } })
+      ?.response?.data?.message;
+    toast.error(message || "No pudimos crear tu cuenta con Google");
+  }
+}, 'signup_with');
+
+onMounted(() => {
+  if (googleHost.value) {
+    void startGoogle(googleHost.value);
+  }
+});
 </script>
 <style lang="css" scoped>
 .before::before {

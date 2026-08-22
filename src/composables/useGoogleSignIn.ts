@@ -65,7 +65,16 @@ const loadScript = (): Promise<void> =>
         document.head.appendChild(script);
     });
 
-export function useGoogleSignIn(onCredential: (credential: string) => void) {
+/**
+ * Texto del botón. Google solo acepta estos cuatro y los traduce él mismo al
+ * `locale` que se le pase — por eso no hay una cadena en español acá.
+ */
+export type GoogleButtonText = 'continue_with' | 'signin_with' | 'signup_with' | 'signin';
+
+export function useGoogleSignIn(
+    onCredential: (credential: string) => void,
+    buttonText: GoogleButtonText = 'continue_with',
+) {
     const status = ref<GoogleSignInStatus>('loading');
 
     /**
@@ -112,7 +121,7 @@ export function useGoogleSignIn(onCredential: (credential: string) => void) {
             type: 'standard',
             theme: 'outline',
             size: 'large',
-            text: 'continue_with',
+            text: buttonText,
             shape: 'pill',
             logo_alignment: 'center',
             locale: 'es',
