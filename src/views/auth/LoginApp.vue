@@ -1,106 +1,144 @@
 <template>
-  <section class="bg-white">
-    <div class="flex items-center justify-center w-screen">
-      <div class="w-3/5 md:w-4/5 h-screen relative before hidden lg:flex">
-        <img src="@/assets/images/png/bg-login.png" alt="wajaychay" class="object-cover w-full h-full" />
-        <div class="block absolute bottom-20 xl:left-20 left-10 max-w-[40vh] xl:max-w-[70vh] text-white">
-          <h2 class="text-[5vh] xl:text-[6vh] relative leading-[7vh]">
-            Sus preocupaciones financieras nos importan
-          </h2>
-          <span class="w-full h-[3px] my-5 bg-white flex"></span>
-          <div class="flex items-center">
-            <strong
-              class="px-3 py-2 rounded-lg bg-secondary text-primary uppercase text-[3vh] shadow-lg mr-4 flex">W</strong>
-            <div class="flex flex-col">
-              <h1 class="text-[3vh] font-bold uppercase">wajaycha</h1>
-              <span class="text-lg text-[2vh]">Su rastreador financiero de <b>confianza</b></span>
-            </div>
-          </div>
+  <main class="bg-white dark:bg-neutral-900 min-h-dvh flex w-full">
+    <!--
+      Panel decorativo. Va con `aria-hidden` porque no aporta información que no
+      esté en el formulario: es una foto con una frase de marketing que sólo
+      existe a partir de `lg`. Un lector de pantalla que lo recorra escucha una
+      marca y un eslogan antes de llegar a lo único que la pantalla pide.
+
+      La imagen ya no es un `<img>`. Con `hidden lg:flex` el navegador igual la
+      descargaba —`display:none` no cancela la descarga de un `<img>`— así que
+      cada teléfono pagaba el fondo que nunca iba a ver. Como fondo de CSS dentro
+      de una media query, abajo de 1024px no se pide.
+    -->
+    <div aria-hidden="true" class="hero relative hidden lg:flex lg:w-1/2 xl:w-3/5">
+      <div class="self-end m-10 xl:m-20 max-w-lg text-white">
+        <p class="text-3xl xl:text-4xl font-medium">
+          Sus preocupaciones financieras nos importan
+        </p>
+        <span class="w-full h-[3px] my-5 bg-white flex"></span>
+        <div class="flex items-center gap-4">
+          <strong class="px-3 py-2 rounded-lg bg-secondary text-primaryDeep uppercase text-2xl shadow-lg">W</strong>
+          <span class="flex flex-col">
+            <span class="text-xl font-bold uppercase">wajaycha</span>
+            <span class="text-base">Su rastreador financiero de <b>confianza</b></span>
+          </span>
         </div>
-      </div>
-      <div
-        class="md:w-3/5 lg:w-2/5 sm:w-4/5 w-full flex h-screen justify-center items-center justify-center px-10 sm:px-5">
-        <!-- <div
-          class="w-full bg-white rounded-lg shadow  md:mt-0 sm:max-w-md xl:p-0"
-        > -->
-        <div class="lg:p-6 p-10 w-full h-auto lg:max-w-md">
-          <div class="mb-14">
-            <strong class="px-3 py-2 rounded-lg bg-secondary text-primary uppercase text-2xl shadow-lg">W</strong>
-            <span class="text-xl font-bold leading-tight tracking-tight text-primary md:text-3xl  ml-3 tesxt-shadow">
-              Inicia sesión en tu cuenta
-            </span>
-          </div>
-          <form class="space-y-4 md:space-y-6" action="#">
-            <div>
-              <label for="email" class="block mb-2 text-sm font-medium text-gray-900 ">Email</label>
-              <input type="email" name="email" id="email" class="form-input" :class="{ 'border-red-500': errors.email }"
-                placeholder="name@company.com" v-model="email" />
-              <span class="text-xs text-red-500 mt-1" v-if="errors.email">{{ errors.email }}</span>
-            </div>
-            <div>
-              <label for="password" class="block mb-2 text-sm font-medium text-gray-900 ">Contraseña</label>
-              <div class="flex flex-col relative">
-                <div class="flex relative">
-                  <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
-                    class="form-input" :class="{ 'border-red-500': errors.password }" v-model="password"
-                    style="padding-right: 4vh !important;" />
-                  <button type="button" class="absolute right-0 inset-y-0 px-3 flex items-center justify-center text-gray-500 hover:text-gray-700" aria-label="Mostrar u ocultar la contraseña"
-                    @click="showPassword = !showPassword">
-                    <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
-                  </button>
-                </div>
-                <span class="text-xs text-red-500 mt-1" v-if="errors.password">{{ errors.password }}</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-between">
-              <div class="flex items-start">
-                <div class="flex items-center h-5">
-                  <input id="remember" aria-describedby="remember" type="checkbox"
-                    class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-primary-300  " />
-                </div>
-                <div class="ml-3 text-sm">
-                  <label for="remember" class="text-gray-500 ">Recordarme</label>
-                </div>
-              </div>
-              <a href="#" class="text-sm font-medium text-blue-500 hover:underline">¿Has olvidado tu contraseña?</a>
-            </div>
-            <button type="submit"
-              class="w-full bg-primary border border-primary font-bold rounded-lg py-2 text-white transition-all duration-800 hover:shadow-xl hover:bg-primaryDark disabled:opacity-50"
-              @click.prevent="onSubmit" :disabled="isSubmitting">
-              {{ isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión' }}
-            </button>
-          </form>
-          <!--
-            Acá vivían cuatro botones —Facebook, Twitter, Google, Apple— y
-            ninguno tenía un `@click`. Eran borde de color e ícono: prometían
-            cuatro puertas y no abrían ninguna. Queda la única que existe de
-            verdad, y cuando tampoco esa está disponible no se dibuja nada, ni
-            siquiera el separador. Un botón muerto es peor que ningún botón.
-          -->
-          <div v-if="googleStatus !== 'unconfigured'">
-            <div
-              class="my-6 w-full flex justify-center items-center font-bold text-2xl with-line text-gray-300 relative">
-              O
-            </div>
-            <div class="flex flex-col items-center gap-3 mt-5">
-              <div ref="googleHost"></div>
-              <p v-if="googleStatus === 'unavailable'" class="text-xs text-gray-500 text-center max-w-xs">
-                No pudimos cargar el acceso con Google. Revisá tu conexión, o entrá
-                con tu email y contraseña.
-              </p>
-            </div>
-          </div>
-          <!-- sign up -->
-          <div class="mt-20 text-sm font-normal text-gray-500  inline-flex justify-center items-center w-full">
-            ¿Aún no tienes una cuenta?
-            <router-link :to="{ name: 'register' }" class="font-medium text-blue-400 hover:underline  ml-2">Regístrate
-              ahora</router-link>
-          </div>
-        </div>
-        <!-- </div> -->
       </div>
     </div>
-  </section>
+
+    <div class="flex w-full lg:w-1/2 xl:w-2/5 items-center justify-center px-4 py-10 sm:px-6 lg:px-10">
+      <div class="w-full max-w-md">
+        <div class="mb-8 sm:mb-12 flex items-center gap-3">
+          <strong aria-hidden="true"
+            class="px-3 py-2 rounded-lg bg-secondary text-primaryDeep uppercase text-2xl shadow-lg">W</strong>
+          <h1 class="text-xl md:text-2xl font-bold leading-tight tracking-tight text-dark dark:text-neutral-100">
+            Inicia sesión en tu cuenta
+          </h1>
+        </div>
+
+        <!--
+          `@submit.prevent` en el formulario y no `@click.prevent` en el botón.
+          Con el handler colgado del click, entrar con la tecla Enter desde un
+          campo disparaba el submit nativo contra `action="#"` — es decir, no
+          entraba: recargaba. Quien no usa mouse no podía iniciar sesión.
+        -->
+        <form class="space-y-4 md:space-y-6" novalidate :aria-busy="isSubmitting" @submit.prevent="onSubmit">
+          <div>
+            <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-neutral-200">Email</label>
+            <input type="email" name="email" id="email" class="form-input" :class="{ 'border-red-500': errors.email }"
+              placeholder="name@company.com" autocomplete="username" :aria-invalid="Boolean(errors.email)"
+              :aria-describedby="errors.email ? 'email-error' : undefined" v-model="email" />
+            <!--
+              `role="alert"` y un `aria-describedby` que apunta acá: el error ya
+              no es sólo un texto rojo. Sin esto, quien no ve el color se queda
+              con un formulario que no avanza y ninguna explicación.
+            -->
+            <span id="email-error" role="alert" class="block text-sm text-red-700 dark:text-red-400 mt-1" v-if="errors.email">
+              {{ errors.email }}
+            </span>
+          </div>
+
+          <div>
+            <label for="password" class="block mb-2 text-sm font-medium text-gray-900 dark:text-neutral-200">Contraseña</label>
+            <div class="flex flex-col relative">
+              <div class="flex relative">
+                <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
+                  class="form-input pr-12" :class="{ 'border-red-500': errors.password }"
+                  autocomplete="current-password" :aria-invalid="Boolean(errors.password)"
+                  :aria-describedby="errors.password ? 'password-error' : undefined" v-model="password" />
+                <button type="button"
+                  class="absolute right-0 inset-y-0 w-11 flex items-center justify-center text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-neutral-100 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep"
+                  aria-label="Mostrar u ocultar la contraseña" :aria-pressed="showPassword"
+                  @click="showPassword = !showPassword">
+                  <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
+                </button>
+              </div>
+              <span id="password-error" role="alert" class="block text-sm text-red-700 dark:text-red-400 mt-1" v-if="errors.password">
+                {{ errors.password }}
+              </span>
+            </div>
+          </div>
+
+          <!--
+            Acá vivían un checkbox "Recordarme" y un enlace "¿Has olvidado tu
+            contraseña?". El checkbox no tenía `v-model` ni lo leía nadie, y su
+            `aria-describedby` se apuntaba a sí mismo; el enlace era `href="#"`
+            contra una ruta de recuperación que no existe en el router. Los dos
+            recibían foco de teclado y los dos prometían algo que no pasaba —
+            el mismo motivo por el que se fueron los botones sociales muertos.
+            Vuelven cuando exista el flujo, no antes.
+          -->
+
+          <!--
+            `bg-primaryDeep` y no `bg-primary`: blanco sobre #2ECC71 da 2.1:1 y
+            WCAG AA pide 4.5:1 para texto normal. El verde de marca no puede
+            cargar texto blanco; #1E8449 —mismo tono, más oscuro— da 4.7:1.
+          -->
+          <button type="submit"
+            class="w-full bg-primaryDeep border border-primaryDeep font-bold rounded-lg py-2.5 text-white transition-colors duration-300 motion-reduce:transition-none hover:bg-primaryDarker focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep disabled:opacity-60"
+            :disabled="isSubmitting">
+            {{ isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión' }}
+          </button>
+        </form>
+
+        <!--
+          Acá vivían cuatro botones —Facebook, Twitter, Google, Apple— y
+          ninguno tenía un `@click`. Eran borde de color e ícono: prometían
+          cuatro puertas y no abrían ninguna. Queda la única que existe de
+          verdad, y cuando tampoco esa está disponible no se dibuja nada, ni
+          siquiera el separador. Un botón muerto es peor que ningún botón.
+        -->
+        <div v-if="googleStatus !== 'unconfigured'">
+          <div aria-hidden="true"
+            class="my-6 w-full flex justify-center items-center font-bold text-2xl with-line text-gray-500 dark:text-neutral-400 relative">
+            O
+          </div>
+          <div class="flex flex-col items-center gap-3 mt-5">
+            <div ref="googleHost" class="w-full flex justify-center"></div>
+            <p v-if="googleStatus === 'unavailable'" role="status" class="text-sm text-gray-600 dark:text-neutral-400 text-center max-w-xs">
+              No pudimos cargar el acceso con Google. Revisá tu conexión, o entrá
+              con tu email y contraseña.
+            </p>
+          </div>
+        </div>
+
+        <!-- sign up -->
+        <p class="mt-10 text-sm font-normal text-gray-600 dark:text-neutral-400 inline-flex flex-wrap justify-center items-center gap-x-2 w-full">
+          ¿Aún no tienes una cuenta?
+          <!--
+            `min-h-6` y no sólo el texto: a 14px la caja del enlace mide 21px de
+            alto y WCAG 2.2 AA (2.5.8) pide 24 como piso. Con el dedo, 3px de
+            diferencia es errarle.
+          -->
+          <router-link :to="{ name: 'register' }"
+            class="inline-flex items-center min-h-6 font-medium text-blue-600 dark:text-blue-400 underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep">
+            Regístrate ahora
+          </router-link>
+        </p>
+      </div>
+    </div>
+  </main>
 </template>
 <script lang="ts" setup>
 import { onMounted, ref } from "vue";
@@ -132,8 +170,15 @@ const onSubmit = handleSubmit(async (values) => {
     if (success) {
       router.push("/dashboard");
     }
-  } catch (error: any) {
-    if (error.response?.status === 422) {
+  } catch (thrown) {
+    // `unknown` y no `any`: la regla del repositorio lo prohíbe y el catch de
+    // JavaScript ya entrega `unknown`. La forma se estrecha acá, que es donde
+    // se sabe qué manda Axios.
+    const error = thrown as {
+      response?: { status?: number; data?: { message?: string; errors?: Record<string, string> } };
+    };
+
+    if (error.response?.status === 422 && error.response.data?.errors) {
       setErrors(error.response.data.errors);
     } else {
       toast.error(error.response?.data?.message || "Error al iniciar sesión");
@@ -172,34 +217,25 @@ onMounted(() => {
 });
 </script>
 <style lang="css" scoped>
-.before::before {
-  content: "";
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  width: 100%;
-  height: 100vh;
-  background: rgb(46, 204, 113);
-  background: -moz-linear-gradient(0deg,
-      rgba(46, 204, 113, 1) 0%,
-      rgba(46, 204, 113, 1) 30%,
-      rgba(175, 243, 204, 0.458420868347339) 100%);
-  background: -webkit-linear-gradient(0deg,
-      rgba(46, 204, 113, 1) 0%,
-      rgba(46, 204, 113, 1) 30%,
-      rgba(175, 243, 204, 0.458420868347339) 100%);
-  background: linear-gradient(0deg,
-      rgba(46, 204, 113, 1) 0%,
-      rgba(46, 204, 113, 1) 30%,
-      rgba(175, 243, 204, 0.458420868347339) 100%);
-  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#2ecc71", endColorstr="#aff3cc", GradientType=1);
-}
-
-.text-shadow {
-  filter: drop-shadow(0px 4px 4px rgba(0, 0, 2, 0.25));
+/*
+ * El degradado va en la misma propiedad que la foto, como primera capa: es
+ * exactamente lo que hacía el `::before` que tapaba el panel entero, con un
+ * pseudo-elemento menos y —lo que importa— dentro de la media query, así abajo
+ * de `lg` el navegador no descarga nada.
+ */
+@media (min-width: 1024px) {
+  .hero {
+    background-image: linear-gradient(0deg,
+        rgba(46, 204, 113, 1) 0%,
+        rgba(46, 204, 113, 1) 30%,
+        rgba(175, 243, 204, 0.458420868347339) 100%),
+      url("../../assets/images/bg-login.webp");
+    background-size: cover;
+    background-position: center;
+  }
 }
 
 .with-line {
-  @apply before:absolute before:content-[''] before:w-[40%] before:h-[2px] before:bg-gray-300 before:left-0 after:absolute after:content-[''] after:w-[40%] after:h-[2px] after:bg-gray-300 after:right-0;
+  @apply before:absolute before:content-[''] before:w-[40%] before:h-[2px] before:bg-gray-300 dark:before:bg-neutral-700 before:left-0 after:absolute after:content-[''] after:w-[40%] after:h-[2px] after:bg-gray-300 dark:after:bg-neutral-700 after:right-0;
 }
 </style>

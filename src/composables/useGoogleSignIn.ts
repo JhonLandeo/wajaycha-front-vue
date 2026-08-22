@@ -71,6 +71,28 @@ const loadScript = (): Promise<void> =>
  */
 export type GoogleButtonText = 'continue_with' | 'signin_with' | 'signup_with' | 'signin';
 
+/**
+ * Ancho del botón de Google, medido contra el hueco real.
+ *
+ * Estaba fijo en 320. El botón lo dibuja Google dentro de un iframe y no se
+ * encoge solo: en un teléfono de 360px con padding, 320 no entraba y se salía
+ * de la pantalla. `renderButton` sólo acepta entre 200 y 400, así que el valor
+ * medido se recorta a ese rango; cuando no hay medida —jsdom, o el nodo todavía
+ * sin layout— vuelve al 320 de antes.
+ */
+const GOOGLE_MIN_WIDTH = 200;
+const GOOGLE_MAX_WIDTH = 400;
+
+const buttonWidthFor = (host: HTMLElement): number => {
+    const measured = Math.round(host.clientWidth);
+
+    if (measured <= 0) {
+        return 320;
+    }
+
+    return Math.min(GOOGLE_MAX_WIDTH, Math.max(GOOGLE_MIN_WIDTH, measured));
+};
+
 export function useGoogleSignIn(
     onCredential: (credential: string) => void,
     buttonText: GoogleButtonText = 'continue_with',
@@ -125,7 +147,7 @@ export function useGoogleSignIn(
             shape: 'pill',
             logo_alignment: 'center',
             locale: 'es',
-            width: 320,
+            width: buttonWidthFor(host),
         });
 
         status.value = 'ready';

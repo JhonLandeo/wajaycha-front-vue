@@ -16,6 +16,12 @@ export default {
         secondary: '#F8F8F8',
         dark: '#34495E',
         primaryDark: '#218F50',
+        // Los tres verdes de arriba no pueden llevar texto blanco: contra blanco
+        // dan 2.1:1 (primary) y 4.1:1 (primaryDark), y WCAG 2.2 AA pide 4.5:1 para
+        // texto normal. Estos dos son el mismo tono, corridos en luminosidad hasta
+        // pasar el umbral — 4.7:1 y 6.1:1 — y existen para fondos con texto encima.
+        primaryDeep: '#1E8449',
+        primaryDarker: '#17703C',
       },
       fontFamily: {
         sans: ['Poppins', 'Inter', 'sans-serif'],
