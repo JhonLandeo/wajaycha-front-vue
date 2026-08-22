@@ -135,7 +135,41 @@ describe('theme store', () => {
         expect(document.documentElement.style.colorScheme).toBe('dark');
     });
 
+    /*
+     * Los dos siguientes existen porque `localStorage` no falla devolviendo
+     * vacio: Safari en navegacion privada y los navegadores con el
+     * almacenamiento bloqueado TIRAN al tocarlo. Sin estos `catch`, el store
+     * revienta durante `createPinia` y se cae la aplicacion entera por un tema.
+     */
+    it('arranca igual si leer localStorage tira', () => {
+        installMatchMedia(true);
+        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+            throw new DOMException('The operation is insecure.');
+        });
+
+        const store = useThemeStore();
+
+        expect(store.preference).toBe('system');
+        expect(store.isDark).toBe(true);
+    });
+
+    it('cambia el tema aunque no pueda guardar la eleccion', async () => {
+        installMatchMedia(false);
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new DOMException('QuotaExceededError');
+        });
+        const store = useThemeStore();
+
+        expect(() => store.setPreference('dark')).not.toThrow();
+        await nextTick();
+
+        // Se pierde entre recargas, pero la sesion en curso respeta la eleccion.
+        expect(store.preference).toBe('dark');
+        expect(htmlIsDark()).toBe(true);
+    });
+
     it('no explota si el navegador no tiene matchMedia', () => {
+        // `window.matchMedia` no existe en jsdom ni en navegadores viejos.
         vi.stubGlobal('matchMedia', undefined);
 
         expect(() => useThemeStore()).not.toThrow();

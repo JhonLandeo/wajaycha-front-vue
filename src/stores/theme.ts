@@ -40,9 +40,16 @@ const writeStoredPreference = (preference: ThemePreference): void => {
     }
 };
 
-/** jsdom no trae `matchMedia`, así que esto no puede darse por sentado. */
+/**
+ * jsdom no trae `matchMedia`, así que esto no puede darse por sentado.
+ *
+ * No hay guarda de `typeof window`: esta aplicación no tiene SSR —ni
+ * `createSSRApp` ni `renderToString`—, así que `window` siempre existe. Una
+ * guarda que nunca puede ser falsa no protege de nada y miente sobre dónde
+ * corre este código.
+ */
 const darkMediaQuery = (): MediaQueryList | null =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-color-scheme: dark)')
         : null;
 
@@ -81,7 +88,6 @@ export const useThemeStore = defineStore('theme', () => {
      * `<select>` o un scrollbar quedan blancos sobre una pantalla negra.
      */
     watch(isDark, (dark) => {
-        if (typeof document === 'undefined') return;
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     }, { immediate: true });
