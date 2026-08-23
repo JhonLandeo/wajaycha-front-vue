@@ -92,9 +92,8 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, ref, useId } from "vue";
-
-const modal = ref(true);
+import { computed, ref, useId } from "vue";
+import { useDismissableOverlay } from "@/composables/useDismissableOverlay";
 
 /**
  * `useId` y no una cadena fija: dos modales montados a la vez compartirían el
@@ -125,6 +124,17 @@ const props = defineProps({
   },
 });
 
+/**
+ * Foco atrapado, salida por el botón «atrás» del sistema y fondo congelado.
+ * Compartido con `BaseBottomSheet`: son las mismas tres piezas y cada una se
+ * rompe en silencio si se la reescribe a mano.
+ */
+const { visible: modal, close: closeModal, onKeydown } = useDismissableOverlay({
+  surface: dialog,
+  id: titleId,
+  onDismiss: () => emit("close"),
+});
+
 const SIZES: Record<string, string> = {
   sm: "max-w-screen-sm",
   md: "max-w-screen-md",
@@ -139,118 +149,4 @@ const SIZES: Record<string, string> = {
  * del orden en que Tailwind emitiera las reglas, no de la prop.
  */
 const sizeClass = computed(() => SIZES[props.size] ?? "max-w-2xl");
-
-/** El elemento que abrió el modal, para devolverle el foco al cerrar. */
-let opener: HTMLElement | null = null;
-
-const FOCUSABLE = [
-  "a[href]",
-  "button:not([disabled])",
-  "input:not([disabled])",
-  "select:not([disabled])",
-  "textarea:not([disabled])",
-  '[tabindex]:not([tabindex="-1"])',
-].join(",");
-
-const focusables = () => Array.from(dialog.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
-
-/**
- * Trampa de foco. Sin esto el tabulador sale del diálogo y sigue recorriendo
- * la pantalla de atrás — que en móvil ya no se ve, porque el modal la tapa
- * entera. El usuario queda escribiendo en un formulario invisible.
- */
-const onKeydown = (event: KeyboardEvent) => {
-  if (event.key === "Escape") {
-    closeModal();
-    return;
-  }
-
-  if (event.key !== "Tab") return;
-
-  const nodes = focusables();
-  if (nodes.length === 0) {
-    event.preventDefault();
-    return;
-  }
-
-  const first = nodes[0];
-  const last = nodes[nodes.length - 1];
-  const active = document.activeElement;
-
-  if (event.shiftKey && (active === first || active === dialog.value)) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && active === last) {
-    event.preventDefault();
-    first.focus();
-  }
-};
-
-/**
- * Una entrada de historial propia. El botón «atrás» de Android y el gesto de
- * deslizar desde el borde en iOS disparan el MISMO evento: `popstate`. Sin
- * esta entrada, ese gesto —la forma más común de cerrar algo en móvil—
- * abandonaba la pantalla y se llevaba puesto lo que el usuario estaba
- * escribiendo.
- *
- * La URL no cambia, así que `vue-router` resuelve la misma ruta y no navega.
- */
-let ownsHistoryEntry = false;
-
-const releaseHistoryEntry = () => {
-  if (!ownsHistoryEntry) return;
-  ownsHistoryEntry = false;
-  window.history.back();
-};
-
-/**
- * Idempotente a propósito: `history.back()` dispara `popstate` de forma
- * asíncrona, y para entonces el modal ya se cerró por el camino normal.
- */
-const dismiss = () => {
-  if (!modal.value) return;
-  modal.value = false;
-  document.body.style.overflow = "";
-  opener?.focus?.();
-  emit("close");
-};
-
-const onPopState = () => {
-  // La entrada ya desapareció del historial: cerrar sin volver a tocarlo.
-  ownsHistoryEntry = false;
-  dismiss();
-};
-
-const closeModal = () => {
-  releaseHistoryEntry();
-  dismiss();
-};
-
-onMounted(() => {
-  opener = document.activeElement as HTMLElement | null;
-
-  // Sin esto, el dedo arrastra la página de atrás mientras el modal está
-  // abierto: se ve el contenido moviéndose bajo un diálogo que no se mueve.
-  document.body.style.overflow = "hidden";
-
-  window.history.pushState({ wajaychaModal: titleId }, "");
-  ownsHistoryEntry = true;
-  window.addEventListener("popstate", onPopState);
-
-  /**
-   * El foco entra al diálogo al abrirlo. Sin esto queda en el botón que lo
-   * disparó —detrás del modal— y para llegar al formulario hay que tabular a
-   * ciegas por toda la pantalla de atrás.
-   */
-  dialog.value?.focus();
-});
-
-onUnmounted(() => {
-  window.removeEventListener("popstate", onPopState);
-  document.body.style.overflow = "";
-  // La vista puede desmontar el modal sin pasar por `closeModal` (al guardar,
-  // por ejemplo). La entrada de historial tiene que irse igual, o el próximo
-  // «atrás» del usuario no hace nada visible.
-  releaseHistoryEntry();
-});
 </script>

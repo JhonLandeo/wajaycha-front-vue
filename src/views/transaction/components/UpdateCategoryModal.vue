@@ -1,74 +1,77 @@
 <template>
-  <ModalDialog v-if="show" :size="'md'" title="¿Estás seguro de realizar esta acción?" @ok="onConfirm"
-    @close="emit('close')" :loading="false">
-    <template #body>
-      <div v-if="transactionData" class="text-gray-700">
-        <p class="mb-1 text-sm">
-          ¡No podrás revertir esto!
+  <!--
+    Hoja inferior y no modal: esto llega DESPUÉS de que el usuario ya eligió la
+    categoría en la tabla. Interrumpe, no lo pidió él, y dura dos toques. Que
+    deje ver la fila de atrás es parte de la respuesta — el usuario tiene que
+    poder comprobar sobre qué movimiento está contestando.
+  -->
+  <BaseBottomSheet
+    v-if="show"
+    title="Categoría actualizada"
+    description="Dos datos opcionales para que los reportes te sirvan mejor."
+    @close="onDismiss">
+    <div v-if="transactionData" class="space-y-4">
+      <div class="rounded-xl bg-gray-50 p-3 text-sm dark:bg-neutral-900/60">
+        <p class="font-medium text-gray-900 dark:text-neutral-100">{{ transactionData.name }}</p>
+        <p class="mt-1 text-gray-500 dark:text-neutral-400">
+          {{ transactionData.date_operation }} · S/ {{ transactionData.amount }} ·
+          {{ transactionData.type_transaction === 'income' ? 'Ingreso' : 'Gasto' }}
         </p>
-        <div class="bg-gray-50 border p-3 rounded mb-4 text-sm mt-3 border-gray-100 shadow-sm">
-          <p>Descripción: <strong>{{ transactionData.name }}</strong></p>
-          <p>Fecha: <strong>{{ transactionData.date_operation }}</strong></p>
-          <p class="inline-block">Monto: <strong>S/ {{ transactionData.amount }}</strong></p> -
-          <p class="inline-block">Tipo: <strong>{{ transactionData.type_transaction === 'income' ? 'Ingreso' : 'Gasto' }}</strong></p>
-        </div>
+      </div>
 
-        <div class="flex flex-col gap-4 mt-3">
-          <div class="flex justify-between items-center bg-gray-50 p-2 px-3 rounded">
-            <span class="text-sm font-medium">¿Es recurrente?</span>
-            <div class="flex gap-4">
-              <label class="flex items-center gap-1 cursor-pointer">
-                <input type="radio" value="yes" v-model="form.recurrent" class="form-radio text-blue-600" />
-                <span class="text-sm">Sí</span>
-              </label>
-              <label class="flex items-center gap-1 cursor-pointer">
-                <input type="radio" value="no" v-model="form.recurrent" class="form-radio text-blue-600" />
-                <span class="text-sm">No</span>
-              </label>
-            </div>
-          </div>
+      <!--
+        El texto va por la prop `label` y no en un `<span>` al lado: `BaseSwitch`
+        esconde su `<input>` con `sr-only` dentro de un `<label>`, así que sin
+        esa prop la casilla queda SIN nombre accesible y un lector de pantalla
+        anuncia «casilla, no marcada» y nada más.
+      -->
+      <BaseSwitch v-model="isFrequent" label="¿Se repite todos los meses?" />
 
-          <div class="flex flex-col bg-gray-50 p-2 px-3 rounded gap-2">
-            <div class="flex justify-between items-center">
-              <span class="text-sm font-medium">¿Tuviste algún motivo?</span>
-              <div class="flex gap-4">
-                <label class="flex items-center gap-1 cursor-pointer">
-                  <input type="radio" value="yes" v-model="form.has_reason" class="form-radio text-blue-600" />
-                  <span class="text-sm">Sí</span>
-                </label>
-                <label class="flex items-center gap-1 cursor-pointer">
-                  <input type="radio" value="no" v-model="form.has_reason" class="form-radio text-blue-600" />
-                  <span class="text-sm">No</span>
-                </label>
-              </div>
-            </div>
+      <div v-if="tags.length">
+        <!--
+          Fichas y no un `<select>`: el desplegable nativo abre una capa del
+          sistema ENCIMA de la hoja, y apilar capas en 360px desorienta. Una
+          ficha es un toque, se ve entera y entra en el objetivo táctil.
 
-            <!-- Select Motivo conditional -->
-            <transition name="fade">
-              <div v-show="form.has_reason === 'yes'" class="mt-2 text-sm">
-                <label class="block font-medium mb-1 text-xs text-gray-500">Selecciona el motivo específico:</label>
-                <select v-model="form.tag_id" class="form-select w-full border-gray-300 rounded text-sm text-gray-700" 
-                  :class="{'border-red-500 bg-red-50': validationError}">
-                  <option :value="null" disabled>Seleccione un motivo</option>
-                  <option v-for="tag in tags" :key="tag.id" :value="tag.id">
-                    {{ tag.name }}
-                  </option>
-                </select>
-                <span v-if="validationError" class="text-xs text-red-500 block mt-1">
-                  Debes seleccionar un motivo obligatoriamente.
-                </span>
-              </div>
-            </transition>
-          </div>
+          Además reemplaza al par «¿tuviste motivo? sí/no» más el desplegable
+          condicional: el motivo O está elegido O no está, y con eso desaparece
+          la validación que obligaba a elegir uno tras haber dicho que sí.
+        -->
+        <p :id="reasonLabelId" class="mb-2 text-sm font-medium text-gray-900 dark:text-neutral-100">
+          ¿Hubo algún motivo?
+        </p>
+        <div class="flex flex-wrap gap-2" role="group" :aria-labelledby="reasonLabelId">
+          <button
+            v-for="tag in tags"
+            :key="tag.id"
+            type="button"
+            :aria-pressed="tagId === tag.id"
+            class="min-h-[44px] rounded-full border px-4 text-sm transition-colors"
+            :class="tagId === tag.id
+              ? 'border-primaryDeep bg-primaryDeep text-white'
+              : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-700'"
+            @click="toggleTag(tag.id)">
+            {{ tag.name }}
+          </button>
         </div>
       </div>
+    </div>
+
+    <template #actions>
+      <button
+        type="button"
+        class="min-h-[44px] w-full rounded-lg bg-primaryDeep px-5 text-sm font-medium text-white hover:bg-primaryDarker focus:outline-none focus:ring-4 focus:ring-primary/40"
+        @click="onSubmit">
+        Listo
+      </button>
     </template>
-  </ModalDialog>
+  </BaseBottomSheet>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import ModalDialog from "@/components/ModalDialog.vue";
+import { ref, useId, watch } from 'vue';
+import BaseBottomSheet from "@/components/BaseBottomSheet.vue";
+import BaseSwitch from "@/components/BaseSwitch.vue";
 import type { ITag } from "@/interfaces/ITag";
 
 interface IUpdateCategoryPayload {
@@ -92,54 +95,46 @@ const emit = defineEmits<{
   (e: 'confirm', payload: { reason: string, tag_id: number | null, is_frequent: boolean }): void;
 }>();
 
-const form = ref({
-  recurrent: 'no',
-  has_reason: 'no',
-  tag_id: null as number | null
+const reasonLabelId = useId();
+
+const isFrequent = ref(false);
+const tagId = ref<number | null>(null);
+
+watch(() => props.show, (open) => {
+  if (!open) return;
+  isFrequent.value = false;
+  tagId.value = null;
 });
 
-const validationError = ref(false);
+/** Volver a tocar la ficha elegida la desmarca: es la única forma de retractarse. */
+const toggleTag = (id: number) => {
+  tagId.value = tagId.value === id ? null : id;
+};
 
-watch(() => props.show, (newVal) => {
-  if (newVal) {
-    form.value = {
-      recurrent: 'no',
-      has_reason: 'no',
-      tag_id: null
-    };
-    validationError.value = false;
-  }
-});
-
-watch(() => form.value.has_reason, (newVal) => {
-  if (newVal === 'no') {
-    validationError.value = false;
-  }
-});
-
-const onConfirm = () => {
-  if (form.value.has_reason === 'yes' && !form.value.tag_id) {
-    validationError.value = true;
-    return;
-  }
-  validationError.value = false;
-
+const confirm = () => {
   emit('confirm', {
-    reason: form.value.has_reason === 'yes' ? 'with_reason' : 'no_reason',
-    tag_id: form.value.tag_id,
-    is_frequent: form.value.recurrent === 'yes',
+    reason: tagId.value === null ? 'no_reason' : 'with_reason',
+    tag_id: tagId.value,
+    is_frequent: isFrequent.value,
   });
 };
-</script>
 
-<style scoped>
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(-5px);
-}
-</style>
+const onSubmit = () => confirm();
+
+/**
+ * Cerrar la hoja también guarda, y a propósito.
+ *
+ * El cambio de categoría ya ocurrió: `v-model="row.category_id"` en la tabla
+ * mutó la fila en cuanto el usuario eligió. Antes, cerrar sin confirmar dejaba
+ * la fila mostrando la categoría nueva mientras la API seguía con la vieja —
+ * la pantalla mentía hasta el próximo refresco.
+ *
+ * De las dos salidas posibles —revertir la fila o guardar igual— esta respeta
+ * lo que el usuario pidió: elegir la categoría fue deliberado; las dos
+ * preguntas las agregamos nosotros y son opcionales.
+ */
+const onDismiss = () => {
+  confirm();
+  emit('close');
+};
+</script>
