@@ -169,6 +169,34 @@ test.describe('breadcrumbs', () => {
     ).toBeVisible();
   });
 
+  test('no dibujan una barra de scroll donde no hay nada que scrollear', async ({ page }) => {
+    // `/transaction` y no `/dashboard`: es el caso con un rastro de verdad
+    // —"Inicio › Movimientos"— y es el que usan los dos tests de arriba.
+    await page.goto('/transaction');
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).waitFor();
+
+    // El `<nav>` lleva `overflow-x-auto` para que un rastro largo scrollee
+    // dentro de la barra en vez de estirarla. En CSS, cuando UN eje deja de ser
+    // `visible` el otro se calcula como `auto`: el nav pasa a ser contenedor de
+    // scroll en los dos. Si su contenido es mas alto que su caja —lo era, con
+    // enlaces de 42px dentro de 23 por un `-my-2.5`— el navegador dibuja una
+    // barra de scroll vertical, que en escritorio son dos flechas al final de
+    // las migas. Parecen controles y no lo son.
+    const medida = await page.evaluate(() => {
+      const nav = document.querySelector('nav[aria-label="Breadcrumb"]') as HTMLElement;
+      const enlace = nav.querySelector('a') as HTMLElement;
+      return {
+        desborda: nav.scrollHeight > nav.clientHeight,
+        alturaEnlace: enlace.getBoundingClientRect().height
+      };
+    });
+
+    expect(medida.desborda).toBe(false);
+    // Y el area tocable sigue por encima del piso de WCAG 2.2 AA (2.5.8), que
+    // es lo que aquel margen negativo estaba comprando.
+    expect(medida.alturaEnlace).toBeGreaterThanOrEqual(24);
+  });
+
   test('do not repeat Inicio as a crumb while on the dashboard', async ({ page }) => {
     await page.goto('/dashboard');
 

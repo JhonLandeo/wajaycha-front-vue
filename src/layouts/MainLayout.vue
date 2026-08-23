@@ -35,11 +35,11 @@
         contenido, así que su propio `bg-white` con `border-b` se veía como una
         cajita flotante del ancho de "Inicio" en vez de una barra.
 
-        `py-3` y no `py-2`: los enlaces de adentro usan `py-2.5 -my-2.5` para
-        agrandar el área tocable sin ocupar layout, y con menos aire ese área
-        se derrama sobre el contenido de abajo y le roba clicks.
+        `py-1` y no más: los enlaces de adentro ya traen `py-2.5` propio, que
+        es lo que les da el área tocable. Sumarle padding acá sólo engorda la
+        barra sin agrandar nada de lo que se toca.
       -->
-      <div class="flex items-center gap-2 px-4 md:px-6 py-3 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
+      <div class="flex items-center gap-2 px-4 md:px-6 py-1 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
         <button
           type="button"
           class="md:hidden p-2 -ml-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors focus:ring-2 focus:ring-primary"
