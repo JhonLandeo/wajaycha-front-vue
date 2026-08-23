@@ -53,6 +53,20 @@ const router = createRouter({
       }
     },
     {
+      /*
+       * Pantalla propia y no un modal: tiene pestañas y una tabla paginada
+       * adentro. Eso no entra en un diálogo de 360 px, y además es contenido
+       * que el usuario explora — merece una URL a la que volver.
+       */
+      path: '/category/:id/rules',
+      name: 'category-rules',
+      component: () => import('@/views/category/CategoryRulesView.vue'),
+      meta: {
+        requireAuth: true,
+        breadcrumb: 'Reglas'
+      }
+    },
+    {
       path: '/transaction',
       name: 'transaction',
       component: () => import('@/views/transaction/TransactionView.vue'),

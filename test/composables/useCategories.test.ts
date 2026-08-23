@@ -44,7 +44,6 @@ describe('useCategories', () => {
     const [categories] = withSetup(() => useCategories(onRefreshTable));
 
     expect(categories.modal.value).toBe(false);
-    expect(categories.ruleModal.value).toBe(false);
     expect(categories.currentCategoryId.value).toBe(0);
     expect(categories.currentAction.value).toBe(ActionType.CREATE);
   });
@@ -137,15 +136,9 @@ describe('useCategories', () => {
     expect(categories.modal.value).toBe(true);
   });
 
-  it('targets the rule modal at the given category', () => {
-    const [categories] = withSetup(() => useCategories(onRefreshTable));
-
-    categories.openRuleModal(31);
-
-    expect(categories.currentCategoryId.value).toBe(31);
-    expect(categories.ruleModal.value).toBe(true);
-    expect(categories.modal.value).toBe(false);
-  });
+  // Las reglas dejaron de ser un modal: viven en `/category/:id/rules` y la
+  // navegación la hace `CategoryView`, no este composable. Ver
+  // `test/views/CategoryRulesView.test.ts`.
 
   it('reloads the table when a nested filter field changes', async () => {
     const [categories] = withSetup(() => useCategories(onRefreshTable));

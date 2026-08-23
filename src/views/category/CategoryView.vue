@@ -61,7 +61,7 @@
           </div>
           <div v-else-if="items.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 p-1">
             <CategoryCard v-for="item in items" :key="item.id" :category="item"
-              @edit="openModal(ActionType.EDIT, $event)" @delete="deleteCategory" @rules="openRuleModal" />
+              @edit="openModal(ActionType.EDIT, $event)" @delete="deleteCategory" @rules="openRules" />
           </div>
           <div v-else class="flex flex-col items-center justify-center p-20 text-gray-400">
             <v-icon name="hi-search" scale="3" class="mb-4 opacity-20" />
@@ -114,7 +114,7 @@
         </template>
 
         <template #cell(categorization_rules_count)="{ row }">
-          <button @click="openRuleModal(row.id)"
+          <button @click="openRules(row.id)"
             class="bg-orange-100 dark:bg-orange-900/30 hover:bg-orange-200 dark:hover:bg-orange-900/50 text-orange-800 dark:text-orange-500 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full border border-orange-400 dark:border-orange-800 transition-colors">
             {{ row.rule_quantity }} reglas
           </button>
@@ -137,11 +137,11 @@
   <EditOrCreateCategoryModal v-if="modal" v-model:modal="modal" :categoryId="currentCategoryId"
     :typeAction="currentAction" @saved="refreshTable" />
 
-  <RuleCategoryModal v-if="ruleModal" v-model:ruleModal="ruleModal" :categoryId="currentCategoryId" />
 </template>
 
 <script lang="ts" setup>
 import { ref, computed } from "vue";
+import { useRouter } from "vue-router";
 import { formatCurrency } from "@/utils/formatters";
 
 // Componentes
@@ -151,7 +151,6 @@ import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
 import type { FilterItem } from "@/components/BaseDynamicFilter.vue";
 import CategoryCard from "@/views/category/components/CategoryCard.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
-import RuleCategoryModal from "@/views/category/components/RuleCategoryModal.vue";
 
 import { useCategories, ActionType } from "@/composables/useCategories";
 
@@ -166,15 +165,22 @@ const refreshTable = () => {
 
 const {
   modal,
-  ruleModal,
   currentCategoryId,
   currentAction,
   filterCategory,
   getCategory,
   deleteCategory,
-  openModal,
-  openRuleModal
+  openModal
 } = useCategories(refreshTable);
+
+const router = useRouter();
+
+/**
+ * Las reglas viven en su propia URL. La navegación es cosa de la vista y no
+ * del composable: meterle el router adentro lo ataría a vue-router para algo
+ * que ninguna de sus otras responsabilidades necesita.
+ */
+const openRules = (id: number) => router.push({ name: 'category-rules', params: { id } });
 
 const filterConfig = computed<FilterItem[]>(() => [
   {

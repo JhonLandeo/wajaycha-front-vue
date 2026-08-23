@@ -12,7 +12,6 @@ export function useCategories(onRefreshTable: () => void) {
   const toast = useToast();
 
   const modal = ref(false);
-  const ruleModal = ref(false);
   const currentCategoryId = ref(0);
   const currentAction = ref<ActionType>(ActionType.CREATE);
 
@@ -68,24 +67,17 @@ export function useCategories(onRefreshTable: () => void) {
     modal.value = true;
   };
 
-  const openRuleModal = (id: number) => {
-    currentCategoryId.value = id;
-    ruleModal.value = true;
-  };
-
   watch(filterCategory, () => {
     onRefreshTable();
   }, { deep: true });
 
   return {
     modal,
-    ruleModal,
     currentCategoryId,
     currentAction,
     filterCategory,
     getCategory,
     deleteCategory,
-    openModal,
-    openRuleModal
+    openModal
   };
 }
