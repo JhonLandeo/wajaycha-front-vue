@@ -41,3 +41,21 @@ export const formatCurrency = (value: number): string => {
     minimumFractionDigits: 2
   }).format(value);
 };
+
+/**
+ * `2026-08-01` -> `1 ago`.
+ *
+ * The string is split by hand instead of being handed to `new Date(...)`.
+ * A bare `YYYY-MM-DD` is parsed by the specification as **UTC midnight**, and
+ * Lima is UTC-5: `new Date('2026-08-01')` is the 31st of July here. The list
+ * would show every movement one day early, and only for users west of
+ * Greenwich — which is every user this product has.
+ */
+export const formatShortDate = (isoDate: string): string => {
+  const [year, month, day] = isoDate.slice(0, 10).split('-').map(Number);
+  if (!year || !month || !day) return isoDate;
+
+  return new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short' })
+    .format(new Date(year, month - 1, day))
+    .replace('.', '');
+};

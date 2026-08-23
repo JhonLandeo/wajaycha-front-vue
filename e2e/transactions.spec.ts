@@ -11,7 +11,7 @@ const MOVEMENTS = [
     id: 11,
     name: 'Plaza Vea',
     detail_name: 'Plaza Vea',
-    amount: -120.5,
+    amount: 120.5,
     date_operation: '2026-08-01',
     type_transaction: 'expense',
     category: { id: 1 },
@@ -224,44 +224,13 @@ test.describe('the movements table on a phone', () => {
    * four stacked lines inside a squeezed column, which is what made the table
    * unreadable. So the measurement is the cell's HEIGHT: one line, not four.
    */
-  test('keeps a long name on one line instead of folding the column', async ({ page }) => {
-    await openTransactions(page, [
-      { ...MOVEMENTS[0], name: 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA', detail_name: 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA' }
-    ]);
-
-    // Se cuentan las LÍNEAS que ocupa el texto, no el alto de la celda.
-    //
-    // La primera versión medía el alto y quedó calibrada al de la fila de
-    // entonces. Cuando los botones de acción crecieron a 35x38 por el mínimo
-    // táctil, la fila entera pasó a 60 px y el caso se puso rojo sin que nada
-    // se hubiera envuelto: estaba midiendo la celda más alta de la fila, no
-    // esta. Un `Range` sobre el texto devuelve un rectángulo por línea, que es
-    // exactamente la pregunta.
-    // Acotado al span DEL NOMBRE, no a la celda: `TransactionNameCell` mete un
-    // `<br>` y un span de sugerencia debajo, así que la celda entera siempre
-    // ocupa dos líneas y medirla no diría nada.
-    const lines = await page
-      .getByText('SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA', { exact: true })
-      .evaluate((span) => {
-        const range = document.createRange();
-        range.selectNodeContents(span);
-        return range.getClientRects().length;
-      });
-
-    expect(lines).toBe(1);
-  });
-
-  test('scrolls sideways to reach the far columns', async ({ page }) => {
-    await openTransactions(page);
-
-    const scroller = page.locator('table').first().locator('xpath=..');
-
-    expect(await scroller.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-
-    await scroller.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
-
-    expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-  });
+  /**
+   * Los dos casos que vivian aca —el nombre largo que no se envuelve y el
+   * scroll lateral para llegar a las columnas del fondo— median la mitigacion
+   * de una tabla de seis columnas metida en 360 px. Abajo de `md` ya no hay
+   * tabla: hay una lista, y su equivalente esta en el describe `on a phone`.
+   * La tabla sigue viva desde `md`, donde entra sin comprimirse.
+   */
 
   /** Nothing may push the PAGE sideways — only the table's own box scrolls. */
   test('never makes the page itself scroll sideways', async ({ page }) => {
@@ -294,3 +263,110 @@ test.describe('the movements table on a phone', () => {
     expect(box!.width).toBeLessThanOrEqual(360);
   });
 })
+
+/**
+ * En la base `amount` es siempre positivo (6287 gastos, minimo 0.00) y el
+ * backend no le cambia el signo: lo que distingue un gasto de un ingreso es
+ * `type_transaction`. La fixture decia `-120.5` y por eso nadie noto que la
+ * columna pintaba de verde hasta los gastos.
+ */
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test('shows a list of rows instead of a table', async ({ page }) => {
+    await openTransactions(page);
+
+    await expect(page.getByRole('table')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Plaza Vea, / })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Sueldo, / })).toBeVisible();
+  });
+
+  test('keeps the amount on screen instead of behind a sideways scroll', async ({ page }) => {
+    await openTransactions(page);
+
+    const row = page.getByRole('button', { name: /^Plaza Vea, / });
+    const box = await row.boundingBox();
+
+    expect(box).not.toBeNull();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(360);
+  });
+
+  test('signs an expense negative and an income positive', async ({ page }) => {
+    await openTransactions(page);
+
+    await expect(page.getByRole('button', { name: /^Plaza Vea, -S\/\s?120\.50/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Sueldo, \+S\/\s?5,000\.00/ })).toBeVisible();
+  });
+
+  test('says so when the period has no movements', async ({ page }) => {
+    await openTransactions(page, []);
+
+    await expect(page.getByText('No hay datos disponibles.')).toBeVisible();
+  });
+
+  /**
+   * `truncate` y no `break-words`. Un nombre de comercio largo envuelto en
+   * cuatro renglones convierte una fila de 56 px en una de 120 y arruina lo
+   * unico que la lista aporta sobre la tarjeta: poder recorrerla. El nombre
+   * completo sigue estando en el titulo de la hoja de acciones.
+   */
+  test('truncates a long merchant name instead of wrapping it', async ({ page }) => {
+    const long = 'SUPERMERCADOS PERUANOS SA PLAZA VEA HIGUERETA';
+    await openTransactions(page, [{ ...MOVEMENTS[0], name: long, detail_name: long }]);
+
+    // No se cuentan los rectangulos de un `Range` como en la tabla vieja: con
+    // `white-space: nowrap` mas `overflow: hidden` el texto ES una sola linea
+    // pero Chromium devuelve un rectangulo por fragmento recortado, y salen
+    // dos. Lo que se mide es lo que se ve: un solo alto de linea, y contenido
+    // que desborda la caja en vez de bajar a otro renglon.
+    const name = page.getByText(long, { exact: true });
+    const shape = await name.evaluate((node) => {
+      const element = node as HTMLElement;
+      return {
+        height: element.getBoundingClientRect().height,
+        lineHeight: parseFloat(getComputedStyle(element).lineHeight),
+        clipped: element.scrollWidth > element.clientWidth
+      };
+    });
+
+    expect(shape.clipped).toBe(true);
+    expect(shape.height).toBeLessThan(shape.lineHeight * 1.5);
+  });
+
+  test('opens the actions sheet when a row is tapped', async ({ page }) => {
+    await openTransactions(page);
+
+    await page.getByRole('button', { name: /^Plaza Vea, / }).click();
+
+    const sheet = page.getByRole('dialog');
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('heading', { name: 'Plaza Vea' })).toBeVisible();
+  });
+
+  test('only offers edit and delete on a movement the user created', async ({ page }) => {
+    await openTransactions(page);
+
+    await page.getByRole('button', { name: /^Plaza Vea, / }).click();
+    const sheet = page.getByRole('dialog');
+    await expect(page.getByText(/vino de tu banco/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Eliminar movimiento' })).toHaveCount(0);
+
+    await sheet.getByRole('button', { name: 'Cerrar', exact: true }).click();
+
+    await page.getByRole('button', { name: /^Sueldo, / }).click();
+    await expect(page.getByRole('button', { name: 'Editar movimiento' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Eliminar movimiento' })).toBeVisible();
+  });
+
+  test('the phone back button closes the sheet instead of leaving the screen', async ({ page }) => {
+    await openTransactions(page);
+
+    await page.getByRole('button', { name: /^Plaza Vea, / }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    await page.goBack();
+
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page).toHaveURL(/\/transaction/);
+  });
+});

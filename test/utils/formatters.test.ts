@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { titleYape, titleFrequencyGeneral, formatCurrency } from '@/utils/formatters';
+import { titleYape, titleFrequencyGeneral, formatCurrency, formatShortDate } from '@/utils/formatters';
 import type { IYapeTransaction } from '@/views/transaction/components/interfaces/Itransaction';
 
 /**
@@ -119,6 +119,28 @@ describe('Formatters Utils', () => {
     // missing amount reaches the user as the literal text "S/ NaN".
     it('renders NaN verbatim because it does not guard its input', () => {
       expect(withPlainSpaces(formatCurrency(Number.NaN))).toBe('S/ NaN');
+    });
+  });
+  describe('formatShortDate', () => {
+    it('turns an ISO date into day and short month', () => {
+      expect(formatShortDate('2026-08-01')).toBe('1 ago');
+    });
+
+    it('does not shift the date backwards in a UTC-negative timezone', () => {
+      // `new Date('2026-08-01')` is UTC midnight, which is the 31st of July in
+      // Lima. Every movement would show one day early, for every user this
+      // product has.
+      expect(formatShortDate('2026-01-01')).toBe('1 ene');
+      expect(formatShortDate('2026-12-31')).toBe('31 dic');
+    });
+
+    it('accepts a full timestamp and reads only the date part', () => {
+      expect(formatShortDate('2026-08-14T23:45:00.000Z')).toBe('14 ago');
+    });
+
+    it('returns the input verbatim when it is not a date', () => {
+      expect(formatShortDate('')).toBe('');
+      expect(formatShortDate('sin fecha')).toBe('sin fecha');
     });
   });
 });

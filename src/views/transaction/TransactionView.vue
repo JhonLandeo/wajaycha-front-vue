@@ -52,6 +52,31 @@
     <div class="flex-1 min-h-0">
       <Table class="h-full" :fields="fields" :fetch-data="getTransaction" ref="tableRef"
         :showDetails="filterDashboard.recurring">
+        <!--
+          Seis columnas no entran en 360 px. Hoy la tabla toma su ancho natural
+          (`min-w-max` en TablePaginate) y hay que arrastrar de costado para ver
+          el monto: el dato más importante de la fila queda fuera de pantalla.
+
+          El slot `custom-display` reemplaza la tabla entera, así que el
+          `v-if` decide cuál de las dos existe — no hay dos árboles y uno
+          escondido. Esto es lo mismo que ya hace CategoryView con su toggle.
+        -->
+        <template v-if="isMobile" #custom-display="{ items, loading }">
+          <div v-if="loading" class="flex flex-col items-center gap-3 p-10">
+            <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+            <span class="font-medium text-gray-400">Cargando datos...</span>
+          </div>
+          <ul v-else-if="items.length" class="divide-y divide-gray-100 dark:divide-neutral-700">
+            <li v-for="item in (items as ITransaction[])" :key="item.id">
+              <TransactionListRow :transaction="item" @select="selectedTransaction = item" />
+            </li>
+          </ul>
+          <div v-else class="p-10 text-center text-gray-400">
+            <v-icon name="hi-database" scale="2" class="mb-2 opacity-20" />
+            <p>No hay datos disponibles.</p>
+          </div>
+        </template>
+
         <template #cell(name)="{ row }">
           <TransactionNameCell :transaction="row" />
         </template>
@@ -62,9 +87,16 @@
               @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type, row.amount, row.type_transaction, row.date_operation)" />
           </div>
         </template>
+        <!--
+          El color salía de `row.amount > 0`, y en la base `amount` es SIEMPRE
+          positivo: 6287 gastos con mínimo 0.00, y el backend no le cambia el
+          signo. O sea que esta columna pintaba de verde hasta los gastos. El
+          dato que distingue uno de otro es `type_transaction`, no el signo.
+        -->
         <template #cell(amount)="{ row }">
-          <span class="text-center" :class="row.amount > 0 ? 'text-green-600' : 'text-red-600'">
-            {{ row.amount }}
+          <span class="font-semibold tabular-nums"
+            :class="row.type_transaction === 'income' ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'">
+            {{ row.type_transaction === 'income' ? '+' : '-' }}{{ formatCurrency(Math.abs(Number(row.amount))) }}
           </span>
         </template>
         <template #cell(type_transaction)="{ row }">
@@ -97,6 +129,9 @@
       @saved="refreshTable" @close="modalTransaction = false" />
     <UpdateCategoryModal :show="modalUpdateCategoryOpen" :transactionData="transactionToUpdateCategory" :tags="tags"
       @close="modalUpdateCategoryOpen = false; transactionToUpdateCategory = null" @confirm="onConfirmUpdateCategory" />
+    <TransactionActionsSheet v-if="selectedTransaction" :transaction="selectedTransaction" :categories="optionsCategory"
+      @close="selectedTransaction = null" @update-category="onSheetCategoryChange" @edit="onSheetEdit"
+      @delete="onSheetDelete" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -109,14 +144,23 @@ import TransactionModal from "@/views/transaction/components/TransactionModal.vu
 import TransactionNameCell from "@/views/transaction/components/TransactionNameCell.vue";
 import TypeTransactionBadge from "@/views/transaction/components/TypeTransactionBadge.vue";
 import UpdateCategoryModal from "@/views/transaction/components/UpdateCategoryModal.vue";
+import TransactionListRow from "@/views/transaction/components/TransactionListRow.vue";
+import TransactionActionsSheet from "@/views/transaction/components/TransactionActionsSheet.vue";
 import { ref, computed } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import type TablePaginate from "@/components/TablePaginate.vue";
 import { useTransactions } from "@/composables/useTransactions";
+import { useIsMobile } from "@/composables/useMediaQuery";
+import { formatCurrency } from "@/utils/formatters";
 import type { ICategory } from "@/interfaces/ICategory";
+import type { ITransaction } from "@/interfaces/ITransaction";
 
 const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
 const showFilters = ref(false);
+const isMobile = useIsMobile();
+
+/** El movimiento cuya hoja de acciones está abierta. `null` es "ninguna". */
+const selectedTransaction = ref<ITransaction | null>(null);
 
 const refreshTable = () => {
   if (tableRef.value) {
@@ -139,6 +183,42 @@ const {
   openEditModal,
   deleteTransaction
 } = useTransactions(refreshTable);
+
+/**
+ * Las tres acciones de la hoja cierran la hoja ANTES de disparar lo suyo.
+ *
+ * Las tres abren otra capa —el cuestionario de categoría, el modal de edición,
+ * el confirmar de borrado— y dos superficies modales apiladas dejan al usuario
+ * sin saber qué cierra el botón "atrás" del teléfono. La hoja ya hizo su
+ * trabajo cuando eligieron.
+ */
+const onSheetCategoryChange = (categoryId: number) => {
+  const transaction = selectedTransaction.value;
+  if (!transaction) return;
+
+  selectedTransaction.value = null;
+  updateCategory(
+    categoryId,
+    transaction.detail_name,
+    transaction.id,
+    transaction.source_type,
+    transaction.amount,
+    transaction.type_transaction,
+    transaction.date_operation
+  );
+};
+
+const onSheetEdit = () => {
+  const id = selectedTransaction.value?.id;
+  selectedTransaction.value = null;
+  if (id) openEditModal(id);
+};
+
+const onSheetDelete = () => {
+  const id = selectedTransaction.value?.id;
+  selectedTransaction.value = null;
+  if (id) deleteTransaction(id);
+};
 
 const filterConfig = computed<FilterItem[]>(() => [
   {
