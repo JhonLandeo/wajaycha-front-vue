@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { downloadFileFromBlob } from '@/utils/fileHelpers';
+import { downloadFileFromBlob, fileIcon } from '@/utils/fileHelpers';
 
 // jsdom ships no object-URL implementation, so the helper cannot run without these.
 const createObjectURL = vi.fn(() => 'blob:mock-url');
@@ -67,5 +67,29 @@ describe('downloadFileFromBlob', () => {
 
     expect(revokeObjectURL).toHaveBeenCalledTimes(2);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock-url');
+  });
+});
+
+describe('fileIcon', () => {
+  it.each([
+    ['pdf', 'vi-file-type-pdf'],
+    ['xls', 'vi-file-type-excel2'],
+    ['xlsx', 'vi-file-type-excel2'],
+    ['doc', 'vi-file-type-doc'],
+    ['docx', 'vi-file-type-doc']
+  ])('maps %s', (extension, expected) => {
+    expect(fileIcon(extension)).toBe(expected);
+  });
+
+  it('ignores the case the API happens to use', () => {
+    expect(fileIcon('PDF')).toBe('vi-file-type-pdf');
+  });
+
+  it('falls back to a generic icon instead of throwing on a missing extension', () => {
+    // The old `switch` called `.toLocaleLowerCase()` straight on the value, so
+    // a null extension threw inside a render.
+    expect(fileIcon(null)).toBe('file');
+    expect(fileIcon(undefined)).toBe('file');
+    expect(fileIcon('csv')).toBe('file');
   });
 });

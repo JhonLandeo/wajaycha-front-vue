@@ -10,25 +10,44 @@
         </div>
         <div>
             <Table :fields="fields" :fetch-data="myProvider" ref="tableRef">
+                <!--
+                  Cinco columnas de las que sólo se mira una: el estado. Abajo
+                  de `md` eso es una lista, no una tabla — el mismo criterio
+                  que en movimientos, y por el mismo motivo.
+                -->
+                <template v-if="isMobile" #custom-display="{ items, loading }">
+                    <div v-if="loading" class="flex flex-col items-center gap-3 p-10">
+                        <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+                        <span class="font-medium text-gray-400">Cargando datos...</span>
+                    </div>
+                    <ul v-else-if="items.length" class="divide-y divide-gray-100 dark:divide-neutral-700">
+                        <li v-for="item in (items as IImport[])" :key="item.id">
+                            <ImportListRow :item="item" @download="downloadFile(item.id, item.name)" />
+                        </li>
+                    </ul>
+                    <div v-else class="p-10 text-center text-gray-400">
+                        <v-icon name="hi-database" scale="2" class="mb-2 opacity-20" />
+                        <p>No hay datos disponibles.</p>
+                    </div>
+                </template>
+
                 <template #cell(file)="{ row }">
                     <button v-tooltip="`${row.name}`" @click="downloadFile(row.id, row.name)">
-                        <v-icon :name="iconExtension(row.extension)" />
+                        <v-icon :name="fileIcon(row.extension)" />
                     </button>
                 </template>
                 <template #cell(financial_name)="{ row }">
                     <span v-if="row.payment_service">({{ row.payment_service }})</span>
                     <span v-if="row.financial_entity">{{ row.financial_entity }}</span>
                 </template>
+                <!--
+                  Este mapa pintaba `error` y `canceled`, que `ImportStatus` no
+                  emite, y NO pintaba `failed`, que sí —5 filas en la base—. La
+                  única importación que urge mirar era la única sin color. El
+                  mapa vive ahora en un solo lugar, tipado contra el enum.
+                -->
                 <template #cell(status)="{ row }">
-                    <span :class="{
-                        'text-green-500': row.status === 'completed',
-                        'text-red-500': row.status === 'error',
-                        'text-yellow-500': row.status === 'pending',
-                        'text-gray-500': row.status === 'canceled',
-                        'text-blue-500': row.status === 'processing',
-                    }">
-                        {{ row.status_label }}
-                    </span>
+                    <ImportStatusBadge :status="row.status" :label="row.status_label" />
                 </template>
             </Table>
 
@@ -77,10 +96,16 @@ import { onMounted, ref, type ComponentPublicInstance } from "vue";
 import Table from "@/components/TablePaginate.vue";
 import Modal from "@/components/ModalDialog.vue";
 import type TablePaginate from "@/components/TablePaginate.vue";
+import ImportListRow from "@/views/import/components/ImportListRow.vue";
+import ImportStatusBadge from "@/views/import/components/ImportStatusBadge.vue";
 import { useImports } from "@/composables/useImports";
+import { fileIcon } from "@/utils/fileHelpers";
+import { useIsMobile } from "@/composables/useMediaQuery";
+import type { IImport } from "@/interfaces/IImport";
 
 const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
 const loadingData = ref(false);
+const isMobile = useIsMobile();
 
 const onRefreshTable = () => {
     tableRef.value?.refresh();
@@ -113,17 +138,6 @@ const fields = [
     { name: "Estado", key: "status" },
     { name: "Fecha de creación", key: "created_at" },
 ];
-
-const iconExtension = (extension: string) => {
-    switch (extension.toLocaleLowerCase()) {
-        case 'pdf': return 'vi-file-type-pdf';
-        case 'xls':
-        case 'xlsx': return 'vi-file-type-excel2';
-        case 'doc':
-        case 'docx': return 'vi-file-type-doc';
-        default: return 'file';
-    }
-};
 
 onMounted(async () => {
     loadingData.value = true;

@@ -192,3 +192,69 @@ test.describe('downloading an import back', () => {
     expect((await download).suggestedFilename()).toBe('estado-agosto.pdf');
   });
 });
+
+/**
+ * `failed` es el valor real del enum. La vista pintaba `error` y `canceled`,
+ * que el backend nunca emite, asi que la unica importacion que urge mirar era
+ * la unica sin color.
+ */
+const FAILED_ROW = {
+  id: 10,
+  name: 'estado-julio.pdf',
+  extension: 'pdf',
+  financial_entity: 'BBVA',
+  payment_service: null,
+  status: 'failed',
+  status_label: 'Fallido',
+  created_at: '2026-07-01'
+};
+
+test.describe('the imports screen on a phone', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test('shows a list of rows instead of a five column table', async ({ page }) => {
+    await openImports(page, [IMPORT_ROW]);
+
+    await expect(page.getByRole('table')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Descargar estado-agosto.pdf' })).toBeVisible();
+  });
+
+  test('keeps the row inside the screen instead of behind a sideways scroll', async ({ page }) => {
+    await openImports(page, [IMPORT_ROW]);
+
+    const box = await page.getByRole('button', { name: 'Descargar estado-agosto.pdf' }).boundingBox();
+
+    expect(box).not.toBeNull();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(360);
+  });
+
+  test('shows the status of every import', async ({ page }) => {
+    await openImports(page, [IMPORT_ROW, FAILED_ROW]);
+
+    await expect(page.getByText('Completado')).toBeVisible();
+    await expect(page.getByText('Fallido')).toBeVisible();
+  });
+
+  test('says so when there is nothing imported yet', async ({ page }) => {
+    await openImports(page, []);
+
+    await expect(page.getByText('No hay datos disponibles.')).toBeVisible();
+  });
+});
+
+test.describe('the import status colour', () => {
+  test('marks a failed import red rather than leaving it uncoloured', async ({ page }) => {
+    await openImports(page, [FAILED_ROW]);
+
+    const badge = page.getByText('Fallido');
+    await expect(badge).toBeVisible();
+
+    // Rojo de verdad, medido: `color` distinto del gris por defecto y con el
+    // canal rojo dominante.
+    const colour = await badge.evaluate((node) => getComputedStyle(node as Element).color);
+    const [r, g, b] = colour.match(/\d+/g)!.map(Number);
+
+    expect(r).toBeGreaterThan(g + 40);
+    expect(r).toBeGreaterThan(b + 40);
+  });
+});
