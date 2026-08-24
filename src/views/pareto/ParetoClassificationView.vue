@@ -1,25 +1,28 @@
 <template>
-  <div class="p-5">
+  <div class="p-4 md:p-5">
 
-    <div class="flex justify-between items-center mb-5">
-      <div class="flex items-center gap-4">
-        <button class="btn btn-primary flex items-center gap-2" @click="openModal(ActionTypeEnum.CREATE)">
-          <v-icon name="hi-plus" /> Agregar
-        </button>
-        <div class="flex gap-2">
-          <select v-model="filterMonth" class="form-input w-40">
-            <option :value="null">Todos los meses</option>
-            <option v-for="(month, index) in months" :key="index" :value="index + 1">
-              {{ month }}
-            </option>
-          </select>
-          <select v-model="filterYear" class="form-input w-32">
-            <option :value="null">Todos los años</option>
-            <option v-for="year in years" :key="year" :value="year">
-              {{ year }}
-            </option>
-          </select>
-        </div>
+    <!--
+      `flex-col` primero: con `w-40` y `w-32` fijos, los dos selects mas el
+      boton no entran en 360 px y se desbordaban de costado. En un telefono el
+      filtro ocupa una fila propia y cada select toma la mitad.
+    -->
+    <div class="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <button class="btn btn-primary flex min-h-[44px] items-center justify-center gap-2" @click="openModal(ActionTypeEnum.CREATE)">
+        <v-icon name="hi-plus" aria-hidden="true" /> Agregar
+      </button>
+      <div class="flex gap-2">
+        <select v-model="filterMonth" aria-label="Filtrar por mes" class="form-input h-11 min-w-0 flex-1 md:w-40 md:flex-none">
+          <option :value="null">Todos los meses</option>
+          <option v-for="(month, index) in months" :key="index" :value="index + 1">
+            {{ month }}
+          </option>
+        </select>
+        <select v-model="filterYear" aria-label="Filtrar por año" class="form-input h-11 min-w-0 flex-1 md:w-32 md:flex-none">
+          <option :value="null">Todos los años</option>
+          <option v-for="year in years" :key="year" :value="year">
+            {{ year }}
+          </option>
+        </select>
       </div>
     </div>
 
@@ -31,7 +34,23 @@
     -->
     <IncomeAllocationStrip v-if="paretoData.length > 0" :income="totalIncome" :budgeted="totalBudgeted" />
 
-    <div v-if="paretoData.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!--
+      Dos arboles distintos, no el mismo escondido con `hidden md:block`.
+
+      En un telefono esta pantalla se usa para VER si el mes va bien, y la
+      tarjeta de escritorio contesta otra cosa: trae seis cifras de cabecera y
+      abre las categorias y los sobres expandidos, lo que en una sola columna es
+      scroll infinito. Peor: su forma de mover una categoria es arrastrarla a
+      otra banda, y con `grid-cols-1` la banda destino nunca esta en pantalla al
+      mismo tiempo que la de origen. Ese gesto no se arregla en movil, no
+      corresponde — vive un nivel mas adentro, en la pantalla de la banda.
+    -->
+    <div v-if="isMobile && paretoData.length > 0" class="card divide-y divide-gray-100 overflow-hidden dark:divide-neutral-700">
+      <ParetoBandRow v-for="item in paretoData" :key="item.id" :to="bandLink(item.id)" :name="item.name"
+        :budget="item.monthly_budget" :spent="item.spent" :percentage-spent="item.percentage_spent" />
+    </div>
+
+    <div v-else-if="paretoData.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <ParetoCard v-for="item in paretoData" :key="item.id" :id="item.id" :name="item.name"
         :percentage="item.percentage" :actual-percentage="item.actual_percentage" :budget="item.monthly_budget"
         :spent="item.spent" :percentage-spent="item.percentage_spent" :categories="item.categories"
@@ -54,11 +73,14 @@
 </template>
 
 <script lang="ts" setup>
-import { onMounted } from "vue";
+import { computed, onMounted, watch } from "vue";
+import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import ParetoCard from "@/views/pareto/components/ParetoCard.vue";
+import ParetoBandRow from "@/views/pareto/components/ParetoBandRow.vue";
 import IncomeAllocationStrip from "@/views/pareto/components/IncomeAllocationStrip.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
+import { useIsMobile } from "@/composables/useMediaQuery";
 
 import { usePareto, ActionType } from "@/composables/usePareto";
 
@@ -85,8 +107,44 @@ const {
 } = usePareto();
 
 const ActionTypeEnum = ActionType;
+const isMobile = useIsMobile();
+const route = useRoute();
+const router = useRouter();
+
+/**
+ * El periodo se refleja en la URL, no porque haga falta para pedir los datos
+ * —el composable ya lo tiene en memoria— sino porque la pantalla de la banda
+ * es una ruta: sin esto, volver de una banda devolvia al mes actual y no al
+ * que el usuario estaba mirando.
+ *
+ * La sincronizacion vive acá y no en `usePareto` a proposito: el composable no
+ * conoce el router, y meterselo obligaria a montar uno en cada test suyo.
+ */
+const periodQuery = computed(() => ({
+  ...(filterMonth.value ? { month: String(filterMonth.value) } : {}),
+  ...(filterYear.value ? { year: String(filterYear.value) } : {})
+}));
+
+const bandLink = (id: number): RouteLocationRaw => ({
+  name: "pareto-band",
+  params: { id },
+  query: periodQuery.value
+});
+
+watch([filterMonth, filterYear], () => {
+  router.replace({ query: periodQuery.value });
+});
 
 onMounted(async () => {
-  await getParetoClassification();
+  // Un filtro en la URL gana sobre el mes actual: es de donde vuelve el usuario.
+  const month = Number(route.query.month);
+  const year = Number(route.query.year);
+  let adopted = false;
+  if (Number.isFinite(month) && month > 0) { filterMonth.value = month; adopted = true; }
+  if (Number.isFinite(year) && year > 0) { filterYear.value = year; adopted = true; }
+
+  // Tocar un filtro ya dispara el `watch` de `usePareto`, que recarga. Pedir
+  // los datos tambien aca haria dos llamadas para la misma pantalla.
+  if (!adopted) await getParetoClassification();
 });
 </script>

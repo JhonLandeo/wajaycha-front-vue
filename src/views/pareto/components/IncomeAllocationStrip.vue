@@ -13,8 +13,17 @@
 <template>
     <div
         class="card p-5 mb-6">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mb-4">
-            <div>
+        <!--
+            Grilla de dos columnas en telefono, fila en escritorio.
+
+            Antes eran tres bloques con `flex-wrap` y dos de ellos alineados a
+            la derecha: al envolver en 360 px, el rotulo y su cifra quedaban
+            pegados al borde opuesto del bloque de arriba y dejaban de leerse
+            como pares. El ingreso ocupa las dos columnas porque es el
+            denominador de las otras dos, no un dato mas al lado.
+        -->
+        <div class="mb-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:items-baseline sm:justify-between">
+            <div class="col-span-2 sm:col-span-1">
                 <p class="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-wider font-semibold mb-1">
                     Ingresos del periodo
                 </p>
@@ -27,27 +36,41 @@
                 </p>
             </div>
 
-            <div class="text-right">
+            <div class="sm:text-right">
                 <p class="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-wider font-semibold mb-1">
                     Asignado a categorias
                 </p>
                 <p class="text-lg font-bold text-gray-900 dark:text-neutral-100">
                     {{ formatCurrency(allocation.budgeted) }}
-                    <span v-if="allocation.budgetedShare !== null" class="text-sm font-semibold text-gray-400">
-                        · {{ allocation.budgetedShare }}%
+                    <!--
+                        En telefono el porcentaje baja a su propia linea y el punto
+                        medio desaparece: con `inline` el monto se quedaba con el "·"
+                        colgando al final y el numero se iba solo abajo.
+                    -->
+                    <span v-if="allocation.budgetedShare !== null"
+                        class="block text-sm font-semibold text-gray-400 sm:inline">
+                        <span class="hidden sm:inline" aria-hidden="true">·</span>
+                        {{ allocation.budgetedShare }}%
                     </span>
                 </p>
             </div>
 
-            <div class="text-right" v-if="allocation.state !== 'unknown-income'">
+            <div class="sm:text-right" v-if="allocation.state !== 'unknown-income'">
                 <p class="text-xs uppercase tracking-wider font-semibold mb-1"
                     :class="isOver ? 'text-red-500' : 'text-gray-500 dark:text-neutral-400'">
                     {{ isOver ? 'Presupuestaste de mas' : 'Sin asignar' }}
                 </p>
                 <p class="text-lg font-bold" :class="isOver ? 'text-red-600' : 'text-primary'">
                     {{ formatCurrency(allocation.remainder) }}
-                    <span v-if="allocation.remainderShare !== null" class="text-sm font-semibold text-gray-400">
-                        · {{ allocation.remainderShare }}%
+                    <!--
+                        En telefono el porcentaje baja a su propia linea y el punto
+                        medio desaparece: con `inline` el monto se quedaba con el "·"
+                        colgando al final y el numero se iba solo abajo.
+                    -->
+                    <span v-if="allocation.remainderShare !== null"
+                        class="block text-sm font-semibold text-gray-400 sm:inline">
+                        <span class="hidden sm:inline" aria-hidden="true">·</span>
+                        {{ allocation.remainderShare }}%
                     </span>
                 </p>
             </div>
