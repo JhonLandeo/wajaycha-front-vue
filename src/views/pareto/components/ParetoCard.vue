@@ -194,6 +194,7 @@ import type { IParetoCategory } from '@/interfaces/IPareto';
 import CategoryRepository from "@/repositories/CategoryRepository";
 import { useToast } from 'vue-toastification';
 import InlineBudgetEditor from '@/views/pareto/components/InlineBudgetEditor.vue';
+import { describeBand } from '@/utils/paretoBand';
 
 const props = defineProps<{
     id: number;
@@ -303,11 +304,25 @@ const envelopeUsageClass = (category: IParetoCategory) => {
     return 'text-amber-600';
 };
 
-const progressColor = computed(() => {
-    if (props.percentageSpent >= 100) return 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]';
-    if (props.percentageSpent >= 80) return 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.3)]';
-    return 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.3)]';
-});
+/**
+ * Los umbrales salieron de acá a `utils/paretoBand`. La vista movil dibuja la
+ * misma banda en otra forma, y dos copias del 80 y del 100 son dos numeros que
+ * hay que acordarse de cambiar juntos.
+ *
+ * `unbudgeted` es la unica novedad para esta tarjeta: una banda sin presupuesto
+ * pintaba la barra de verde, que afirma que va bien contra un plan que no
+ * existe.
+ */
+const PROGRESS_COLORS = {
+    'on-track': 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.3)]',
+    warning: 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.3)]',
+    over: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]',
+    unbudgeted: 'bg-gray-300 dark:bg-neutral-600'
+} as const;
+
+const progressColor = computed(
+    () => PROGRESS_COLORS[describeBand(props.spent, props.budget, props.percentageSpent).status]
+);
 
 const percentageDiffClass = computed(() => {
     const diff = Math.abs(props.actualPercentage - props.percentage);
