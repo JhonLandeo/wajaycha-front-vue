@@ -121,9 +121,10 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 import { formatCurrency } from "@/utils/formatters";
+import type { ICategoryReport } from "@/interfaces/ICategory";
 
 const props = defineProps<{
-  category: any;
+  category: ICategoryReport;
 }>();
 
 defineEmits(['edit', 'delete', 'rules']);

@@ -20,6 +20,20 @@ export interface ICategory {
     type: 'income' | 'expense';
 }
 
+/**
+ * Una categoria con las cifras del periodo pegadas.
+ *
+ * `ICategory` es la fila de la tabla; esto es lo que devuelve el reporte, que
+ * ademas calcula consumo y cuenta reglas. Se separan porque un formulario que
+ * crea una categoria no tiene ninguno de estos campos ni podria inventarlos.
+ */
+export interface ICategoryReport extends ICategory {
+    spent: number;
+    available_budget: number;
+    percentage_spent: number;
+    rule_quantity: number;
+}
+
 export interface ICategoryStore {
     name: string;
     monthly_budget: number;

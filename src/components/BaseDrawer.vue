@@ -52,7 +52,7 @@ const props = defineProps<{
   title?: string;
 }>();
 
-const emit = defineEmits<{
+defineEmits<{
   (e: 'update:modelValue', value: boolean): void;
 }>();
 

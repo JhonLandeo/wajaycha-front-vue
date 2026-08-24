@@ -18,6 +18,7 @@
     </Modal>
 </template>
 <script lang="ts" setup>
+import axios from "axios";
 import Modal from "@/components/ModalDialog.vue";
 import { onMounted, ref } from "vue";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
@@ -67,7 +68,7 @@ const getParetoById = async () => {
             name: pareto.name,
             percentage: pareto.percentage,
         });
-    } catch (error) {
+    } catch {
         toast.error("Error al obtener los datos de la categoria", {
             timeout: 2000
         });
@@ -87,8 +88,15 @@ const onSubmit = handleSubmit(async (values) => {
         });
         emit("saved");
         emit("update:modal", false);
-    } catch (error: any) {
-        if (error.response?.status === 422) {
+    /*
+     * `isAxiosError` en vez de `error: any`. El 422 trae los errores de
+     * validacion del backend y hay que leerlos de `response.data.errors`, pero
+     * un `catch` tambien atrapa un `TypeError` del propio codigo — y ahi
+     * `error.response` es `undefined` y el toast generico es lo correcto.
+     * Tipar el catch como `any` hacia que las dos cosas se vieran iguales.
+     */
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 422) {
             setErrors(error.response.data.errors);
         } else {
             toast.error("Error al guardar los datos de la categoria", {

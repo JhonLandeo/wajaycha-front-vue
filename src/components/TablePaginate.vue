@@ -202,6 +202,14 @@ export interface Field {
 
 interface Data {
   current_page: number;
+  /*
+   * Deuda consciente, no descuido. Esta tabla es generica: no conoce el dominio
+   * de lo que pinta y lee cada celda por `field.key`. Tiparla de verdad es
+   * hacerla un SFC generico (`<script setup generic="T">`) para que la fila se
+   * infiera del `fetchData` de cada vista — un refactor que toca las cuatro
+   * vistas que la usan y no entra en una limpieza de lint.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data: any[];
   total: number;
   per_page: number;

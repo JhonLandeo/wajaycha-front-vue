@@ -8,7 +8,7 @@ export default class TransactionRepository {
       params,
     });
   }
-  static async getSummaryByCategory(params: any): Promise<AxiosResponse> {
+  static async getSummaryByCategory(params: Record<string, unknown>): Promise<AxiosResponse> {
     return await apiClient.get("/get-summary-by-category", {
       params,
     });

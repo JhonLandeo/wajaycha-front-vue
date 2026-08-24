@@ -25,7 +25,7 @@ export interface ITransaction {
   message?: string;
   name?: string;
   detail_id?: number | null;
-  detail?: Record<string, any>;
+  detail?: Record<string, unknown>;
   tags?: { tag: string }[];
   yape_trans?: IYapeTransaction[];
 }
@@ -35,10 +35,10 @@ export interface ITransactionFilters {
   page: number;
   year?: number | null;
   month?: number | null;
-  type?: string | null;
-  amount?: string | null;
+  type?: string | number | null;
+  amount?: string | number | null;
   search?: string | null;
-  category?: number | null;
+  category?: string | number | null;
   recurring?: boolean;
   weekend?: boolean;
   workday?: boolean;
@@ -61,6 +61,23 @@ export interface ITransactionUpdateDTO {
   detail_description?: string | null;
 }
 
+/**
+ * Lo que la vista de movimientos junta antes de abrir la hoja de categoria.
+ *
+ * Vive aca y no dentro del `.vue` porque lo comparten el composable —que es
+ * quien lo arma— y el componente que lo recibe. Declarado en uno de los dos, el
+ * otro no tenia como nombrarlo y quedaba en `any`.
+ */
+export interface IUpdateCategoryPayload {
+  category_id: number;
+  name: string;
+  transaction_id: number;
+  source_type: string;
+  amount: number;
+  type_transaction: string;
+  date_operation: string;
+}
+
 export interface IPaginatedResponse<T> {
   data: T[];
   current_page: number;
@@ -69,7 +86,7 @@ export interface IPaginatedResponse<T> {
   total: number;
 }
 
-export interface IFilterDashboard {
+export type IFilterDashboard = {
   filterDate: { year: number; month: number; };
   type: number | null;
   amount: string | number | null;

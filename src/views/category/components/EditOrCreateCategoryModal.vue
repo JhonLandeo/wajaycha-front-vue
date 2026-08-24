@@ -51,6 +51,8 @@
     </Modal>
 </template>
 <script lang="ts" setup>
+import axios from "axios";
+import type { IParetoClassification } from "@/interfaces/IPareto";
 import { computed, onMounted, ref, type Ref, watch } from "vue";
 import Modal from "@/components/ModalDialog.vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
@@ -72,7 +74,7 @@ const emit = defineEmits<{
 
 const toast = useToast();
 const loadingData = ref(false);
-const paretoClassification: Ref<any[]> = ref([]);
+const paretoClassification: Ref<IParetoClassification[]> = ref([]);
 
 const schema = yup.object({
     name: yup.string().required('El nombre es obligatorio'),
@@ -95,7 +97,7 @@ interface ICategoryForm {
     type: string;
 }
 
-const { handleSubmit, errors, setErrors, setValues, resetForm } = useForm<ICategoryForm>({
+const { handleSubmit, errors, setErrors, setValues } = useForm<ICategoryForm>({
     validationSchema: schema,
     initialValues: {
         name: "",
@@ -139,7 +141,7 @@ const getCategoryById = async () => {
             pareto_classification_id: category.pareto_classification_id,
             type: category.type
         });
-    } catch (error) {
+    } catch {
         toast.error("Error al obtener los datos de la categoria");
     }
 };
@@ -161,8 +163,15 @@ const onSubmit = handleSubmit(async (values) => {
         toast.success(props.typeAction == 'create' ? "Registro creado exitosamente" : "Registro actualizado exitosamente");
         emit("saved");
         emit("update:modal", false);
-    } catch (error: any) {
-        if (error.response?.status === 422) {
+    /*
+     * `isAxiosError` en vez de `error: any`. El 422 trae los errores de
+     * validacion del backend y hay que leerlos de `response.data.errors`, pero
+     * un `catch` tambien atrapa un `TypeError` del propio codigo — y ahi
+     * `error.response` es `undefined` y el toast generico es lo correcto.
+     * Tipar el catch como `any` hacia que las dos cosas se vieran iguales.
+     */
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 422) {
             setErrors(error.response.data.errors);
         } else {
             toast.error("Error al guardar los datos de la categoria");

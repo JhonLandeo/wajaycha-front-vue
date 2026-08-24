@@ -29,7 +29,7 @@ export const titleFrequencyGeneral = (data: string, source_type: string): string
     return parsedData.map((item: IFrequencyItem) => {
       return `${item.name} - ${item.count} `;
     });
-  } catch (error) {
+  } catch {
     return [];
   }
 };

@@ -30,7 +30,14 @@ export function useImports(onRefreshTable: () => void) {
         password: yup.string().optional(),
     });
 
-    const pdfForm = useForm({
+    /** Lo que el formulario de PDF maneja. Sin esto `values.file` era `null` a secas. */
+    interface IPdfForm {
+        financialSelected: string;
+        file: File | null;
+        password: string;
+    }
+
+    const pdfForm = useForm<IPdfForm>({
         validationSchema: pdfSchema,
         initialValues: {
             financialSelected: '',
@@ -40,7 +47,7 @@ export function useImports(onRefreshTable: () => void) {
     });
 
     const { value: financialSelected } = useField<string>('financialSelected', undefined, { form: pdfForm });
-    const { value: pdfFile } = useField<any>('file', undefined, { form: pdfForm });
+    const { value: pdfFile } = useField<File | null>('file', undefined, { form: pdfForm });
     const { value: pdfPassword } = useField<string>('password', undefined, { form: pdfForm });
     const pdfErrors = pdfForm.errors;
 
@@ -48,14 +55,14 @@ export function useImports(onRefreshTable: () => void) {
         file: yup.mixed().required('El archivo es obligatorio'),
     });
 
-    const yapeForm = useForm({
+    const yapeForm = useForm<{ file: File | null }>({
         validationSchema: yapeSchema,
         initialValues: {
             file: null,
         }
     });
 
-    const { value: yapeFile } = useField<any>('file', undefined, { form: yapeForm });
+    const { value: yapeFile } = useField<File | null>('file', undefined, { form: yapeForm });
     const yapeErrors = yapeForm.errors;
 
     // --- ACTIONS ---
@@ -106,8 +113,8 @@ export function useImports(onRefreshTable: () => void) {
 
     const onPdfSubmit = pdfForm.handleSubmit(async (values) => {
         const form = new FormData();
-        if (values.file && (values.file as any) instanceof File) {
-            form.append('file', values.file as any);
+        if (values.file instanceof File) {
+            form.append('file', values.file);
             form.append('password', values.password || '');
             form.append('financial', values.financialSelected);
 
@@ -116,7 +123,7 @@ export function useImports(onRefreshTable: () => void) {
                 toast.success("Importacion exitosa", { timeout: 2000 });
                 modal.value = false;
                 onRefreshTable();
-            } catch (error) {
+            } catch {
                 toast.error("Error en la importacion");
             }
         }
@@ -124,14 +131,14 @@ export function useImports(onRefreshTable: () => void) {
 
     const onYapeSubmit = yapeForm.handleSubmit(async (values) => {
         const form = new FormData();
-        if (values.file && (values.file as any) instanceof File) {
-            form.append('file', values.file as any);
+        if (values.file instanceof File) {
+            form.append('file', values.file);
             try {
                 await ImportRepository.storeYape(form);
                 toast.success("Importacion exitosa", { timeout: 2000 });
                 modalYape.value = false;
                 onRefreshTable();
-            } catch (error) {
+            } catch {
                 toast.error("Error en la importacion");
             }
         }
@@ -141,7 +148,7 @@ export function useImports(onRefreshTable: () => void) {
         try {
             const response = await ImportRepository.download(id);
             downloadFileFromBlob(response.data, name);
-        } catch (e) {
+        } catch {
             toast.error("Error al descargar archivo");
         }
     };

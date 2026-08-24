@@ -73,16 +73,7 @@ import { ref, useId, watch } from 'vue';
 import BaseBottomSheet from "@/components/BaseBottomSheet.vue";
 import BaseSwitch from "@/components/BaseSwitch.vue";
 import type { ITag } from "@/interfaces/ITag";
-
-interface IUpdateCategoryPayload {
-  category_id: number;
-  name: string;
-  transaction_id: number;
-  source_type: string;
-  amount: number;
-  type_transaction: string;
-  date_operation: string;
-}
+import type { IUpdateCategoryPayload } from "@/interfaces/ITransaction";
 
 const props = defineProps<{
   show: boolean;

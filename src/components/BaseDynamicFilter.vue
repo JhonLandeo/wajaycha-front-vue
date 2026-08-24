@@ -89,7 +89,16 @@ export interface FilterItem {
   label?: string;
   type: 'select' | 'v-select' | 'month-picker' | 'money' | 'switch' | 'text';
   colSpan?: string;
+  /*
+   * Mismo caso que `TablePaginate`: este filtro es generico. `model[item.key]`
+   * es un booleano para un switch, una fecha para el month-picker y un numero
+   * para un select, todo resuelto en runtime por la config que recibe.
+   * Tiparlo de verdad es hacerlo un SFC generico sobre la forma del modelo;
+   * hasta entonces, `any` describe lo que realmente pasa.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   options?: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   props?: any;
 }
 
@@ -98,6 +107,7 @@ const props = defineProps<{
   gridClass?: string;
 }>();
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const model = defineModel<Record<string, any>>({ required: true });
 
 const isDark = ref(false);

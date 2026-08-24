@@ -5,7 +5,7 @@ import TagRepository from "@/repositories/TagRepository";
 import { useToast } from "vue-toastification";
 import Swal from 'sweetalert2';
 import type { ICategory } from "@/interfaces/ICategory";
-import type { ITransaction, IPaginatedResponse, IFilterDashboard } from "@/interfaces/ITransaction";
+import type { ITransaction, IPaginatedResponse, IFilterDashboard, IUpdateCategoryPayload } from "@/interfaces/ITransaction";
 import type { ITag } from "@/interfaces/ITag";
 
 export function useTransactions(onRefreshTable: () => void) {
@@ -19,7 +19,7 @@ export function useTransactions(onRefreshTable: () => void) {
   const transactionToEdit = ref<ITransaction | null>(null);
 
   const modalUpdateCategoryOpen = ref(false);
-  const transactionToUpdateCategory = ref<any>(null);
+  const transactionToUpdateCategory = ref<IUpdateCategoryPayload | null>(null);
 
   const filterDashboard = reactive<IFilterDashboard>({
     filterDate: {
@@ -49,13 +49,13 @@ export function useTransactions(onRefreshTable: () => void) {
       weekend: filterDashboard.weekend,
       workday: filterDashboard.workday
     };
-    const { data } = await TransactionRepository.index(params as any);
+    const { data } = await TransactionRepository.index(params);
     data.data.forEach((transaction: ITransaction) => {
       if (!transaction.category) {
         transaction.category = { id: null };
       }
     });
-    paginate.value = data as any as IPaginatedResponse<ITransaction>;
+    paginate.value = data;
     return data;
   };
 
@@ -111,7 +111,7 @@ export function useTransactions(onRefreshTable: () => void) {
       await TransactionRepository.update(transaction_id, updatePayload);
       toast.success("Categoría actualizada exitosamente", { timeout: 2000 });
       onRefreshTable();
-    } catch (e) {
+    } catch {
       toast.error("Error al actualizar la categoría");
     }
   };
@@ -126,7 +126,7 @@ export function useTransactions(onRefreshTable: () => void) {
       const { data } = await TransactionRepository.show(id);
       transactionToEdit.value = data;
       modalTransaction.value = true;
-    } catch (e) {
+    } catch {
       toast.error("Error al obtener la transacción");
     }
   };
@@ -148,7 +148,7 @@ export function useTransactions(onRefreshTable: () => void) {
         await TransactionRepository.destroy(id);
         toast.success("Transacción eliminada exitosamente");
         onRefreshTable();
-      } catch (error) {
+      } catch {
         toast.error("Error al eliminar la transacción");
       }
     }
