@@ -26,7 +26,7 @@ const sideBarStub = {
 
 const stubs = {
   SideBar: sideBarStub,
-  Breadcrumbs: true,
+  AppBreadcrumbs: true,
   'v-icon': true
 };
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/vue';
-import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import AppBreadcrumbs from '@/components/AppBreadcrumbs.vue';
 
 const { route } = vi.hoisted(() => ({
   route: { matched: [] as unknown[], name: '' as string }
@@ -16,10 +16,10 @@ const stubs = {
 const atRoute = (name: string, matched: { path: string; meta: object }[]) => {
   route.name = name;
   route.matched = matched;
-  return render(Breadcrumbs, { global: { stubs } });
+  return render(AppBreadcrumbs, { global: { stubs } });
 };
 
-describe('Breadcrumbs', () => {
+describe('AppBreadcrumbs', () => {
   beforeEach(() => {
     route.matched = [];
     route.name = '';

@@ -31,7 +31,7 @@
     ]">
       <!--
         Esta es la barra superior. El fondo y el borde viven acá y no en
-        `Breadcrumbs`: ahí adentro el `<nav>` es un item flex y se encoge a su
+        `AppBreadcrumbs`: ahí adentro el `<nav>` es un item flex y se encoge a su
         contenido, así que su propio `bg-white` con `border-b` se veía como una
         cajita flotante del ancho de "Inicio" en vez de una barra.
 
@@ -50,7 +50,7 @@
         >
           <v-icon name="hi-menu" />
         </button>
-        <Breadcrumbs />
+        <AppBreadcrumbs />
       </div>
 
       <!--
@@ -69,7 +69,7 @@
 
 <script lang="ts" setup>
 import SideBar from "@/components/SideBar.vue";
-import Breadcrumbs from "@/components/Breadcrumbs.vue";
+import AppBreadcrumbs from "@/components/AppBreadcrumbs.vue";
 
 import { onUnmounted, ref, watch } from "vue";
 
