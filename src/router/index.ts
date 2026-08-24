@@ -44,6 +44,22 @@ const router = createRouter({
       }
     },
     {
+      /*
+       * Pantalla propia y no un modal: adentro hay listas largas que se
+       * recorren, y en un telefono la banda es el unico lugar donde se puede
+       * mover una categoria de banda —arrastrar es imposible con una sola
+       * columna—. El periodo viaja en la query para que "volver" devuelva al
+       * mes que el usuario estaba mirando.
+       */
+      path: '/pareto/:id',
+      name: 'pareto-band',
+      component: () => import('@/views/pareto/ParetoBandView.vue'),
+      meta: {
+        requireAuth: true,
+        breadcrumb: 'Banda'
+      }
+    },
+    {
       path: '/category',
       name: 'category',
       component: () => import('@/views/category/CategoryView.vue'),

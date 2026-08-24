@@ -114,7 +114,7 @@ async function problemsOn(page: Page) {
 }
 
 const PUBLIC_ROUTES = ['/login', '/register', '/una-ruta-que-no-existe'];
-const PRIVATE_ROUTES = ['/dashboard', '/pareto', '/category', '/transaction', '/import', '/telegram', '/duplicates'];
+const PRIVATE_ROUTES = ['/dashboard', '/pareto', '/pareto/1', '/category', '/transaction', '/import', '/telegram', '/duplicates'];
 
 test.beforeEach(async ({ page }) => {
   await refuseUndeclaredCalls(page);
