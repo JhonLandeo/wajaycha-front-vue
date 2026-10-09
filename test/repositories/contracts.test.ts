@@ -10,6 +10,7 @@ import ImportRepository from '@/repositories/ImportRepository';
 import TagRepository from '@/repositories/TagRepository';
 import ReconciliationRepository from '@/repositories/ReconciliationRepository';
 import ChannelLinkRepository from '@/repositories/ChannelLinkRepository';
+import ShoppingRepository from '@/repositories/ShoppingRepository';
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() })
@@ -103,7 +104,21 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['ReconciliationRepository.confirm', () => ReconciliationRepository.confirm(4), 'POST', '/reconciliation-candidates/4/confirm'],
   ['ReconciliationRepository.reject', () => ReconciliationRepository.reject(4), 'POST', '/reconciliation-candidates/4/reject'],
   ['ReconciliationRepository.autoMerged', () => ReconciliationRepository.autoMerged(), 'GET', '/reconciliation-candidates/auto-merged'],
-  ['ReconciliationRepository.undo', () => ReconciliationRepository.undo(4), 'POST', '/reconciliation-candidates/4/undo']
+  ['ReconciliationRepository.undo', () => ReconciliationRepository.undo(4), 'POST', '/reconciliation-candidates/4/undo'],
+
+  ['ShoppingRepository.products', () => ShoppingRepository.products(), 'GET', '/shopping/products'],
+  ['ShoppingRepository.storeProduct', () => ShoppingRepository.storeProduct({ name: 'Quinua', unit: 'kg' }), 'POST', '/shopping/products'],
+  ['ShoppingRepository.pantryItems', () => ShoppingRepository.pantryItems(), 'GET', '/shopping/pantry-items'],
+  ['ShoppingRepository.storePantryItem', () => ShoppingRepository.storePantryItem({} as never), 'POST', '/shopping/pantry-items'],
+  ['ShoppingRepository.updatePantryItem', () => ShoppingRepository.updatePantryItem(6, {} as never), 'PUT', '/shopping/pantry-items/6'],
+  ['ShoppingRepository.deletePantryItem', () => ShoppingRepository.deletePantryItem(6), 'DELETE', '/shopping/pantry-items/6'],
+  ['ShoppingRepository.habits', () => ShoppingRepository.habits(), 'GET', '/shopping/consumption-habits'],
+  ['ShoppingRepository.storeHabit', () => ShoppingRepository.storeHabit({} as never), 'POST', '/shopping/consumption-habits'],
+  ['ShoppingRepository.updateHabit', () => ShoppingRepository.updateHabit(8, {} as never), 'PUT', '/shopping/consumption-habits/8'],
+  ['ShoppingRepository.deleteHabit', () => ShoppingRepository.deleteHabit(8), 'DELETE', '/shopping/consumption-habits/8'],
+  ['ShoppingRepository.groceryBudgetLink', () => ShoppingRepository.groceryBudgetLink(), 'GET', '/shopping/grocery-budget-link'],
+  ['ShoppingRepository.updateGroceryBudgetLink', () => ShoppingRepository.updateGroceryBudgetLink(12), 'PUT', '/shopping/grocery-budget-link'],
+  ['ShoppingRepository.weeklyPlan', () => ShoppingRepository.weeklyPlan(), 'GET', '/shopping/weekly-plan']
 ];
 
 describe('repository routes', () => {
@@ -178,6 +193,32 @@ describe('request payloads', () => {
     await DetailRepository.updateDetailForName({ name: 'Rappi', detail_id: 4 } as never);
 
     expect(JSON.parse(seen[0].body)).toEqual({ name: 'Rappi', detail_id: 4 });
+  });
+
+  it('pins the grocery ceiling to a category by id, in the body', async () => {
+    await ShoppingRepository.updateGroceryBudgetLink(12);
+
+    expect(JSON.parse(seen[0].body)).toEqual({ category_id: 12 });
+  });
+
+  it('sends a pantry item exactly as the form built it', async () => {
+    const item = {
+      product_id: 3,
+      quantity: 2.5,
+      unit: 'kg',
+      acquisition_source: 'gift',
+      expires_on: null
+    } as const;
+
+    await ShoppingRepository.storePantryItem(item);
+
+    expect(JSON.parse(seen[0].body)).toEqual(item);
+  });
+
+  it('sends a habit with the product unit the API will compare it to', async () => {
+    await ShoppingRepository.storeHabit({ product_id: 3, weekly_quantity: 1.5, unit: 'kg' });
+
+    expect(JSON.parse(seen[0].body)).toEqual({ product_id: 3, weekly_quantity: 1.5, unit: 'kg' });
   });
 });
 

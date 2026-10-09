@@ -1,0 +1,203 @@
+/**
+ * Shapes of the `shopping/*` endpoints.
+ *
+ * Mirrors the API verbatim, snake_case included: the relationship with the
+ * backend is conformist, so the shape is adapted at the repository boundary and
+ * nowhere else.
+ *
+ * Every price field is optional or nullable on purpose. The frontend deploys
+ * without a CI gate and may reach production before the backend that sends
+ * these fields, so an absent key has to read the same as a null one.
+ */
+
+/** The canonical units of the catalogue. The API has no endpoint that lists them. */
+export type ShoppingUnit = 'kg' | 'g' | 'l' | 'ml' | 'unidad' | 'atado' | 'paquete';
+
+export type AcquisitionSource = 'purchased' | 'gift' | 'harvested';
+
+export interface IProduct {
+    id: number;
+    /** `null` for the shared catalogue; the owner's id for a product they created. */
+    user_id: number | null;
+    /** `null` for user-created products: no price source maps them. */
+    slug: string | null;
+    name: string;
+    unit: ShoppingUnit;
+    is_active: boolean;
+}
+
+export interface IProductPayload {
+    name: string;
+    unit: ShoppingUnit;
+}
+
+/**
+ * Eloquent `decimal:3` casts travel as strings (`"1.500"`), and the `date`
+ * cast travels as an ISO datetime at UTC midnight (`"2026-10-12T00:00:00.000000Z"`),
+ * not as `YYYY-MM-DD`. Both are read through the helpers in `shoppingFormat`.
+ */
+export interface IPantryItem {
+    id: number;
+    user_id: number;
+    product_id: number;
+    quantity: string | number;
+    unit: ShoppingUnit;
+    acquisition_source: AcquisitionSource;
+    acquired_on: string | null;
+    expires_on: string | null;
+    note: string | null;
+    /** Present on the list, absent on the create and update answers. */
+    product?: IProduct | null;
+}
+
+export interface IPantryItemPayload {
+    product_id: number;
+    quantity: number;
+    unit: ShoppingUnit;
+    acquisition_source: AcquisitionSource;
+    acquired_on?: string;
+    expires_on?: string | null;
+    note?: string | null;
+}
+
+export interface IConsumptionHabit {
+    id: number;
+    user_id: number;
+    product_id: number;
+    weekly_quantity: string | number;
+    unit: ShoppingUnit;
+    is_active: boolean;
+    /** Present on the list, absent on the create and update answers. */
+    product?: IProduct | null;
+}
+
+export interface IConsumptionHabitPayload {
+    product_id: number;
+    weekly_quantity: number;
+    unit: ShoppingUnit;
+}
+
+export type CeilingState = 'unlinked' | 'unbudgeted' | 'set';
+
+/** Answer of GET and PUT `shopping/grocery-budget-link`. */
+export interface IGroceryBudgetLink {
+    ceiling_state: CeilingState;
+    resolution: string | null;
+    resolved_by: string | null;
+    category_id: number | null;
+    category_name: string | null;
+    amount: number | null;
+    spent: number | null;
+    budget_period: string | null;
+}
+
+export type PriceState = 'fresh' | 'stale' | 'unknown';
+export type PriceBasis = 'measured' | 'equivalence';
+
+export interface IPriceAlternative {
+    source: string;
+    source_label: string;
+    unit_price: number;
+    state: PriceState;
+    basis: PriceBasis;
+    period_start: string;
+    period_end: string;
+    attribution: string;
+}
+
+/**
+ * `null` (or an absent key) means the backend had no price context, which is
+ * not the same as `state: 'unknown'`: the first renders the line as it was
+ * before prices existed, the second says "sin precio".
+ */
+export interface ILinePrice {
+    state: PriceState;
+    unit_price?: number | null;
+    estimated_cost?: number | null;
+    basis?: PriceBasis | null;
+    source?: string | null;
+    source_label?: string | null;
+    period_start?: string | null;
+    period_end?: string | null;
+    attribution?: string | null;
+    alternatives?: IPriceAlternative[];
+}
+
+export type TrendDirection = 'up' | 'down' | 'flat';
+
+/** Informational only: it never prices a line. */
+export interface IWholesaleTrend {
+    direction: TrendDirection;
+    change_pct: number;
+    source: string;
+    as_of: string;
+}
+
+export interface IPlanLine {
+    product_id: number;
+    product_name: string;
+    unit: ShoppingUnit;
+    needed_quantity: number;
+    available_quantity: number;
+    expired_quantity: number;
+    unmatched_unit_quantity: number;
+    to_buy_quantity: number;
+    has_unit_mismatch: boolean;
+    soonest_expiry_on: string | null;
+    price?: ILinePrice | null;
+    wholesale_trend?: IWholesaleTrend | null;
+}
+
+/** A covered product carries no price by contract. */
+export interface ICoveredLine {
+    product_id: number;
+    product_name: string;
+    unit: ShoppingUnit;
+    needed_quantity: number;
+    available_quantity: number;
+}
+
+export interface ICeilingReading {
+    category_id: number;
+    category_name: string;
+    amount: number;
+    spent: number;
+    remaining: number;
+    is_exceeded: boolean;
+    overspend: number;
+    budget_period: string;
+    window_starts_at: string;
+    window_ends_at: string;
+}
+
+export interface ICeilingComparison {
+    remaining: number;
+    remaining_after_estimate: number;
+    would_exceed: boolean;
+}
+
+export interface IPlanEstimate {
+    /** `null` when lines exist but none is priced; `0` for an empty list. */
+    total: number | null;
+    priced_lines: number;
+    unpriced_lines: number;
+    is_partial: boolean;
+    /** A lower bound on spend whenever `is_partial` is true. */
+    ceiling_comparison?: ICeilingComparison | null;
+}
+
+export interface IWeeklyPlan {
+    week: { starts_on: string; ends_on: string };
+    lines: IPlanLine[];
+    covered: ICoveredLine[];
+    ceiling_state: CeilingState;
+    ceiling_resolution: string | null;
+    ceiling: ICeilingReading | null;
+    estimate?: IPlanEstimate | null;
+}
+
+/** Laravel validation envelope of a 422. */
+export interface IValidationErrors {
+    message?: string;
+    errors?: Record<string, string[]>;
+}
