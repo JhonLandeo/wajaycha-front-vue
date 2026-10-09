@@ -110,6 +110,38 @@ const router = createRouter({
       }
     },
     {
+      /*
+       * Un solo padre con tres hijos: las pestañas viven en el padre y cada
+       * pantalla conserva su URL. El breadcrumb sale de la cadena de rutas
+       * activas, asi que el padre aporta "Compras" y el hijo su propio nombre.
+       */
+      path: '/shopping',
+      component: () => import('@/views/shopping/ShoppingShell.vue'),
+      meta: {
+        requireAuth: true,
+        breadcrumb: 'Compras'
+      },
+      children: [
+        {
+          path: '',
+          name: 'shopping',
+          component: () => import('@/views/shopping/ShoppingPlanView.vue')
+        },
+        {
+          path: 'pantry',
+          name: 'shopping-pantry',
+          component: () => import('@/views/shopping/PantryView.vue'),
+          meta: { breadcrumb: 'Despensa' }
+        },
+        {
+          path: 'habits',
+          name: 'shopping-habits',
+          component: () => import('@/views/shopping/HabitsView.vue'),
+          meta: { breadcrumb: 'Hábitos' }
+        }
+      ]
+    },
+    {
       path: '/duplicates',
       name: 'duplicates',
       component: () => import('@/views/reconciliation/ReconciliationView.vue'),

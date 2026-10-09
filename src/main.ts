@@ -89,7 +89,8 @@ import {
   RiScissorsCutLine,
   HiSun,
   HiMoon,
-  HiDesktopComputer
+  HiDesktopComputer,
+  HiShoppingCart
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -141,7 +142,8 @@ addIcons(
   RiScissorsCutLine,
   HiSun,
   HiMoon,
-  HiDesktopComputer
+  HiDesktopComputer,
+  HiShoppingCart
 );
 
 const app = createApp(App);
