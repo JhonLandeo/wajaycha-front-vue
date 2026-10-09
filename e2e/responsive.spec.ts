@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { pageOf, refuseUndeclaredCalls, signIn, stub, stubEmptyDashboard } from './support/api';
+import { estimate, habit, line, pantryItem, plan, stubShopping, unknownPrice } from './support/shopping';
 
 /**
  * Every route, measured at phone width.
@@ -54,6 +55,14 @@ async function stubEverything(page: Page) {
   await stub(page, '/reconciliation-candidates/auto-merged', { data: [] });
   await stub(page, '/channel-identities', []);
   await stub(page, '/channel-link-token', { token: 'abc', deep_link: 'https://t.me/bot?start=abc' });
+  await stubShopping(page, {
+    plan: plan({
+      lines: [line(), line({ product_id: 9, product_name: 'Quinua', price: unknownPrice() })],
+      estimate: estimate({ priced_lines: 1, unpriced_lines: 1, is_partial: true })
+    }),
+    pantry: [pantryItem({ expires_on: '2020-01-01T00:00:00.000000Z' })],
+    habits: [habit()]
+  });
 }
 
 /**
@@ -114,7 +123,7 @@ async function problemsOn(page: Page) {
 }
 
 const PUBLIC_ROUTES = ['/login', '/register', '/una-ruta-que-no-existe'];
-const PRIVATE_ROUTES = ['/dashboard', '/pareto', '/pareto/1', '/category', '/transaction', '/import', '/telegram', '/duplicates'];
+const PRIVATE_ROUTES = ['/dashboard', '/pareto', '/pareto/1', '/category', '/transaction', '/import', '/telegram', '/duplicates', '/shopping', '/shopping/pantry', '/shopping/habits'];
 
 test.beforeEach(async ({ page }) => {
   await refuseUndeclaredCalls(page);

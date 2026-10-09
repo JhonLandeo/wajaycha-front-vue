@@ -6,6 +6,7 @@ import {
   stub,
   stubEmptyDashboard
 } from './support/api';
+import { plan, stubShopping } from './support/shopping';
 
 /** Every screen a signed-in user can reach, answered with nothing to show. */
 async function stubEverySection(page: Page) {
@@ -20,6 +21,7 @@ async function stubEverySection(page: Page) {
   await stub(page, '/get-service', []);
   await stub(page, '/reconciliation-candidates', { data: [] });
   await stub(page, '/reconciliation-candidates/auto-merged', { data: [] });
+  await stubShopping(page, { plan: plan({ lines: [], covered: [], estimate: null }) });
 }
 
 const SECTIONS = [
@@ -29,7 +31,8 @@ const SECTIONS = [
   ['Movimientos', '/transaction'],
   ['Importaciones', '/import'],
   ['Telegram', '/telegram'],
-  ['Duplicados', '/duplicates']
+  ['Duplicados', '/duplicates'],
+  ['Compras', '/shopping']
 ] as const;
 
 test.beforeEach(async ({ page }) => {
@@ -44,7 +47,7 @@ test.describe('the sidebar', () => {
 
     const sections = page.getByRole('complementary').getByRole('list').getByRole('link');
 
-    await expect(sections).toHaveCount(7);
+    await expect(sections).toHaveCount(8);
   });
 
   test('names each section once the sidebar is expanded', async ({ page }) => {
