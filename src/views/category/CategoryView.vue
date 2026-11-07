@@ -2,48 +2,63 @@
   <div class="h-screen bg-gray-50/50 dark:bg-neutral-900/50 p-4 md:p-6 overflow-hidden flex flex-col">
     <!-- Header Section -->
     <div class="flex-shrink-0 mb-4">
-      <div
-        class="card-lg flex flex-col md:flex-row md:items-center justify-between gap-4 p-4">
+      <div class="card-lg p-4">
+        <div class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4">
+          <div class="flex flex-1 items-center gap-3 min-w-0">
+            <!-- Search Bar (Always visible) -->
+            <div class="relative flex-1 max-w-md">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                <v-icon name="hi-search" class="text-gray-400" />
+              </span>
+              <input v-model="filterCategory.search" type="text" placeholder="Buscar..."
+                class="form-input !pl-12 w-full bg-gray-50 dark:bg-neutral-900 border-transparent rounded-2xl h-10 text-sm focus:bg-white" />
+            </div>
 
-        <div class="flex flex-1 items-center gap-3">
-          <!-- Search Bar (Always visible) -->
-          <div class="relative flex-1 max-w-md">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
-              <v-icon name="hi-search" class="text-gray-400" />
-            </span>
-            <input v-model="filterCategory.search" type="text" placeholder="Buscar..."
-              class="form-input !pl-12 w-full bg-gray-50 dark:bg-neutral-900 border-transparent rounded-2xl h-10 text-sm focus:bg-white" />
-          </div>
-
-          <button @click="showFilters = !showFilters"
-            :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700/50']"
-            class="flex items-center justify-center w-10 h-10 rounded-2xl transition-all border shadow-sm active:scale-95 group"
-            title="Filtros" aria-label="Mostrar filtros">
-            <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" />
-          </button>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <!-- View Toggle (Independent Buttons) -->
-          <div class="flex items-center gap-2">
-            <button @click="viewMode = 'grid'"
-              :class="[viewMode === 'grid' ? 'bg-primary text-white shadow-md shadow-primary/20 scale-105' : 'bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-500 hover:bg-gray-50']"
-              class="flex items-center gap-2 px-3 h-10 rounded-xl transition-all" title="Vista de tarjetas">
-              <v-icon name="hi-view-grid" />
-            </button>
-            <button @click="viewMode = 'table'"
-              :class="[viewMode === 'table' ? 'bg-primary text-white shadow-md shadow-primary/20 scale-105' : 'bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-500 hover:bg-gray-50']"
-              class="flex items-center gap-2 px-3 h-10 rounded-xl transition-all" title="Vista de tabla">
-              <v-icon name="hi-view-list" />
+            <button v-if="!filtersInline" @click="showFilters = !showFilters"
+              :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700/50']"
+              class="flex items-center justify-center w-10 h-10 rounded-2xl transition-all border shadow-sm active:scale-95 group"
+              :aria-expanded="showFilters"
+              title="Filtros" aria-label="Mostrar filtros">
+              <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" />
             </button>
           </div>
 
-          <button @click="openModal(ActionType.CREATE)"
-            class="btn-primary flex items-center gap-2 px-6 h-10 rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all text-sm font-bold">
-            <v-icon name="hi-plus" />
-            <span>Nueva</span>
-          </button>
+          <!--
+            Filtros en la misma fila que los botones. El `compact` esconde las
+            etiquetas para que la altura coincida con la de los demás controles
+            y no se pierda una fila entera.
+          -->
+          <div v-if="filtersInline" :class="inlineFilterContainerClass" class="shrink-0">
+            <BaseDynamicFilter
+              v-model="filterCategory"
+              :config="filterConfig"
+              :grid-class="inlineFilterGridClass"
+              compact />
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <!-- View Toggle (Independent Buttons) -->
+            <div class="flex items-center gap-2">
+              <button @click="viewMode = 'grid'"
+                :class="[viewMode === 'grid' ? 'bg-primary text-white shadow-md shadow-primary/20 scale-105' : 'bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-500 hover:bg-gray-50']"
+                class="flex items-center gap-2 px-3 h-10 rounded-xl transition-all" title="Vista de tarjetas">
+                <v-icon name="hi-view-grid" />
+              </button>
+              <button @click="viewMode = 'table'"
+                :class="[viewMode === 'table' ? 'bg-primary text-white shadow-md shadow-primary/20 scale-105' : 'bg-white dark:bg-neutral-800 border border-gray-200 dark:border-neutral-700 text-gray-500 hover:bg-gray-50']"
+                class="flex items-center gap-2 px-3 h-10 rounded-xl transition-all" title="Vista de tabla">
+                <v-icon name="hi-view-list" />
+              </button>
+            </div>
+
+            <button @click="openModal(ActionType.CREATE)"
+              class="btn-primary flex items-center gap-2 px-6 h-10 rounded-xl shadow-lg shadow-primary/20 active:scale-95 transition-all text-sm font-bold">
+              <v-icon name="hi-plus" />
+              <span>Nueva</span>
+            </button>
+          </div>
         </div>
+
       </div>
 
       <!-- Sliding Filter Drawer -->
@@ -140,7 +155,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import { formatCurrency } from "@/utils/formatters";
 
@@ -153,6 +168,7 @@ import CategoryCard from "@/views/category/components/CategoryCard.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 
 import { useCategories, ActionType } from "@/composables/useCategories";
+import { useInlineFilters } from "@/composables/useInlineFilters";
 
 // --- ESTADO Y TABLA ---
 const viewMode = ref<'table' | 'grid'>('grid');
@@ -186,19 +202,22 @@ const filterConfig = computed<FilterItem[]>(() => [
   {
     key: 'year',
     label: 'Año',
-    type: 'select',
+    type: 'v-select',
     options: [
       { id: null, name: 'Todos' },
       ...Array.from({ length: new Date().getFullYear() - 2021 + 1 }, (_, i) => ({
         id: 2021 + i,
         name: 2021 + i
       })).reverse()
-    ]
+    ],
+    props: {
+      clearable: false
+    }
   },
   {
     key: 'month',
     label: 'Mes',
-    type: 'select',
+    type: 'v-select',
     options: [
       { id: null, name: 'Todos' },
       { id: 1, name: 'Enero' },
@@ -213,9 +232,27 @@ const filterConfig = computed<FilterItem[]>(() => [
       { id: 10, name: 'Octubre' },
       { id: 11, name: 'Noviembre' },
       { id: 12, name: 'Diciembre' }
-    ]
+    ],
+    props: {
+      clearable: false
+    }
   }
 ]);
+
+// Este header también carga buscador, toggle de vista y botón "Nueva": los
+// filtros necesitan más ancho que en el dashboard para entrar en la misma fila.
+const { filtersInline, inlineFilterGridClass, inlineFilterContainerClass } = useInlineFilters(filterConfig, {
+  two: 1024,
+  three: 1280
+});
+
+watch(filtersInline, (isInline) => {
+  // Si la ventana creció mientras el drawer estaba abierto, no dejarlo tapando
+  // filtros que ya se ven en la página.
+  if (isInline) {
+    showFilters.value = false;
+  }
+});
 
 const fields = [
   { name: "Nombre", key: "name" },

@@ -1,8 +1,8 @@
 <template>
-  <div class="space-y-6">
-    <div :class="gridClass" class="gap-6">
-      <div v-for="item in config" :key="item.key" :class="[item.colSpan || 'col-span-1', 'space-y-2']">
-        <label v-if="item.label" class="text-[10px] uppercase font-bold tracking-widest text-gray-400 ml-1">
+  <div class="space-y-6" :class="{ 'filter-compact': compact }">
+    <div :class="[gridClass, compact ? 'gap-2' : 'gap-6']">
+      <div v-for="item in config" :key="item.key" :class="[item.colSpan || 'col-span-1', compact ? 'space-y-0' : 'space-y-2']">
+        <label v-if="item.label && !compact" class="text-[10px] uppercase font-bold tracking-widest text-gray-400 ml-1">
           {{ item.label }}
         </label>
         
@@ -10,6 +10,7 @@
         <template v-if="item.type === 'select'">
           <select 
             v-model="model[item.key]" 
+            :aria-label="item.label"
             class="form-input rounded-xl border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900/50 focus:ring-primary focus:border-primary w-full h-[42px] transition-all text-sm"
             v-bind="item.props"
           >
@@ -26,6 +27,7 @@
             :options="item.options"
             :label="item.props?.label || 'name'"
             :reduce="item.props?.reduce || ((option: any) => option.id)"
+            :aria-label="item.label"
             class="modern-select"
             v-bind="item.props"
           />
@@ -39,6 +41,7 @@
               month-picker 
               auto-apply 
               :dark="isDark"
+              :aria-label="item.label"
               class="modern-datepicker"
               v-bind="item.props"
             />
@@ -49,6 +52,7 @@
         <template v-else-if="item.type === 'money'">
           <money3 
             v-model="model[item.key]"
+            :aria-label="item.label"
             class="form-input rounded-xl border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900/50 focus:ring-primary focus:border-primary w-full h-[42px] text-sm"
             v-bind="item.props"
           />
@@ -68,6 +72,7 @@
           <input 
             v-model="model[item.key]"
             type="text"
+            :aria-label="item.label"
             class="form-input rounded-xl border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900/50 focus:ring-primary focus:border-primary w-full h-[42px] text-sm"
             v-bind="item.props"
           />
@@ -105,6 +110,8 @@ export interface FilterItem {
 const props = defineProps<{
   config: FilterItem[];
   gridClass?: string;
+  /** Oculta etiquetas y reduce el gap: para filtros que van en una barra de botones. */
+  compact?: boolean;
 }>();
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -150,7 +157,53 @@ const gridClass = computed(() => props.gridClass || 'grid grid-cols-1 md:grid-co
     border-color: #404040;
 }
 
+/* En modo compacto comparte altura con los botones h-10 del header. */
+.filter-compact .modern-select .vs__dropdown-toggle,
+.filter-compact .modern-datepicker .dp__input {
+    height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
 .modern-select .vs__search::placeholder {
   color: #9ca3af;
+}
+
+/*
+ * Vue-select deja que el valor seleccionado haga wrap. En una columna angosta
+ * "Todas las categorías" se partía en dos líneas y cambiaba la altura del
+ * control. Se corta con ellipsis en vez de permitir el salto.
+ */
+.modern-select .vs__selected-options {
+  flex-wrap: nowrap;
+}
+
+.modern-select .vs__selected {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*
+ * El desplegable de vue-select vive fuera del control, así que sin esto las
+ * opciones seguían con el look por defecto aunque el campo ya estuviera
+ * estilizado. Las clases llevan `.modern-select` delante para ganarle a la
+ * hoja de vue-select sin depender del orden de los imports.
+ */
+.modern-select .vs__dropdown-menu {
+  @apply mt-1 max-h-72 overflow-auto rounded-xl border border-gray-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900;
+}
+
+.modern-select .vs__dropdown-option {
+  @apply rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-neutral-200;
+}
+
+.modern-select .vs__dropdown-option--highlight {
+  @apply bg-primaryDeep text-white;
+}
+
+.modern-select .vs__dropdown-option--selected {
+  @apply font-semibold;
 }
 </style>
