@@ -60,15 +60,25 @@
         </div>
 
         <div class="flex-1 flex flex-col">
-            <button
-                class="flex items-center gap-2 text-sm text-primary hover:text-primary-hover font-medium w-full py-2 px-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all duration-300 border border-transparent hover:border-primary/20 mb-3"
-                @click="expanded = !expanded">
-                <v-icon :name="expanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
-                <span>{{ rhythmCategories.length }} categorías mensuales</span>
-            </button>
+            <div class="mb-3 flex flex-wrap items-stretch gap-2">
+                <button
+                    class="flex min-w-0 flex-1 items-center gap-2 text-sm text-primary hover:text-primary-hover font-medium py-2 px-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all duration-300 border border-transparent hover:border-primary/20"
+                    @click="expanded = !expanded">
+                    <v-icon :name="expanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
+                    <span>{{ budgetedRhythmCount }} categorías mensuales</span>
+                </button>
+                <button v-if="unbudgetedRhythmCount > 0" type="button"
+                    class="flex shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold text-primaryDeep bg-primary/5 hover:bg-primary/10 border border-transparent hover:border-primary/20 transition-all"
+                    :aria-pressed="showUnbudgetedRhythm"
+                    :title="showUnbudgetedRhythm ? 'Ocultar categorías sin presupuesto' : 'Mostrar categorías sin presupuesto'"
+                    @click="toggleUnbudgetedRhythm">
+                    <v-icon :name="showUnbudgetedRhythm ? 'hi-x' : 'hi-plus'" scale="0.8" />
+                    {{ showUnbudgetedRhythm ? 'Ocultar' : `Agregar (${unbudgetedRhythmCount})` }}
+                </button>
+            </div>
 
             <div v-show="expanded" class="flex flex-col min-h-[100px]">
-                <draggable v-model="rhythmCategories" group="categories" item-key="id"
+                <draggable v-model="shownRhythmCategories" group="categories" item-key="id"
                     class="flex-1 space-y-2" ghost-class="opacity-50"
                     drag-class="rotate-2" @change="onDragChange">
                     <template #item="{ element }">
@@ -100,9 +110,10 @@
                                                     role="img"
                                                     scale="0.8" />
                                                 <p
-                                                    class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
-                                                    <span class="font-bold text-gray-700 dark:text-neutral-200">{{ categoryUsage(element) }}%</span>
-                                                    <span class="normal-case font-medium">({{ formatCurrency(element.spent) }})</span>
+                                                    class="text-[10px] text-gray-500 font-bold group-hover/budget:text-primary transition-colors">
+                                                    <span class="text-gray-700 dark:text-neutral-200">{{ formatCurrency(element.spent) }}</span>
+                                                    <span v-if="hasBudget(element)" class="ml-1 normal-case font-medium">de {{ formatCurrency(element.budget_in_window) }}</span>
+                                                    <span v-else class="ml-1 normal-case font-medium">Sin presupuesto</span>
                                                 </p>
                                                 <v-icon name="fa-edit" scale="0.6"
                                                     class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
@@ -118,7 +129,7 @@
                         </div>
                     </template>
                     <template #footer>
-                        <div v-if="rhythmCategories.length === 0"
+                        <div v-if="shownRhythmCategories.length === 0"
                             class="text-center py-8 text-gray-400 text-xs border-2 border-dashed border-gray-100 dark:border-neutral-700 rounded-lg bg-gray-50/50 dark:bg-neutral-800/30 mt-2">
                             Arrastra categorías aquí
                         </div>
@@ -135,15 +146,25 @@
                 su consumo del año y no hay barra agregada para el grupo.
             -->
             <template v-if="envelopeCategories.length > 0">
-                <button
-                    class="flex items-center gap-2 text-sm text-amber-600 hover:text-amber-700 font-medium w-full py-2 px-3 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-all duration-300 border border-transparent hover:border-amber-200 mt-3 mb-3"
-                    @click="envelopesExpanded = !envelopesExpanded">
-                    <v-icon :name="envelopesExpanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
-                    <span>{{ envelopeCategories.length }} sobres anuales</span>
-                </button>
+                <div class="mt-3 mb-3 flex flex-wrap items-stretch gap-2">
+                    <button
+                        class="flex min-w-0 flex-1 items-center gap-2 text-sm text-amber-600 hover:text-amber-700 font-medium py-2 px-3 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-all duration-300 border border-transparent hover:border-amber-200"
+                        @click="envelopesExpanded = !envelopesExpanded">
+                        <v-icon :name="envelopesExpanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
+                        <span>{{ budgetedEnvelopeCount }} sobres anuales</span>
+                    </button>
+                    <button v-if="unbudgetedEnvelopeCount > 0" type="button"
+                        class="flex shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 border border-transparent hover:border-amber-200 transition-all"
+                        :aria-pressed="showUnbudgetedEnvelope"
+                        :title="showUnbudgetedEnvelope ? 'Ocultar sobres sin presupuesto' : 'Mostrar sobres sin presupuesto'"
+                        @click="toggleUnbudgetedEnvelope">
+                        <v-icon :name="showUnbudgetedEnvelope ? 'hi-x' : 'hi-plus'" scale="0.8" />
+                        {{ showUnbudgetedEnvelope ? 'Ocultar' : `Agregar (${unbudgetedEnvelopeCount})` }}
+                    </button>
+                </div>
 
                 <div v-show="envelopesExpanded" class="flex flex-col">
-                    <draggable v-model="envelopeCategories" group="categories" item-key="id"
+                    <draggable v-model="shownEnvelopeCategories" group="categories" item-key="id"
                         class="space-y-2" ghost-class="opacity-50" drag-class="rotate-2" @change="onDragChange">
                         <template #item="{ element }">
                             <div
@@ -181,9 +202,10 @@
                                                         role="img"
                                                         scale="0.8" />
                                                     <p
-                                                        class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
-                                                        <span class="font-bold text-gray-700 dark:text-neutral-200">{{ envelopeUsage(element) }}%</span>
-                                                        <span class="normal-case font-medium">({{ formatCurrency(element.spent) }})</span>
+                                                        class="text-[10px] text-gray-500 font-bold group-hover/budget:text-primary transition-colors">
+                                                        <span class="text-gray-700 dark:text-neutral-200">{{ formatCurrency(element.spent) }}</span>
+                                                        <span v-if="hasBudget(element)" class="ml-1 normal-case font-medium">de {{ formatCurrency(element.budget_in_window) }}</span>
+                                                        <span v-else class="ml-1 normal-case font-medium">Sin presupuesto</span>
                                                     </p>
                                                     <v-icon name="fa-edit" scale="0.6"
                                                         class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
@@ -229,14 +251,42 @@ const emit = defineEmits(['edit', 'category-reassigned', 'edit-category', 'refre
 const toast = useToast();
 const expanded = ref(true);
 const envelopesExpanded = ref(true);
+const showUnbudgetedRhythm = ref(false);
+const showUnbudgetedEnvelope = ref(false);
 
 const isEnvelope = (category: IParetoCategory) => category.budget_period === 'yearly';
+const hasBudget = (category: IParetoCategory) =>
+    Number.isFinite(category.budget_in_window) && category.budget_in_window > 0;
 
 // Dos listas, dos `draggable`, mismo `group`: mover entre bandas sigue funcionando
 // para ambas. El destino no cambia el periodo de la categoría, así que tras el
 // refresh la fila reaparece en la lista que le corresponde por su `budget_period`.
 const rhythmCategories = ref<IParetoCategory[]>(props.categories.filter(c => !isEnvelope(c)));
 const envelopeCategories = ref<IParetoCategory[]>(props.categories.filter(isEnvelope));
+
+// Listas visibles: por defecto solo las que tienen presupuesto. El `draggable`
+// trabaja sobre estas para que su modelo y el DOM siempre coincidan.
+const shownRhythmCategories = ref<IParetoCategory[]>(rhythmCategories.value.filter(hasBudget));
+const shownEnvelopeCategories = ref<IParetoCategory[]>(envelopeCategories.value.filter(hasBudget));
+
+const budgetedRhythmCount = computed(() => rhythmCategories.value.filter(hasBudget).length);
+const unbudgetedRhythmCount = computed(() => rhythmCategories.value.length - budgetedRhythmCount.value);
+const budgetedEnvelopeCount = computed(() => envelopeCategories.value.filter(hasBudget).length);
+const unbudgetedEnvelopeCount = computed(() => envelopeCategories.value.length - budgetedEnvelopeCount.value);
+
+const toggleUnbudgetedRhythm = () => {
+    showUnbudgetedRhythm.value = !showUnbudgetedRhythm.value;
+    shownRhythmCategories.value = showUnbudgetedRhythm.value
+        ? [...rhythmCategories.value]
+        : rhythmCategories.value.filter(hasBudget);
+};
+
+const toggleUnbudgetedEnvelope = () => {
+    showUnbudgetedEnvelope.value = !showUnbudgetedEnvelope.value;
+    shownEnvelopeCategories.value = showUnbudgetedEnvelope.value
+        ? [...envelopeCategories.value]
+        : envelopeCategories.value.filter(hasBudget);
+};
 
 const editingId = ref<number | null>(null);
 const editingName = ref('');
@@ -282,6 +332,12 @@ const saveInline = async (category: IParetoCategory) => {
 watch(() => props.categories, (newVal) => {
     rhythmCategories.value = newVal.filter(c => !isEnvelope(c));
     envelopeCategories.value = newVal.filter(isEnvelope);
+    shownRhythmCategories.value = showUnbudgetedRhythm.value
+        ? [...rhythmCategories.value]
+        : rhythmCategories.value.filter(hasBudget);
+    shownEnvelopeCategories.value = showUnbudgetedEnvelope.value
+        ? [...envelopeCategories.value]
+        : envelopeCategories.value.filter(hasBudget);
 }, { deep: true });
 
 /** Lo unico que vuedraggable emite y a esta tarjeta le importa: que llego un item. */
@@ -313,6 +369,7 @@ const envelopeUsage = (category: IParetoCategory) => usagePercentage(category.sp
 
 /** Consumo de una categoria mensual contra su presupuesto de la ventana. */
 const categoryUsage = (category: IParetoCategory) => usagePercentage(category.spent, category.budget_in_window);
+
 
 /**
  * Los umbrales salieron de acá a `utils/paretoBand`. La vista movil dibuja la
