@@ -163,7 +163,7 @@ test.describe('searching and filtering', () => {
     await openCategories(page);
     const calls = recordCalls(page, '/categories');
 
-    await page.locator('.modern-select').nth(1).click();
+    await page.locator('.modern-select:visible').nth(1).click();
     await page.locator('.vs__dropdown-option').filter({ hasText: 'Marzo' }).click();
 
     await expect.poll(() => calls.at(-1)?.searchParams.get('month')).toBe('3');
