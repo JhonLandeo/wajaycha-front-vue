@@ -101,8 +101,8 @@
         <template #cell(category)="{ row }">
           <div class="justify-center" style="width: 100%;">
             <v-select class="w-full" :options="optionsCategory" label="name" :reduce="(option: ICategory) => option.id"
-              v-model="row.category_id"
-              @update:modelValue="(value: number) => updateCategory(value, row.detail_name, row.id, row.source_type, row.amount, row.type_transaction, row.date_operation)" />
+              :filter-by="filterOptionByName" :model-value="row.category_id"
+              @update:modelValue="(value: number | null) => onRowCategoryChange(row, value)" />
           </div>
         </template>
         <!--
@@ -171,6 +171,7 @@ import { useTransactions } from "@/composables/useTransactions";
 import { useInlineFilters } from "@/composables/useInlineFilters";
 import { useIsMobile } from "@/composables/useMediaQuery";
 import { formatCurrency } from "@/utils/formatters";
+import { filterOptionByName } from "@/utils/search";
 import type { ICategory } from "@/interfaces/ICategory";
 import type { ITransaction } from "@/interfaces/ITransaction";
 
@@ -215,6 +216,8 @@ const onSheetCategoryChange = (categoryId: number) => {
   const transaction = selectedTransaction.value;
   if (!transaction) return;
 
+  const category = optionsCategory.value.find((item) => item.id === categoryId);
+
   selectedTransaction.value = null;
   updateCategory(
     categoryId,
@@ -223,7 +226,29 @@ const onSheetCategoryChange = (categoryId: number) => {
     transaction.source_type,
     transaction.amount,
     transaction.type_transaction,
-    transaction.date_operation
+    transaction.date_operation,
+    category?.name ?? null
+  );
+};
+
+/**
+ * La fila no se muta acá: la categoría se aplica recién cuando el usuario
+ * confirma la hoja. Cerrar sin tocar «Listo» no debe guardar nada.
+ */
+const onRowCategoryChange = (row: ITransaction, categoryId: number | null) => {
+  if (categoryId === null || categoryId === undefined) return;
+
+  const category = optionsCategory.value.find((item) => item.id === categoryId);
+
+  updateCategory(
+    categoryId,
+    row.detail_name,
+    row.id,
+    row.source_type,
+    row.amount,
+    row.type_transaction,
+    row.date_operation,
+    category?.name ?? null
   );
 };
 
@@ -273,7 +298,8 @@ const allFilters = computed<FilterItem[]>(() => [
     ],
     props: {
       clearable: false,
-      placeholder: 'Todas las categorías'
+      placeholder: 'Todas las categorías',
+      filterBy: filterOptionByName
     }
   },
   {

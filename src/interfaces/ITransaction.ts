@@ -70,6 +70,7 @@ export interface ITransactionUpdateDTO {
  */
 export interface IUpdateCategoryPayload {
   category_id: number;
+  category_name?: string | null;
   name: string;
   transaction_id: number;
   source_type: string;
