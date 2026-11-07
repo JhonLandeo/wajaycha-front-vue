@@ -17,11 +17,8 @@
                 <template v-if="type === 'expense'">
                     <label for="budget-period" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Periodo del
                         presupuesto</label>
-                    <select id="budget-period" v-model="budget_period" class="form-input"
-                        :class="{ 'border-red-500': errors.budget_period }">
-                        <option value="monthly">Mensual</option>
-                        <option value="yearly">Anual</option>
-                    </select>
+                    <BaseSelect v-model="budget_period" :options="budgetPeriodOptions" input-id="budget-period"
+                        class="w-full" :invalid="Boolean(errors.budget_period)" aria-label="Periodo del presupuesto" />
                     <span class="text-xs text-red-500 mt-1" v-if="errors.budget_period">{{ errors.budget_period }}</span>
                     <p class="text-xs text-gray-500 mt-1">
                         Elige anual para gastos que no se repiten todos los meses: salud, seguros, mantenimiento,
@@ -31,20 +28,15 @@
 
                 <label for="pareto" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Clasificacion
                     pareto</label>
-                <select id="pareto" v-model="pareto_classification_id" class="form-input"
-                    :class="{ 'border-red-500': errors.pareto_classification_id }">
-                    <option v-for="pareto in paretoClassification" :key="pareto.id" :value="pareto.id">{{ pareto.name
-                        }}
-                    </option>
-                </select>
+                <BaseSelect v-model="pareto_classification_id" :options="paretoOptions" input-id="pareto"
+                    class="w-full" :invalid="Boolean(errors.pareto_classification_id)"
+                    placeholder="Seleccione una clasificación" aria-label="Clasificación Pareto" />
                 <span class="text-xs text-red-500 mt-1" v-if="errors.pareto_classification_id">{{
                     errors.pareto_classification_id }}</span>
 
                 <label for="category-type" class="block mt-4 text-sm font-medium text-gray-900 ">Tipo</label>
-                <select id="category-type" v-model="type" class="form-input" :class="{ 'border-red-500': errors.type }">
-                    <option value="income">Ingreso</option>
-                    <option value="expense">Gasto</option>
-                </select>
+                <BaseSelect v-model="type" :options="typeOptions" input-id="category-type" class="w-full"
+                    :invalid="Boolean(errors.type)" aria-label="Tipo" />
                 <span class="text-xs text-red-500 mt-1" v-if="errors.type">{{ errors.type }}</span>
             </form>
         </template>
@@ -55,6 +47,7 @@ import axios from "axios";
 import type { IParetoClassification } from "@/interfaces/IPareto";
 import { computed, onMounted, ref, type Ref, watch } from "vue";
 import Modal from "@/components/ModalDialog.vue";
+import BaseSelect from "@/components/BaseSelect.vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";
@@ -113,6 +106,20 @@ const { value: monthly_budget } = useField<number>('monthly_budget');
 const { value: budget_period } = useField<BudgetPeriod>('budget_period');
 const { value: pareto_classification_id } = useField<number | null>('pareto_classification_id');
 const { value: type } = useField<string>('type');
+
+const budgetPeriodOptions: { value: BudgetPeriod; label: string }[] = [
+    { value: 'monthly', label: 'Mensual' },
+    { value: 'yearly', label: 'Anual' }
+];
+
+const typeOptions: { value: string; label: string }[] = [
+    { value: 'income', label: 'Ingreso' },
+    { value: 'expense', label: 'Gasto' }
+];
+
+const paretoOptions = computed(() =>
+    paretoClassification.value.map((pareto) => ({ value: pareto.id, label: pareto.name }))
+);
 
 // El monto es el mismo campo en los dos casos, asi que la etiqueta es lo unico
 // que separa S/ 1200 al mes de S/ 1200 al año. Sin esto el usuario carga un

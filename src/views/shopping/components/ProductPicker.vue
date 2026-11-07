@@ -66,10 +66,8 @@
 
             <div>
                 <label :for="unitId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">Unidad</label>
-                <select :id="unitId" v-model="draftUnit" class="form-input min-h-[44px] w-full rounded-xl text-sm"
-                    :class="{ 'border-red-500': createErrors.unit }">
-                    <option v-for="unit in SHOPPING_UNITS" :key="unit" :value="unit">{{ unit }}</option>
-                </select>
+                <BaseSelect v-model="draftUnit" :options="unitOptions" :input-id="unitId" class="w-full"
+                    :invalid="Boolean(createErrors.unit)" aria-label="Unidad" />
                 <p v-if="createErrors.unit" class="mt-1 text-xs text-red-500">{{ createErrors.unit }}</p>
             </div>
 
@@ -90,6 +88,7 @@
 <script lang="ts" setup>
 import { ref, useId } from "vue";
 import type { IProduct, IProductPayload, ShoppingUnit } from "@/interfaces/IShopping";
+import BaseSelect from "@/components/BaseSelect.vue";
 import { SHOPPING_UNITS } from "@/utils/shoppingFormat";
 
 const props = defineProps<{
@@ -117,6 +116,7 @@ const unitId = useId();
 
 const mode = ref<'search' | 'create'>('search');
 const draftName = ref('');
+const unitOptions = SHOPPING_UNITS.map((unit) => ({ value: unit, label: unit }));
 const draftUnit = ref<ShoppingUnit>('kg');
 
 const startCreate = () => {

@@ -89,7 +89,8 @@ test.describe('filtering the period', () => {
     await openPareto(page);
     const calls = recordCalls(page, '/pareto-classification');
 
-    await page.locator('select').first().selectOption('3');
+    await page.locator('.modern-select').first().click();
+    await page.locator('.vs__dropdown-option').filter({ hasText: 'Marzo' }).click();
 
     await expect.poll(() => calls.at(-1)?.searchParams.get('month')).toBe('3');
   });
@@ -98,7 +99,8 @@ test.describe('filtering the period', () => {
     await openPareto(page);
     const calls = recordCalls(page, '/pareto-classification');
 
-    await page.locator('select').nth(1).selectOption('2025');
+    await page.locator('.modern-select').nth(1).click();
+    await page.locator('.vs__dropdown-option').filter({ hasText: '2025' }).click();
 
     await expect.poll(() => calls.at(-1)?.searchParams.get('year')).toBe('2025');
   });
@@ -107,7 +109,8 @@ test.describe('filtering the period', () => {
     await openPareto(page);
     const calls = recordCalls(page, '/pareto-classification');
 
-    await page.locator('select').first().selectOption({ label: 'Todos los meses' });
+    await page.locator('.modern-select').first().click();
+    await page.locator('.vs__dropdown-option').filter({ hasText: 'Todos los meses' }).click();
 
     // Axios omits a null parameter rather than sending the string "null".
     await expect.poll(() => calls.at(-1)?.searchParams.has('month')).toBe(false);

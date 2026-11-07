@@ -38,8 +38,8 @@ describe('BaseDynamicFilter', () => {
     expect(container.querySelector('label')).toBeNull();
   });
 
-  it('offers every option of a select field', () => {
-    renderFilter(
+  it('delega los campos de selección a vue-select, no a un select nativo', () => {
+    const { container } = renderFilter(
       [
         {
           key: 'type',
@@ -54,30 +54,8 @@ describe('BaseDynamicFilter', () => {
       { type: null }
     );
 
-    expect(screen.getByRole('option', { name: 'Gasto' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Ingreso' })).toBeInTheDocument();
-  });
-
-  it('writes the chosen option into the model under its key', async () => {
-    const model: Record<string, unknown> = { type: 'expense' };
-    renderFilter(
-      [
-        {
-          key: 'type',
-          label: 'Tipo',
-          type: 'select',
-          options: [
-            { id: 'expense', name: 'Gasto' },
-            { id: 'income', name: 'Ingreso' }
-          ]
-        }
-      ],
-      model
-    );
-
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'income');
-
-    expect(model.type).toBe('income');
+    expect(container.querySelector('select')).toBeNull();
+    expect(container.querySelector('v-select-stub')).not.toBeNull();
   });
 
   it('writes typed text into the model under its key', async () => {

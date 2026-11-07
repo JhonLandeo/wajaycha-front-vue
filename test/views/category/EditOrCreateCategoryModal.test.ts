@@ -33,6 +33,7 @@ vi.mock('vue-toastification', () => ({
 }));
 
 import EditOrCreateCategoryModal from '@/views/category/components/EditOrCreateCategoryModal.vue';
+import { BaseSelectStub } from '../../helpers/BaseSelectStub';
 
 const renderModal = (typeAction: 'create' | 'edit' = 'create', categoryId = 0) =>
   render(EditOrCreateCategoryModal, {
@@ -41,6 +42,7 @@ const renderModal = (typeAction: 'create' | 'edit' = 'create', categoryId = 0) =
       stubs: {
         // El Modal real trae el boton de confirmar y emite `ok`; el stub lo reproduce.
         Modal: { template: '<div><slot name="body" /><button @click="$emit(\'ok\')">Guardar</button></div>' },
+        BaseSelect: BaseSelectStub,
         'v-icon': true
       }
     }

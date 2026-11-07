@@ -32,6 +32,12 @@ const IMPORT_ROW = {
  */
 const saveButton = (page: Page) => page.locator('button[type="submit"]');
 
+const pickBank = async (page: Page, name = 'BCP') => {
+  await page.locator('#financialSelected').click();
+  await page.locator('.vs__dropdown-option').filter({ hasText: name }).click();
+  await expect(page.locator('.vs__selected').filter({ hasText: name })).toBeVisible();
+};
+
 const statement = () => ({
   name: 'estado-cuenta.pdf',
   mimeType: 'application/pdf',
@@ -80,7 +86,8 @@ test.describe('importing a bank statement', () => {
     await page.getByRole('button', { name: 'Importar PDF' }).click();
 
     await expect(page.locator('#financialSelected')).toBeVisible();
-    await expect(page.locator('#financialSelected option')).toHaveText(['BCP', 'BBVA']);
+    await page.locator('#financialSelected').click();
+    await expect(page.locator('.vs__dropdown-option')).toHaveText(['BCP', 'BBVA']);
   });
 
   test('refuses to upload with no bank and no file chosen', async ({ page }) => {
@@ -98,7 +105,7 @@ test.describe('importing a bank statement', () => {
     await stub(page, '/imports', { ok: true });
     await page.getByRole('button', { name: 'Importar PDF' }).click();
 
-    await page.locator('#financialSelected').selectOption('bcp');
+    await pickBank(page);
     await page.locator('#pdfFile').setInputFiles(statement());
     await page.locator('#pdfPassword').fill('clave-del-pdf');
 
@@ -121,7 +128,7 @@ test.describe('importing a bank statement', () => {
     await stub(page, '/imports', { ok: true });
     await page.getByRole('button', { name: 'Importar PDF' }).click();
 
-    await page.locator('#financialSelected').selectOption('bcp');
+    await pickBank(page);
     await page.locator('#pdfFile').setInputFiles(statement());
     await saveButton(page).click();
 
@@ -134,7 +141,7 @@ test.describe('importing a bank statement', () => {
     await page.getByRole('button', { name: 'Importar PDF' }).click();
     await stub(page, '/imports', { message: 'PDF ilegible' }, 500);
 
-    await page.locator('#financialSelected').selectOption('bcp');
+    await pickBank(page);
     await page.locator('#pdfFile').setInputFiles(statement());
     await saveButton(page).click();
 

@@ -6,22 +6,8 @@
           {{ item.label }}
         </label>
         
-        <!-- Select -->
-        <template v-if="item.type === 'select'">
-          <select 
-            v-model="model[item.key]" 
-            :aria-label="item.label"
-            class="form-input rounded-xl border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900/50 focus:ring-primary focus:border-primary w-full h-[42px] transition-all text-sm"
-            v-bind="item.props"
-          >
-            <option v-for="opt in item.options" :key="opt.id" :value="opt.id">
-              {{ opt.name }}
-            </option>
-          </select>
-        </template>
-
         <!-- Vue Select -->
-        <template v-else-if="item.type === 'v-select'">
+        <template v-if="item.type === 'select' || item.type === 'v-select'">
           <v-select
             v-model="model[item.key]"
             :options="item.options"
@@ -144,66 +130,10 @@ const gridClass = computed(() => props.gridClass || 'grid grid-cols-1 md:grid-co
     --dp-font-size: 14px;
 }
 
-.modern-select .vs__dropdown-toggle {
-    border-radius: 12px;
-    background: rgba(249, 250, 251, 0.5);
-    border-color: #e5e7eb;
-    height: 42px;
-    font-size: 14px;
-}
-
-.dark .modern-select .vs__dropdown-toggle {
-    background: rgba(23, 23, 23, 0.5);
-    border-color: #404040;
-}
-
-/* En modo compacto comparte altura con los botones h-10 del header. */
 .filter-compact .modern-select .vs__dropdown-toggle,
 .filter-compact .modern-datepicker .dp__input {
     height: 40px;
     padding-top: 0;
     padding-bottom: 0;
-}
-
-.modern-select .vs__search::placeholder {
-  color: #9ca3af;
-}
-
-/*
- * Vue-select deja que el valor seleccionado haga wrap. En una columna angosta
- * "Todas las categorías" se partía en dos líneas y cambiaba la altura del
- * control. Se corta con ellipsis en vez de permitir el salto.
- */
-.modern-select .vs__selected-options {
-  flex-wrap: nowrap;
-}
-
-.modern-select .vs__selected {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/*
- * El desplegable de vue-select vive fuera del control, así que sin esto las
- * opciones seguían con el look por defecto aunque el campo ya estuviera
- * estilizado. Las clases llevan `.modern-select` delante para ganarle a la
- * hoja de vue-select sin depender del orden de los imports.
- */
-.modern-select .vs__dropdown-menu {
-  @apply mt-1 max-h-72 overflow-auto rounded-xl border border-gray-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900;
-}
-
-.modern-select .vs__dropdown-option {
-  @apply rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-neutral-200;
-}
-
-.modern-select .vs__dropdown-option--highlight {
-  @apply bg-primaryDeep text-white;
-}
-
-.modern-select .vs__dropdown-option--selected {
-  @apply font-semibold;
 }
 </style>
