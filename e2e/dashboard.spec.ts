@@ -104,28 +104,26 @@ test.describe('the period filter', () => {
     expect(calls).not.toHaveLength(0);
   });
 
-  test('stays out of the way until it is asked for', async ({ page }) => {
+  test('keeps the drawer closed when the filters fit inline', async ({ page }) => {
     await openDashboard(page);
 
     await expect(page.getByRole('heading', { name: 'Filtros del resumen' })).toBeHidden();
   });
 
-  test('opens on demand', async ({ page }) => {
+  test('shows the period filters inline instead of behind the button', async ({ page }) => {
     await openDashboard(page);
 
-    await page.getByTitle('Filtros').click();
-
-    await expect(page.getByRole('heading', { name: 'Filtros del resumen' })).toBeVisible();
-    await expect(page.getByText('Año')).toBeVisible();
-    await expect(page.getByText('Mes')).toBeVisible();
+    await expect(page.locator('.modern-select')).toHaveCount(2);
+    await expect(page.locator('.modern-select').first()).toBeVisible();
+    await expect(page.getByTitle('Filtros')).toHaveCount(0);
   });
 
   test('reloads every panel when the month changes', async ({ page }) => {
     await openDashboard(page);
-    await page.getByTitle('Filtros').click();
     const calls = recordCalls(page, '/api/');
 
-    await page.locator('select').nth(1).selectOption('3');
+    await page.locator('.modern-select').nth(1).click();
+    await page.locator('.vs__dropdown-option').filter({ hasText: 'Marzo' }).click();
 
     for (const panel of PANELS) {
       await expect
@@ -136,12 +134,12 @@ test.describe('the period filter', () => {
 
   test('sends the chosen year to the API', async ({ page }) => {
     await openDashboard(page);
-    await page.getByTitle('Filtros').click();
     const calls = recordCalls(page, '/kpi-data');
 
-    await page.locator('select').first().selectOption('2025');
+    await page.locator('.modern-select').first().click();
+    await page.locator('.vs__dropdown-option').filter({ hasText: '2025' }).click();
 
-    await expect.poll(() => calls.length).toBeGreaterThan(0);
+    await expect.poll(() => calls.at(-1)?.searchParams.get('year')).toBe('2025');
   });
 });
 
