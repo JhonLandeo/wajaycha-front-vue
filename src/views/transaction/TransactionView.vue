@@ -2,39 +2,57 @@
   <div class="h-full bg-gray-50/50 dark:bg-neutral-900/50 p-4 md:p-6 overflow-hidden flex flex-col gap-4">
     <!-- Header Section -->
     <div class="flex-shrink-0 mb-4">
-      <div
-        class="card-lg flex flex-col md:flex-row md:items-center justify-between gap-4 p-4">
+      <div class="card-lg p-4">
+        <div class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4">
+          <div class="flex flex-1 items-center gap-3 min-w-0">
+            <!-- Search Bar (Always visible) -->
+            <div class="relative flex-1 max-w-md">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                <v-icon name="hi-search" class="text-gray-400" />
+              </span>
+              <input v-model="filterDashboard.search" type="text" placeholder="Buscar transacción..."
+                class="form-input !pl-12 w-full bg-gray-50 dark:bg-neutral-900 border-transparent rounded-2xl h-10 text-sm focus:bg-white" />
+            </div>
 
-        <div class="flex flex-1 items-center gap-3">
-          <!-- Search Bar (Always visible) -->
-          <div class="relative flex-1 max-w-md">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3">
-              <v-icon name="hi-search" class="text-gray-400" />
-            </span>
-            <input v-model="filterDashboard.search" type="text" placeholder="Buscar transacción..."
-              class="form-input !pl-12 w-full bg-gray-50 dark:bg-neutral-900 border-transparent rounded-2xl h-10 text-sm focus:bg-white" />
+            <!--
+              Este botón se queda siempre: el inline solo muestra periodo,
+              tipo y categoría, pero el drawer todavía guarda monto y switches.
+            -->
+            <button @click="showFilters = !showFilters"
+              :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700/50']"
+              class="flex items-center justify-center w-10 h-10 rounded-2xl transition-all border shadow-sm active:scale-95 group"
+              :aria-expanded="showFilters"
+              title="Filtros" aria-label="Mostrar filtros">
+              <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" />
+            </button>
           </div>
 
-          <button @click="showFilters = !showFilters"
-            :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700/50']"
-            class="flex items-center justify-center w-10 h-10 rounded-2xl transition-all border shadow-sm active:scale-95 group"
-            title="Filtros" aria-label="Mostrar filtros">
-            <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" />
-          </button>
-        </div>
+          <!--
+            Solo lo más relevante va en la fila: periodo, tipo y categoría.
+            Monto y los switches siguen en el drawer, que conserva el set
+            completo. `compact` los deja a la altura de los botones.
+          -->
+          <div v-if="filtersInline" :class="inlineFilterContainerClass" class="shrink-0">
+            <BaseDynamicFilter
+              v-model="filterDashboard"
+              :config="inlineFilterConfig"
+              :grid-class="transactionFilterGridClass"
+              compact />
+          </div>
 
-        <div class="flex items-center gap-2">
-          <button @click="openCreateModal"
-            class="btn-primary flex items-center gap-2 px-6 h-10 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all text-sm font-bold">
-            <v-icon name="hi-plus" />
-            <span>Nueva</span>
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button @click="openCreateModal"
+              class="btn-primary flex items-center gap-2 px-6 h-10 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all text-sm font-bold">
+              <v-icon name="hi-plus" />
+              <span>Nueva</span>
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Sliding Filter Drawer -->
       <BaseDrawer v-model="showFilters" title="Filtros de transacciones">
-        <BaseDynamicFilter v-model="filterDashboard" :config="filterConfig">
+        <BaseDynamicFilter v-model="filterDashboard" :config="drawerFilterConfig">
           <template #footer>
             <div class="mt-8 pt-8 border-t border-gray-50 dark:border-neutral-700/50 flex flex-wrap items-center gap-6">
               <BaseSwitch v-model="filterDashboard.recurring" label="Recurrentes" />
@@ -146,10 +164,11 @@ import TypeTransactionBadge from "@/views/transaction/components/TypeTransaction
 import UpdateCategoryModal from "@/views/transaction/components/UpdateCategoryModal.vue";
 import TransactionListRow from "@/views/transaction/components/TransactionListRow.vue";
 import TransactionActionsSheet from "@/views/transaction/components/TransactionActionsSheet.vue";
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import type TablePaginate from "@/components/TablePaginate.vue";
 import { useTransactions } from "@/composables/useTransactions";
+import { useInlineFilters } from "@/composables/useInlineFilters";
 import { useIsMobile } from "@/composables/useMediaQuery";
 import { formatCurrency } from "@/utils/formatters";
 import type { ICategory } from "@/interfaces/ICategory";
@@ -220,12 +239,11 @@ const onSheetDelete = () => {
   if (id) deleteTransaction(id);
 };
 
-const filterConfig = computed<FilterItem[]>(() => [
+const allFilters = computed<FilterItem[]>(() => [
   {
     key: 'filterDate',
     label: 'Periodo',
     type: 'month-picker',
-    colSpan: 'col-span-12',
     props: {
       placeholder: 'Seleccionar mes'
     }
@@ -233,25 +251,28 @@ const filterConfig = computed<FilterItem[]>(() => [
   {
     key: 'type',
     label: 'Tipo',
-    type: 'select',
-    colSpan: 'col-span-12',
+    type: 'v-select',
     options: [
-      { id: null, name: "Todos los tipos" },
-      { id: 'expense', name: "Gasto" },
-      { id: 'income', name: "Ingreso" }
-    ]
+      { id: null, name: 'Todos los tipos' },
+      { id: 'expense', name: 'Gasto' },
+      { id: 'income', name: 'Ingreso' }
+    ],
+    props: {
+      clearable: false,
+      placeholder: 'Todos los tipos'
+    }
   },
   {
     key: 'category',
     label: 'Categoría',
     type: 'v-select',
-    colSpan: 'col-span-12',
     options: [
       { id: null, name: 'Todas las categorías' },
       { id: 'without_category', name: 'Sin categorías' },
       ...optionsCategory.value
     ],
     props: {
+      clearable: false,
       placeholder: 'Todas las categorías'
     }
   },
@@ -259,7 +280,6 @@ const filterConfig = computed<FilterItem[]>(() => [
     key: 'amount',
     label: 'Monto mínimo',
     type: 'money',
-    colSpan: 'col-span-12',
     props: {
       masked: false,
       thousands: ',',
@@ -268,6 +288,37 @@ const filterConfig = computed<FilterItem[]>(() => [
     }
   }
 ]);
+
+/** Los tres filtros que más se usan y por eso se quedan a la vista. */
+const INLINE_FILTER_KEYS = ['filterDate', 'type', 'category'];
+
+const inlineFilterConfig = computed<FilterItem[]>(() =>
+  allFilters.value.filter((item) => INLINE_FILTER_KEYS.includes(item.key))
+);
+
+/** El drawer conserva el set completo, apilado a ancho completo. */
+const drawerFilterConfig = computed<FilterItem[]>(() =>
+  allFilters.value.map((item) => ({ ...item, colSpan: 'col-span-12' }))
+);
+
+// Tres filtros + buscador + botón "Nueva": a 1024 el buscador quedaría
+// demasiado angosto, así que la fila se arma recién desde 1152.
+const { filtersInline, inlineFilterContainerClass } = useInlineFilters(inlineFilterConfig, {
+  two: 1024,
+  three: 1152
+});
+
+// Categoría necesita más ancho que periodo y tipo para que "Todas las
+// categorías" no se parta en dos líneas.
+const transactionFilterGridClass = 'grid grid-cols-[1fr_1fr_1.5fr]';
+
+watch(filtersInline, (isInline) => {
+  // Si la ventana creció mientras el drawer estaba abierto, no dejarlo tapando
+  // filtros que ya se ven en la página.
+  if (isInline) {
+    showFilters.value = false;
+  }
+});
 
 const fields = [
   {

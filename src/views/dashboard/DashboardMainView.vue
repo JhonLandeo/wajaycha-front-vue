@@ -1,18 +1,41 @@
 <template>
   <div class="h-full bg-gray-50/50 dark:bg-neutral-900/50 p-3 md:p-4 flex flex-col gap-3 md:gap-4 overflow-y-auto">
     <!-- Compact Header -->
-    <header
-      class="card flex-shrink-0 flex items-center justify-between px-5 py-3">
-      <div class="flex items-center gap-3">
-        <div class="w-1 h-6 bg-primary rounded-full"></div>
-        <h1 class="text-lg font-black text-gray-900 dark:text-neutral-50 tracking-tight">Dashboard</h1>
+    <header class="card flex-shrink-0 px-5 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-1 h-6 bg-primary rounded-full"></div>
+          <h1 class="text-lg font-black text-gray-900 dark:text-neutral-50 tracking-tight">Dashboard</h1>
+        </div>
+
+        <!--
+          Los filtros viven en la misma fila que el título para no gastar una
+          fila extra. `compact` oculta las etiquetas y los deja a la altura de
+          los botones; el ancho máximo evita que dos campos se estiren por todo
+          el header.
+        -->
+        <div v-if="filtersInline" :class="inlineFilterContainerClass" class="shrink-0">
+          <BaseDynamicFilter
+            v-model="filterDashboard"
+            :config="filterConfig"
+            :grid-class="inlineFilterGridClass"
+            compact />
+        </div>
+
+        <!--
+          El botón solo aparece cuando los filtros no entran en la página. Con
+          pocos campos y ancho suficiente, mostrarlos directo ahorra un toque y
+          deja ver el estado activo sin abrir nada.
+        -->
+        <button v-else @click="showFilters = !showFilters"
+          :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700']"
+          class="flex items-center justify-center w-9 h-9 rounded-xl transition-all border shadow-sm active:scale-95 group"
+          :aria-expanded="showFilters"
+          aria-label="Abrir filtros del resumen"
+          title="Filtros">
+          <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" scale="0.9" />
+        </button>
       </div>
-      <button @click="showFilters = !showFilters"
-        :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700']"
-        class="flex items-center justify-center w-9 h-9 rounded-xl transition-all border shadow-sm active:scale-95 group"
-        title="Filtros">
-        <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" scale="0.9" />
-      </button>
     </header>
 
     <!-- Content Area: Fixed Height with Overflow control -->
@@ -92,7 +115,8 @@ import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
 import type { FilterItem } from "@/components/BaseDynamicFilter.vue";
 
 import { useDashboard } from "@/composables/useDashboard";
-import { ref, computed } from "vue";
+import { useInlineFilters } from "@/composables/useInlineFilters";
+import { ref, computed, watch } from "vue";
 
 const showFilters = ref(false);
 
@@ -112,19 +136,22 @@ const filterConfig = computed<FilterItem[]>(() => [
   {
     key: 'year',
     label: 'Año',
-    type: 'select',
+    type: 'v-select',
     options: [
       { id: null, name: 'Todos' },
       ...Array.from({ length: new Date().getFullYear() - 2021 + 1 }, (_, i) => ({
         id: 2021 + i,
         name: 2021 + i
       })).reverse()
-    ]
+    ],
+    props: {
+      clearable: false
+    }
   },
   {
     key: 'month',
     label: 'Mes',
-    type: 'select',
+    type: 'v-select',
     options: [
       { id: null, name: 'Todos' },
       { id: 1, name: 'Enero' },
@@ -139,9 +166,22 @@ const filterConfig = computed<FilterItem[]>(() => [
       { id: 10, name: 'Octubre' },
       { id: 11, name: 'Noviembre' },
       { id: 12, name: 'Diciembre' }
-    ]
+    ],
+    props: {
+      clearable: false
+    }
   }
 ]);
+
+const { filtersInline, inlineFilterGridClass, inlineFilterContainerClass } = useInlineFilters(filterConfig);
+
+watch(filtersInline, (isInline) => {
+  // Si la ventana creció mientras el drawer estaba abierto, no dejarlo tapando
+  // filtros que ya se ven en la página.
+  if (isInline) {
+    showFilters.value = false;
+  }
+});
 </script>
 
 <style scoped></style>
