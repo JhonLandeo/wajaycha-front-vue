@@ -115,6 +115,11 @@ test.describe('the filter drawer', () => {
   const toggle = (page: Page, label: string) =>
     page.locator('label').filter({ hasText: label });
 
+  // Los filtros inline también usan `.modern-select`; esto acota al drawer
+  // abierto para no tocar los que quedan detrás de la cortina.
+  const filterDrawer = (page: Page) =>
+    page.getByRole('heading', { name: 'Filtros de transacciones' }).locator('xpath=../..');
+
   test('stays out of the way until it is asked for', async ({ page }) => {
     await openTransactions(page);
 
@@ -136,8 +141,8 @@ test.describe('the filter drawer', () => {
 
     await expect(page.getByText('Periodo')).toBeVisible();
     await expect(page.getByText('Monto mínimo')).toBeVisible();
-    await expect(page.locator('.modern-select').first()).toBeVisible();
-    await expect(page.getByText('Todos los tipos')).toBeVisible();
+    await expect(filterDrawer(page).locator('.modern-select').first()).toBeVisible();
+    await expect(filterDrawer(page).getByText('Todos los tipos')).toBeVisible();
   });
 
   test('narrows the list to one kind of movement', async ({ page }) => {
@@ -145,7 +150,7 @@ test.describe('the filter drawer', () => {
     await page.getByRole('button', { name: 'Mostrar filtros' }).click();
     const calls = recordCalls(page, '/transactions');
 
-    await page.locator('.modern-select').first().click();
+    await filterDrawer(page).locator('.modern-select').first().click();
     await page.locator('.vs__dropdown-option').filter({ hasText: 'Gasto' }).click();
 
     await expect.poll(() => calls.at(-1)?.searchParams.get('type')).toBe('expense');
