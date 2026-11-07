@@ -16,11 +16,8 @@
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Tipo</label>
-                <select v-model="type_transaction" class="form-input w-full"
-                    :class="{ 'border-red-500': errors.type_transaction }">
-                    <option value="expense">Gasto</option>
-                    <option value="income">Ingreso</option>
-                </select>
+                <BaseSelect v-model="type_transaction" :options="typeOptions" class="w-full"
+                    :invalid="Boolean(errors.type_transaction)" aria-label="Tipo" />
                 <span class="text-xs text-red-500 mt-1" v-if="errors.type_transaction">{{ errors.type_transaction
                     }}</span>
             </div>
@@ -46,6 +43,7 @@
 import axios from "axios";
 import { ref, onMounted, watch } from 'vue';
 import Modal from "@/components/ModalDialog.vue";
+import BaseSelect from "@/components/BaseSelect.vue";
 import type { ICategory } from "@/interfaces/ICategory";
 import type { ITransaction, ITransactionUpdateDTO } from "@/interfaces/ITransaction";
 import TransactionRepository from "@/repositories/TransactionRepository";
@@ -97,6 +95,11 @@ const { value: date_operation } = useField<string>('date_operation');
 const { value: type_transaction } = useField<string>('type_transaction');
 const { value: category_id } = useField<number | null>('category_id');
 const { value: selectedDetail } = useField<Record<string, unknown> | string | null>('selectedDetail');
+
+const typeOptions = [
+    { value: 'expense', label: 'Gasto' },
+    { value: 'income', label: 'Ingreso' }
+];
 
 const categories = ref<ICategory[]>([]);
 const details = ref<Record<string, unknown>[]>([]);

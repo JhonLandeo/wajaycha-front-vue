@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 md:p-5">
+  <div class="min-w-0 p-4 md:p-5">
 
     <!--
       `flex-col` primero: con `w-40` y `w-32` fijos, los dos selects mas el
@@ -11,18 +11,10 @@
         <v-icon name="hi-plus" aria-hidden="true" /> Agregar
       </button>
       <div class="flex gap-2">
-        <select v-model="filterMonth" aria-label="Filtrar por mes" class="form-input h-11 min-w-0 flex-1 md:w-40 md:flex-none">
-          <option :value="null">Todos los meses</option>
-          <option v-for="(month, index) in months" :key="index" :value="index + 1">
-            {{ month }}
-          </option>
-        </select>
-        <select v-model="filterYear" aria-label="Filtrar por año" class="form-input h-11 min-w-0 flex-1 md:w-32 md:flex-none">
-          <option :value="null">Todos los años</option>
-          <option v-for="year in years" :key="year" :value="year">
-            {{ year }}
-          </option>
-        </select>
+        <BaseSelect v-model="filterMonth" :options="monthOptions" class="min-w-0 flex-1 md:w-40 md:flex-none"
+          aria-label="Filtrar por mes" />
+        <BaseSelect v-model="filterYear" :options="yearOptions" class="min-w-0 flex-1 md:w-32 md:flex-none"
+          aria-label="Filtrar por año" />
       </div>
     </div>
 
@@ -42,7 +34,7 @@
         :budget="item.monthly_budget" :spent="item.spent" :percentage-spent="item.percentage_spent" />
     </div>
 
-    <div v-else-if="paretoData.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div v-else-if="paretoData.length > 0" class="grid min-w-0 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <ParetoCard v-for="item in paretoData" :key="item.id" :id="item.id" :name="item.name"
         :percentage="item.percentage" :actual-percentage="item.actual_percentage" :budget="item.monthly_budget"
         :spent="item.spent" :percentage-spent="item.percentage_spent" :categories="item.categories"
@@ -71,6 +63,7 @@ import ParetoCard from "@/views/pareto/components/ParetoCard.vue";
 import ParetoBandRow from "@/views/pareto/components/ParetoBandRow.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
+import BaseSelect from "@/components/BaseSelect.vue";
 import { useIsMobile } from "@/composables/useMediaQuery";
 
 import { usePareto, ActionType } from "@/composables/usePareto";
@@ -94,6 +87,16 @@ const {
   handleCategoryReassigned,
   handleEditCategory
 } = usePareto();
+
+const monthOptions = computed(() => [
+  { value: null, label: 'Todos los meses' },
+  ...months.map((month, index) => ({ value: index + 1, label: month }))
+]);
+
+const yearOptions = computed(() => [
+  { value: null, label: 'Todos los años' },
+  ...years.value.map((year) => ({ value: year, label: String(year) }))
+]);
 
 const ActionTypeEnum = ActionType;
 const isMobile = useIsMobile();

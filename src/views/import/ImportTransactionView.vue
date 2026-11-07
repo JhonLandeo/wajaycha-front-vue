@@ -58,11 +58,8 @@
 
             <form class="mx-auto">
                 <label for="financialSelected" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Banco</label>
-                <select id="financialSelected" class="form-input" v-model="financialSelected"
-                    :class="{ 'border-red-500': pdfErrors.financialSelected }">
-                    <option v-for="(item, index) in financial" :key="index" :value="item.id"> {{ item.name }}
-                    </option>
-                </select>
+                <BaseSelect v-model="financialSelected" :options="financialOptions" input-id="financialSelected"
+                    class="w-full" :invalid="Boolean(pdfErrors.financialSelected)" aria-label="Banco" />
                 <span class="text-xs text-red-500 mt-1" v-if="pdfErrors.financialSelected">{{
                     pdfErrors.financialSelected
                     }}</span>
@@ -92,8 +89,9 @@
     </Modal>
 </template>
 <script lang="ts" setup>
-import { onMounted, ref, type ComponentPublicInstance } from "vue";
+import { computed, onMounted, ref, type ComponentPublicInstance } from "vue";
 import Table from "@/components/TablePaginate.vue";
+import BaseSelect from "@/components/BaseSelect.vue";
 import Modal from "@/components/ModalDialog.vue";
 import type TablePaginate from "@/components/TablePaginate.vue";
 import ImportListRow from "@/views/import/components/ImportListRow.vue";
@@ -130,6 +128,8 @@ const {
     onYapeSubmit,
     downloadFile
 } = useImports(onRefreshTable);
+
+const financialOptions = computed(() => financial.value.map((item) => ({ value: item.id, label: item.name })));
 
 const fields = [
     { name: "Archivo", key: "file" },
