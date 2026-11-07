@@ -43,11 +43,8 @@
                     <label :for="sourceId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">
                         Cómo lo conseguiste
                     </label>
-                    <select :id="sourceId" v-model="source" class="form-input min-h-[44px] w-full rounded-xl text-sm">
-                        <option v-for="option in ACQUISITION_SOURCES" :key="option.value" :value="option.value">
-                            {{ option.label }}
-                        </option>
-                    </select>
+                    <BaseSelect v-model="source" :options="ACQUISITION_SOURCES" :input-id="sourceId"
+                        class="w-full" aria-label="Cómo lo conseguiste" />
                     <p v-if="serverErrors.acquisition_source" class="mt-1 text-xs text-red-500">
                         {{ serverErrors.acquisition_source }}
                     </p>
@@ -68,6 +65,7 @@
 <script lang="ts" setup>
 import { computed, ref, useId } from "vue";
 import ModalDialog from "@/components/ModalDialog.vue";
+import BaseSelect from "@/components/BaseSelect.vue";
 import ProductPicker from "@/views/shopping/components/ProductPicker.vue";
 import type {
     AcquisitionSource,

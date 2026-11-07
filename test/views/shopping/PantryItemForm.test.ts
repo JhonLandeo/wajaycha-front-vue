@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import PantryItemForm from '@/views/shopping/components/PantryItemForm.vue';
 import type { IPantryItem, IProduct } from '@/interfaces/IShopping';
+import { BaseSelectStub } from '../../helpers/BaseSelectStub';
 
 const ARROZ: IProduct = { id: 3, user_id: null, slug: 'arroz', name: 'Arroz', unit: 'kg', is_active: true };
 const ACEITE: IProduct = { id: 4, user_id: null, slug: 'aceite', name: 'Aceite', unit: 'l', is_active: true };
@@ -37,7 +38,7 @@ const mountForm = (over: Record<string, unknown> = {}) => {
       serverErrors: {},
       ...over
     },
-    global: { stubs: { 'v-icon': true } }
+    global: { stubs: { BaseSelect: BaseSelectStub, 'v-icon': true } }
   });
   return { ...result, createProduct };
 };

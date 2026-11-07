@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import ProductPicker from '@/views/shopping/components/ProductPicker.vue';
 import type { IProduct } from '@/interfaces/IShopping';
+import { BaseSelectStub } from '../../helpers/BaseSelectStub';
 
 const product = (id: number, name: string, unit: IProduct['unit'] = 'kg'): IProduct => ({
   id,
@@ -28,7 +29,7 @@ const mountPicker = (over: Record<string, unknown> = {}) => {
       createProduct,
       ...over
     },
-    global: { stubs: { 'v-icon': true } }
+    global: { stubs: { BaseSelect: BaseSelectStub, 'v-icon': true } }
   });
   return { ...result, createProduct };
 };

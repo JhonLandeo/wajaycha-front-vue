@@ -1,6 +1,6 @@
 <template>
     <div
-        class="card hover:shadow-md transition-shadow duration-300 p-6 group flex flex-col h-full">
+        class="card hover:shadow-md transition-shadow duration-300 p-6 group flex flex-col h-full min-w-0">
         <div class="flex items-center justify-between gap-3 mb-4">
             <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <h3
@@ -73,18 +73,18 @@
                     drag-class="rotate-2" @change="onDragChange">
                     <template #item="{ element }">
                         <div
-                            class="flex items-center justify-between p-3 bg-gray-50 dark:bg-neutral-700/30 rounded-lg border border-gray-100 dark:border-neutral-600 cursor-move hover:bg-white dark:hover:bg-neutral-700 hover:shadow-sm transition-all group/item">
-                            <div class="flex items-center gap-3 flex-1">
+                            class="flex min-w-0 items-center justify-between p-3 bg-gray-50 dark:bg-neutral-700/30 rounded-lg border border-gray-100 dark:border-neutral-600 cursor-move hover:bg-white dark:hover:bg-neutral-700 hover:shadow-sm transition-all group/item">
+                            <div class="flex min-w-0 items-center gap-3 flex-1">
                                 <v-icon name="hi-menu" scale="0.8"
-                                    class="text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
-                                <div class="flex-1">
+                                    class="shrink-0 text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
+                                <div class="min-w-0 flex-1">
                                     <template v-if="editingId === element.id">
                                         <InlineBudgetEditor v-model:name="editingName" v-model:budget="editingBudget"
                                             :loading="loadingInline" :period="element.budget_period"
                                             @save="saveInline(element)" @cancel="cancelInline" />
                                     </template>
                                     <template v-else>
-                                        <p class="text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
+                                        <p class="truncate text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
                                             @click="$emit('edit-category', element)">
                                             {{ element.name }}
                                         </p>
@@ -147,11 +147,11 @@
                         class="space-y-2" ghost-class="opacity-50" drag-class="rotate-2" @change="onDragChange">
                         <template #item="{ element }">
                             <div
-                                class="flex items-center justify-between p-3 bg-amber-50/40 dark:bg-amber-900/10 rounded-lg border border-amber-100 dark:border-amber-900/40 cursor-move hover:bg-white dark:hover:bg-neutral-700 hover:shadow-sm transition-all group/item">
-                                <div class="flex items-center gap-3 flex-1">
+                                class="flex min-w-0 items-center justify-between p-3 bg-amber-50/40 dark:bg-amber-900/10 rounded-lg border border-amber-100 dark:border-amber-900/40 cursor-move hover:bg-white dark:hover:bg-neutral-700 hover:shadow-sm transition-all group/item">
+                                <div class="flex min-w-0 items-center gap-3 flex-1">
                                     <v-icon name="hi-menu" scale="0.8"
-                                        class="text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
-                                    <div class="flex-1">
+                                        class="shrink-0 text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
+                                    <div class="min-w-0 flex-1">
                                         <template v-if="editingId === element.id">
                                             <InlineBudgetEditor v-model:name="editingName"
                                                 v-model:budget="editingBudget" :loading="loadingInline"
@@ -159,13 +159,13 @@
                                                 @cancel="cancelInline" />
                                         </template>
                                         <template v-else>
-                                            <div class="flex items-center gap-2">
-                                                <p class="text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
+                                            <div class="flex min-w-0 items-center gap-2">
+                                                <p class="truncate text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
                                                     @click="$emit('edit-category', element)">
                                                     {{ element.name }}
                                                 </p>
                                                 <span
-                                                    class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
+                                                    class="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
                                                     Al año
                                                 </span>
                                             </div>

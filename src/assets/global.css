@@ -23,3 +23,70 @@
 .v-select .vs__clear {
     @apply p-2;
 }
+
+/*
+ * Estilos compartidos de los selectores vue-select.
+ *
+ * Viven acá y no en `BaseDynamicFilter` porque `BaseSelect` también los usa
+ * fuera de los filtros: importar, despensa y los modales de categoría y
+ * movimiento. Sin esto el look dependería de que el filtro dinámico ya se
+ * hubiera cargado en la página.
+ */
+.modern-select .vs__dropdown-toggle {
+    border-radius: 12px;
+    background: rgba(249, 250, 251, 0.5);
+    border-color: #e5e7eb;
+    height: 42px;
+    font-size: 14px;
+}
+
+.dark .modern-select .vs__dropdown-toggle {
+    background: rgba(23, 23, 23, 0.5);
+    border-color: #404040;
+}
+
+.modern-select .vs__search::placeholder {
+    color: #9ca3af;
+}
+
+.modern-select--invalid .vs__dropdown-toggle {
+    @apply border-red-500;
+}
+
+/*
+ * Vue-select deja que el valor seleccionado haga wrap. En una columna angosta
+ * "Todas las categorías" se partía en dos líneas y cambiaba la altura del
+ * control. Se corta con ellipsis en vez de permitir el salto.
+ */
+.modern-select .vs__selected-options {
+    flex-wrap: nowrap;
+}
+
+.modern-select .vs__selected {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/*
+ * El desplegable de vue-select vive fuera del control, así que sin esto las
+ * opciones seguían con el look por defecto aunque el campo ya estuviera
+ * estilizado. Las clases llevan `.modern-select` delante para ganarle a la
+ * hoja de vue-select sin depender del orden de los imports.
+ */
+.modern-select .vs__dropdown-menu {
+    @apply mt-1 max-h-72 overflow-auto rounded-xl border border-gray-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900;
+}
+
+.modern-select .vs__dropdown-option {
+    @apply rounded-lg px-3 py-2 text-sm text-gray-700 dark:text-neutral-200;
+}
+
+.modern-select .vs__dropdown-option--highlight {
+    @apply bg-primaryDeep text-white;
+}
+
+.modern-select .vs__dropdown-option--selected {
+    @apply font-semibold;
+}
