@@ -16,6 +16,7 @@
         :options="categories"
         label="name"
         :reduce="(option: ICategory) => option.id"
+        :filter-by="filterOptionByName"
         :model-value="transaction.category_id"
         @update:modelValue="onCategoryChange" />
     </div>
@@ -53,6 +54,7 @@ import BaseBottomSheet from "@/components/BaseBottomSheet.vue";
 import type { ICategory } from "@/interfaces/ICategory";
 import type { ITransaction } from "@/interfaces/ITransaction";
 import { formatCurrency, formatShortDate } from "@/utils/formatters";
+import { filterOptionByName } from "@/utils/search";
 
 const props = defineProps<{
   transaction: ITransaction;

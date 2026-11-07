@@ -27,13 +27,14 @@
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Categoría</label>
                 <v-select v-model="category_id" :options="categories" label="name"
-                    :reduce="(option: ICategory) => option.id" class="w-full"
+                    :reduce="(option: ICategory) => option.id" :filter-by="filterOptionByName" class="w-full"
                     :class="{ 'border-red-500 border rounded-lg': errors.category_id }" />
                 <span class="text-xs text-red-500 mt-1" v-if="errors.category_id">{{ errors.category_id }}</span>
             </div>
             <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700">Detalle</label>
-                <v-select v-model="selectedDetail" :options="details" label="name" taggable class="w-full"
+                <v-select v-model="selectedDetail" :options="details" label="name" taggable
+                    :filter-by="filterOptionByName" class="w-full"
                     :class="{ 'border-red-500 border rounded-lg': errors.selectedDetail }" />
                 <span class="text-xs text-red-500 mt-1" v-if="errors.selectedDetail">{{ errors.selectedDetail }}</span>
             </div>
@@ -51,6 +52,7 @@ import TransactionRepository from "@/repositories/TransactionRepository";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import DetailRepository from "@/repositories/DetailRepository";
 import { useToast } from "vue-toastification";
+import { filterOptionByName } from "@/utils/search";
 import { useForm, useField } from 'vee-validate';
 import * as yup from 'yup';
 
