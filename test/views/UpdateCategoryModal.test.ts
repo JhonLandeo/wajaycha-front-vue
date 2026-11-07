@@ -5,6 +5,7 @@ import UpdateCategoryModal from '@/views/transaction/components/UpdateCategoryMo
 
 const transactionData = {
   category_id: 3,
+  category_name: 'Fútbol',
   name: 'YAPE A JUANA',
   transaction_id: 42,
   source_type: 'yape',
@@ -31,6 +32,7 @@ describe('UpdateCategoryModal', () => {
 
     expect(screen.getByText('YAPE A JUANA')).toBeInTheDocument();
     expect(screen.getByText(/2026-08-14/)).toBeInTheDocument();
+    expect(screen.getByText('Fútbol')).toBeInTheDocument();
   });
 
   it('ya no dice que la acción es irreversible', () => {
@@ -98,30 +100,23 @@ describe('UpdateCategoryModal', () => {
     expect(chip('Antojo')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('guarda igual cuando el usuario cierra la hoja sin contestar', async () => {
-    // La decisión del paso: elegir la categoría fue deliberado, las dos
-    // preguntas las agregamos nosotros. Antes, cerrar dejaba la fila mostrando
-    // la categoría nueva mientras la API seguía con la vieja.
+  it('cerrar sin tocar Listo no guarda', async () => {
     const { emitted } = open();
 
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
 
-    expect(emitted().confirm).toHaveLength(1);
-    expect(emitted().confirm[0]).toEqual([
-      { reason: 'no_reason', tag_id: null, is_frequent: false }
-    ]);
+    expect(emitted().confirm).toBeUndefined();
     expect(emitted().close).toHaveLength(1);
   });
 
-  it('conserva lo contestado cuando el cierre viene de la hoja', async () => {
+  it('cerrar después de elegir un motivo tampoco guarda', async () => {
     const { emitted } = open();
 
     await userEvent.click(chip('Emergencia'));
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
 
-    expect(emitted().confirm[0]).toEqual([
-      { reason: 'with_reason', tag_id: 1, is_frequent: false }
-    ]);
+    expect(emitted().confirm).toBeUndefined();
+    expect(emitted().close).toHaveLength(1);
   });
 
   it('no pregunta por el motivo cuando el usuario no tiene etiquetas', () => {

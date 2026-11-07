@@ -72,9 +72,19 @@ export function useTransactions(onRefreshTable: () => void) {
     }
   };
 
-  const updateCategory = (category_id: number, name: string, transaction_id: number, source_type: string, amount: number, type_transaction: string, date_operation: string) => {
+  const updateCategory = (
+    category_id: number,
+    name: string,
+    transaction_id: number,
+    source_type: string,
+    amount: number,
+    type_transaction: string,
+    date_operation: string,
+    category_name: string | null = null
+  ) => {
     transactionToUpdateCategory.value = {
       category_id,
+      category_name,
       name,
       transaction_id,
       source_type,

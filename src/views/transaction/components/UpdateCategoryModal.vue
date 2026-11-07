@@ -1,14 +1,12 @@
 <template>
   <!--
-    Hoja inferior y no modal: esto llega DESPUÉS de que el usuario ya eligió la
-    categoría en la tabla. Interrumpe, no lo pidió él, y dura dos toques. Que
-    deje ver la fila de atrás es parte de la respuesta — el usuario tiene que
-    poder comprobar sobre qué movimiento está contestando.
+    Hoja inferior y no modal: confirma la categoría elegida y suma dos datos
+    opcionales. Cerrar sin tocar «Listo» cancela el cambio.
   -->
   <BaseBottomSheet
     v-if="show"
-    title="Categoría actualizada"
-    description="Dos datos opcionales para que los reportes te sirvan mejor."
+    title="Categoría seleccionada"
+    description="Confirma con Listo para guardarla. Si cierras, no se aplica."
     @close="onDismiss">
     <div v-if="transactionData" class="space-y-4">
       <div class="rounded-xl bg-gray-50 p-3 text-sm dark:bg-neutral-900/60">
@@ -16,6 +14,9 @@
         <p class="mt-1 text-gray-500 dark:text-neutral-400">
           {{ transactionData.date_operation }} · S/ {{ transactionData.amount }} ·
           {{ transactionData.type_transaction === 'income' ? 'Ingreso' : 'Gasto' }}
+        </p>
+        <p v-if="transactionData.category_name" class="mt-2 text-sm font-semibold text-primaryDeep dark:text-primary">
+          {{ transactionData.category_name }}
         </p>
       </div>
 
@@ -113,19 +114,10 @@ const confirm = () => {
 const onSubmit = () => confirm();
 
 /**
- * Cerrar la hoja también guarda, y a propósito.
- *
- * El cambio de categoría ya ocurrió: `v-model="row.category_id"` en la tabla
- * mutó la fila en cuanto el usuario eligió. Antes, cerrar sin confirmar dejaba
- * la fila mostrando la categoría nueva mientras la API seguía con la vieja —
- * la pantalla mentía hasta el próximo refresco.
- *
- * De las dos salidas posibles —revertir la fila o guardar igual— esta respeta
- * lo que el usuario pidió: elegir la categoría fue deliberado; las dos
- * preguntas las agregamos nosotros y son opcionales.
+ * Cerrar cancela. La categoría se guarda recién al tocar «Listo», y la fila no
+ * se muta al elegir, así que no hay nada que revertir.
  */
 const onDismiss = () => {
-  confirm();
   emit('close');
 };
 </script>
