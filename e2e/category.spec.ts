@@ -159,12 +159,12 @@ test.describe('searching and filtering', () => {
     await expect(page.getByRole('heading', { name: 'Filtros de categorías' })).toBeHidden();
   });
 
-  test('reloads for the month picked in the drawer', async ({ page }) => {
+  test('reloads for the month picked inline', async ({ page }) => {
     await openCategories(page);
-    await page.getByRole('button', { name: 'Mostrar filtros' }).click();
     const calls = recordCalls(page, '/categories');
 
-    await page.locator('select').nth(1).selectOption('3');
+    await page.locator('.modern-select').nth(1).click();
+    await page.locator('.vs__dropdown-option').filter({ hasText: 'Marzo' }).click();
 
     await expect.poll(() => calls.at(-1)?.searchParams.get('month')).toBe('3');
   });

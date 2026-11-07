@@ -136,7 +136,8 @@ test.describe('the filter drawer', () => {
 
     await expect(page.getByText('Periodo')).toBeVisible();
     await expect(page.getByText('Monto mínimo')).toBeVisible();
-    await expect(page.locator('select')).toBeVisible();
+    await expect(page.locator('.modern-select').first()).toBeVisible();
+    await expect(page.getByText('Todos los tipos')).toBeVisible();
   });
 
   test('narrows the list to one kind of movement', async ({ page }) => {
@@ -144,7 +145,8 @@ test.describe('the filter drawer', () => {
     await page.getByRole('button', { name: 'Mostrar filtros' }).click();
     const calls = recordCalls(page, '/transactions');
 
-    await page.locator('select').selectOption('expense');
+    await page.locator('.modern-select').first().click();
+    await page.locator('.vs__dropdown-option').filter({ hasText: 'Gasto' }).click();
 
     await expect.poll(() => calls.at(-1)?.searchParams.get('type')).toBe('expense');
   });
