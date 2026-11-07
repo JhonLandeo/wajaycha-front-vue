@@ -20,7 +20,7 @@ describe('filterOptionByName', () => {
     expect(filterOptionByName({ name: 'Fútbol' }, 'Fútbol', '   ')).toBe(true);
   });
 
-  it('tolera una opción sin nombre', () => {
-    expect(filterOptionByName({}, '', 'futbol')).toBe(false);
+  it('tolera una opción sin etiqueta', () => {
+    expect(filterOptionByName({}, null, 'futbol')).toBe(false);
   });
 });
