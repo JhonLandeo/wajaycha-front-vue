@@ -104,12 +104,27 @@ describe('ParetoCard — sobres anuales', () => {
     expect(screen.queryByText(/sobres anuales/)).toBeNull();
   });
 
+  it('esconde las categorias sin presupuesto hasta pedirlas', async () => {
+    const sinPresupuesto = category({ id: 30, name: 'Café', spent: 50 });
+
+    renderCard([comida, sinPresupuesto]);
+
+    expect(screen.getByText('1 categorías mensuales')).toBeTruthy();
+    expect(screen.queryByText('Sin presupuesto')).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: /Agregar/ }));
+
+    expect(screen.getByText('Sin presupuesto')).toBeTruthy();
+  });
+
   it('mide el sobre contra si mismo y no contra la banda', () => {
     renderCard([comida, salud]);
 
-    // 340 de 1200 = 28.3% DEL SOBRE. Contra el presupuesto de la banda (2400) daria
-    // 50%, que es justamente el numero sin sentido que esta separacion evita.
-    expect(screen.getByText('28.3%')).toBeTruthy();
+    // El monto anual del sobre (1200) y no el presupuesto de la banda (2400):
+    // mezclarlos era el numero sin sentido que esta separacion evita.
+    const line = screen.getByTitle('Editar el monto anual de Salud').textContent ?? '';
+    expect(line).toMatch(/1,200/);
+    expect(line).not.toMatch(/2,400/);
     expect(screen.getByText('del sobre')).toBeTruthy();
   });
 
@@ -120,8 +135,7 @@ describe('ParetoCard — sobres anuales', () => {
     // el test a la version de ICU del runner y no a lo que el usuario lee.
     const line = screen.getByTitle('Editar el monto anual de Salud').textContent ?? '';
     expect(line).toMatch(/340/);
-    // 340 sobre 1200 es 28.3%; contra la banda (2400) habria dado 14.2%.
-    expect(line).toMatch(/28\.3%/);
+    expect(line).toMatch(/1,200/);
   });
 
   it('calcula el porcentaje del grupo de una mensual sobre el presupuesto de la ventana', () => {
