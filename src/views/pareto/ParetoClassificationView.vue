@@ -27,14 +27,6 @@
     </div>
 
     <!--
-      Arriba de las tarjetas y no adentro de una: describe el reporte entero, no
-      una banda. Es la unica cifra de esta pantalla cuyo denominador es el
-      ingreso; el badge "Configurado %" de cada tarjeta sigue siendo el reparto
-      interno entre bandas.
-    -->
-    <IncomeAllocationStrip v-if="paretoData.length > 0" :income="totalIncome" :budgeted="totalBudgeted" />
-
-    <!--
       Dos arboles distintos, no el mismo escondido con `hidden md:block`.
 
       En un telefono esta pantalla se usa para VER si el mes va bien, y la
@@ -77,7 +69,6 @@ import { computed, onMounted, watch } from "vue";
 import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import ParetoCard from "@/views/pareto/components/ParetoCard.vue";
 import ParetoBandRow from "@/views/pareto/components/ParetoBandRow.vue";
-import IncomeAllocationStrip from "@/views/pareto/components/IncomeAllocationStrip.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 import { useIsMobile } from "@/composables/useMediaQuery";
@@ -93,8 +84,6 @@ const {
   currentAction,
   categoryAction,
   paretoData,
-  totalIncome,
-  totalBudgeted,
   filterMonth,
   filterYear,
   months,

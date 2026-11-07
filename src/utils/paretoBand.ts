@@ -1,9 +1,9 @@
 /**
  * Las dos preguntas que una banda de Pareto contesta, sacadas de los `.vue`.
  *
- * Viven acá por la misma razon que `describeAllocation`: son las unicas partes
- * con decisiones, y el gate de cobertura exige 100% en `src/utils/**`, asi que
- * cada rama de abajo esta cubierta por un test. Los componentes solo pintan.
+ * Viven acá porque son las unicas partes con decisiones, y el gate de cobertura
+ * exige 100% en `src/utils/**`, asi que cada rama de abajo esta cubierta por un
+ * test. Los componentes solo pintan.
  *
  * Antes los umbrales de color estaban escritos a mano dentro de `ParetoCard`.
  * Con la vista movil dibujando la misma banda en otra forma, esa copia se
@@ -69,6 +69,21 @@ export const describeBand = (spent: number, budget: number, percentageSpent: num
         difference: round(safeBudget - safeSpent),
         barWidth
     };
+};
+
+/**
+ * Consumo de una categoria contra su presupuesto de la ventana, en porcentaje.
+ *
+ * El backend manda `percentage_spent` por banda, no por categoria: la division
+ * se deriva aca para que la tarjeta y la fila de la banda no la repitan.
+ */
+export const usagePercentage = (spent: number, budget: number): number => {
+    const safeSpent = Number.isFinite(spent) ? Math.max(spent, 0) : 0;
+    const safeBudget = Number.isFinite(budget) ? Math.max(budget, 0) : 0;
+
+    if (safeBudget <= 0) return 0;
+
+    return round((safeSpent * 100) / safeBudget, 1);
 };
 
 export interface RankedCategory {

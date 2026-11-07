@@ -1,25 +1,23 @@
 <template>
     <div
         class="card hover:shadow-md transition-shadow duration-300 p-6 group flex flex-col h-full">
-        <div class="flex justify-between items-start mb-4">
-            <div class="flex-1">
+        <div class="flex items-center justify-between gap-3 mb-4">
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <h3
                     class="text-lg font-bold text-gray-900 dark:text-neutral-100 group-hover:text-primary transition-colors">
                     {{ name }}
                 </h3>
-                <div class="flex flex-wrap gap-2 mt-2">
-                    <span
-                        class="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-100 dark:border-blue-800"
-                        title="Tu meta establecida">
-                        Meta: {{ percentage }}%
-                    </span>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-md border" :class="percentageDiffClass"
-                        :title="`Porcentaje real basado en tus categorías, con los sobres anuales contados a un doceavo: ${actualPercentage}%`">
-                        Configurado: {{ actualPercentage }}%
-                    </span>
-                </div>
+                <span
+                    class="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-100 dark:border-blue-800"
+                    title="Tu meta establecida">
+                    Meta: {{ percentage }}%
+                </span>
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-md border" :class="percentageDiffClass"
+                    :title="`Porcentaje real basado en tus categorías, con los sobres anuales contados a un doceavo: ${actualPercentage}%`">
+                    Configurado: {{ actualPercentage }}%
+                </span>
             </div>
-            <div class="flex gap-2">
+            <div class="flex shrink-0 gap-2">
                 <button
                     class="px-3 py-1.5 bg-gray-50 dark:bg-neutral-700/50 hover:bg-primary hover:text-white dark:hover:bg-primary rounded-lg transition-all duration-300 text-gray-500 flex items-center gap-1.5 text-sm font-medium border border-gray-100 dark:border-neutral-600 hover:border-primary shadow-sm"
                     title="Editar" @click.stop="$emit('edit')">
@@ -45,11 +43,14 @@
         </div>
 
         <div class="mb-5">
-            <div class="flex justify-between items-end mb-2">
+            <div class="flex justify-between items-end gap-3 mb-2">
                 <span class="text-sm font-medium text-gray-500 dark:text-neutral-400">Progreso</span>
                 <span class="text-sm font-bold"
                     :class="spent > budget ? 'text-red-500' : 'text-gray-900 dark:text-neutral-100'">
                     {{ percentageSpent }}%
+                    <span class="font-medium text-gray-500 dark:text-neutral-400">
+                        ({{ formatCurrency(spent) }})
+                    </span>
                 </span>
             </div>
             <div class="w-full bg-gray-200 dark:bg-neutral-700/80 rounded-full h-2.5 overflow-hidden shadow-inner">
@@ -87,15 +88,25 @@
                                             @click="$emit('edit-category', element)">
                                             {{ element.name }}
                                         </p>
-                                        <div class="flex items-center gap-1.5 mt-0.5 cursor-pointer group/budget"
-                                            :title="`Editar el presupuesto mensual de ${element.name}`"
-                                            @click.stop="startInline(element)">
-                                            <p
-                                                class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
-                                                {{ formatCurrency(element.monthly_budget) }}
-                                            </p>
-                                            <v-icon name="fa-edit" scale="0.6"
-                                                class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
+                                        <div class="mt-1">
+                                            <div class="flex items-center gap-1.5 cursor-pointer group/budget"
+                                                :title="`Editar el presupuesto mensual de ${element.name}`"
+                                                @click.stop="startInline(element)">
+                                                <v-icon
+                                                    :name="statusIcon(categoryStatus(element))"
+                                                    :class="statusIconClass(categoryStatus(element))"
+                                                    :title="statusLabel(categoryStatus(element))"
+                                                    :aria-label="statusLabel(categoryStatus(element))"
+                                                    role="img"
+                                                    scale="0.8" />
+                                                <p
+                                                    class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
+                                                    <span class="font-bold text-gray-700 dark:text-neutral-200">{{ categoryUsage(element) }}%</span>
+                                                    <span class="normal-case font-medium">({{ formatCurrency(element.spent) }})</span>
+                                                </p>
+                                                <v-icon name="fa-edit" scale="0.6"
+                                                    class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
+                                            </div>
                                         </div>
                                     </template>
                                 </div>
@@ -158,24 +169,30 @@
                                                     Al año
                                                 </span>
                                             </div>
-                                            <div class="flex items-center gap-1.5 mt-0.5 cursor-pointer group/budget"
-                                                :title="`Editar el monto anual de ${element.name}`"
-                                                @click.stop="startInline(element)">
-                                                <p
-                                                    class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
-                                                    {{ formatCurrency(element.spent) }} / {{
-                                                        formatCurrency(element.budget_in_window) }}
-                                                </p>
-                                                <v-icon name="fa-edit" scale="0.6"
-                                                    class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
+                                            <div class="mt-1">
+                                                <div class="flex items-center gap-1.5 cursor-pointer group/budget"
+                                                    :title="`Editar el monto anual de ${element.name}`"
+                                                    @click.stop="startInline(element)">
+                                                    <v-icon
+                                                        :name="statusIcon(envelopeStatus(element))"
+                                                        :class="statusIconClass(envelopeStatus(element))"
+                                                        :title="statusLabel(envelopeStatus(element))"
+                                                        :aria-label="statusLabel(envelopeStatus(element))"
+                                                        role="img"
+                                                        scale="0.8" />
+                                                    <p
+                                                        class="text-[10px] text-gray-500 uppercase font-bold group-hover/budget:text-primary transition-colors">
+                                                        <span class="font-bold text-gray-700 dark:text-neutral-200">{{ envelopeUsage(element) }}%</span>
+                                                        <span class="normal-case font-medium">({{ formatCurrency(element.spent) }})</span>
+                                                    </p>
+                                                    <v-icon name="fa-edit" scale="0.6"
+                                                        class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
+                                                </div>
                                             </div>
                                         </template>
                                     </div>
                                 </div>
                                 <div class="text-right" v-if="editingId !== element.id">
-                                    <p class="text-xs font-bold" :class="envelopeUsageClass(element)">
-                                        {{ envelopeUsage(element) }}%
-                                    </p>
                                     <p class="text-[10px] text-gray-400">del sobre</p>
                                 </div>
                             </div>
@@ -194,7 +211,7 @@ import type { IParetoCategory } from '@/interfaces/IPareto';
 import CategoryRepository from "@/repositories/CategoryRepository";
 import { useToast } from 'vue-toastification';
 import InlineBudgetEditor from '@/views/pareto/components/InlineBudgetEditor.vue';
-import { describeBand } from '@/utils/paretoBand';
+import { describeBand, usagePercentage } from '@/utils/paretoBand';
 
 const props = defineProps<{
     id: number;
@@ -292,17 +309,10 @@ const shareOfBand = (category: IParetoCategory) => {
 };
 
 /** Cuánto del sobre se consumió en el año. No es un porcentaje de la banda. */
-const envelopeUsage = (category: IParetoCategory) => {
-    if (!category.budget_in_window) return 0;
-    return ((category.spent * 100) / category.budget_in_window).toFixed(1);
-};
+const envelopeUsage = (category: IParetoCategory) => usagePercentage(category.spent, category.budget_in_window);
 
-const envelopeUsageClass = (category: IParetoCategory) => {
-    const usage = Number(envelopeUsage(category));
-    if (usage >= 100) return 'text-red-600';
-    if (usage >= 80) return 'text-orange-500';
-    return 'text-amber-600';
-};
+/** Consumo de una categoria mensual contra su presupuesto de la ventana. */
+const categoryUsage = (category: IParetoCategory) => usagePercentage(category.spent, category.budget_in_window);
 
 /**
  * Los umbrales salieron de acá a `utils/paretoBand`. La vista movil dibuja la
@@ -323,6 +333,44 @@ const PROGRESS_COLORS = {
 const progressColor = computed(
     () => PROGRESS_COLORS[describeBand(props.spent, props.budget, props.percentageSpent).status]
 );
+
+const categoryStatus = (category: IParetoCategory) =>
+    describeBand(category.spent, category.budget_in_window, categoryUsage(category)).status;
+
+const envelopeStatus = (category: IParetoCategory) =>
+    describeBand(category.spent, category.budget_in_window, envelopeUsage(category)).status;
+
+/**
+ * Un icono en vez de una barra por categoria: el estado se lee de un vistazo
+ * sin competir con la barra general de la banda. La forma (check, alerta, x)
+ * no depende solo del color. El texto tambien lleva el porcentaje.
+ */
+const STATUS_ICONS = {
+    'on-track': 'hi-check-circle',
+    warning: 'hi-exclamation-circle',
+    over: 'hi-x-circle',
+    unbudgeted: 'hi-minus-circle'
+} as const;
+
+const STATUS_ICON_CLASSES = {
+    'on-track': 'text-green-600',
+    warning: 'text-orange-500',
+    over: 'text-red-500',
+    unbudgeted: 'text-gray-400 dark:text-neutral-500'
+} as const;
+
+const STATUS_LABELS = {
+    'on-track': 'En ritmo',
+    warning: 'Cerca del limite',
+    over: 'Excedido',
+    unbudgeted: 'Sin presupuesto'
+} as const;
+
+const statusIcon = (status: keyof typeof STATUS_ICONS) => STATUS_ICONS[status];
+
+const statusIconClass = (status: keyof typeof STATUS_ICON_CLASSES) => STATUS_ICON_CLASSES[status];
+
+const statusLabel = (status: keyof typeof STATUS_LABELS) => STATUS_LABELS[status];
 
 const percentageDiffClass = computed(() => {
     const diff = Math.abs(props.actualPercentage - props.percentage);

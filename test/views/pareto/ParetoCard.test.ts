@@ -37,7 +37,6 @@ const category = (over: Partial<IParetoCategory> & { id: number; name: string })
   budget_period: 'monthly',
   budget_in_window: 0,
   spent: 0,
-  percentage_spent: 0,
   type: 'expense',
   ...over
 });
@@ -121,7 +120,8 @@ describe('ParetoCard — sobres anuales', () => {
     // el test a la version de ICU del runner y no a lo que el usuario lee.
     const line = screen.getByTitle('Editar el monto anual de Salud').textContent ?? '';
     expect(line).toMatch(/340/);
-    expect(line).toMatch(/200/);
+    // 340 sobre 1200 es 28.3%; contra la banda (2400) habria dado 14.2%.
+    expect(line).toMatch(/28\.3%/);
   });
 
   it('calcula el porcentaje del grupo de una mensual sobre el presupuesto de la ventana', () => {
