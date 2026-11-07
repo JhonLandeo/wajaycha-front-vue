@@ -39,7 +39,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 import { formatCurrency } from '@/utils/formatters';
-import { describeBand, type RankedCategory } from '@/utils/paretoBand';
+import { describeBand, usagePercentage, type RankedCategory } from '@/utils/paretoBand';
 
 const props = defineProps<{ ranked: RankedCategory }>();
 
@@ -54,7 +54,7 @@ const health = computed(() =>
     describeBand(
         props.ranked.category.spent,
         props.ranked.category.budget_in_window,
-        props.ranked.category.percentage_spent
+        usagePercentage(props.ranked.category.spent, props.ranked.category.budget_in_window)
     )
 );
 
