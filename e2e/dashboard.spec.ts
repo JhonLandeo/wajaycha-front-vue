@@ -113,8 +113,8 @@ test.describe('the period filter', () => {
   test('shows the period filters inline instead of behind the button', async ({ page }) => {
     await openDashboard(page);
 
-    await expect(page.locator('.modern-select')).toHaveCount(2);
-    await expect(page.locator('.modern-select').first()).toBeVisible();
+    await expect(page.locator('.modern-select:visible')).toHaveCount(2);
+    await expect(page.locator('.modern-select:visible').first()).toBeVisible();
     await expect(page.getByTitle('Filtros')).toHaveCount(0);
   });
 
@@ -122,7 +122,7 @@ test.describe('the period filter', () => {
     await openDashboard(page);
     const calls = recordCalls(page, '/api/');
 
-    await page.locator('.modern-select').nth(1).click();
+    await page.locator('.modern-select:visible').nth(1).click();
     await page.locator('.vs__dropdown-option').filter({ hasText: 'Marzo' }).click();
 
     for (const panel of PANELS) {
@@ -134,12 +134,17 @@ test.describe('the period filter', () => {
 
   test('sends the chosen year to the API', async ({ page }) => {
     await openDashboard(page);
-    const calls = recordCalls(page, '/kpi-data');
 
-    await page.locator('.modern-select').first().click();
+    const bodies: Record<string, unknown>[] = [];
+    await page.route('**/api/kpi-data*', async (route) => {
+      bodies.push(route.request().postDataJSON() as Record<string, unknown>);
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
+
+    await page.locator('.modern-select:visible').first().click();
     await page.locator('.vs__dropdown-option').filter({ hasText: '2025' }).click();
 
-    await expect.poll(() => calls.at(-1)?.searchParams.get('year')).toBe('2025');
+    await expect.poll(() => bodies.at(-1)?.year).toBe(2025);
   });
 });
 
