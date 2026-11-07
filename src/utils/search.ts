@@ -19,7 +19,7 @@ export const normalizeForSearch = (value: string): string =>
  */
 export const filterOptionByName = (
   _option: { name?: string },
-  label: string,
+  label: string | null | undefined,
   search: string
 ): boolean => {
   if (search.trim() === '') {
