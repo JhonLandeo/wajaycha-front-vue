@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeBand, rankBySpend, WARNING_THRESHOLD } from '@/utils/paretoBand';
+import { describeBand, rankBySpend, usagePercentage, WARNING_THRESHOLD } from '@/utils/paretoBand';
 import type { IParetoCategory } from '@/interfaces/IPareto';
 
 const category = (name: string, spent: number, overrides: Partial<IParetoCategory> = {}): IParetoCategory => ({
@@ -9,9 +9,27 @@ const category = (name: string, spent: number, overrides: Partial<IParetoCategor
     budget_period: 'monthly',
     budget_in_window: 100,
     spent,
-    percentage_spent: spent,
     type: 'expense',
     ...overrides
+});
+
+describe('usagePercentage', () => {
+    it('calcula el consumo contra el presupuesto de la ventana', () => {
+        expect(usagePercentage(850, 1000)).toBe(85);
+    });
+
+    it('redondea a un decimal', () => {
+        expect(usagePercentage(340, 1200)).toBe(28.3);
+    });
+
+    it('devuelve cero cuando no hay presupuesto', () => {
+        expect(usagePercentage(500, 0)).toBe(0);
+    });
+
+    it('ignora valores no finitos', () => {
+        expect(usagePercentage(Number.NaN, 1000)).toBe(0);
+        expect(usagePercentage(500, Number.NaN)).toBe(0);
+    });
 });
 
 describe('describeBand', () => {
