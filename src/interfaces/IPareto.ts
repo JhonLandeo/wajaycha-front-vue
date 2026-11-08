@@ -46,6 +46,20 @@ export interface IPareto {
      * 50/30/20 no compara lo mismo de los dos lados.
      */
     actual_percentage: number;
+    /**
+     * El ingreso que el usuario declaro para la ventana. NULL cuando no definio
+     * fuentes o cuando miro "todo el historico" sin un ano de referencia.
+     */
+    planned_income: number | null;
+    /**
+     * La suma de presupuestos de todas las categorias del usuario en la ventana,
+     * con los sobres anuales pesados a un doceavo. Es el numerador de
+     * "Configurado %" y el asignado contra el ingreso planificado.
+     */
+    total_budgeted: number;
+    /** Lo que efectivamente entro como ingreso en la ventana. */
+    total_income: number;
+    total_expense: number;
     showAllCategories?: boolean;
 }
 

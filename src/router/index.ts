@@ -60,6 +60,15 @@ const router = createRouter({
       }
     },
     {
+      path: '/income',
+      name: 'income',
+      component: () => import('@/views/income/IncomeSourcesView.vue'),
+      meta: {
+        requireAuth: true,
+        breadcrumb: 'Ingreso'
+      }
+    },
+    {
       path: '/category',
       name: 'category',
       component: () => import('@/views/category/CategoryView.vue'),
