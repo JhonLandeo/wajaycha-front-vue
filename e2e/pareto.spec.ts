@@ -51,7 +51,7 @@ test.describe('the pareto screen', () => {
   test('shows the planned income and what is unassigned', async ({ page }) => {
     await openPareto(page);
 
-    await expect(page.getByText('Ingreso planificado')).toBeVisible();
+    await expect(page.getByRole('paragraph').filter({ hasText: /^Ingreso planificado$/ })).toBeVisible();
     await expect(page.getByText(/3,416\.00/).first()).toBeVisible();
     await expect(page.getByText(/671\.10/)).toBeVisible();
   });

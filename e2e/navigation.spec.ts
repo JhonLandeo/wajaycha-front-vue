@@ -13,6 +13,7 @@ async function stubEverySection(page: Page) {
   await stubEmptyDashboard(page);
   await stub(page, '/pareto-classification', { data: [], total: 0 });
   await stub(page, '/categories', emptyPage);
+  await stub(page, '/income-sources', { data: [] });
   await stub(page, '/all-categories', []);
   await stub(page, '/transactions', emptyPage);
   await stub(page, '/tags', []);
@@ -27,6 +28,7 @@ async function stubEverySection(page: Page) {
 const SECTIONS = [
   ['Dashboard', '/dashboard'],
   ['Pareto', '/pareto'],
+  ['Ingreso', '/income'],
   ['Categoria', '/category'],
   ['Movimientos', '/transaction'],
   ['Importaciones', '/import'],
@@ -47,7 +49,7 @@ test.describe('the sidebar', () => {
 
     const sections = page.getByRole('complementary').getByRole('list').getByRole('link');
 
-    await expect(sections).toHaveCount(8);
+    await expect(sections).toHaveCount(9);
   });
 
   test('names each section once the sidebar is expanded', async ({ page }) => {
