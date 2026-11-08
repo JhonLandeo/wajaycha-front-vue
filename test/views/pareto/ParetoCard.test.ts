@@ -138,6 +138,14 @@ describe('ParetoCard — sobres anuales', () => {
     expect(line).toMatch(/1,200/);
   });
 
+  it('emite la categoria elegida para ver sus movimientos', async () => {
+    const { emitted } = renderCard([comida]);
+
+    await userEvent.click(screen.getByTitle('Ver movimientos de Comida'));
+
+    expect(emitted()['view-transactions']).toEqual([[comida]]);
+  });
+
   it('calcula el porcentaje del grupo de una mensual sobre el presupuesto de la ventana', () => {
     // Ventana de un año: la mensual de S/ 400 pesa S/ 4800, y la banda 4800.
     const anual = category({

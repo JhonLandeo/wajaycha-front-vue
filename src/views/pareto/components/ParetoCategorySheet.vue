@@ -68,10 +68,18 @@
         </div>
 
         <template #actions>
-            <button type="button" class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
-                :disabled="loading || !isDirty" @click="emit('save', { name: draftName, budget: draftBudget })">
-                {{ loading ? 'Guardando…' : 'Guardar cambios' }}
-            </button>
+            <div class="flex flex-col gap-2">
+                <button type="button"
+                    class="btn-outline flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+                    :disabled="loading" @click="emit('view-transactions')">
+                    <v-icon name="oi-eye" scale="0.9" aria-hidden="true" />
+                    Ver movimientos
+                </button>
+                <button type="button" class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+                    :disabled="loading || !isDirty" @click="emit('save', { name: draftName, budget: draftBudget })">
+                    {{ loading ? 'Guardando…' : 'Guardar cambios' }}
+                </button>
+            </div>
         </template>
     </BaseBottomSheet>
 </template>
@@ -93,6 +101,7 @@ const emit = defineEmits<{
     close: [];
     save: [payload: { name: string; budget: number }];
     move: [paretoId: number];
+    'view-transactions': [];
 }>();
 
 const nameId = useId();
