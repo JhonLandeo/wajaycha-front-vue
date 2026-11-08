@@ -70,10 +70,10 @@
                 <button v-if="unbudgetedRhythmCount > 0" type="button"
                     class="flex shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold text-primaryDeep bg-primary/5 hover:bg-primary/10 border border-transparent hover:border-primary/20 transition-all"
                     :aria-pressed="showUnbudgetedRhythm"
-                    :title="showUnbudgetedRhythm ? 'Ocultar categorías sin presupuesto' : 'Mostrar categorías sin presupuesto'"
+                    :title="showUnbudgetedRhythm ? 'Ocultar categorías sin presupuesto' : 'Mostrar categorías sin presupuesto; su gasto ya está incluido en el total de la banda'"
                     @click="toggleUnbudgetedRhythm">
                     <v-icon :name="showUnbudgetedRhythm ? 'hi-x' : 'hi-plus'" scale="0.8" />
-                    {{ showUnbudgetedRhythm ? 'Ocultar' : `Agregar (${unbudgetedRhythmCount})` }}
+                    {{ showUnbudgetedRhythm ? 'Ocultar' : addLabel(unbudgetedRhythmCount, unbudgetedRhythmSpent) }}
                 </button>
             </div>
 
@@ -169,7 +169,7 @@
                         :title="showUnbudgetedEnvelope ? 'Ocultar sobres sin presupuesto' : 'Mostrar sobres sin presupuesto'"
                         @click="toggleUnbudgetedEnvelope">
                         <v-icon :name="showUnbudgetedEnvelope ? 'hi-x' : 'hi-plus'" scale="0.8" />
-                        {{ showUnbudgetedEnvelope ? 'Ocultar' : `Agregar (${unbudgetedEnvelopeCount})` }}
+                        {{ showUnbudgetedEnvelope ? 'Ocultar' : addLabel(unbudgetedEnvelopeCount, unbudgetedEnvelopeSpent) }}
                     </button>
                 </div>
 
@@ -291,6 +291,14 @@ const budgetedRhythmCount = computed(() => rhythmCategories.value.filter(hasBudg
 const unbudgetedRhythmCount = computed(() => rhythmCategories.value.length - budgetedRhythmCount.value);
 const budgetedEnvelopeCount = computed(() => envelopeCategories.value.filter(hasBudget).length);
 const unbudgetedEnvelopeCount = computed(() => envelopeCategories.value.length - budgetedEnvelopeCount.value);
+const unbudgetedRhythmSpent = computed(() =>
+    rhythmCategories.value.filter((category) => !hasBudget(category))
+        .reduce((sum, category) => sum + Number(category.spent || 0), 0)
+);
+const unbudgetedEnvelopeSpent = computed(() =>
+    envelopeCategories.value.filter((category) => !hasBudget(category))
+        .reduce((sum, category) => sum + Number(category.spent || 0), 0)
+);
 
 const toggleUnbudgetedRhythm = () => {
     showUnbudgetedRhythm.value = !showUnbudgetedRhythm.value;
@@ -375,6 +383,9 @@ const onDragChange = (evt: DragChangeEvent) => {
 const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(value);
 };
+
+const addLabel = (count: number, spent: number) =>
+    spent > 0 ? `Agregar (${count} · ${formatCurrency(spent)})` : `Agregar (${count})`;
 
 /** Peso de la categoría dentro de la barra de la banda, en la misma ventana. */
 const shareOfBand = (category: IParetoCategory) => {

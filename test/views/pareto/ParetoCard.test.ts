@@ -111,6 +111,7 @@ describe('ParetoCard — sobres anuales', () => {
 
     expect(screen.getByText('1 categorías mensuales')).toBeTruthy();
     expect(screen.queryByText('Sin presupuesto')).toBeNull();
+    expect(screen.getByRole('button', { name: /Agregar/ }).textContent).toContain('50.00');
 
     await userEvent.click(screen.getByRole('button', { name: /Agregar/ }));
 
