@@ -20,6 +20,10 @@ export function usePareto() {
   const categoryAction = ref<ActionType>(ActionType.EDIT);
   const paretoData = ref<IPareto[]>([]);
 
+  const plannedIncome = computed(() => paretoData.value[0]?.planned_income ?? null);
+  const totalBudgeted = computed(() => paretoData.value[0]?.total_budgeted ?? 0);
+  const totalIncome = computed(() => paretoData.value[0]?.total_income ?? 0);
+
   const filterMonth = ref<number | null>(new Date().getMonth() + 1);
   const filterYear = ref<number | null>(new Date().getFullYear());
 
@@ -102,6 +106,9 @@ export function usePareto() {
     currentAction,
     categoryAction,
     paretoData,
+    plannedIncome,
+    totalBudgeted,
+    totalIncome,
     filterMonth,
     filterYear,
     months,

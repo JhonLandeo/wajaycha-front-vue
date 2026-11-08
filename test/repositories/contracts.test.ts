@@ -11,6 +11,7 @@ import TagRepository from '@/repositories/TagRepository';
 import ReconciliationRepository from '@/repositories/ReconciliationRepository';
 import ChannelLinkRepository from '@/repositories/ChannelLinkRepository';
 import ShoppingRepository from '@/repositories/ShoppingRepository';
+import IncomeSourceRepository from '@/repositories/IncomeSourceRepository';
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() })
@@ -118,7 +119,14 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['ShoppingRepository.deleteHabit', () => ShoppingRepository.deleteHabit(8), 'DELETE', '/shopping/consumption-habits/8'],
   ['ShoppingRepository.groceryBudgetLink', () => ShoppingRepository.groceryBudgetLink(), 'GET', '/shopping/grocery-budget-link'],
   ['ShoppingRepository.updateGroceryBudgetLink', () => ShoppingRepository.updateGroceryBudgetLink(12), 'PUT', '/shopping/grocery-budget-link'],
-  ['ShoppingRepository.weeklyPlan', () => ShoppingRepository.weeklyPlan(), 'GET', '/shopping/weekly-plan']
+  ['ShoppingRepository.weeklyPlan', () => ShoppingRepository.weeklyPlan(), 'GET', '/shopping/weekly-plan'],
+
+  ['IncomeSourceRepository.index', () => IncomeSourceRepository.index(), 'GET', '/income-sources'],
+  ['IncomeSourceRepository.store', () => IncomeSourceRepository.store({ name: 'Sueldo', kind: 'salary', amount: 3416, effective_from: '2026-01' }), 'POST', '/income-sources'],
+  ['IncomeSourceRepository.update', () => IncomeSourceRepository.update(4, { name: 'Sueldo', kind: 'salary' }), 'PUT', '/income-sources/4'],
+  ['IncomeSourceRepository.addVersion', () => IncomeSourceRepository.addVersion(4, { amount: 4000, effective_from: '2026-06' }), 'POST', '/income-sources/4/versions'],
+  ['IncomeSourceRepository.close', () => IncomeSourceRepository.close(4, { effective_to: '2026-12' }), 'POST', '/income-sources/4/close'],
+  ['IncomeSourceRepository.remove', () => IncomeSourceRepository.remove(4), 'DELETE', '/income-sources/4']
 ];
 
 describe('repository routes', () => {

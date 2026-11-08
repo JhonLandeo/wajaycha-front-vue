@@ -18,6 +18,9 @@
       </div>
     </div>
 
+    <PlannedIncomeSummary v-if="paretoData.length > 0" :planned-income="plannedIncome"
+      :allocated="totalBudgeted" :actual-income="totalIncome" />
+
     <!--
       Dos arboles distintos, no el mismo escondido con `hidden md:block`.
 
@@ -68,6 +71,7 @@ import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParet
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
 import CategoryTransactionsDrawer from "@/views/pareto/components/CategoryTransactionsDrawer.vue";
+import PlannedIncomeSummary from "@/views/pareto/components/PlannedIncomeSummary.vue";
 import type { IParetoCategory } from "@/interfaces/IPareto";
 import { useIsMobile } from "@/composables/useMediaQuery";
 
@@ -82,6 +86,9 @@ const {
   currentAction,
   categoryAction,
   paretoData,
+  plannedIncome,
+  totalBudgeted,
+  totalIncome,
   filterMonth,
   filterYear,
   months,

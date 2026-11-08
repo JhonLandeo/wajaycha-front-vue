@@ -15,6 +15,10 @@ const CLASSIFICATIONS = [
     monthly_budget: 2000,
     spent: 1500,
     percentage_spent: 75,
+    planned_income: 3416,
+    total_budgeted: 2744.9,
+    total_income: 3416,
+    total_expense: 1500,
     categories: []
   },
   {
@@ -25,6 +29,10 @@ const CLASSIFICATIONS = [
     monthly_budget: 800,
     spent: 950,
     percentage_spent: 118,
+    planned_income: 3416,
+    total_budgeted: 2744.9,
+    total_income: 3416,
+    total_expense: 1500,
     categories: []
   }
 ];
@@ -40,6 +48,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe('the pareto screen', () => {
+  test('shows the planned income and what is unassigned', async ({ page }) => {
+    await openPareto(page);
+
+    await expect(page.getByText('Ingreso planificado')).toBeVisible();
+    await expect(page.getByText(/3,416\.00/).first()).toBeVisible();
+    await expect(page.getByText(/671\.10/)).toBeVisible();
+  });
+
   test('shows a card per classification', async ({ page }) => {
     await openPareto(page);
 

@@ -64,6 +64,28 @@ describe('usePareto', () => {
     await inFlight;
   });
 
+  it('reads the planned income and budget totals off the report', async () => {
+    indexMock.mockResolvedValue({
+      data: {
+        data: [{
+          id: 1,
+          name: 'Fijos',
+          planned_income: 3416,
+          total_budgeted: 2744.9,
+          total_income: 3200
+        }],
+        total: 1
+      }
+    });
+
+    const [pareto] = withSetup(() => usePareto());
+    await pareto.getParetoClassification();
+
+    expect(pareto.plannedIncome.value).toBe(3416);
+    expect(pareto.totalBudgeted.value).toBe(2744.9);
+    expect(pareto.totalIncome.value).toBe(3200);
+  });
+
   it('exposes the fetched rows and clears loading on success', async () => {
     const rows = [{ id: 1, name: 'A' }, { id: 2, name: 'B' }];
     indexMock.mockResolvedValue({ data: { data: rows, total: 2 } });

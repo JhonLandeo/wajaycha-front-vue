@@ -147,6 +147,7 @@ const showLabels = computed(() => props.isDrawerOpen || isHovered.value);
 const routes = ref([
   { name: "Dashboard", route: "dashboard", icon: "ri-pie-chart-2-fill" },
   { name: "Pareto", route: "pareto", icon: "co-dropbox" },
+  { name: "Ingreso", route: "income", icon: "gi-receive-money" },
   { name: "Categoria", route: "category", icon: "fa-boxes" },
   {
     name: "Movimientos",
