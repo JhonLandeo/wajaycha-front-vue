@@ -6,20 +6,22 @@
       boton no entran en 360 px y se desbordaban de costado. En un telefono el
       filtro ocupa una fila propia y cada select toma la mitad.
     -->
-    <div class="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <button class="btn btn-primary flex min-h-[44px] items-center justify-center gap-2" @click="openModal(ActionTypeEnum.CREATE)">
-        <v-icon name="hi-plus" aria-hidden="true" /> Agregar
-      </button>
-      <div class="flex gap-2">
-        <BaseSelect v-model="filterMonth" :options="monthOptions" class="min-w-0 flex-1 md:w-40 md:flex-none"
-          aria-label="Filtrar por mes" />
-        <BaseSelect v-model="filterYear" :options="yearOptions" class="min-w-0 flex-1 md:w-32 md:flex-none"
-          aria-label="Filtrar por año" />
+    <div class="mb-5">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <button class="btn btn-primary flex min-h-[44px] items-center justify-center gap-2" @click="openModal(ActionTypeEnum.CREATE)">
+          <v-icon name="hi-plus" aria-hidden="true" /> Agregar
+        </button>
+        <div class="flex gap-2">
+          <BaseSelect v-model="filterMonth" :options="monthOptions" class="min-w-0 flex-1 md:w-40 md:flex-none"
+            aria-label="Filtrar por mes" />
+          <BaseSelect v-model="filterYear" :options="yearOptions" class="min-w-0 flex-1 md:w-32 md:flex-none"
+            aria-label="Filtrar por año" />
+        </div>
       </div>
-    </div>
 
-    <PlannedIncomeSummary v-if="paretoData.length > 0" :planned-income="plannedIncome"
-      :allocated="totalBudgeted" :actual-income="totalIncome" />
+      <PlannedIncomeSummary v-if="paretoData.length > 0" class="mt-3" :planned-income="plannedIncome"
+        :allocated="totalBudgeted" />
+    </div>
 
     <!--
       Dos arboles distintos, no el mismo escondido con `hidden md:block`.
@@ -88,7 +90,6 @@ const {
   paretoData,
   plannedIncome,
   totalBudgeted,
-  totalIncome,
   filterMonth,
   filterYear,
   months,
