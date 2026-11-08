@@ -5,6 +5,23 @@
                 {{ periodLabel }}
             </p>
 
+            <div v-if="isEnvelope"
+                class="rounded-xl border border-amber-100 bg-amber-50/60 p-3 dark:border-amber-900/40 dark:bg-amber-900/10">
+                <div class="flex items-center justify-between gap-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                        Año {{ year ?? '—' }}
+                    </p>
+                    <span v-if="monthName"
+                        class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
+                        {{ monthName }}
+                    </span>
+                </div>
+                <p class="mt-1 text-sm font-bold text-gray-900 dark:text-neutral-100">
+                    {{ formatCurrency(category?.spent ?? 0) }} de
+                    {{ formatCurrency(category?.budget_in_window ?? 0) }} en el año
+                </p>
+            </div>
+
             <div v-if="loading" class="py-10 text-center text-sm text-gray-500 dark:text-neutral-400">
                 Cargando movimientos…
             </div>
@@ -82,11 +99,14 @@ const loading = ref(false);
 const error = ref<string | null>(null);
 
 const title = computed(() => props.category?.name ?? 'Movimientos');
+const isEnvelope = computed(() => props.category?.budget_period === 'yearly');
+const monthName = computed(() => (props.month ? MONTHS[props.month - 1] : null));
 
 const periodLabel = computed(() => {
-    if (props.month && props.year) return `${MONTHS[props.month - 1]} de ${props.year}`;
-    if (props.year) return `Año ${props.year}`;
-    return 'Todo el histórico';
+    if (!props.year) return 'Todo el histórico';
+    if (isEnvelope.value) return `Año ${props.year}`;
+    if (props.month) return `${MONTHS[props.month - 1]} de ${props.year}`;
+    return `Año ${props.year}`;
 });
 
 const totalLabel = computed(() => {
