@@ -52,7 +52,7 @@ test.describe('the pareto screen', () => {
     await openPareto(page);
 
     await expect(page.getByRole('region', { name: 'Ingreso planificado' })).toBeVisible();
-    await expect(page.getByText(/Sin asignar/)).toBeVisible();
+    await expect(page.getByText(/sin asignar/i)).toBeVisible();
     await expect(page.getByText(/3,416\.00/).first()).toBeVisible();
     await expect(page.getByText(/671\.10/)).toBeVisible();
   });
