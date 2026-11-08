@@ -39,7 +39,7 @@
         :percentage="item.percentage" :actual-percentage="item.actual_percentage" :budget="item.monthly_budget"
         :spent="item.spent" :percentage-spent="item.percentage_spent" :categories="item.categories"
         @category-reassigned="handleCategoryReassigned" @edit-category="handleEditCategory" @refresh="refreshTable"
-        @edit="openModal(ActionTypeEnum.EDIT, { id: item.id })" />
+        @edit="openModal(ActionTypeEnum.EDIT, { id: item.id })" @view-transactions="viewCategoryTransactions" />
     </div>
 
     <div v-else-if="!loading"
@@ -53,17 +53,22 @@
 
     <EditOrCreateCategoryModal v-if="categoryModal" v-model:modal="categoryModal" :categoryId="currentCategoryIdForEdit"
       :typeAction="categoryAction" @saved="refreshTable" />
+
+    <CategoryTransactionsDrawer :show="showTransactions" :category="transactionsCategory" :year="filterYear"
+      :month="filterMonth" :transactions-route="transactionsRoute" @close="showTransactions = false" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter, type RouteLocationRaw } from "vue-router";
 import ParetoCard from "@/views/pareto/components/ParetoCard.vue";
 import ParetoBandRow from "@/views/pareto/components/ParetoBandRow.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
+import CategoryTransactionsDrawer from "@/views/pareto/components/CategoryTransactionsDrawer.vue";
+import type { IParetoCategory } from "@/interfaces/IPareto";
 import { useIsMobile } from "@/composables/useMediaQuery";
 
 import { usePareto, ActionType } from "@/composables/usePareto";
@@ -122,6 +127,23 @@ const bandLink = (id: number): RouteLocationRaw => ({
   params: { id },
   query: periodQuery.value
 });
+
+const transactionsCategory = ref<IParetoCategory | null>(null);
+const showTransactions = ref(false);
+
+const viewCategoryTransactions = (category: IParetoCategory) => {
+  transactionsCategory.value = category;
+  showTransactions.value = true;
+};
+
+const transactionsRoute = computed<RouteLocationRaw>(() => ({
+  name: 'transaction',
+  query: {
+    ...(transactionsCategory.value ? { category: String(transactionsCategory.value.id) } : {}),
+    ...(filterMonth.value ? { month: String(filterMonth.value) } : {}),
+    ...(filterYear.value ? { year: String(filterYear.value) } : {})
+  }
+}));
 
 watch([filterMonth, filterYear], () => {
   router.replace({ query: periodQuery.value });
