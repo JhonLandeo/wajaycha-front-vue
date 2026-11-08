@@ -1,55 +1,47 @@
 <template>
-  <section v-if="hasPlan" class="card p-5" aria-labelledby="planned-income-heading">
+  <section v-if="hasPlan" aria-labelledby="planned-income-heading"
+    class="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-gray-100 pt-3 text-xs dark:border-neutral-700">
     <h2 id="planned-income-heading" class="sr-only">Ingreso planificado</h2>
 
-    <div class="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
-      <div class="col-span-2 sm:col-span-1">
-        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-400">Ingreso planificado</p>
-        <p class="text-2xl font-bold text-gray-900 dark:text-neutral-100">{{ formatCurrency(plannedIncome ?? 0) }}</p>
-      </div>
+    <p class="flex items-baseline gap-1.5 whitespace-nowrap">
+      <span class="font-semibold uppercase tracking-wider text-gray-400">Ingreso</span>
+      <span class="text-sm font-bold text-gray-900 dark:text-neutral-100">{{ formatCurrency(plannedIncome ?? 0) }}</span>
+    </p>
 
-      <div>
-        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-400">Asignado</p>
-        <p class="text-lg font-bold text-gray-900 dark:text-neutral-100">{{ formatCurrency(allocated) }}</p>
-        <p class="text-xs font-semibold text-gray-400">{{ assignedShare }}%</p>
+    <div class="flex min-w-[140px] flex-1 items-center gap-2">
+      <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-700" role="progressbar"
+        :aria-valuenow="Math.round(Math.min(assignedShare, 100))" aria-valuemin="0" aria-valuemax="100"
+        aria-label="Porcentaje del ingreso planificado ya asignado">
+        <div class="h-full transition-all duration-700 ease-out" :class="isOver ? 'bg-red-500' : 'bg-primary'"
+          :style="{ width: `${Math.min(assignedShare, 100)}%` }"></div>
       </div>
-
-      <div>
-        <p class="mb-1 text-xs font-semibold uppercase tracking-wider" :class="isOver ? 'text-red-500' : 'text-gray-400'">
-          {{ isOver ? 'Presupuestaste de más' : 'Sin asignar' }}
-        </p>
-        <p class="text-lg font-bold" :class="isOver ? 'text-red-600' : 'text-primaryDeep dark:text-primary'">
-          {{ formatCurrency(Math.abs(unassigned)) }}
-        </p>
-        <p class="text-xs font-semibold" :class="isOver ? 'text-red-500' : 'text-gray-400'">{{ unassignedShare }}%</p>
-      </div>
-
-      <div>
-        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-400">Ingreso real</p>
-        <p class="text-lg font-bold text-gray-900 dark:text-neutral-100">{{ formatCurrency(actualIncome) }}</p>
-      </div>
+      <span class="whitespace-nowrap text-[11px] font-semibold text-gray-500 dark:text-neutral-400">
+        {{ assignedShare }}% asignado
+      </span>
     </div>
 
-    <div class="mt-4 h-2.5 overflow-hidden rounded-full bg-gray-200 shadow-inner dark:bg-neutral-700/80"
-      role="progressbar" :aria-valuenow="Math.round(Math.min(assignedShare, 100))" aria-valuemin="0" aria-valuemax="100"
-      aria-label="Porcentaje del ingreso planificado ya asignado">
-      <div class="h-full transition-all duration-700 ease-out" :class="isOver ? 'bg-red-500' : 'bg-primary'"
-        :style="{ width: `${Math.min(assignedShare, 100)}%` }"></div>
-    </div>
+    <p class="flex items-baseline gap-1.5 whitespace-nowrap">
+      <span class="font-semibold uppercase tracking-wider" :class="isOver ? 'text-red-500' : 'text-gray-400'">
+        {{ isOver ? 'De más' : 'Sin asignar' }}
+      </span>
+      <span class="text-sm font-bold" :class="isOver ? 'text-red-600' : 'text-primaryDeep dark:text-primary'">
+        {{ formatCurrency(Math.abs(unassigned)) }}
+      </span>
+    </p>
 
-    <router-link :to="{ name: 'income' }" class="mt-3 inline-block text-xs font-bold text-primaryDeep hover:underline dark:text-primary">
-      Editar ingreso planificado
+    <router-link :to="{ name: 'income' }"
+      class="inline-flex items-center gap-1 whitespace-nowrap font-bold text-primaryDeep hover:underline dark:text-primary">
+      <v-icon name="fa-edit" scale="0.6" aria-hidden="true" />
+      Editar
     </router-link>
   </section>
 
-  <section v-else class="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <h2 class="text-sm font-bold text-gray-900 dark:text-neutral-100">Define tu ingreso planificado</h2>
-      <p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
-        Sin un ingreso de referencia no se pueden comparar las metas 35/45/20 ni mostrar cuánto queda sin asignar.
-      </p>
-    </div>
-    <router-link :to="{ name: 'income' }" class="btn-primary min-h-[44px] justify-center text-sm">
+  <section v-else aria-label="Ingreso planificado"
+    class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-3 text-xs dark:border-neutral-700">
+    <p class="text-gray-500 dark:text-neutral-400">
+      Sin ingreso planificado: Pareto no puede comparar tus metas.
+    </p>
+    <router-link :to="{ name: 'income' }" class="font-bold text-primaryDeep hover:underline dark:text-primary">
       Definir ingreso
     </router-link>
   </section>
@@ -62,7 +54,6 @@ import { formatCurrency } from '@/utils/formatters';
 const props = defineProps<{
   plannedIncome: number | null;
   allocated: number;
-  actualIncome: number;
 }>();
 
 const hasPlan = computed(() => props.plannedIncome !== null && props.plannedIncome > 0);
@@ -72,10 +63,5 @@ const isOver = computed(() => unassigned.value < 0);
 const assignedShare = computed(() => {
   if (!props.plannedIncome) return 0;
   return Number(((props.allocated * 100) / props.plannedIncome).toFixed(1));
-});
-
-const unassignedShare = computed(() => {
-  if (!props.plannedIncome) return 0;
-  return Number(((Math.abs(unassigned.value) * 100) / props.plannedIncome).toFixed(1));
 });
 </script>
