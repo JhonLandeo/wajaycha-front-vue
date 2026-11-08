@@ -21,14 +21,15 @@ const category: IParetoCategory = {
     type: 'expense'
 };
 
-const renderDrawer = () =>
+const renderDrawer = (overrides: Record<string, unknown> = {}) =>
     render(CategoryTransactionsDrawer, {
         props: {
             show: true,
             category,
             year: 2026,
             month: 11,
-            transactionsRoute: { name: 'transaction' }
+            transactionsRoute: { name: 'transaction' },
+            ...overrides
         },
         global: {
             stubs: {
@@ -83,5 +84,24 @@ describe('CategoryTransactionsDrawer', () => {
         await flushPromises();
 
         expect(screen.getByText(/Abrir en Movimientos/)).toBeTruthy();
+    });
+
+    it('resume el acumulado anual y destaca el mes en un sobre', async () => {
+        renderDrawer({
+            category: {
+                ...category,
+                id: 20,
+                name: 'Seguro',
+                monthly_budget: 1200,
+                budget_period: 'yearly',
+                budget_in_window: 1200,
+                spent: 340
+            }
+        });
+        await flushPromises();
+
+        expect(screen.getAllByText('Año 2026').length).toBeGreaterThan(0);
+        expect(screen.getByText(/1,200\.00/)).toBeTruthy();
+        expect(screen.getByText('Noviembre')).toBeTruthy();
     });
 });
