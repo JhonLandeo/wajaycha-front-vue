@@ -30,7 +30,7 @@
     </p>
 
     <router-link :to="{ name: 'income' }"
-      class="inline-flex items-center gap-1 whitespace-nowrap font-bold text-primaryDeep hover:underline dark:text-primary">
+      class="inline-flex min-h-[32px] items-center gap-1 whitespace-nowrap font-bold text-primaryDeep hover:underline dark:text-primary">
       <v-icon name="fa-edit" scale="0.6" aria-hidden="true" />
       Editar
     </router-link>
@@ -41,7 +41,8 @@
     <p class="text-gray-500 dark:text-neutral-400">
       Sin ingreso planificado: Pareto no puede comparar tus metas.
     </p>
-    <router-link :to="{ name: 'income' }" class="font-bold text-primaryDeep hover:underline dark:text-primary">
+    <router-link :to="{ name: 'income' }"
+      class="inline-flex min-h-[32px] items-center font-bold text-primaryDeep hover:underline dark:text-primary">
       Definir ingreso
     </router-link>
   </section>
