@@ -147,17 +147,22 @@
         </div>
 
         <ParetoCategorySheet v-if="selected" :category="selected" :bands="bandOptions" :current-band-id="bandId"
-            :loading="saving" @close="selected = null" @save="saveCategory" @move="moveCategory" />
+            :loading="saving" @close="selected = null" @save="saveCategory" @move="moveCategory"
+            @view-transactions="viewCategoryTransactions" />
+
+        <CategoryTransactionsDrawer :show="showTransactions" :category="transactionsCategory" :year="filterYear"
+            :month="filterMonth" :transactions-route="transactionsRoute" @close="showTransactions = false" />
     </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, type RouteLocationRaw } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import ParetoCategoryRow from '@/views/pareto/components/ParetoCategoryRow.vue';
 import ParetoEnvelopeRow from '@/views/pareto/components/ParetoEnvelopeRow.vue';
 import ParetoCategorySheet from '@/views/pareto/components/ParetoCategorySheet.vue';
+import CategoryTransactionsDrawer from '@/views/pareto/components/CategoryTransactionsDrawer.vue';
 import ParetoClassificationRepository from '@/repositories/ParetoClassificationRepository';
 import CategoryRepository from '@/repositories/CategoryRepository';
 import type { IPareto, IParetoCategory } from '@/interfaces/IPareto';
@@ -276,6 +281,28 @@ const load = async () => {
 const openSheet = (category: IParetoCategory) => {
     selected.value = category;
 };
+
+const transactionsCategory = ref<IParetoCategory | null>(null);
+const showTransactions = ref(false);
+
+/** Abre el detalle de movimientos sin salir de la banda. */
+const viewCategoryTransactions = () => {
+    const category = selected.value;
+    if (!category) return;
+
+    transactionsCategory.value = category;
+    selected.value = null;
+    showTransactions.value = true;
+};
+
+const transactionsRoute = computed<RouteLocationRaw>(() => ({
+    name: 'transaction',
+    query: {
+        ...(transactionsCategory.value ? { category: String(transactionsCategory.value.id) } : {}),
+        ...(filterMonth.value ? { month: String(filterMonth.value) } : {}),
+        ...(filterYear.value ? { year: String(filterYear.value) } : {})
+    }
+}));
 
 const saveCategory = async ({ name, budget }: { name: string; budget: number }) => {
     const category = selected.value;

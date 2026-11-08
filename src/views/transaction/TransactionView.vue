@@ -166,6 +166,7 @@ import TransactionListRow from "@/views/transaction/components/TransactionListRo
 import TransactionActionsSheet from "@/views/transaction/components/TransactionActionsSheet.vue";
 import { ref, computed, watch } from "vue";
 import type { ComponentPublicInstance } from "vue";
+import { useRoute } from "vue-router";
 import type TablePaginate from "@/components/TablePaginate.vue";
 import { useTransactions } from "@/composables/useTransactions";
 import { useInlineFilters } from "@/composables/useInlineFilters";
@@ -203,6 +204,28 @@ const {
   openEditModal,
   deleteTransaction
 } = useTransactions(refreshTable);
+
+/**
+ * Movimientos puede abrirse desde Pareto con la categoría y el periodo en la
+ * query. Se aplican antes de que la tabla monte, así el primer fetch ya trae
+ * el filtro correcto y el usuario puede seguir ajustándolo desde la pantalla.
+ */
+const route = useRoute();
+const queryYear = Number(route.query.year);
+const queryMonth = Number(route.query.month);
+const queryCategory = route.query.category;
+
+if (Number.isFinite(queryYear) && queryYear > 0) {
+  filterDashboard.filterDate.year = queryYear;
+}
+
+if (Number.isFinite(queryMonth) && queryMonth > 0) {
+  filterDashboard.filterDate.month = queryMonth - 1;
+}
+
+if (typeof queryCategory === 'string' && queryCategory !== '') {
+  filterDashboard.category = queryCategory === 'without_category' ? queryCategory : Number(queryCategory);
+}
 
 /**
  * Las tres acciones de la hoja cierran la hoja ANTES de disparar lo suyo.

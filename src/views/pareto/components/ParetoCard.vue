@@ -94,10 +94,20 @@
                                             @save="saveInline(element)" @cancel="cancelInline" />
                                     </template>
                                     <template v-else>
-                                        <p class="truncate text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
-                                            @click="$emit('edit-category', element)">
-                                            {{ element.name }}
-                                        </p>
+                                        <div class="flex min-w-0 items-center gap-2">
+                                            <p class="min-w-0 truncate text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
+                                                @click="$emit('edit-category', element)">
+                                                {{ element.name }}
+                                            </p>
+                                            <button type="button"
+                                                class="shrink-0 text-gray-300 hover:text-primary transition-colors"
+                                                :title="`Ver movimientos de ${element.name}`"
+                                                :aria-label="`Ver movimientos de ${element.name}`"
+                                                @click.stop="emit('view-transactions', element)"
+                                                @mousedown.stop>
+                                                <v-icon name="oi-eye" scale="0.8" />
+                                            </button>
+                                        </div>
                                         <div class="mt-1">
                                             <div class="flex items-center gap-1.5 cursor-pointer group/budget"
                                                 :title="`Editar el presupuesto mensual de ${element.name}`"
@@ -112,8 +122,8 @@
                                                 <p
                                                     class="text-[10px] text-gray-500 font-bold group-hover/budget:text-primary transition-colors">
                                                     <span class="text-gray-700 dark:text-neutral-200">{{ formatCurrency(element.spent) }}</span>
-                                                    <span v-if="hasBudget(element)" class="ml-1 normal-case font-medium">de {{ formatCurrency(element.budget_in_window) }}</span>
-                                                    <span v-else class="ml-1 normal-case font-medium">Sin presupuesto</span>
+                                                    <span v-if="hasBudget(element)" class="normal-case font-medium">&nbsp;de {{ formatCurrency(element.budget_in_window) }}</span>
+                                                    <span v-else class="normal-case font-medium">&nbsp;Sin presupuesto</span>
                                                 </p>
                                                 <v-icon name="fa-edit" scale="0.6"
                                                     class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
@@ -181,7 +191,7 @@
                                         </template>
                                         <template v-else>
                                             <div class="flex min-w-0 items-center gap-2">
-                                                <p class="truncate text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
+                                                <p class="min-w-0 truncate text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
                                                     @click="$emit('edit-category', element)">
                                                     {{ element.name }}
                                                 </p>
@@ -189,6 +199,14 @@
                                                     class="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
                                                     Al año
                                                 </span>
+                                                <button type="button"
+                                                    class="shrink-0 text-gray-300 hover:text-primary transition-colors"
+                                                    :title="`Ver movimientos de ${element.name}`"
+                                                    :aria-label="`Ver movimientos de ${element.name}`"
+                                                    @click.stop="emit('view-transactions', element)"
+                                                    @mousedown.stop>
+                                                    <v-icon name="oi-eye" scale="0.8" />
+                                                </button>
                                             </div>
                                             <div class="mt-1">
                                                 <div class="flex items-center gap-1.5 cursor-pointer group/budget"
@@ -204,8 +222,8 @@
                                                     <p
                                                         class="text-[10px] text-gray-500 font-bold group-hover/budget:text-primary transition-colors">
                                                         <span class="text-gray-700 dark:text-neutral-200">{{ formatCurrency(element.spent) }}</span>
-                                                        <span v-if="hasBudget(element)" class="ml-1 normal-case font-medium">de {{ formatCurrency(element.budget_in_window) }}</span>
-                                                        <span v-else class="ml-1 normal-case font-medium">Sin presupuesto</span>
+                                                        <span v-if="hasBudget(element)" class="normal-case font-medium">&nbsp;de {{ formatCurrency(element.budget_in_window) }}</span>
+                                                        <span v-else class="normal-case font-medium">&nbsp;Sin presupuesto</span>
                                                     </p>
                                                     <v-icon name="fa-edit" scale="0.6"
                                                         class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
@@ -246,7 +264,7 @@ const props = defineProps<{
     categories: IParetoCategory[];
 }>();
 
-const emit = defineEmits(['edit', 'category-reassigned', 'edit-category', 'refresh']);
+const emit = defineEmits(['edit', 'category-reassigned', 'edit-category', 'refresh', 'view-transactions']);
 
 const toast = useToast();
 const expanded = ref(true);
