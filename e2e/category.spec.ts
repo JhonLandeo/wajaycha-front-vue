@@ -47,7 +47,7 @@ test.describe('the categories screen', () => {
     await openCategories(page);
 
     await expect(page.getByText('Gasto', { exact: true })).toBeVisible();
-    await expect(page.getByText('Ingreso', { exact: true })).toBeVisible();
+    await expect(page.getByRole('main').getByText('Ingreso', { exact: true })).toBeVisible();
   });
 
   test('shows the budget and what is left of it, in soles', async ({ page }) => {
