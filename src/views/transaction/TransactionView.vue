@@ -212,15 +212,21 @@ const {
  */
 const route = useRoute();
 const queryYear = Number(route.query.year);
-const queryMonth = Number(route.query.month);
+const queryMonth = route.query.month;
 const queryCategory = route.query.category;
 
 if (Number.isFinite(queryYear) && queryYear > 0) {
   filterDashboard.filterDate.year = queryYear;
 }
 
-if (Number.isFinite(queryMonth) && queryMonth > 0) {
-  filterDashboard.filterDate.month = queryMonth - 1;
+if (queryMonth === 'all') {
+  // Una categoría anual se mira por año completo, no por un mes suelto.
+  filterDashboard.filterDate.month = null;
+} else if (typeof queryMonth === 'string') {
+  const month = Number(queryMonth);
+  if (Number.isFinite(month) && month > 0) {
+    filterDashboard.filterDate.month = month - 1;
+  }
 }
 
 if (typeof queryCategory === 'string' && queryCategory !== '') {

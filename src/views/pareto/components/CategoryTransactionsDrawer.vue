@@ -37,7 +37,8 @@
 
                 <ul v-if="transactions.length" class="divide-y divide-gray-100 dark:divide-neutral-700">
                     <li v-for="transaction in transactions" :key="transaction.id"
-                        class="flex items-center justify-between gap-3 py-3">
+                        class="flex items-center justify-between gap-3 py-3"
+                        :class="isSelectedMonth(transaction) ? 'bg-amber-50/70 dark:bg-amber-900/10' : ''">
                         <div class="min-w-0">
                             <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
                                 {{ transaction.detail_name }}
@@ -111,8 +112,18 @@ const periodLabel = computed(() => {
 
 const totalLabel = computed(() => {
     const count = total.value;
-    return `${count} movimiento${count === 1 ? '' : 's'}`;
+    const suffix = isEnvelope.value && props.year ? ' en el año' : '';
+    return `${count} movimiento${count === 1 ? '' : 's'}${suffix}`;
 });
+
+/** El mes elegido solo se resalta: en un sobre la lista trae el año completo. */
+const isSelectedMonth = (transaction: ITransaction): boolean => {
+    if (!isEnvelope.value || !props.month) return false;
+
+    const [year, month] = (transaction.date_operation ?? '').slice(0, 7).split('-').map(Number);
+
+    return month === props.month && (!props.year || year === props.year);
+};
 
 const isIncome = (transaction: ITransaction) => transaction.type_transaction === 'income';
 
@@ -136,7 +147,7 @@ const load = async () => {
             page: 1,
             category: category.id,
             year: props.year,
-            month: props.month
+            month: isEnvelope.value ? null : props.month
         });
         transactions.value = data.data ?? [];
         total.value = data.total ?? 0;

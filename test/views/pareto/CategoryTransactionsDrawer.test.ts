@@ -21,6 +21,16 @@ const category: IParetoCategory = {
     type: 'expense'
 };
 
+const yearlyCategory: IParetoCategory = {
+    ...category,
+    id: 20,
+    name: 'Seguro',
+    monthly_budget: 1200,
+    budget_period: 'yearly',
+    budget_in_window: 1200,
+    spent: 340
+};
+
 const renderDrawer = (overrides: Record<string, unknown> = {}) =>
     render(CategoryTransactionsDrawer, {
         props: {
@@ -86,22 +96,43 @@ describe('CategoryTransactionsDrawer', () => {
         expect(screen.getByText(/Abrir en Movimientos/)).toBeTruthy();
     });
 
-    it('resume el acumulado anual y destaca el mes en un sobre', async () => {
-        renderDrawer({
-            category: {
-                ...category,
-                id: 20,
-                name: 'Seguro',
-                monthly_budget: 1200,
-                budget_period: 'yearly',
-                budget_in_window: 1200,
-                spent: 340
+    it('trae todo el año en un sobre y resalta el mes elegido', async () => {
+        indexMock.mockResolvedValue({
+            data: {
+                data: [
+                    {
+                        id: 1,
+                        detail_name: 'Seguro noviembre',
+                        amount: 340,
+                        date_operation: '2026-11-03',
+                        type_transaction: 'expense'
+                    },
+                    {
+                        id: 2,
+                        detail_name: 'Seguro marzo',
+                        amount: 100,
+                        date_operation: '2026-03-10',
+                        type_transaction: 'expense'
+                    }
+                ],
+                total: 2
             }
         });
+
+        renderDrawer({ category: yearlyCategory });
         await flushPromises();
 
+        expect(indexMock).toHaveBeenCalledWith({
+            per_page: 50,
+            page: 1,
+            category: 20,
+            year: 2026,
+            month: null
+        });
         expect(screen.getAllByText('Año 2026').length).toBeGreaterThan(0);
         expect(screen.getByText(/1,200\.00/)).toBeTruthy();
         expect(screen.getByText('Noviembre')).toBeTruthy();
+        expect(screen.getByText('Seguro marzo')).toBeTruthy();
+        expect(screen.getByText('Seguro noviembre').closest('li')).toHaveClass('bg-amber-50/70');
     });
 });
