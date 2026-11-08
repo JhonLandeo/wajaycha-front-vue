@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import { mount } from '@vue/test-utils';
 import TransactionView from '@/views/transaction/TransactionView.vue';
 import { createTestingPinia } from '@pinia/testing';
@@ -53,9 +54,14 @@ describe('TransactionView.vue', () => {
   });
 
   it('renders buttons correctly and calls Repositories on mount', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/', component: { template: '<div />' } }]
+    });
+
     const wrapper = mount(TransactionView, {
       global: {
-        plugins: [createTestingPinia({ createSpy: vi.fn })],
+        plugins: [createTestingPinia({ createSpy: vi.fn }), router],
         stubs: {
           'Table': true,
           'FilterTransaction': true,
