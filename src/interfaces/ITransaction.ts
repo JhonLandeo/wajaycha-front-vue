@@ -88,7 +88,7 @@ export interface IPaginatedResponse<T> {
 }
 
 export type IFilterDashboard = {
-  filterDate: { year: number; month: number; };
+  filterDate: { year: number; month: number | null; };
   type: number | null;
   amount: string | number | null;
   search: string | null;

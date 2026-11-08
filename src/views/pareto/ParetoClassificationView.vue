@@ -136,14 +136,19 @@ const viewCategoryTransactions = (category: IParetoCategory) => {
   showTransactions.value = true;
 };
 
-const transactionsRoute = computed<RouteLocationRaw>(() => ({
-  name: 'transaction',
-  query: {
-    ...(transactionsCategory.value ? { category: String(transactionsCategory.value.id) } : {}),
-    ...(filterMonth.value ? { month: String(filterMonth.value) } : {}),
-    ...(filterYear.value ? { year: String(filterYear.value) } : {})
-  }
-}));
+const transactionsRoute = computed<RouteLocationRaw>(() => {
+  const category = transactionsCategory.value;
+  const isEnvelope = category?.budget_period === 'yearly';
+
+  return {
+    name: 'transaction',
+    query: {
+      ...(category ? { category: String(category.id) } : {}),
+      ...(isEnvelope ? { month: 'all' } : (filterMonth.value ? { month: String(filterMonth.value) } : {})),
+      ...(filterYear.value ? { year: String(filterYear.value) } : {})
+    }
+  };
+});
 
 watch([filterMonth, filterYear], () => {
   router.replace({ query: periodQuery.value });
