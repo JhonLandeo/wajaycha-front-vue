@@ -119,6 +119,15 @@ const router = createRouter({
       }
     },
     {
+      path: '/menu-preview',
+      name: 'menu-preview',
+      component: () => import('@/views/menu/MenuPrototypeView.vue'),
+      meta: {
+        requireAuth: true,
+        breadcrumb: 'Menú (prototipo)'
+      }
+    },
+    {
       /*
        * Un solo padre con tres hijos: las pestañas viven en el padre y cada
        * pantalla conserva su URL. El breadcrumb sale de la cadena de rutas
