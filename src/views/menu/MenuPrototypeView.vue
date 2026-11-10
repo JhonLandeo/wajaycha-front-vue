@@ -18,6 +18,13 @@
         <p v-if="suggestionMessage" class="mt-1 text-xs font-semibold text-primaryDeep dark:text-primary">
           {{ suggestionMessage }}
         </p>
+        <div v-if="excludedItems.length" class="mt-1 flex flex-wrap items-center gap-1 text-[11px] text-gray-400">
+          <span>No incluir:</span>
+          <span v-for="item in excludedItems" :key="item"
+            class="rounded-full bg-gray-100 px-2 py-0.5 font-semibold text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+            {{ item }}
+          </span>
+        </div>
       </div>
       <div class="flex flex-col gap-2 sm:flex-row">
         <button type="button" class="btn-outline min-h-[44px] justify-center gap-2 px-4 text-sm" @click="openSettings">
@@ -77,9 +84,7 @@
             </div>
 
             <div v-else class="divide-y divide-gray-100 dark:divide-neutral-700">
-              <button v-for="mealKey in activeMealList" :key="mealKey" type="button"
-                class="group flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
-                @click="openPicker(day, mealKey)">
+              <div v-for="mealKey in activeMealList" :key="mealKey" class="flex items-start gap-3 px-4 py-3">
                 <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" :class="mealMeta[mealKey].dot"></span>
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -96,8 +101,12 @@
                       class="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
                       Despensa
                     </span>
+                    <span v-if="day.meals[mealKey].custom"
+                      class="rounded-full bg-sky-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
+                      Propia
+                    </span>
                   </div>
-                  <p class="mt-0.5 truncate text-sm font-semibold"
+                  <p class="mt-0.5 text-sm font-semibold leading-snug"
                     :class="day.meals[mealKey].out ? 'text-gray-400 dark:text-neutral-500' : 'text-gray-900 dark:text-neutral-100'">
                     {{ day.meals[mealKey].recipe }}
                   </p>
@@ -107,8 +116,14 @@
                     <template v-else>{{ day.meals[mealKey].minutes }} min · {{ formatMoney(mealCost(day.meals[mealKey])) }}</template>
                   </p>
                 </div>
-                <v-icon name="fa-edit" scale="0.55" class="mt-1 shrink-0 text-gray-300 opacity-30 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-              </button>
+                <button type="button"
+                  class="mt-0.5 inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-lg border border-gray-200 px-2 text-[10px] font-bold text-gray-500 transition-colors hover:border-primary/40 hover:text-primaryDeep dark:border-neutral-700 dark:text-neutral-400 dark:hover:text-primary"
+                  :aria-label="`Cambiar ${mealMeta[mealKey].label.toLowerCase()} del ${day.weekday}`"
+                  @click="openPicker(day, mealKey)">
+                  <v-icon name="fa-edit" scale="0.55" aria-hidden="true" />
+                  Cambiar
+                </button>
+              </div>
             </div>
           </article>
         </div>
@@ -215,29 +230,69 @@
           </div>
         </div>
 
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div>
           <label class="text-sm font-bold text-gray-900 dark:text-neutral-100">
             Tiempo máximo
-            <select v-model.number="draftMaxMinutes" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
+            <select v-model.number="draftMaxMinutes" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm sm:max-w-xs">
               <option :value="20">20 minutos</option>
               <option :value="30">30 minutos</option>
               <option :value="45">45 minutos</option>
               <option :value="60">60 minutos</option>
             </select>
           </label>
-          <div>
-            <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Restricciones</p>
-            <div class="mt-2 flex flex-wrap gap-1.5">
-              <span v-for="restriction in RESTRICTIONS" :key="restriction"
-                class="rounded-full bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
-                {{ restriction }}
-              </span>
-            </div>
-            <p class="mt-1 text-[11px] text-gray-400">Se aplicarán al generar la semana.</p>
+        </div>
+
+        <div>
+          <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">No incluir</p>
+          <p class="text-xs text-gray-500 dark:text-neutral-400">
+            Productos o comidas que la IA no debe proponer: alergias, dietas o disgustos.
+          </p>
+          <div v-if="draftExclusions.length" class="mt-2 flex flex-wrap gap-1.5">
+            <span v-for="item in draftExclusions" :key="item"
+              class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-600 dark:bg-neutral-700 dark:text-neutral-300">
+              {{ item }}
+              <button type="button" class="rounded-full px-1 text-gray-400 hover:text-red-500"
+                :aria-label="`Quitar ${item}`" @click="removeDraftExclusion(item)">×</button>
+            </span>
+          </div>
+          <div class="mt-2 flex gap-2">
+            <input v-model="newExclusion" type="text" placeholder="Ej. pescado, maní, cerdo"
+              class="form-input min-h-[44px] min-w-0 flex-1 rounded-xl text-sm"
+              @keyup.enter.prevent="addDraftExclusion" />
+            <button type="button" class="btn-outline min-h-[44px] shrink-0 px-3 text-xs" @click="addDraftExclusion">
+              Agregar
+            </button>
           </div>
         </div>
 
-        <p class="text-[11px] text-gray-400">El prototipo aplica personas, comidas y días; tiempo y restricciones quedan para el motor final.</p>
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Mis comidas</p>
+              <p class="text-xs text-gray-500 dark:text-neutral-400">
+                {{ customRecipes.length }} {{ customRecipes.length === 1 ? 'propia' : 'propias' }} en el catálogo.
+              </p>
+            </div>
+            <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" @click="openCustomRecipeFromSettings">
+              Agregar comida
+            </button>
+          </div>
+          <ul v-if="customRecipes.length" class="mt-2 space-y-1.5">
+            <li v-for="recipe in customRecipes" :key="recipe.id"
+              class="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-3 py-2 text-xs dark:bg-neutral-900/40">
+              <span class="min-w-0">
+                <span class="block truncate font-bold text-gray-800 dark:text-neutral-200">{{ recipe.name }}</span>
+                <span class="text-gray-400">{{ recipe.mealTypes.map((key) => mealMeta[key].label).join(' · ') }}</span>
+              </span>
+              <button type="button" class="shrink-0 font-bold text-red-500 hover:underline"
+                @click="removeCustomRecipe(recipe.id)">Eliminar</button>
+            </li>
+          </ul>
+        </div>
+
+        <p class="text-[11px] text-gray-400">
+          El prototipo aplica personas, comidas, días y exclusiones al menú de ejemplo. El tiempo se usará en el motor final.
+        </p>
 
         <button type="button" class="btn-primary min-h-[44px] w-full justify-center text-sm" @click="applySettings">
           Aplicar
@@ -249,11 +304,19 @@
     <ModalDialog v-if="picker" :title="pickerTitle" hide-footer @close="picker = null">
       <template #body>
       <div class="space-y-2">
+        <p v-if="pickerOptions.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+          No hay opciones disponibles con las exclusiones actuales.
+        </p>
         <button v-for="option in pickerOptions" :key="option.recipe" type="button"
           class="flex w-full items-center justify-between gap-3 rounded-xl border border-gray-200 px-4 py-3 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 dark:border-neutral-700 dark:hover:bg-neutral-700/30"
           @click="chooseRecipe(option)">
           <span class="min-w-0">
-            <span class="block truncate text-sm font-bold text-gray-900 dark:text-neutral-100">{{ option.recipe }}</span>
+            <span class="flex items-center gap-1.5">
+              <span class="block truncate text-sm font-bold text-gray-900 dark:text-neutral-100">{{ option.recipe }}</span>
+              <span v-if="option.custom" class="rounded-full bg-sky-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
+                Propia
+              </span>
+            </span>
             <span class="mt-0.5 block text-[11px] text-gray-400">
               <template v-if="option.out">Sin costo</template>
               <template v-else-if="option.leftover">Sin compra</template>
@@ -262,7 +325,65 @@
           </span>
           <v-icon name="hi-chevron-right" scale="0.7" class="shrink-0 text-gray-300" aria-hidden="true" />
         </button>
+
+        <button type="button"
+          class="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-gray-300 text-xs font-bold text-gray-500 transition-colors hover:border-primary/40 hover:text-primaryDeep dark:border-neutral-600 dark:text-neutral-400 dark:hover:text-primary"
+          @click="openCustomRecipeFromPicker">
+          <v-icon name="hi-plus" scale="0.7" aria-hidden="true" />
+          Agregar una comida propia
+        </button>
       </div>
+      </template>
+    </ModalDialog>
+
+    <ModalDialog v-if="customRecipeOpen" title="Agregar comida propia" hide-footer @close="closeCustomRecipe">
+      <template #body>
+        <div class="space-y-4">
+          <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
+            Nombre
+            <input v-model="draftRecipe.name" type="text" placeholder="Ej. Tallarín verde con pollo"
+              class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm" />
+          </label>
+
+          <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
+            Ingredientes
+            <textarea v-model="draftRecipe.ingredients" rows="3"
+              placeholder="Ej. pollo, tallarín, espinaca, queso"
+              class="form-input mt-2 w-full rounded-xl text-sm"></textarea>
+          </label>
+
+          <div>
+            <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Comidas</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button v-for="meal in MEALS" :key="meal.key" type="button"
+                class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+                :class="draftRecipe.mealTypes.includes(meal.key) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+                :aria-pressed="draftRecipe.mealTypes.includes(meal.key)" @click="toggleDraftRecipeMeal(meal.key)">
+                {{ meal.label }}
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-sm font-bold text-gray-900 dark:text-neutral-100">
+              Minutos
+              <input v-model.number="draftRecipe.minutes" type="number" min="1" max="180"
+                class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm" />
+            </label>
+            <label class="text-sm font-bold text-gray-900 dark:text-neutral-100">
+              Costo para 2
+              <input v-model.number="draftRecipe.cost" type="number" min="0" step="0.5"
+                class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm" />
+            </label>
+          </div>
+
+          <p v-if="customRecipeError" class="text-xs font-semibold text-red-500">{{ customRecipeError }}</p>
+          <p class="text-[11px] text-gray-400">La comida queda en tu catálogo y la IA podrá proponerla.</p>
+
+          <button type="button" class="btn-primary min-h-[44px] w-full justify-center text-sm" @click="addCustomRecipe">
+            Guardar comida
+          </button>
+        </div>
       </template>
     </ModalDialog>
 
@@ -303,7 +424,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import { formatMoney } from '@/utils/shoppingFormat';
 
@@ -318,6 +439,17 @@ interface MealPlan {
   cookDouble?: boolean;
   pantry?: boolean;
   nutrition?: boolean;
+  ingredients?: string;
+  custom?: boolean;
+}
+
+interface CustomRecipe {
+  id: string;
+  name: string;
+  ingredients: string;
+  mealTypes: MealKey[];
+  minutes: number;
+  cost: number;
 }
 
 interface DayPlan {
@@ -420,8 +552,6 @@ const RECIPE_OPTIONS: Record<MealKey, MealPlan[]> = {
   ]
 };
 
-const RESTRICTIONS = ['Sin restricciones', 'Sin pescado', 'Vegetariano', 'Sin lactosa'];
-
 const monthlyBudget = 1000;
 const monthlySpent = 280;
 const shoppingDays = 3;
@@ -438,6 +568,22 @@ const draftMeals = ref<MealKey[]>([...allMealKeys]);
 const draftDays = ref<string[]>(days.value.map((day) => day.key));
 const draftMaxMinutes = ref(30);
 
+const excludedItems = ref<string[]>([]);
+const draftExclusions = ref<string[]>([]);
+const newExclusion = ref('');
+
+const customRecipes = ref<CustomRecipe[]>([]);
+const customRecipeOpen = ref(false);
+const customRecipeTarget = ref<{ dayKey: string; mealKey: MealKey } | null>(null);
+const customRecipeError = ref('');
+const draftRecipe = reactive({
+  name: '',
+  ingredients: '',
+  mealTypes: ['lunch'] as MealKey[],
+  minutes: 30,
+  cost: 15
+});
+
 const picker = ref<{ dayKey: string; mealKey: MealKey } | null>(null);
 const shoppingOpen = ref(false);
 const suggesting = ref(false);
@@ -447,6 +593,41 @@ const SHOPPING_BASE_TOTAL = 225;
 const peopleScale = computed(() => people.value / 2);
 const activeMealList = computed(() => allMealKeys.filter((key) => activeMeals.value.includes(key)));
 const activeDayList = computed(() => days.value.filter((day) => activeDays.value.includes(day.key)));
+
+const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const isMealExcluded = (meal: MealPlan) => {
+  const haystack = fold(`${meal.recipe} ${meal.ingredients ?? ''}`);
+  return excludedItems.value.some((item) => haystack.includes(fold(item)));
+};
+
+const customOptionsFor = (mealKey: MealKey): MealPlan[] =>
+  customRecipes.value
+    .filter((recipe) => recipe.mealTypes.includes(mealKey))
+    .map((recipe) => ({
+      recipe: recipe.name,
+      ingredients: recipe.ingredients,
+      minutes: recipe.minutes,
+      cost: recipe.cost,
+      custom: true,
+      nutrition: false
+    }));
+
+const replaceExcludedMeals = () => {
+  for (const day of days.value) {
+    for (const key of allMealKeys) {
+      const meal = day.meals[key];
+      if (meal.out || meal.leftover || !isMealExcluded(meal)) continue;
+
+      const fallback = [...RECIPE_OPTIONS[key], ...customOptionsFor(key)].find(
+        (option) => !isMealExcluded(option) && option.recipe !== meal.recipe && !option.out && !option.leftover
+      );
+
+      day.meals[key] = fallback
+        ? { ...fallback }
+        : { recipe: 'Comida libre', minutes: 0, cost: 0, nutrition: false };
+    }
+  }
+};
 
 const mealCost = (meal: MealPlan) => Math.round(meal.cost * peopleScale.value * 100) / 100;
 const dayCost = (day: DayPlan) => activeMealList.value.reduce((sum, key) => sum + mealCost(day.meals[key]), 0);
@@ -488,7 +669,13 @@ const pickerTitle = computed(() => {
   return `Cambiar ${mealMeta[picker.value.mealKey].label.toLowerCase()}`;
 });
 
-const pickerOptions = computed(() => (picker.value ? RECIPE_OPTIONS[picker.value.mealKey] : []));
+const pickerOptions = computed(() => {
+  if (!picker.value) return [];
+
+  return [...RECIPE_OPTIONS[picker.value.mealKey], ...customOptionsFor(picker.value.mealKey)]
+    .filter((option) => !isMealExcluded(option))
+    .filter((option, index, all) => all.findIndex((candidate) => candidate.recipe === option.recipe) === index);
+});
 
 const shoppingItems = [
   { name: 'Pollo', quantity: '2 kg', cost: 30 },
@@ -511,6 +698,8 @@ const openSettings = () => {
   draftPeople.value = people.value;
   draftMeals.value = [...activeMeals.value];
   draftDays.value = [...activeDays.value];
+  draftExclusions.value = [...excludedItems.value];
+  newExclusion.value = '';
   settingsOpen.value = true;
 };
 
@@ -526,11 +715,123 @@ const toggleDraftDay = (key: string) => {
     : [...draftDays.value, key];
 };
 
+const addDraftExclusion = () => {
+  const item = newExclusion.value.trim();
+  if (!item) return;
+
+  const alreadyThere = draftExclusions.value.some((current) => fold(current) === fold(item));
+  if (!alreadyThere) {
+    draftExclusions.value = [...draftExclusions.value, item];
+  }
+  newExclusion.value = '';
+};
+
+const removeDraftExclusion = (item: string) => {
+  draftExclusions.value = draftExclusions.value.filter((current) => current !== item);
+};
+
 const applySettings = () => {
   people.value = draftPeople.value;
   activeMeals.value = [...draftMeals.value];
   activeDays.value = [...draftDays.value];
+  excludedItems.value = [...draftExclusions.value];
+  replaceExcludedMeals();
   settingsOpen.value = false;
+};
+
+const resetDraftRecipe = () => {
+  draftRecipe.name = '';
+  draftRecipe.ingredients = '';
+  draftRecipe.mealTypes = ['lunch'];
+  draftRecipe.minutes = 30;
+  draftRecipe.cost = 15;
+  customRecipeError.value = '';
+};
+
+const openCustomRecipe = (target: { dayKey: string; mealKey: MealKey } | null = null) => {
+  resetDraftRecipe();
+  customRecipeTarget.value = target;
+  if (target) {
+    draftRecipe.mealTypes = [target.mealKey];
+  }
+  customRecipeOpen.value = true;
+};
+
+const openCustomRecipeFromSettings = () => {
+  settingsOpen.value = false;
+  window.setTimeout(() => openCustomRecipe(), 120);
+};
+
+const openCustomRecipeFromPicker = () => {
+  if (!picker.value) return;
+
+  const target = { ...picker.value };
+  picker.value = null;
+  window.setTimeout(() => openCustomRecipe(target), 120);
+};
+
+const toggleDraftRecipeMeal = (key: MealKey) => {
+  draftRecipe.mealTypes = draftRecipe.mealTypes.includes(key)
+    ? draftRecipe.mealTypes.filter((meal) => meal !== key)
+    : [...draftRecipe.mealTypes, key];
+};
+
+const closeCustomRecipe = () => {
+  customRecipeOpen.value = false;
+  customRecipeTarget.value = null;
+  customRecipeError.value = '';
+};
+
+const addCustomRecipe = () => {
+  const name = draftRecipe.name.trim();
+  if (!name) {
+    customRecipeError.value = 'Ponle un nombre a la comida.';
+    return;
+  }
+  if (draftRecipe.mealTypes.length === 0) {
+    customRecipeError.value = 'Elige al menos una comida.';
+    return;
+  }
+
+  customRecipes.value.push({
+    id: `custom-${Date.now()}`,
+    name,
+    ingredients: draftRecipe.ingredients.trim(),
+    mealTypes: [...draftRecipe.mealTypes],
+    minutes: Math.max(1, Number(draftRecipe.minutes) || 1),
+    cost: Math.max(0, Number(draftRecipe.cost) || 0)
+  });
+
+  const target = customRecipeTarget.value;
+  customRecipeOpen.value = false;
+  customRecipeTarget.value = null;
+  customRecipeError.value = '';
+  resetDraftRecipe();
+
+  if (target) {
+    const day = days.value.find((candidate) => candidate.key === target.dayKey);
+    if (day) {
+      day.meals[target.mealKey] = {
+        recipe: name,
+        ingredients: draftRecipe.ingredients.trim(),
+        minutes: Math.max(1, Number(draftRecipe.minutes) || 1),
+        cost: Math.max(0, Number(draftRecipe.cost) || 0),
+        custom: true,
+        nutrition: false
+      };
+    }
+    suggestionMessage.value = `Comida agregada a ${mealMeta[target.mealKey].label.toLowerCase()}: ${name}.`;
+  } else {
+    suggestionMessage.value = `Comida agregada: ${name}. Ya puedes elegirla al cambiar una comida.`;
+  }
+
+  window.setTimeout(() => {
+    suggestionMessage.value = '';
+  }, 3500);
+};
+
+const removeCustomRecipe = (id: string) => {
+  customRecipes.value = customRecipes.value.filter((recipe) => recipe.id !== id);
 };
 
 const openPicker = (day: DayPlan, mealKey: MealKey) => {
@@ -552,6 +853,7 @@ const suggestWeek = () => {
   suggestionMessage.value = '';
   window.setTimeout(() => {
     suggesting.value = false;
+    replaceExcludedMeals();
     suggestionMessage.value = 'Semana regenerada con los mismos criterios: despensa primero, sobras y presupuesto.';
     window.setTimeout(() => {
       suggestionMessage.value = '';
