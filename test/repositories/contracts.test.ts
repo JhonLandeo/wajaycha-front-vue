@@ -133,6 +133,7 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['MealPlanRepository.saveEntry', () => MealPlanRepository.saveEntry({ plan_date: '2026-11-09', meal_type: 'lunch', kind: 'free', servings: 0 }), 'PUT', '/shopping/menu/entries'],
   ['MealPlanRepository.removeEntry', () => MealPlanRepository.removeEntry(3), 'DELETE', '/shopping/menu/entries/3'],
   ['MealPlanRepository.shoppingList', () => MealPlanRepository.shoppingList('2026-11-09'), 'GET', '/shopping/menu/shopping-list'],
+  ['MealPlanRepository.suggest', () => MealPlanRepository.suggest('2026-11-09'), 'POST', '/shopping/menu/suggest'],
 
   ['IncomeSourceRepository.index', () => IncomeSourceRepository.index(), 'GET', '/income-sources'],
   ['IncomeSourceRepository.store', () => IncomeSourceRepository.store({ name: 'Sueldo', kind: 'salary', amount: 3416, effective_from: '2026-01' }), 'POST', '/income-sources'],

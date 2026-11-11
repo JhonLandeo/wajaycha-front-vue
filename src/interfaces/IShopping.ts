@@ -104,6 +104,7 @@ export interface IMealPlanSettings {
     household_size: number;
     meal_types: MealType[];
     plan_weekdays: number[];
+    excluded_terms: string[];
     max_prep_minutes: number | null;
 }
 
@@ -157,6 +158,7 @@ export interface IMealPlanSettingsPayload {
     household_size: number;
     meal_types: MealType[];
     plan_weekdays: number[];
+    excluded_terms: string[];
     max_prep_minutes: number | null;
 }
 

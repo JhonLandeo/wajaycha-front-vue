@@ -29,4 +29,8 @@ export default class MealPlanRepository {
   static shoppingList(weekStart: string): Promise<AxiosResponse<{ data: IWeeklyPlan }>> {
     return apiClient.get('/shopping/menu/shopping-list', { params: { week_start: weekStart } });
   }
+
+  static suggest(weekStart: string): Promise<AxiosResponse<{ data: IMealPlan; source: 'ai' | 'fallback' }>> {
+    return apiClient.post('/shopping/menu/suggest', {}, { params: { week_start: weekStart } });
+  }
 }
