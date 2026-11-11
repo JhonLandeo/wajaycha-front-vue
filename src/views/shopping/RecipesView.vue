@@ -1,0 +1,176 @@
+<template>
+  <section>
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Recetas</h2>
+      <button type="button" class="btn-primary min-h-[44px]" @click="openAdd">Agregar receta</button>
+    </div>
+
+    <div v-if="loading && recipes.length === 0" role="status" aria-label="Cargando las recetas" class="space-y-3 animate-pulse">
+      <div class="h-24 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
+      <div class="h-24 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
+    </div>
+
+    <div v-else-if="error" role="alert" class="card p-4">
+      <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+      <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="load">Reintentar</button>
+    </div>
+
+    <div v-else-if="recipes.length === 0" class="card p-6 text-center">
+      <p class="text-base font-bold text-gray-900 dark:text-neutral-100">Todavía no hay recetas</p>
+      <p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
+        Agrega una receta propia o usa el catálogo compartido.
+      </p>
+      <button type="button" class="btn-primary mt-4 min-h-[44px]" @click="openAdd">Agregar mi primera receta</button>
+    </div>
+
+    <ul v-else class="space-y-3">
+      <li v-for="recipe in recipes" :key="recipe.id" class="card p-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-bold text-gray-900 dark:text-neutral-100">{{ recipe.name }}</h3>
+              <span v-if="recipe.is_global"
+                class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+                Catálogo
+              </span>
+              <span v-else
+                class="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
+                Propia
+              </span>
+            </div>
+            <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+              {{ recipe.meal_types.map(mealLabel).join(' · ') }}
+              <span class="text-gray-300">|</span>
+              {{ recipe.base_servings }} {{ recipe.base_servings === 1 ? 'porción' : 'porciones' }}
+              <template v-if="recipe.prep_minutes"> · {{ recipe.prep_minutes }} min</template>
+              <span class="text-gray-300">|</span>
+              {{ recipe.ingredients.length }} {{ recipe.ingredients.length === 1 ? 'ingrediente' : 'ingredientes' }}
+            </p>
+            <p class="mt-1 truncate text-xs text-gray-400">
+              {{ recipe.ingredients.map((ingredient) => ingredient.product_name).filter(Boolean).join(', ') }}
+            </p>
+          </div>
+
+          <div v-if="!recipe.is_global" class="flex gap-2">
+            <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" @click="openEdit(recipe)">Editar</button>
+            <button type="button" class="min-h-[40px] rounded-xl border border-red-200 px-3 text-xs font-bold text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20"
+              @click="deleting = recipe">Eliminar</button>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <RecipeForm v-if="formOpen" :recipe="editing" :products="catalogue.products.value"
+      :catalogue-loading="catalogue.loading.value" :catalogue-error="catalogue.error.value"
+      :saving="saving" :server-errors="formErrors" @close="formOpen = false" @retry="catalogue.load"
+      @save="onSave" />
+
+    <ConfirmDeleteSheet v-if="deleting" :title="`¿Eliminar la receta ${deleting.name}?`"
+      description="La receta y sus ingredientes se borran. No se puede deshacer." :busy="saving"
+      @close="deleting = null" @confirm="onConfirmDelete" />
+  </section>
+</template>
+
+<script lang="ts" setup>
+import { onMounted, ref } from 'vue';
+import { useToast } from 'vue-toastification';
+import { useProductCatalogue } from '@/composables/useProductCatalogue';
+import RecipeRepository from '@/repositories/RecipeRepository';
+import { validationErrorsOf } from '@/utils/apiErrors';
+import type { IRecipe, IRecipePayload, MealType } from '@/interfaces/IShopping';
+import ConfirmDeleteSheet from '@/views/shopping/components/ConfirmDeleteSheet.vue';
+import RecipeForm from '@/views/shopping/components/RecipeForm.vue';
+
+const toast = useToast();
+const catalogue = useProductCatalogue();
+
+const recipes = ref<IRecipe[]>([]);
+const loading = ref(false);
+const error = ref<string | null>(null);
+const formOpen = ref(false);
+const editing = ref<IRecipe | null>(null);
+const deleting = ref<IRecipe | null>(null);
+const saving = ref(false);
+const formErrors = ref<Record<string, string>>({});
+
+const mealLabel = (meal: MealType) => ({
+  breakfast: 'Desayuno',
+  lunch: 'Almuerzo',
+  dinner: 'Cena'
+})[meal];
+
+const load = async () => {
+  loading.value = true;
+  error.value = null;
+
+  try {
+    const { data } = await RecipeRepository.index();
+    recipes.value = data.data;
+  } catch {
+    recipes.value = [];
+    error.value = 'No pudimos cargar tus recetas.';
+  } finally {
+    loading.value = false;
+  }
+};
+
+const openAdd = () => {
+  editing.value = null;
+  formErrors.value = {};
+  formOpen.value = true;
+};
+
+const openEdit = (recipe: IRecipe) => {
+  if (recipe.is_global) return;
+  editing.value = recipe;
+  formErrors.value = {};
+  formOpen.value = true;
+};
+
+const onSave = async (payload: IRecipePayload) => {
+  if (saving.value) return;
+
+  saving.value = true;
+  formErrors.value = {};
+
+  try {
+    if (editing.value) {
+      await RecipeRepository.update(editing.value.id, payload);
+      toast.success('Receta actualizada');
+    } else {
+      await RecipeRepository.store(payload);
+      toast.success('Receta agregada');
+    }
+
+    formOpen.value = false;
+    await load();
+  } catch (e) {
+    const fields = validationErrorsOf(e);
+    formErrors.value = fields;
+    if (Object.keys(fields).length === 0) {
+      toast.error('No pudimos guardar la receta');
+    }
+  } finally {
+    saving.value = false;
+  }
+};
+
+const onConfirmDelete = async () => {
+  if (!deleting.value || saving.value) return;
+
+  saving.value = true;
+
+  try {
+    await RecipeRepository.remove(deleting.value.id);
+    toast.success('Receta eliminada');
+    deleting.value = null;
+    await load();
+  } catch {
+    toast.error('No pudimos eliminar la receta');
+  } finally {
+    saving.value = false;
+  }
+};
+
+onMounted(load);
+</script>

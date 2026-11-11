@@ -147,6 +147,12 @@ const router = createRouter({
           name: 'shopping-habits',
           component: () => import('@/views/shopping/HabitsView.vue'),
           meta: { breadcrumb: 'Hábitos' }
+        },
+        {
+          path: 'recipes',
+          name: 'shopping-recipes',
+          component: () => import('@/views/shopping/RecipesView.vue'),
+          meta: { breadcrumb: 'Recetas' }
         }
       ]
     },

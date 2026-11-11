@@ -14,6 +14,7 @@ export type BudgetPeriod = 'monthly' | 'yearly';
 export interface ICategory {
     id: number;
     name: string;
+    parent_id?: number | null;
     monthly_budget: number;
     budget_period: BudgetPeriod;
     pareto_classification_id: number | null;

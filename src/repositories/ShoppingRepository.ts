@@ -1,6 +1,7 @@
 import apiClient from "@/axiosConfig";
 import type {
     IConsumptionHabitPayload,
+    IFoodBudgetPayload,
     IPantryItemPayload,
     IProductPayload
 } from "@/interfaces/IShopping";
@@ -51,7 +52,15 @@ export default class ShoppingRepository {
         return await apiClient.delete(`/shopping/consumption-habits/${id}`);
     }
 
-    /** Reading it can pin a category by name on the server: a GET with a side effect. */
+    static async foodBudget() {
+        return await apiClient.get("/shopping/food-budget");
+    }
+
+    static async updateFoodBudget(payload: IFoodBudgetPayload) {
+        return await apiClient.put("/shopping/food-budget", payload);
+    }
+
+    /** Lectura del pin viejo; queda por compatibilidad mientras se migra el cliente. */
     static async groceryBudgetLink() {
         return await apiClient.get("/shopping/grocery-budget-link");
     }

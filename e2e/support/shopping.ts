@@ -108,6 +108,39 @@ export const link = (over: Record<string, unknown> = {}) => ({
   ...over
 });
 
+export const foodBudget = (over: Record<string, unknown> = {}) => ({
+  configured: false,
+  monthly_amount: null,
+  spent: 0,
+  available: 0,
+  is_exceeded: false,
+  overspend: 0,
+  shopping_day: 7,
+  shopping_days_remaining: 0,
+  weekly_target: null,
+  suggested_amount: 0,
+  primary_category_id: null,
+  category_name: null,
+  category_ids: [],
+  categories: [],
+  ...over
+});
+
+export const recipe = (over: Record<string, unknown> = {}) => ({
+  id: 1,
+  name: 'Arroz con pollo',
+  base_servings: 2,
+  meal_types: ['lunch', 'dinner'],
+  prep_minutes: 40,
+  instructions: null,
+  is_active: true,
+  is_global: true,
+  ingredients: [
+    { id: 1, product_id: 1, product_name: 'Arroz', quantity: 0.25, unit: 'kg', is_optional: false }
+  ],
+  ...over
+});
+
 export const pantryItem = (over: Record<string, unknown> = {}) => ({
   id: 1,
   user_id: 1,
@@ -142,6 +175,8 @@ export async function stubShopping(
   answers: {
     plan?: unknown;
     link?: unknown;
+    foodBudget?: unknown;
+    recipes?: unknown[];
     pantry?: unknown[];
     habits?: unknown[];
   } = {}
@@ -150,6 +185,8 @@ export async function stubShopping(
   await page.route('**/api/all-categories*', (route) => fulfil(route, CATEGORIES));
   await page.route('**/api/shopping/weekly-plan*', (route) => fulfil(route, { data: answers.plan ?? plan() }));
   await page.route('**/api/shopping/grocery-budget-link*', (route) => fulfil(route, { data: answers.link ?? link() }));
+  await page.route('**/api/shopping/food-budget*', (route) => fulfil(route, { data: answers.foodBudget ?? foodBudget() }));
+  await page.route('**/api/shopping/recipes*', (route) => fulfil(route, { data: answers.recipes ?? [] }));
   await page.route('**/api/shopping/pantry-items*', (route) => fulfil(route, { data: answers.pantry ?? [] }));
   await page.route('**/api/shopping/consumption-habits*', (route) => fulfil(route, { data: answers.habits ?? [] }));
 }

@@ -19,7 +19,8 @@
 const tabs = [
     { name: 'shopping', label: 'Plan' },
     { name: 'shopping-pantry', label: 'Despensa' },
-    { name: 'shopping-habits', label: 'Hábitos' }
+    { name: 'shopping-habits', label: 'Hábitos' },
+    { name: 'shopping-recipes', label: 'Recetas' }
 ];
 </script>
 

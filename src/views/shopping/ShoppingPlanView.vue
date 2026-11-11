@@ -28,7 +28,7 @@
             <p class="text-sm text-gray-500 dark:text-neutral-400">{{ weekLabel }}</p>
 
             <BudgetStrip :ceiling-state="plan.ceiling_state" :ceiling="plan.ceiling" :estimate="plan.estimate"
-                :category-name="plan.ceiling?.category_name ?? link?.category_name ?? null" @choose="openSheet" />
+                :category-name="plan.ceiling?.category_name ?? budget?.category_name ?? null" @choose="openSheet" />
 
             <EstimateSummary :estimate="plan.estimate" />
 
@@ -42,18 +42,19 @@
             <CoveredSection :items="plan.covered" />
         </div>
 
-        <BudgetCategorySheet v-if="sheetOpen" :categories="categories" :loading="categoriesLoading"
-            :error="categoriesError" :saving="saving" :current-id="link?.category_id ?? null"
-            @close="sheetOpen = false" @retry="loadCategories" @save="onSave" />
+        <FoodBudgetSheet v-if="sheetOpen" :budget="budget" :categories="categories" :loading="categoriesLoading"
+            :error="categoriesError" :saving="saving" @close="sheetOpen = false" @retry="loadCategories"
+            @save="onSave" />
     </section>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref } from "vue";
 import { useWeeklyPlan } from "@/composables/useWeeklyPlan";
-import { useGroceryBudgetLink } from "@/composables/useGroceryBudgetLink";
+import { useFoodBudget } from "@/composables/useFoodBudget";
 import { formatDayMonth } from "@/utils/shoppingFormat";
-import BudgetCategorySheet from "@/views/shopping/components/BudgetCategorySheet.vue";
+import type { IFoodBudgetPayload } from "@/interfaces/IShopping";
+import FoodBudgetSheet from "@/views/shopping/components/FoodBudgetSheet.vue";
 import BudgetStrip from "@/views/shopping/components/BudgetStrip.vue";
 import CoveredSection from "@/views/shopping/components/CoveredSection.vue";
 import EstimateSummary from "@/views/shopping/components/EstimateSummary.vue";
@@ -61,8 +62,8 @@ import PlanLineRow from "@/views/shopping/components/PlanLineRow.vue";
 
 const { plan, loading, error, isEmpty, load } = useWeeklyPlan();
 
-const { link, categories, categoriesLoading, categoriesError, saving, loadCategories, save } =
-    useGroceryBudgetLink(load);
+const { budget, categories, categoriesLoading, categoriesError, saving, loadCategories, save } =
+    useFoodBudget(load);
 
 const sheetOpen = ref(false);
 
@@ -72,8 +73,8 @@ const openSheet = () => {
 };
 
 /** The sheet closes only when the save worked: on a failure the user keeps their choice. */
-const onSave = async (categoryId: number) => {
-    if (await save(categoryId)) {
+const onSave = async (payload: IFoodBudgetPayload) => {
+    if (await save(payload)) {
         sheetOpen.value = false;
     }
 };

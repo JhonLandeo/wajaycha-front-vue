@@ -9,6 +9,11 @@ export default class CategoryRepository {
         return await apiClient.get("/all-categories");
     }
 
+    /** All categories, including parents that have children. */
+    static async allTree() {
+        return await apiClient.get("/all-categories", { params: { include_parents: 1 } });
+    }
+
     static async store(category: ICategoryStore) {
         return await apiClient.post("/categories", category);
     }
