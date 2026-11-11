@@ -123,6 +123,8 @@ export interface IMealPlanEntry {
     meal_type_label: string;
     kind: 'recipe' | 'leftover' | 'eat_out' | 'free';
     kind_label: string;
+    status: 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped';
+    status_label: string;
     recipe_id: number | null;
     recipe: IMealPlanRecipeSummary | null;
     servings: number;
@@ -147,6 +149,7 @@ export interface IMealPlanEntryPayload {
     plan_date: string;
     meal_type: MealType;
     kind: 'recipe' | 'leftover' | 'eat_out' | 'free';
+    status?: 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped';
     recipe_id?: number | null;
     servings: number;
     cook_servings?: number;

@@ -31,6 +31,19 @@
       </button>
     </div>
 
+    <div v-if="menu && adherence.planned > 0" class="card mb-3 flex flex-wrap items-center justify-between gap-3 p-4">
+      <div>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Adherencia de la semana</p>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">
+          {{ adherence.fulfilled }} de {{ adherence.planned }} comidas en casa · {{ adherence.percentage }}%
+        </p>
+      </div>
+      <p class="text-xs text-gray-500 dark:text-neutral-400">
+        Cociné {{ adherence.cooked }} · Sobras {{ adherence.leftovers }} · Comí fuera {{ adherence.ateOut }} ·
+        No cociné {{ adherence.skipped }} · Pendientes {{ adherence.pending }}
+      </p>
+    </div>
+
     <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-gray-500">Cargando menú…</div>
     <div v-else-if="error" role="alert" class="card p-4">
       <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
@@ -168,6 +181,25 @@ const entryFor = (date: string, meal: MealType): IMealPlanEntry | null =>
 const plannedMealsFor = (date: string): number =>
   menu.value?.entries.filter((entry) => entry.plan_date === date).length ?? 0;
 
+const adherence = computed(() => {
+  const home = (menu.value?.entries ?? []).filter((entry) => entry.kind === 'recipe' || entry.kind === 'leftover');
+  const count = (status: string) => home.filter((entry) => entry.status === status).length;
+  const cooked = count('cooked');
+  const leftovers = count('leftover');
+  const fulfilled = cooked + leftovers;
+
+  return {
+    planned: home.length,
+    fulfilled,
+    percentage: home.length === 0 ? 0 : Math.round((fulfilled * 100) / home.length),
+    cooked,
+    leftovers,
+    ateOut: count('ate_out'),
+    skipped: count('skipped'),
+    pending: count('planned')
+  };
+});
+
 const entryTitle = (entry: IMealPlanEntry): string => {
   if (entry.kind === 'eat_out') return 'Comer fuera';
   if (entry.kind === 'free') return 'Comida libre';
@@ -179,10 +211,11 @@ const entryMeta = (entry: IMealPlanEntry): string => {
   if (entry.kind === 'leftover') {
     return `${entry.servings} porc. · de ${entry.leftover_from ? formatDayMonth(entry.leftover_from.plan_date) : 'otra comida'}`;
   }
+  const status = entry.status !== 'planned' ? ` · ${entry.status_label}` : '';
   if (entry.cook_servings > entry.servings) {
-    return `${entry.servings} porc. · cocina ${entry.cook_servings} · deja sobras`;
+    return `${entry.servings} porc. · cocina ${entry.cook_servings} · deja sobras${status}`;
   }
-  return `${entry.servings} porc.`;
+  return `${entry.servings} porc.${status}`;
 };
 
 const load = async () => {
