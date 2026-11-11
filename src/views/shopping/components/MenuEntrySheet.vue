@@ -76,6 +76,18 @@
         </template>
       </template>
 
+      <div v-if="entry">
+        <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">¿Qué pasó?</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button v-for="option in STATUS_OPTIONS" :key="option.value" type="button"
+            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+            :class="status === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+            :aria-pressed="status === option.value" @click="status = option.value">
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+
       <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
         Nota (opcional)
         <input v-model="notes" type="text" maxlength="255"
@@ -103,12 +115,21 @@ import type { IMealPlanEntry, IMealPlanEntryPayload, IRecipe, MealType } from '@
 import { formatDayMonth } from '@/utils/shoppingFormat';
 
 type EntryKind = 'recipe' | 'leftover' | 'eat_out' | 'free';
+type EntryStatus = 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped';
 
 const KIND_OPTIONS: { value: EntryKind; label: string }[] = [
   { value: 'recipe', label: 'Receta' },
   { value: 'leftover', label: 'Sobras' },
   { value: 'eat_out', label: 'Comer fuera' },
   { value: 'free', label: 'Libre' }
+];
+
+const STATUS_OPTIONS: { value: EntryStatus; label: string }[] = [
+  { value: 'planned', label: 'Pendiente' },
+  { value: 'cooked', label: 'Cociné' },
+  { value: 'leftover', label: 'Comí sobras' },
+  { value: 'ate_out', label: 'Comí fuera' },
+  { value: 'skipped', label: 'No cociné' }
 ];
 
 const MEAL_LABELS: Record<MealType, string> = {
@@ -135,6 +156,7 @@ const emit = defineEmits<{
 }>();
 
 const kind = ref<EntryKind>((props.entry?.kind as EntryKind | undefined) ?? 'recipe');
+const status = ref<EntryStatus>((props.entry?.status as EntryStatus | undefined) ?? 'planned');
 const recipeId = ref<number>(props.entry?.recipe_id ?? 0);
 const servings = ref<number>(props.entry?.kind === 'recipe' || props.entry?.kind === 'leftover' ? props.entry.servings : props.householdSize);
 const cookServings = ref<number>(props.entry?.kind === 'recipe' ? props.entry.cook_servings : props.householdSize);
@@ -202,6 +224,7 @@ const confirm = () => {
       meal_type: props.mealType,
       kind: 'recipe',
       recipe_id: recipeId.value,
+      status: status.value,
       servings: Number(servings.value),
       cook_servings: Number(cookServings.value),
       notes: notes.value || null
@@ -215,6 +238,7 @@ const confirm = () => {
       meal_type: props.mealType,
       kind: 'leftover',
       leftover_of_entry_id: leftoverSourceId.value,
+      status: status.value,
       servings: Number(servings.value),
       cook_servings: 0,
       notes: notes.value || null
@@ -226,6 +250,7 @@ const confirm = () => {
     plan_date: props.planDate,
     meal_type: props.mealType,
     kind: kind.value,
+    status: status.value,
     servings: 0,
     cook_servings: 0,
     notes: notes.value || null
