@@ -139,6 +139,22 @@ export const mealPlan = (over: Record<string, unknown> = {}) => ({
   ...over
 });
 
+export const menuSpending = (over: Record<string, unknown> = {}) => ({
+  week_start: '2026-11-09',
+  week_end: '2026-11-15',
+  planned_cost: 220,
+  actual_spent: 180,
+  difference: -40,
+  priced_lines: 3,
+  unpriced_lines: 0,
+  is_partial: false,
+  weekly_target: 240,
+  monthly_amount: 1000,
+  monthly_spent: 280,
+  available: 720,
+  ...over
+});
+
 export const recipe = (over: Record<string, unknown> = {}) => ({
   id: 1,
   name: 'Arroz con pollo',
@@ -192,6 +208,7 @@ export async function stubShopping(
     recipes?: unknown[];
     menu?: unknown;
     menuShoppingList?: unknown;
+    menuSpending?: unknown;
     pantry?: unknown[];
     habits?: unknown[];
   } = {}
@@ -203,6 +220,7 @@ export async function stubShopping(
   await page.route('**/api/shopping/food-budget*', (route) => fulfil(route, { data: answers.foodBudget ?? foodBudget() }));
   await page.route('**/api/shopping/recipes*', (route) => fulfil(route, { data: answers.recipes ?? [] }));
   await page.route('**/api/shopping/menu/shopping-list*', (route) => fulfil(route, { data: answers.menuShoppingList ?? plan() }));
+  await page.route('**/api/shopping/menu/spending*', (route) => fulfil(route, { data: answers.menuSpending ?? menuSpending() }));
   await page.route('**/api/shopping/menu*', (route) => fulfil(route, { data: answers.menu ?? mealPlan() }));
   await page.route('**/api/shopping/pantry-items*', (route) => fulfil(route, { data: answers.pantry ?? [] }));
   await page.route('**/api/shopping/consumption-habits*', (route) => fulfil(route, { data: answers.habits ?? [] }));

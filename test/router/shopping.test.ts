@@ -15,6 +15,7 @@ describe('shopping routes', () => {
   });
 
   it.each([
+    ['/shopping/today', 'shopping-today'],
     ['/shopping', 'shopping'],
     ['/shopping/menu', 'shopping-menu'],
     ['/shopping/menu/list', 'shopping-menu-list'],
@@ -40,7 +41,7 @@ describe('shopping routes', () => {
     ).toEqual(['Compras', 'Hábitos']);
   });
 
-  it.each(['/shopping', '/shopping/menu', '/shopping/menu/list', '/shopping/pantry', '/shopping/habits', '/shopping/recipes'])(
+  it.each(['/shopping/today', '/shopping', '/shopping/menu', '/shopping/menu/list', '/shopping/pantry', '/shopping/habits', '/shopping/recipes'])(
     'sends an unauthenticated visitor of %s to the login',
     async (path) => {
       isAuthenticated.mockReturnValue(false);
