@@ -70,8 +70,16 @@ jobs:
 
       # Only the browser this suite actually drives; pulling all three would add
       # minutes to every run for nothing.
+      #
+      # Browser-only on purpose: `--with-deps` runs apt against the Ubuntu
+      # mirrors, and a DNS hiccup there fails the job before the browser is
+      # even downloaded. The GitHub Ubuntu image already carries the shared
+      # runtime libraries Chromium needs; the packages apt was fetching were
+      # optional fonts. If a future image drops a required library, the e2e
+      # step itself will fail with a missing .so and this line should go back
+      # to `--with-deps`.
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
       - name: Run the end-to-end suite
         run: npm run test:e2e
