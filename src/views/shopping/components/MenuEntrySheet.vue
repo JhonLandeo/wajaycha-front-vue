@@ -1,0 +1,234 @@
+<template>
+  <BaseBottomSheet :title="title" :description="description" @close="emit('close')">
+    <div class="space-y-4 pb-2">
+      <div class="flex flex-wrap gap-2">
+        <button v-for="option in KIND_OPTIONS" :key="option.value" type="button"
+          class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+          :class="kind === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+          :aria-pressed="kind === option.value" @click="kind = option.value">
+          {{ option.label }}
+        </button>
+      </div>
+
+      <template v-if="kind === 'recipe'">
+        <div v-if="recipeOptions.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+          No hay recetas para esta comida. Agrega una en la pestaña Recetas.
+        </div>
+        <template v-else>
+          <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
+            Receta
+            <select v-model.number="recipeId" class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
+              :class="{ 'border-red-500': errorFor('recipe_id') }">
+              <option :value="0">Elegir receta</option>
+              <option v-for="recipe in recipeOptions" :key="recipe.id" :value="recipe.id">{{ recipe.name }}</option>
+            </select>
+            <p v-if="errorFor('recipe_id')" class="mt-1 text-xs text-red-500">{{ errorFor('recipe_id') }}</p>
+          </label>
+
+          <div class="grid grid-cols-2 gap-3">
+            <label class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
+              Porciones a comer
+              <input v-model.number="servings" type="number" min="1" max="20"
+                class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
+                :class="{ 'border-red-500': errorFor('servings') }" />
+              <p v-if="errorFor('servings')" class="mt-1 text-xs text-red-500">{{ errorFor('servings') }}</p>
+            </label>
+            <label class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
+              Porciones a cocinar
+              <input v-model.number="cookServings" type="number" min="1" max="50"
+                class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
+                :class="{ 'border-red-500': errorFor('cook_servings') }" />
+              <p v-if="errorFor('cook_servings')" class="mt-1 text-xs text-red-500">{{ errorFor('cook_servings') }}</p>
+            </label>
+          </div>
+
+          <p v-if="leftoverServings > 0" class="rounded-xl bg-amber-50 p-3 text-xs font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+            Cocinas {{ leftoverServings }} {{ leftoverServings === 1 ? 'porción extra' : 'porciones extra' }}.
+            Puedes usarlas en otra comida como sobras.
+          </p>
+        </template>
+      </template>
+
+      <template v-else-if="kind === 'leftover'">
+        <div v-if="availableSources.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+          No hay comidas anteriores con sobras disponibles.
+        </div>
+        <template v-else>
+          <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
+            Comida de origen
+            <select v-model.number="leftoverSourceId" class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
+              :class="{ 'border-red-500': errorFor('leftover_of_entry_id') }">
+              <option :value="0">Elegir comida</option>
+              <option v-for="source in availableSources" :key="source.entry.id" :value="source.entry.id">
+                {{ source.label }} ({{ source.available }} disp.)
+              </option>
+            </select>
+            <p v-if="errorFor('leftover_of_entry_id')" class="mt-1 text-xs text-red-500">{{ errorFor('leftover_of_entry_id') }}</p>
+          </label>
+
+          <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
+            Porciones de sobras
+            <input v-model.number="servings" type="number" min="1" max="20"
+              class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
+              :class="{ 'border-red-500': errorFor('servings') }" />
+            <p v-if="errorFor('servings')" class="mt-1 text-xs text-red-500">{{ errorFor('servings') }}</p>
+          </label>
+        </template>
+      </template>
+
+      <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
+        Nota (opcional)
+        <input v-model="notes" type="text" maxlength="255"
+          class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm" />
+      </label>
+    </div>
+
+    <template #actions>
+      <button type="button" class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:opacity-50"
+        :disabled="saving" @click="confirm">
+        {{ saving ? 'Guardando…' : 'Guardar comida' }}
+      </button>
+      <button v-if="entry" type="button" class="min-h-[44px] w-full rounded-xl px-4 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-900/20"
+        :disabled="saving" @click="emit('remove')">
+        Quitar del menú
+      </button>
+    </template>
+  </BaseBottomSheet>
+</template>
+
+<script lang="ts" setup>
+import { computed, ref } from 'vue';
+import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
+import type { IMealPlanEntry, IMealPlanEntryPayload, IRecipe, MealType } from '@/interfaces/IShopping';
+import { formatDayMonth } from '@/utils/shoppingFormat';
+
+type EntryKind = 'recipe' | 'leftover' | 'eat_out' | 'free';
+
+const KIND_OPTIONS: { value: EntryKind; label: string }[] = [
+  { value: 'recipe', label: 'Receta' },
+  { value: 'leftover', label: 'Sobras' },
+  { value: 'eat_out', label: 'Comer fuera' },
+  { value: 'free', label: 'Libre' }
+];
+
+const MEAL_LABELS: Record<MealType, string> = {
+  breakfast: 'Desayuno',
+  lunch: 'Almuerzo',
+  dinner: 'Cena'
+};
+
+const props = defineProps<{
+  entry: IMealPlanEntry | null;
+  allEntries: IMealPlanEntry[];
+  planDate: string;
+  mealType: MealType;
+  householdSize: number;
+  recipes: IRecipe[];
+  saving: boolean;
+  serverErrors: Record<string, string>;
+}>();
+
+const emit = defineEmits<{
+  (e: 'close'): void;
+  (e: 'save', payload: IMealPlanEntryPayload): void;
+  (e: 'remove'): void;
+}>();
+
+const kind = ref<EntryKind>((props.entry?.kind as EntryKind | undefined) ?? 'recipe');
+const recipeId = ref<number>(props.entry?.recipe_id ?? 0);
+const servings = ref<number>(props.entry?.kind === 'recipe' || props.entry?.kind === 'leftover' ? props.entry.servings : props.householdSize);
+const cookServings = ref<number>(props.entry?.kind === 'recipe' ? props.entry.cook_servings : props.householdSize);
+const leftoverSourceId = ref<number>(props.entry?.leftover_of_entry_id ?? 0);
+const notes = ref(props.entry?.notes ?? '');
+const localErrors = ref<Record<string, string>>({});
+
+const title = computed(() => `${formatDayMonth(props.planDate)} · ${MEAL_LABELS[props.mealType]}`);
+const description = computed(() => 'Qué se come, para cuántas personas y si deja sobras.');
+
+const errorFor = (field: string) => localErrors.value[field] ?? props.serverErrors[field];
+
+const recipeOptions = computed(() =>
+  props.recipes.filter((recipe) => recipe.meal_types.includes(props.mealType))
+);
+
+const leftoverServings = computed(() => Math.max(0, Number(cookServings.value) - Number(servings.value)));
+
+const availableSources = computed(() =>
+  props.allEntries
+    .filter((entry) => entry.kind === 'recipe' && entry.recipe !== null && entry.plan_date < props.planDate)
+    .map((entry) => {
+      const used = props.allEntries
+        .filter((candidate) => candidate.kind === 'leftover'
+          && candidate.leftover_of_entry_id === entry.id
+          && candidate.id !== props.entry?.id)
+        .reduce((sum, candidate) => sum + candidate.servings, 0);
+      const available = entry.cook_servings - entry.servings - used;
+
+      return {
+        entry,
+        available,
+        label: `${formatDayMonth(entry.plan_date)} · ${MEAL_LABELS[entry.meal_type]} · ${entry.recipe?.name ?? 'Receta'}`
+      };
+    })
+    .filter((source) => source.available > 0)
+);
+
+const confirm = () => {
+  const errors: Record<string, string> = {};
+
+  if (kind.value === 'recipe') {
+    if (!recipeId.value) errors.recipe_id = 'Elige una receta.';
+    if (Number(servings.value) < 1) errors.servings = 'Indica al menos una porción.';
+    if (Number(cookServings.value) < Number(servings.value)) {
+      errors.cook_servings = 'No puedes cocinar menos de lo que se come.';
+    }
+  }
+
+  if (kind.value === 'leftover') {
+    if (!leftoverSourceId.value) errors.leftover_of_entry_id = 'Elige la comida de origen.';
+    if (Number(servings.value) < 1) errors.servings = 'Indica al menos una porción.';
+    const source = availableSources.value.find((candidate) => candidate.entry.id === leftoverSourceId.value);
+    if (leftoverSourceId.value && source && Number(servings.value) > source.available) {
+      errors.servings = `Solo quedan ${source.available} porciones de sobras.`;
+    }
+  }
+
+  localErrors.value = errors;
+  if (Object.keys(errors).length > 0) return;
+
+  if (kind.value === 'recipe') {
+    emit('save', {
+      plan_date: props.planDate,
+      meal_type: props.mealType,
+      kind: 'recipe',
+      recipe_id: recipeId.value,
+      servings: Number(servings.value),
+      cook_servings: Number(cookServings.value),
+      notes: notes.value || null
+    });
+    return;
+  }
+
+  if (kind.value === 'leftover') {
+    emit('save', {
+      plan_date: props.planDate,
+      meal_type: props.mealType,
+      kind: 'leftover',
+      leftover_of_entry_id: leftoverSourceId.value,
+      servings: Number(servings.value),
+      cook_servings: 0,
+      notes: notes.value || null
+    });
+    return;
+  }
+
+  emit('save', {
+    plan_date: props.planDate,
+    meal_type: props.mealType,
+    kind: kind.value,
+    servings: 0,
+    cook_servings: 0,
+    notes: notes.value || null
+  });
+};
+</script>
