@@ -137,6 +137,12 @@ const router = createRouter({
           component: () => import('@/views/shopping/ShoppingPlanView.vue')
         },
         {
+          path: 'today',
+          name: 'shopping-today',
+          component: () => import('@/views/shopping/TodayView.vue'),
+          meta: { breadcrumb: 'Hoy' }
+        },
+        {
           path: 'menu',
           name: 'shopping-menu',
           component: () => import('@/views/shopping/MenuView.vue'),
