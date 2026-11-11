@@ -18,6 +18,7 @@
 <script lang="ts" setup>
 const tabs = [
     { name: 'shopping', label: 'Plan' },
+    { name: 'shopping-menu', label: 'Menú' },
     { name: 'shopping-pantry', label: 'Despensa' },
     { name: 'shopping-habits', label: 'Hábitos' },
     { name: 'shopping-recipes', label: 'Recetas' }

@@ -1,0 +1,300 @@
+<template>
+  <section>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Menú semanal</h2>
+        <p class="text-sm text-gray-500 dark:text-neutral-400">{{ weekRangeLabel }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="settingsOpen = true">
+          Configurar
+        </button>
+        <button type="button" class="btn-primary min-h-[44px] px-3 text-sm" @click="openShoppingList">
+          Ver compra
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-4 flex items-center gap-2">
+      <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" aria-label="Semana anterior" @click="changeWeek(-1)">
+        ← Anterior
+      </button>
+      <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" @click="goToCurrentWeek">
+        Esta semana
+      </button>
+      <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" aria-label="Semana siguiente" @click="changeWeek(1)">
+        Siguiente →
+      </button>
+    </div>
+
+    <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-gray-500">Cargando menú…</div>
+    <div v-else-if="error" role="alert" class="card p-4">
+      <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+      <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="load">Reintentar</button>
+    </div>
+    <div v-else-if="menu" class="space-y-3">
+      <div v-if="visibleDays.length === 0" class="card p-6 text-sm text-gray-500">
+        No hay días activos. Configura tus días de planificación.
+      </div>
+      <div v-else class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <article v-for="day in visibleDays" :key="day.date" class="card overflow-hidden">
+          <header class="flex items-center justify-between border-b border-gray-100 px-4 py-2.5 dark:border-neutral-700">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ day.label }}</p>
+              <p class="text-sm font-black text-gray-900 dark:text-neutral-100">{{ day.shortDate }}</p>
+            </div>
+            <p class="text-xs text-gray-400">
+              {{ plannedMealsFor(day.date) }} {{ plannedMealsFor(day.date) === 1 ? 'comida' : 'comidas' }}
+            </p>
+          </header>
+          <div class="divide-y divide-gray-100 dark:divide-neutral-700">
+            <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
+              class="flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
+              @click="openEntry(day.date, meal.value)">
+              <div class="min-w-0">
+                <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
+                <template v-if="entryFor(day.date, meal.value)">
+                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                    <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
+                      {{ entryTitle(entryFor(day.date, meal.value)!) }}
+                    </p>
+                    <span v-if="entryFor(day.date, meal.value)!.kind !== 'recipe'"
+                      class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                      {{ entryFor(day.date, meal.value)!.kind_label }}
+                    </span>
+                  </div>
+                  <p class="mt-0.5 text-[11px] text-gray-400">{{ entryMeta(entryFor(day.date, meal.value)!) }}</p>
+                </template>
+                <p v-else class="mt-1 text-sm text-gray-400">Agregar comida</p>
+              </div>
+              <span class="shrink-0 text-xs font-bold text-primaryDeep dark:text-primary">
+                {{ entryFor(day.date, meal.value) ? 'Cambiar' : 'Agregar' }}
+              </span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <MenuEntrySheet v-if="entrySheet && menu" :entry="entrySheet.entry" :all-entries="menu.entries"
+      :plan-date="entrySheet.date" :meal-type="entrySheet.mealType" :household-size="menu.settings.household_size"
+      :recipes="recipes" :saving="savingEntry" :server-errors="entryErrors" @close="entrySheet = null"
+      @save="saveEntry" @remove="removeEntry" />
+
+    <MenuSettingsSheet v-if="settingsOpen && menu" :settings="menu.settings" :saving="savingSettings"
+      @close="settingsOpen = false" @save="saveSettings" />
+  </section>
+</template>
+
+<script lang="ts" setup>
+import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useToast } from 'vue-toastification';
+import MealPlanRepository from '@/repositories/MealPlanRepository';
+import RecipeRepository from '@/repositories/RecipeRepository';
+import { validationErrorsOf } from '@/utils/apiErrors';
+import { formatDayMonth } from '@/utils/shoppingFormat';
+import type {
+  IMealPlan,
+  IMealPlanEntry,
+  IMealPlanEntryPayload,
+  IMealPlanSettingsPayload,
+  IRecipe,
+  MealType
+} from '@/interfaces/IShopping';
+import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
+import MenuSettingsSheet from '@/views/shopping/components/MenuSettingsSheet.vue';
+
+const MEALS: { value: MealType; label: string }[] = [
+  { value: 'breakfast', label: 'Desayuno' },
+  { value: 'lunch', label: 'Almuerzo' },
+  { value: 'dinner', label: 'Cena' }
+];
+
+const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+
+const router = useRouter();
+const toast = useToast();
+
+const menu = ref<IMealPlan | null>(null);
+const recipes = ref<IRecipe[]>([]);
+const loading = ref(false);
+const error = ref<string | null>(null);
+const weekStart = ref(mondayOf(new Date()));
+
+const entrySheet = ref<{ date: string; mealType: MealType; entry: IMealPlanEntry | null } | null>(null);
+const settingsOpen = ref(false);
+const savingEntry = ref(false);
+const savingSettings = ref(false);
+const entryErrors = ref<Record<string, string>>({});
+
+const activeMealTypes = computed(() =>
+  MEALS.filter((meal) => menu.value?.settings.meal_types.includes(meal.value))
+);
+
+const visibleDays = computed(() => {
+  if (!menu.value) return [];
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = addDays(menu.value!.week.starts_on, index);
+    const parsed = parseIso(date);
+    const weekday = ((parsed.getDay() + 6) % 7) + 1;
+
+    return {
+      date,
+      weekday,
+      label: WEEKDAYS[index],
+      shortDate: `${parsed.getDate()} ${MONTHS[parsed.getMonth()]}`
+    };
+  }).filter((day) => menu.value!.settings.plan_weekdays.includes(day.weekday));
+});
+
+const weekRangeLabel = computed(() =>
+  menu.value
+    ? `Semana del ${formatDayMonth(menu.value.week.starts_on)} al ${formatDayMonth(menu.value.week.ends_on)}`
+    : ''
+);
+
+const entryFor = (date: string, meal: MealType): IMealPlanEntry | null =>
+  menu.value?.entries.find((entry) => entry.plan_date === date && entry.meal_type === meal) ?? null;
+
+const plannedMealsFor = (date: string): number =>
+  menu.value?.entries.filter((entry) => entry.plan_date === date).length ?? 0;
+
+const entryTitle = (entry: IMealPlanEntry): string => {
+  if (entry.kind === 'eat_out') return 'Comer fuera';
+  if (entry.kind === 'free') return 'Comida libre';
+  return entry.recipe?.name ?? entry.leftover_from?.recipe_name ?? 'Receta';
+};
+
+const entryMeta = (entry: IMealPlanEntry): string => {
+  if (entry.kind === 'eat_out' || entry.kind === 'free') return entry.kind_label;
+  if (entry.kind === 'leftover') {
+    return `${entry.servings} porc. · de ${entry.leftover_from ? formatDayMonth(entry.leftover_from.plan_date) : 'otra comida'}`;
+  }
+  if (entry.cook_servings > entry.servings) {
+    return `${entry.servings} porc. · cocina ${entry.cook_servings} · deja sobras`;
+  }
+  return `${entry.servings} porc.`;
+};
+
+const load = async () => {
+  loading.value = true;
+  error.value = null;
+
+  try {
+    const [menuResponse, recipesResponse] = await Promise.all([
+      MealPlanRepository.show(weekStart.value),
+      RecipeRepository.index()
+    ]);
+    menu.value = menuResponse.data.data;
+    recipes.value = recipesResponse.data.data;
+    weekStart.value = menu.value.week.starts_on;
+  } catch {
+    error.value = 'No pudimos cargar el menú.';
+  } finally {
+    loading.value = false;
+  }
+};
+
+const changeWeek = async (delta: number) => {
+  weekStart.value = addDays(weekStart.value, delta * 7);
+  await load();
+};
+
+const goToCurrentWeek = async () => {
+  weekStart.value = mondayOf(new Date());
+  await load();
+};
+
+const openEntry = (date: string, mealType: MealType) => {
+  entryErrors.value = {};
+  entrySheet.value = { date, mealType, entry: entryFor(date, mealType) };
+};
+
+const saveEntry = async (payload: IMealPlanEntryPayload) => {
+  if (savingEntry.value) return;
+
+  savingEntry.value = true;
+  entryErrors.value = {};
+
+  try {
+    await MealPlanRepository.saveEntry(payload);
+    toast.success('Menú actualizado');
+    entrySheet.value = null;
+    await load();
+  } catch (e) {
+    const fields = validationErrorsOf(e);
+    entryErrors.value = fields;
+    if (Object.keys(fields).length === 0) {
+      toast.error('No pudimos guardar la comida');
+    }
+  } finally {
+    savingEntry.value = false;
+  }
+};
+
+const removeEntry = async () => {
+  const entry = entrySheet.value?.entry;
+  if (!entry || savingEntry.value) return;
+
+  savingEntry.value = true;
+
+  try {
+    await MealPlanRepository.removeEntry(entry.id);
+    toast.success('Comida quitada del menú');
+    entrySheet.value = null;
+    await load();
+  } catch {
+    toast.error('No pudimos quitar la comida');
+  } finally {
+    savingEntry.value = false;
+  }
+};
+
+const saveSettings = async (payload: IMealPlanSettingsPayload) => {
+  if (savingSettings.value) return;
+
+  savingSettings.value = true;
+
+  try {
+    await MealPlanRepository.updateSettings(payload);
+    toast.success('Configuración del menú guardada');
+    settingsOpen.value = false;
+    await load();
+  } catch {
+    toast.error('No pudimos guardar la configuración');
+  } finally {
+    savingSettings.value = false;
+  }
+};
+
+const openShoppingList = () => {
+  router.push({ name: 'shopping-menu-list', query: { week_start: weekStart.value } });
+};
+
+function parseIso(value: string): Date {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function isoDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function addDays(value: string, days: number): string {
+  const date = parseIso(value);
+  date.setDate(date.getDate() + days);
+  return isoDate(date);
+}
+
+function mondayOf(date: Date): string {
+  const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const offset = (copy.getDay() + 6) % 7;
+  copy.setDate(copy.getDate() - offset);
+  return isoDate(copy);
+}
+
+onMounted(load);
+</script>

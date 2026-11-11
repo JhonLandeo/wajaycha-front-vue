@@ -100,6 +100,66 @@ export interface IRecipe {
     ingredients: IRecipeIngredient[];
 }
 
+export interface IMealPlanSettings {
+    household_size: number;
+    meal_types: MealType[];
+    plan_weekdays: number[];
+    max_prep_minutes: number | null;
+}
+
+export interface IMealPlanRecipeSummary {
+    id: number;
+    name: string;
+    base_servings: number;
+    prep_minutes: number | null;
+    meal_types: MealType[];
+}
+
+export interface IMealPlanEntry {
+    id: number;
+    plan_date: string;
+    meal_type: MealType;
+    meal_type_label: string;
+    kind: 'recipe' | 'leftover' | 'eat_out' | 'free';
+    kind_label: string;
+    recipe_id: number | null;
+    recipe: IMealPlanRecipeSummary | null;
+    servings: number;
+    cook_servings: number;
+    leftover_of_entry_id: number | null;
+    leftover_from: {
+        id: number;
+        plan_date: string;
+        meal_type: MealType;
+        recipe_name: string | null;
+    } | null;
+    notes: string | null;
+}
+
+export interface IMealPlan {
+    week: { starts_on: string; ends_on: string };
+    settings: IMealPlanSettings;
+    entries: IMealPlanEntry[];
+}
+
+export interface IMealPlanEntryPayload {
+    plan_date: string;
+    meal_type: MealType;
+    kind: 'recipe' | 'leftover' | 'eat_out' | 'free';
+    recipe_id?: number | null;
+    servings: number;
+    cook_servings?: number;
+    leftover_of_entry_id?: number | null;
+    notes?: string | null;
+}
+
+export interface IMealPlanSettingsPayload {
+    household_size: number;
+    meal_types: MealType[];
+    plan_weekdays: number[];
+    max_prep_minutes: number | null;
+}
+
 export interface IRecipePayload {
     name: string;
     base_servings: number;

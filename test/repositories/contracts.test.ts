@@ -13,6 +13,7 @@ import ChannelLinkRepository from '@/repositories/ChannelLinkRepository';
 import ShoppingRepository from '@/repositories/ShoppingRepository';
 import IncomeSourceRepository from '@/repositories/IncomeSourceRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
+import MealPlanRepository from '@/repositories/MealPlanRepository';
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() })
@@ -127,6 +128,11 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['RecipeRepository.store', () => RecipeRepository.store({} as never), 'POST', '/shopping/recipes'],
   ['RecipeRepository.update', () => RecipeRepository.update(3, {} as never), 'PUT', '/shopping/recipes/3'],
   ['RecipeRepository.remove', () => RecipeRepository.remove(3), 'DELETE', '/shopping/recipes/3'],
+  ['MealPlanRepository.show', () => MealPlanRepository.show('2026-11-09'), 'GET', '/shopping/menu'],
+  ['MealPlanRepository.updateSettings', () => MealPlanRepository.updateSettings({ household_size: 2, meal_types: ['lunch'], plan_weekdays: [1], max_prep_minutes: null }), 'PUT', '/shopping/menu/settings'],
+  ['MealPlanRepository.saveEntry', () => MealPlanRepository.saveEntry({ plan_date: '2026-11-09', meal_type: 'lunch', kind: 'free', servings: 0 }), 'PUT', '/shopping/menu/entries'],
+  ['MealPlanRepository.removeEntry', () => MealPlanRepository.removeEntry(3), 'DELETE', '/shopping/menu/entries/3'],
+  ['MealPlanRepository.shoppingList', () => MealPlanRepository.shoppingList('2026-11-09'), 'GET', '/shopping/menu/shopping-list'],
 
   ['IncomeSourceRepository.index', () => IncomeSourceRepository.index(), 'GET', '/income-sources'],
   ['IncomeSourceRepository.store', () => IncomeSourceRepository.store({ name: 'Sueldo', kind: 'salary', amount: 3416, effective_from: '2026-01' }), 'POST', '/income-sources'],
