@@ -137,6 +137,18 @@ const router = createRouter({
           component: () => import('@/views/shopping/ShoppingPlanView.vue')
         },
         {
+          path: 'menu',
+          name: 'shopping-menu',
+          component: () => import('@/views/shopping/MenuView.vue'),
+          meta: { breadcrumb: 'Menú' }
+        },
+        {
+          path: 'menu/list',
+          name: 'shopping-menu-list',
+          component: () => import('@/views/shopping/MenuShoppingView.vue'),
+          meta: { breadcrumb: 'Compra' }
+        },
+        {
           path: 'pantry',
           name: 'shopping-pantry',
           component: () => import('@/views/shopping/PantryView.vue'),

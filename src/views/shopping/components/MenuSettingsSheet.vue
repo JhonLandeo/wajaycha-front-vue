@@ -1,0 +1,132 @@
+<template>
+  <BaseBottomSheet title="Configurar menú" description="Personas, comidas y días que quieres planificar." @close="emit('close')">
+    <div class="space-y-5 pb-2">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Personas</p>
+          <p class="text-xs text-gray-500 dark:text-neutral-400">Para cuántas personas cocinas.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn-outline h-10 w-10 justify-center p-0" aria-label="Quitar una persona"
+            @click="householdSize = Math.max(1, householdSize - 1)">−</button>
+          <span class="w-6 text-center text-sm font-black tabular-nums">{{ householdSize }}</span>
+          <button type="button" class="btn-outline h-10 w-10 justify-center p-0" aria-label="Agregar una persona"
+            @click="householdSize = Math.min(20, householdSize + 1)">+</button>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Comidas</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button v-for="meal in MEALS" :key="meal.value" type="button"
+            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+            :class="mealTypes.includes(meal.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+            :aria-pressed="mealTypes.includes(meal.value)" @click="toggleMeal(meal.value)">
+            {{ meal.label }}
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Días que planificas</p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button v-for="day in DAYS" :key="day.value" type="button"
+            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+            :class="planWeekdays.includes(day.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+            :aria-pressed="planWeekdays.includes(day.value)" @click="toggleDay(day.value)">
+            {{ day.label }}
+          </button>
+        </div>
+      </div>
+
+      <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
+        Tiempo máximo (opcional)
+        <select v-model.number="maxPrepMinutes" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
+          <option :value="0">Sin límite</option>
+          <option :value="20">20 minutos</option>
+          <option :value="30">30 minutos</option>
+          <option :value="45">45 minutos</option>
+          <option :value="60">60 minutos</option>
+        </select>
+      </label>
+
+      <p v-if="error" class="text-xs font-semibold text-red-500">{{ error }}</p>
+    </div>
+
+    <template #actions>
+      <button type="button" class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:opacity-50"
+        :disabled="saving" @click="confirm">
+        {{ saving ? 'Guardando…' : 'Guardar configuración' }}
+      </button>
+    </template>
+  </BaseBottomSheet>
+</template>
+
+<script lang="ts" setup>
+import { ref } from 'vue';
+import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
+import type { IMealPlanSettings, IMealPlanSettingsPayload, MealType } from '@/interfaces/IShopping';
+
+const MEALS: { value: MealType; label: string }[] = [
+  { value: 'breakfast', label: 'Desayuno' },
+  { value: 'lunch', label: 'Almuerzo' },
+  { value: 'dinner', label: 'Cena' }
+];
+
+const DAYS = [
+  { value: 1, label: 'Lun' },
+  { value: 2, label: 'Mar' },
+  { value: 3, label: 'Mié' },
+  { value: 4, label: 'Jue' },
+  { value: 5, label: 'Vie' },
+  { value: 6, label: 'Sáb' },
+  { value: 7, label: 'Dom' }
+];
+
+const props = defineProps<{
+  settings: IMealPlanSettings;
+  saving: boolean;
+}>();
+
+const emit = defineEmits<{
+  (e: 'close'): void;
+  (e: 'save', payload: IMealPlanSettingsPayload): void;
+}>();
+
+const householdSize = ref(props.settings.household_size);
+const mealTypes = ref<MealType[]>([...props.settings.meal_types]);
+const planWeekdays = ref<number[]>([...props.settings.plan_weekdays]);
+const maxPrepMinutes = ref<number>(props.settings.max_prep_minutes ?? 0);
+const error = ref('');
+
+const toggleMeal = (meal: MealType) => {
+  mealTypes.value = mealTypes.value.includes(meal)
+    ? mealTypes.value.filter((candidate) => candidate !== meal)
+    : [...mealTypes.value, meal];
+};
+
+const toggleDay = (day: number) => {
+  planWeekdays.value = planWeekdays.value.includes(day)
+    ? planWeekdays.value.filter((candidate) => candidate !== day)
+    : [...planWeekdays.value, day];
+};
+
+const confirm = () => {
+  if (mealTypes.value.length === 0) {
+    error.value = 'Elige al menos una comida.';
+    return;
+  }
+  if (planWeekdays.value.length === 0) {
+    error.value = 'Elige al menos un día.';
+    return;
+  }
+
+  error.value = '';
+  emit('save', {
+    household_size: householdSize.value,
+    meal_types: [...mealTypes.value],
+    plan_weekdays: [...planWeekdays.value].sort((a, b) => a - b),
+    max_prep_minutes: maxPrepMinutes.value === 0 ? null : maxPrepMinutes.value
+  });
+};
+</script>
