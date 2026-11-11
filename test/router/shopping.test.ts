@@ -17,7 +17,8 @@ describe('shopping routes', () => {
   it.each([
     ['/shopping', 'shopping'],
     ['/shopping/pantry', 'shopping-pantry'],
-    ['/shopping/habits', 'shopping-habits']
+    ['/shopping/habits', 'shopping-habits'],
+    ['/shopping/recipes', 'shopping-recipes']
   ])('serves %s as the route "%s"', async (path, name) => {
     await router.push(path);
 
@@ -25,7 +26,7 @@ describe('shopping routes', () => {
     expect(router.currentRoute.value.fullPath).toBe(path);
   });
 
-  it('shows the three screens under one breadcrumb trail rooted at Compras', async () => {
+  it('shows the screens under one breadcrumb trail rooted at Compras', async () => {
     await router.push('/shopping/pantry');
     const crumbs = router.currentRoute.value.matched.map((record) => record.meta.breadcrumb);
 
@@ -37,7 +38,7 @@ describe('shopping routes', () => {
     ).toEqual(['Compras', 'Hábitos']);
   });
 
-  it.each(['/shopping', '/shopping/pantry', '/shopping/habits'])(
+  it.each(['/shopping', '/shopping/pantry', '/shopping/habits', '/shopping/recipes'])(
     'sends an unauthenticated visitor of %s to the login',
     async (path) => {
       isAuthenticated.mockReturnValue(false);

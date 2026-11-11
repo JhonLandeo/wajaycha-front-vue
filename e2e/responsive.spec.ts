@@ -123,7 +123,7 @@ async function problemsOn(page: Page) {
 }
 
 const PUBLIC_ROUTES = ['/login', '/register', '/una-ruta-que-no-existe'];
-const PRIVATE_ROUTES = ['/dashboard', '/pareto', '/pareto/1', '/category', '/transaction', '/import', '/telegram', '/duplicates', '/shopping', '/shopping/pantry', '/shopping/habits'];
+const PRIVATE_ROUTES = ['/dashboard', '/pareto', '/pareto/1', '/category', '/transaction', '/import', '/telegram', '/duplicates', '/shopping', '/shopping/pantry', '/shopping/habits', '/shopping/recipes'];
 
 test.beforeEach(async ({ page }) => {
   await refuseUndeclaredCalls(page);

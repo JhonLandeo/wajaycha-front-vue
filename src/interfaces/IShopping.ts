@@ -77,7 +77,76 @@ export interface IConsumptionHabitPayload {
     unit: ShoppingUnit;
 }
 
+export type MealType = 'breakfast' | 'lunch' | 'dinner';
+
+export interface IRecipeIngredient {
+    id?: number;
+    product_id: number;
+    product_name?: string | null;
+    quantity: number;
+    unit: ShoppingUnit;
+    is_optional: boolean;
+}
+
+export interface IRecipe {
+    id: number;
+    name: string;
+    base_servings: number;
+    meal_types: MealType[];
+    prep_minutes: number | null;
+    instructions: string | null;
+    is_active: boolean;
+    is_global: boolean;
+    ingredients: IRecipeIngredient[];
+}
+
+export interface IRecipePayload {
+    name: string;
+    base_servings: number;
+    meal_types: MealType[];
+    prep_minutes: number | null;
+    instructions: string | null;
+    ingredients: {
+        product_id: number;
+        quantity: number;
+        unit: ShoppingUnit;
+        is_optional: boolean;
+    }[];
+}
+
 export type CeilingState = 'unlinked' | 'unbudgeted' | 'set';
+
+/** Categoría dentro del alcance del presupuesto de comida. */
+export interface IFoodBudgetCategory {
+    id: number;
+    name: string;
+    parent_id: number | null;
+    monthly_budget: number;
+}
+
+/** Answer of GET and PUT `shopping/food-budget`. */
+export interface IFoodBudget {
+    configured: boolean;
+    monthly_amount: number | null;
+    spent: number;
+    available: number;
+    is_exceeded: boolean;
+    overspend: number;
+    shopping_day: number;
+    shopping_days_remaining: number;
+    weekly_target: number | null;
+    suggested_amount: number;
+    primary_category_id: number | null;
+    category_name: string | null;
+    category_ids: number[];
+    categories: IFoodBudgetCategory[];
+}
+
+export interface IFoodBudgetPayload {
+    monthly_amount: number;
+    shopping_day: number;
+    category_ids: number[];
+}
 
 /** Answer of GET and PUT `shopping/grocery-budget-link`. */
 export interface IGroceryBudgetLink {

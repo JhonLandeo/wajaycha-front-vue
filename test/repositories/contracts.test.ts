@@ -12,6 +12,7 @@ import ReconciliationRepository from '@/repositories/ReconciliationRepository';
 import ChannelLinkRepository from '@/repositories/ChannelLinkRepository';
 import ShoppingRepository from '@/repositories/ShoppingRepository';
 import IncomeSourceRepository from '@/repositories/IncomeSourceRepository';
+import RecipeRepository from '@/repositories/RecipeRepository';
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() })
@@ -117,9 +118,15 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['ShoppingRepository.storeHabit', () => ShoppingRepository.storeHabit({} as never), 'POST', '/shopping/consumption-habits'],
   ['ShoppingRepository.updateHabit', () => ShoppingRepository.updateHabit(8, {} as never), 'PUT', '/shopping/consumption-habits/8'],
   ['ShoppingRepository.deleteHabit', () => ShoppingRepository.deleteHabit(8), 'DELETE', '/shopping/consumption-habits/8'],
+  ['ShoppingRepository.foodBudget', () => ShoppingRepository.foodBudget(), 'GET', '/shopping/food-budget'],
+  ['ShoppingRepository.updateFoodBudget', () => ShoppingRepository.updateFoodBudget({ monthly_amount: 400, shopping_day: 7, category_ids: [5] }), 'PUT', '/shopping/food-budget'],
   ['ShoppingRepository.groceryBudgetLink', () => ShoppingRepository.groceryBudgetLink(), 'GET', '/shopping/grocery-budget-link'],
   ['ShoppingRepository.updateGroceryBudgetLink', () => ShoppingRepository.updateGroceryBudgetLink(12), 'PUT', '/shopping/grocery-budget-link'],
   ['ShoppingRepository.weeklyPlan', () => ShoppingRepository.weeklyPlan(), 'GET', '/shopping/weekly-plan'],
+  ['RecipeRepository.index', () => RecipeRepository.index(), 'GET', '/shopping/recipes'],
+  ['RecipeRepository.store', () => RecipeRepository.store({} as never), 'POST', '/shopping/recipes'],
+  ['RecipeRepository.update', () => RecipeRepository.update(3, {} as never), 'PUT', '/shopping/recipes/3'],
+  ['RecipeRepository.remove', () => RecipeRepository.remove(3), 'DELETE', '/shopping/recipes/3'],
 
   ['IncomeSourceRepository.index', () => IncomeSourceRepository.index(), 'GET', '/income-sources'],
   ['IncomeSourceRepository.store', () => IncomeSourceRepository.store({ name: 'Sueldo', kind: 'salary', amount: 3416, effective_from: '2026-01' }), 'POST', '/income-sources'],
@@ -203,7 +210,13 @@ describe('request payloads', () => {
     expect(JSON.parse(seen[0].body)).toEqual({ name: 'Rappi', detail_id: 4 });
   });
 
-  it('pins the grocery ceiling to a category by id, in the body', async () => {
+  it('sends the food budget amount, shopping day and category scope', async () => {
+    await ShoppingRepository.updateFoodBudget({ monthly_amount: 400, shopping_day: 7, category_ids: [5, 7] });
+
+    expect(JSON.parse(seen[0].body)).toEqual({ monthly_amount: 400, shopping_day: 7, category_ids: [5, 7] });
+  });
+
+  it('pins the legacy grocery ceiling to a category by id, in the body', async () => {
     await ShoppingRepository.updateGroceryBudgetLink(12);
 
     expect(JSON.parse(seen[0].body)).toEqual({ category_id: 12 });
