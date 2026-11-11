@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto max-w-6xl p-4 md:p-6">
+  <div class="w-full p-3 md:p-4">
     <div class="mb-4 flex flex-wrap items-center gap-2">
       <h1 class="text-2xl font-black tracking-tight text-gray-900 dark:text-neutral-100">Menú semanal</h1>
       <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
@@ -63,13 +63,13 @@
       </p>
     </section>
 
-    <div class="mt-5 grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="mt-5 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_19rem]">
       <div class="min-w-0">
         <div v-if="activeDayList.length === 0" class="card p-8 text-center text-sm text-gray-500 dark:text-neutral-400">
           No hay días activos. Abre “Configurar” para elegir qué días quieres planificar.
         </div>
 
-        <div v-else class="grid min-w-0 gap-4 md:grid-cols-2">
+        <div v-else class="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <article v-for="day in activeDayList" :key="day.key" class="card overflow-hidden">
             <header class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-2.5 dark:border-neutral-700">
               <div>
