@@ -9,7 +9,7 @@ import {
   fulfil,
   habit,
   line,
-  link,
+  foodBudget,
   pantryItem,
   plan,
   stubShopping,
@@ -167,47 +167,47 @@ test.describe('plan: ceiling states', () => {
           : plan()
       })
     );
-    await page.route('**/api/shopping/grocery-budget-link*', async (route) => {
+    await page.route('**/api/shopping/food-budget*', async (route) => {
       if (route.request().method() === 'PUT') {
         putBody = route.request().postDataJSON();
         linked = true;
-        return fulfil(route, { data: link({ ceiling_state: 'set', category_id: 7, category_name: 'Transporte' }) });
+        return fulfil(route, { data: foodBudget({ configured: true, monthly_amount: 300, category_ids: [7], category_name: 'Transporte' }) });
       }
-      return fulfil(route, { data: link() });
+      return fulfil(route, { data: foodBudget() });
     });
     await page.goto('/shopping');
 
     await page.getByRole('button', { name: 'Elegir categoría' }).click();
-    const sheet = page.getByRole('dialog', { name: 'Elegir categoría' });
-    await expect(sheet.getByRole('radio', { name: 'Transporte' })).toBeVisible();
-    await expect(sheet.getByRole('radio', { name: 'Sueldo' })).toHaveCount(0);
-    await sheet.getByRole('radio', { name: 'Transporte' }).click();
-    await sheet.getByRole('button', { name: 'Confirmar' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Presupuesto de comida' });
+    await expect(sheet.getByRole('checkbox', { name: 'Transporte' })).toBeVisible();
+    await expect(sheet.getByRole('checkbox', { name: 'Sueldo' })).toHaveCount(0);
+    await sheet.getByRole('checkbox', { name: 'Transporte' }).click();
+    await sheet.getByRole('button', { name: 'Guardar presupuesto' }).click();
 
     await expect(sheet).toHaveCount(0);
     await expect(page.getByText('Te quedan S/ 380.00')).toBeVisible();
-    expect(putBody).toEqual({ category_id: 7 });
+    expect(putBody).toEqual({ monthly_amount: 300, shopping_day: 7, category_ids: [7] });
   });
 
   test('keeps the sheet open when saving the category fails', async ({ page }) => {
     await stubShopping(page);
-    await page.route('**/api/shopping/grocery-budget-link*', (route) =>
-      route.request().method() === 'PUT' ? fulfil(route, { message: 'x' }, 500) : fulfil(route, { data: link() })
+    await page.route('**/api/shopping/food-budget*', (route) =>
+      route.request().method() === 'PUT' ? fulfil(route, { message: 'x' }, 500) : fulfil(route, { data: foodBudget() })
     );
     await page.goto('/shopping');
 
     await page.getByRole('button', { name: 'Elegir categoría' }).click();
-    await page.getByRole('radio', { name: 'Mercado' }).click();
-    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await page.getByRole('checkbox', { name: 'Mercado' }).click();
+    await page.getByRole('button', { name: 'Guardar presupuesto' }).click();
 
-    await expect(page.getByText('No pudimos guardar la categoría. Intenta de nuevo.')).toBeVisible();
-    await expect(page.getByRole('dialog', { name: 'Elegir categoría' })).toBeVisible();
+    await expect(page.getByText('No pudimos guardar el presupuesto. Intenta de nuevo.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Presupuesto de comida' })).toBeVisible();
   });
 
   test('unbudgeted explains the missing budget, with no S/ 0', async ({ page }) => {
     await stubShopping(page, {
       plan: plan({ ceiling_state: 'unbudgeted', ceiling_resolution: null }),
-      link: link({ ceiling_state: 'unbudgeted', category_id: 5, category_name: 'Mercado' })
+      foodBudget: foodBudget({ configured: true, monthly_amount: 0, category_name: 'Mercado', category_ids: [5], categories: [{ id: 5, name: 'Mercado', parent_id: null, monthly_budget: 0 }] })
     });
     await page.goto('/shopping');
 
@@ -521,7 +521,7 @@ test.describe('at 360px', () => {
     await page.goto('/shopping');
 
     await page.getByRole('button', { name: 'Elegir categoría' }).click();
-    const box = await page.getByRole('dialog', { name: 'Elegir categoría' }).boundingBox();
+    const box = await page.getByRole('dialog', { name: 'Presupuesto de comida' }).boundingBox();
 
     expect(box).not.toBeNull();
     expect(box!.width).toBeCloseTo(360, 0);
@@ -578,8 +578,8 @@ test.describe('at 360px', () => {
 
     const names = CATEGORIES.filter((c) => c.type === 'expense').map((c) => c.name);
     for (const name of names) {
-      await expect(page.getByRole('radio', { name })).toBeVisible();
+      await expect(page.getByRole('checkbox', { name })).toBeVisible();
     }
-    await expect(page.getByRole('radio', { name: 'Sueldo' })).toHaveCount(0);
+    await expect(page.getByRole('checkbox', { name: 'Sueldo' })).toHaveCount(0);
   });
 });

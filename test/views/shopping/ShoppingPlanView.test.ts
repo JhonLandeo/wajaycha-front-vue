@@ -7,7 +7,7 @@ import { createRouter, createMemoryHistory } from 'vue-router';
 import { server, API } from '../../msw/server';
 import ShoppingPlanView from '@/views/shopping/ShoppingPlanView.vue';
 import { coveredLine, estimate, planLine, unknownPrice, weeklyPlan } from './fixtures';
-import type { IGroceryBudgetLink, IWeeklyPlan } from '@/interfaces/IShopping';
+import type { IFoodBudget, IWeeklyPlan } from '@/interfaces/IShopping';
 
 const { toast } = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() }
@@ -19,29 +19,35 @@ const CATEGORIES = [
   { id: 7, name: 'Transporte', type: 'expense', monthly_budget: 300 }
 ];
 
-const link = (over: Partial<IGroceryBudgetLink> = {}): IGroceryBudgetLink => ({
-  ceiling_state: 'unlinked',
-  resolution: 'name_not_found',
-  resolved_by: null,
-  category_id: null,
+const foodBudget = (over: Partial<IFoodBudget> = {}): IFoodBudget => ({
+  configured: false,
+  monthly_amount: null,
+  spent: 0,
+  available: 0,
+  is_exceeded: false,
+  overspend: 0,
+  shopping_day: 7,
+  shopping_days_remaining: 0,
+  weekly_target: null,
+  suggested_amount: 0,
+  primary_category_id: null,
   category_name: null,
-  amount: null,
-  spent: null,
-  budget_period: null,
+  category_ids: [],
+  categories: [],
   ...over
 });
 
 let planCalls: number;
 
-const serve = (plan: IWeeklyPlan, linkBody = link()) => {
+const serve = (plan: IWeeklyPlan, budgetBody = foodBudget()) => {
   planCalls = 0;
   server.use(
     http.get(`${API}/shopping/weekly-plan`, () => {
       planCalls += 1;
       return HttpResponse.json({ data: plan });
     }),
-    http.get(`${API}/shopping/grocery-budget-link`, () => HttpResponse.json({ data: linkBody })),
-    http.get(`${API}/all-categories`, () => HttpResponse.json(CATEGORIES))
+    http.get(`${API}/shopping/food-budget`, () => HttpResponse.json({ data: budgetBody })),
+    http.get(`${API}/all-categories*`, () => HttpResponse.json(CATEGORIES))
   );
 };
 
@@ -71,7 +77,7 @@ describe('ShoppingPlanView', () => {
         await gate;
         return HttpResponse.json({ data: weeklyPlan() });
       }),
-      http.get(`${API}/shopping/grocery-budget-link`, () => HttpResponse.json({ data: link() }))
+      http.get(`${API}/shopping/food-budget`, () => HttpResponse.json({ data: foodBudget() }))
     );
 
     await mountView();
@@ -139,7 +145,7 @@ describe('ShoppingPlanView', () => {
   it('shows an error with a retry that fetches the plan again', async () => {
     server.use(
       http.get(`${API}/shopping/weekly-plan`, () => HttpResponse.json({}, { status: 500 })),
-      http.get(`${API}/shopping/grocery-budget-link`, () => HttpResponse.json({ data: link() }))
+      http.get(`${API}/shopping/food-budget`, () => HttpResponse.json({ data: foodBudget() }))
     );
     await mountView();
 
@@ -163,13 +169,13 @@ describe('ShoppingPlanView', () => {
   });
 
   describe('ceiling', () => {
-    it('invites to pick a category when unlinked, then saves the choice and refetches the plan', async () => {
+    it('invites to configure the food budget when unlinked, then saves the amount and scope', async () => {
       serve(weeklyPlan({ ceiling_state: 'unlinked' }));
       let sent: unknown;
       server.use(
-        http.put(`${API}/shopping/grocery-budget-link`, async ({ request }) => {
+        http.put(`${API}/shopping/food-budget`, async ({ request }) => {
           sent = await request.json();
-          return HttpResponse.json({ data: link({ ceiling_state: 'set', category_id: 7, category_name: 'Transporte' }) });
+          return HttpResponse.json({ data: foodBudget({ configured: true, monthly_amount: 300, category_ids: [7], category_name: 'Transporte' }) });
         })
       );
       await mountView();
@@ -177,29 +183,29 @@ describe('ShoppingPlanView', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Elegir categoría' }));
       await flushPromises();
-      await userEvent.click(screen.getByRole('radio', { name: 'Transporte' }));
-      await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Transporte' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Guardar presupuesto' }));
       await flushPromises();
 
-      expect(sent).toEqual({ category_id: 7 });
+      expect(sent).toEqual({ monthly_amount: 300, shopping_day: 7, category_ids: [7] });
       expect(planCalls).toBe(2);
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(toast.success).toHaveBeenCalledWith('Categoría elegida');
+      expect(toast.success).toHaveBeenCalledWith('Presupuesto de comida actualizado');
     });
 
     it('keeps the sheet open and tells the user when the save fails', async () => {
       serve(weeklyPlan({ ceiling_state: 'unlinked' }));
-      server.use(http.put(`${API}/shopping/grocery-budget-link`, () => HttpResponse.json({}, { status: 500 })));
+      server.use(http.put(`${API}/shopping/food-budget`, () => HttpResponse.json({}, { status: 500 })));
       await mountView();
 
       await userEvent.click(screen.getByRole('button', { name: 'Elegir categoría' }));
       await flushPromises();
-      await userEvent.click(screen.getByRole('radio', { name: 'Mercado' }));
-      await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Mercado' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Guardar presupuesto' }));
       await flushPromises();
 
-      expect(screen.getByRole('dialog', { name: 'Elegir categoría' })).toBeInTheDocument();
-      expect(toast.error).toHaveBeenCalledWith('No pudimos guardar la categoría. Intenta de nuevo.');
+      expect(screen.getByRole('dialog', { name: 'Presupuesto de comida' })).toBeInTheDocument();
+      expect(toast.error).toHaveBeenCalledWith('No pudimos guardar el presupuesto. Intenta de nuevo.');
       expect(planCalls).toBe(1);
     });
 
@@ -214,10 +220,10 @@ describe('ShoppingPlanView', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    it('names the unbudgeted category from the link, since the plan carries no reading for it', async () => {
+    it('names the unbudgeted category from the food budget, since the plan carries no reading for it', async () => {
       serve(
         weeklyPlan({ ceiling_state: 'unbudgeted', ceiling_resolution: null }),
-        link({ ceiling_state: 'unbudgeted', category_id: 5, category_name: 'Mercado' })
+        foodBudget({ configured: true, monthly_amount: 0, category_name: 'Mercado', category_ids: [5], categories: [{ id: 5, name: 'Mercado', parent_id: null, monthly_budget: 0 }] })
       );
 
       await mountView();

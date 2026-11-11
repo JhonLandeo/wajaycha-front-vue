@@ -12,7 +12,8 @@ const mountTabs = async (path: string) => {
     routes: [
       { path: '/shopping', name: 'shopping', component: Blank },
       { path: '/shopping/pantry', name: 'shopping-pantry', component: Blank },
-      { path: '/shopping/habits', name: 'shopping-habits', component: Blank }
+      { path: '/shopping/habits', name: 'shopping-habits', component: Blank },
+      { path: '/shopping/recipes', name: 'shopping-recipes', component: Blank }
     ]
   });
   await router.push(path);
@@ -23,16 +24,17 @@ const mountTabs = async (path: string) => {
 };
 
 describe('ShoppingTabs', () => {
-  it('offers the three screens of the shopping area as links', async () => {
+  it('offers the four screens of the shopping area as links', async () => {
     await mountTabs('/shopping');
 
     const links = screen.getAllByRole('link');
 
-    expect(links.map((link) => link.textContent?.trim())).toEqual(['Plan', 'Despensa', 'Hábitos']);
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['Plan', 'Despensa', 'Hábitos', 'Recetas']);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/shopping',
       '/shopping/pantry',
-      '/shopping/habits'
+      '/shopping/habits',
+      '/shopping/recipes'
     ]);
   });
 
