@@ -39,6 +39,29 @@
         </div>
       </div>
 
+      <div>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">No incluir</p>
+        <p class="text-xs text-gray-500 dark:text-neutral-400">
+          Productos o comidas que la sugerencia no debe proponer: alergias, dietas o disgustos.
+        </p>
+        <div v-if="excludedTerms.length" class="mt-2 flex flex-wrap gap-1.5">
+          <span v-for="term in excludedTerms" :key="term"
+            class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-600 dark:bg-neutral-700 dark:text-neutral-300">
+            {{ term }}
+            <button type="button" class="rounded-full px-1 text-gray-400 hover:text-red-500"
+              :aria-label="`Quitar ${term}`" @click="removeExclusion(term)">×</button>
+          </span>
+        </div>
+        <div class="mt-2 flex gap-2">
+          <input v-model="newExclusion" type="text" placeholder="Ej. pescado, maní, cerdo"
+            class="form-input min-h-[44px] min-w-0 flex-1 rounded-xl text-sm"
+            @keyup.enter.prevent="addExclusion" />
+          <button type="button" class="btn-outline min-h-[44px] shrink-0 px-3 text-xs" @click="addExclusion">
+            Agregar
+          </button>
+        </div>
+      </div>
+
       <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
         Tiempo máximo (opcional)
         <select v-model.number="maxPrepMinutes" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
@@ -96,6 +119,8 @@ const emit = defineEmits<{
 const householdSize = ref(props.settings.household_size);
 const mealTypes = ref<MealType[]>([...props.settings.meal_types]);
 const planWeekdays = ref<number[]>([...props.settings.plan_weekdays]);
+const excludedTerms = ref<string[]>([...(props.settings.excluded_terms ?? [])]);
+const newExclusion = ref('');
 const maxPrepMinutes = ref<number>(props.settings.max_prep_minutes ?? 0);
 const error = ref('');
 
@@ -109,6 +134,21 @@ const toggleDay = (day: number) => {
   planWeekdays.value = planWeekdays.value.includes(day)
     ? planWeekdays.value.filter((candidate) => candidate !== day)
     : [...planWeekdays.value, day];
+};
+
+const addExclusion = () => {
+  const term = newExclusion.value.trim();
+  if (!term) return;
+
+  const alreadyThere = excludedTerms.value.some((current) => current.toLowerCase() === term.toLowerCase());
+  if (!alreadyThere) {
+    excludedTerms.value = [...excludedTerms.value, term];
+  }
+  newExclusion.value = '';
+};
+
+const removeExclusion = (term: string) => {
+  excludedTerms.value = excludedTerms.value.filter((current) => current !== term);
 };
 
 const confirm = () => {
@@ -126,6 +166,7 @@ const confirm = () => {
     household_size: householdSize.value,
     meal_types: [...mealTypes.value],
     plan_weekdays: [...planWeekdays.value].sort((a, b) => a - b),
+    excluded_terms: [...excludedTerms.value],
     max_prep_minutes: maxPrepMinutes.value === 0 ? null : maxPrepMinutes.value
   });
 };

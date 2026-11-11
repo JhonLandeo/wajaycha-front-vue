@@ -9,7 +9,11 @@
         <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="settingsOpen = true">
           Configurar
         </button>
-        <button type="button" class="btn-primary min-h-[44px] px-3 text-sm" @click="openShoppingList">
+        <button type="button" class="btn-primary min-h-[44px] px-3 text-sm disabled:opacity-60"
+          :disabled="suggesting" @click="suggestWeek">
+          {{ suggesting ? 'Sugiriendo…' : 'Sugerir semana' }}
+        </button>
+        <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="openShoppingList">
           Ver compra
         </button>
       </div>
@@ -89,6 +93,7 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import Swal from 'sweetalert2';
 import { useToast } from 'vue-toastification';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
@@ -127,6 +132,7 @@ const entrySheet = ref<{ date: string; mealType: MealType; entry: IMealPlanEntry
 const settingsOpen = ref(false);
 const savingEntry = ref(false);
 const savingSettings = ref(false);
+const suggesting = ref(false);
 const entryErrors = ref<Record<string, string>>({});
 
 const activeMealTypes = computed(() =>
@@ -267,6 +273,39 @@ const saveSettings = async (payload: IMealPlanSettingsPayload) => {
     toast.error('No pudimos guardar la configuración');
   } finally {
     savingSettings.value = false;
+  }
+};
+
+const suggestWeek = async () => {
+  if (suggesting.value) return;
+
+  if ((menu.value?.entries.length ?? 0) > 0) {
+    const result = await Swal.fire({
+      title: '¿Reemplazar el menú de esta semana?',
+      text: 'La sugerencia reemplaza las comidas planificadas.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Sugerir',
+      cancelButtonText: 'Cancelar'
+    });
+
+    if (!result.isConfirmed) return;
+  }
+
+  suggesting.value = true;
+
+  try {
+    const response = await MealPlanRepository.suggest(weekStart.value);
+    menu.value = response.data.data;
+    if (response.data.source === 'fallback') {
+      toast.warning('La IA no respondió; armamos una semana de respaldo con tu catálogo.');
+    } else {
+      toast.success('Semana sugerida con IA');
+    }
+  } catch {
+    toast.error('No pudimos sugerir la semana');
+  } finally {
+    suggesting.value = false;
   }
 };
 
