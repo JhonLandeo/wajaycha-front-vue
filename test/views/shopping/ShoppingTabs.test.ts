@@ -11,6 +11,7 @@ const mountTabs = async (path: string) => {
     history: createMemoryHistory(),
     routes: [
       { path: '/shopping', name: 'shopping', component: Blank },
+      { path: '/shopping/today', name: 'shopping-today', component: Blank },
       { path: '/shopping/menu', name: 'shopping-menu', component: Blank },
       { path: '/shopping/pantry', name: 'shopping-pantry', component: Blank },
       { path: '/shopping/habits', name: 'shopping-habits', component: Blank },
@@ -25,13 +26,14 @@ const mountTabs = async (path: string) => {
 };
 
 describe('ShoppingTabs', () => {
-  it('offers the five screens of the shopping area as links', async () => {
+  it('offers the six screens of the shopping area as links', async () => {
     await mountTabs('/shopping');
 
     const links = screen.getAllByRole('link');
 
-    expect(links.map((link) => link.textContent?.trim())).toEqual(['Plan', 'Menú', 'Despensa', 'Hábitos', 'Recetas']);
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['Hoy', 'Plan', 'Menú', 'Despensa', 'Hábitos', 'Recetas']);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/shopping/today',
       '/shopping',
       '/shopping/menu',
       '/shopping/pantry',

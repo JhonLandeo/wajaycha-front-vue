@@ -157,6 +157,21 @@ export interface IMealPlanEntryPayload {
     notes?: string | null;
 }
 
+export interface IMenuSpending {
+    week_start: string;
+    week_end: string;
+    planned_cost: number | null;
+    actual_spent: number | null;
+    difference: number | null;
+    priced_lines: number;
+    unpriced_lines: number;
+    is_partial: boolean;
+    weekly_target: number | null;
+    monthly_amount: number | null;
+    monthly_spent: number | null;
+    available: number | null;
+}
+
 export interface IMealPlanSettingsPayload {
     household_size: number;
     meal_types: MealType[];

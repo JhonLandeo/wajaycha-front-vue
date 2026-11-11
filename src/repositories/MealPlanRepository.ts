@@ -2,6 +2,7 @@ import apiClient from '@/axiosConfig';
 import type { AxiosResponse } from 'axios';
 import type {
   IMealPlan,
+  IMenuSpending,
   IMealPlanEntry,
   IMealPlanEntryPayload,
   IMealPlanSettings,
@@ -32,5 +33,13 @@ export default class MealPlanRepository {
 
   static suggest(weekStart: string): Promise<AxiosResponse<{ data: IMealPlan; source: 'ai' | 'fallback' }>> {
     return apiClient.post('/shopping/menu/suggest', {}, { params: { week_start: weekStart } });
+  }
+
+  static updateStatus(id: number, status: 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped'): Promise<AxiosResponse<{ data: IMealPlanEntry }>> {
+    return apiClient.patch(`/shopping/menu/entries/${id}/status`, { status });
+  }
+
+  static spending(weekStart: string): Promise<AxiosResponse<{ data: IMenuSpending }>> {
+    return apiClient.get('/shopping/menu/spending', { params: { week_start: weekStart } });
   }
 }
