@@ -1,8 +1,13 @@
 <template>
     <section>
-        <div class="mb-3 flex items-center justify-between gap-3">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Despensa</h2>
-            <button type="button" class="btn-primary min-h-[44px]" @click="openAdd">Agregar</button>
+            <div class="flex items-center gap-2">
+                <router-link :to="{ name: 'shopping-habits' }" class="btn-outline min-h-[44px] px-3 text-sm">
+                    Hábitos
+                </router-link>
+                <button type="button" class="btn-primary min-h-[44px]" @click="openAdd">Agregar</button>
+            </div>
         </div>
 
         <div v-if="loading && items.length === 0" role="status" aria-label="Cargando la despensa" class="space-y-3 animate-pulse">

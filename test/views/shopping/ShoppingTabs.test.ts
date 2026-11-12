@@ -26,19 +26,16 @@ const mountTabs = async (path: string) => {
 };
 
 describe('ShoppingTabs', () => {
-  it('offers the six screens of the shopping area as links', async () => {
+  it('offers the three primary screens of the shopping area as links', async () => {
     await mountTabs('/shopping');
 
     const links = screen.getAllByRole('link');
 
-    expect(links.map((link) => link.textContent?.trim())).toEqual(['Hoy', 'Plan', 'Menú', 'Despensa', 'Hábitos', 'Recetas']);
+    expect(links.map((link) => link.textContent?.trim())).toEqual(['Hoy', 'Menú', 'Despensa']);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/shopping/today',
-      '/shopping',
       '/shopping/menu',
-      '/shopping/pantry',
-      '/shopping/habits',
-      '/shopping/recipes'
+      '/shopping/pantry'
     ]);
   });
 
@@ -46,18 +43,18 @@ describe('ShoppingTabs', () => {
     await mountTabs('/shopping/pantry');
 
     expect(screen.getByRole('link', { name: 'Despensa' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Plan' })).not.toHaveAttribute('aria-current');
-    expect(screen.getByRole('link', { name: 'Hábitos' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Menú' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Hoy' })).not.toHaveAttribute('aria-current');
   });
 
   it('navigates to the tapped screen and moves the mark with it', async () => {
-    const router = await mountTabs('/shopping');
+    const router = await mountTabs('/shopping/today');
 
     await userEvent.click(screen.getByRole('link', { name: 'Despensa' }));
 
     expect(router.currentRoute.value.path).toBe('/shopping/pantry');
     expect(screen.getByRole('link', { name: 'Despensa' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Plan' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Hoy' })).not.toHaveAttribute('aria-current');
   });
 
   it('is labelled as the navigation of the shopping area', async () => {

@@ -126,7 +126,7 @@ const load = async () => {
 };
 
 const goToBudget = () => {
-  router.push({ name: 'shopping' });
+  router.push({ name: 'shopping-menu', query: { week_start: weekStart.value, budget: '1' } });
 };
 
 onMounted(load);

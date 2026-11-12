@@ -157,7 +157,7 @@ const routes = ref([
   { name: "Importaciones", route: "import", icon: "hi-solid-cloud-upload" },
   { name: "Telegram", route: "telegram", icon: "ri-telegram-fill" },
   { name: "Duplicados", route: "duplicates", icon: "ri-file-copy-2-line" },
-  { name: "Compras", route: "shopping", icon: "hi-shopping-cart" },
+  { name: "Compras", route: "shopping-today", icon: "hi-shopping-cart" },
 ]);
 
 watch(isHovered, (isExpanded) => {

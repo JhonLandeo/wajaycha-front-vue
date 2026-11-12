@@ -44,6 +44,12 @@
       </p>
     </div>
 
+    <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-primaryDeep dark:text-primary">
+      <button type="button" class="inline-flex min-h-[32px] items-center hover:underline" @click="openBudget">Presupuesto de comida</button>
+      <router-link :to="{ name: 'shopping-recipes' }" class="inline-flex min-h-[32px] items-center hover:underline">Recetario</router-link>
+      <router-link :to="{ name: 'shopping' }" class="inline-flex min-h-[32px] items-center hover:underline">Lista por hábitos</router-link>
+    </div>
+
     <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-gray-500">Cargando menú…</div>
     <div v-else-if="error" role="alert" class="card p-4">
       <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
@@ -100,19 +106,25 @@
 
     <MenuSettingsSheet v-if="settingsOpen && menu" :settings="menu.settings" :saving="savingSettings"
       @close="settingsOpen = false" @save="saveSettings" />
+
+    <FoodBudgetSheet v-if="budgetOpen" :budget="budget" :categories="budgetCategories"
+      :loading="budgetCategoriesLoading" :error="budgetCategoriesError" :saving="savingBudget"
+      @close="budgetOpen = false" @retry="loadBudgetCategories" @save="saveBudgetSettings" />
   </section>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import Swal from 'sweetalert2';
 import { useToast } from 'vue-toastification';
+import { useFoodBudget } from '@/composables/useFoodBudget';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import { validationErrorsOf } from '@/utils/apiErrors';
 import { formatDayMonth } from '@/utils/shoppingFormat';
 import type {
+  IFoodBudgetPayload,
   IMealPlan,
   IMealPlanEntry,
   IMealPlanEntryPayload,
@@ -120,6 +132,7 @@ import type {
   IRecipe,
   MealType
 } from '@/interfaces/IShopping';
+import FoodBudgetSheet from '@/views/shopping/components/FoodBudgetSheet.vue';
 import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
 import MenuSettingsSheet from '@/views/shopping/components/MenuSettingsSheet.vue';
 
@@ -133,19 +146,31 @@ const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
 
 const router = useRouter();
+const route = useRoute();
 const toast = useToast();
 
 const menu = ref<IMealPlan | null>(null);
 const recipes = ref<IRecipe[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
-const weekStart = ref(mondayOf(new Date()));
+const weekStart = ref(typeof route.query.week_start === 'string' ? route.query.week_start : mondayOf(new Date()));
 
 const entrySheet = ref<{ date: string; mealType: MealType; entry: IMealPlanEntry | null } | null>(null);
 const settingsOpen = ref(false);
 const savingEntry = ref(false);
 const savingSettings = ref(false);
 const suggesting = ref(false);
+const budgetOpen = ref(false);
+
+const {
+  budget,
+  categories: budgetCategories,
+  categoriesLoading: budgetCategoriesLoading,
+  categoriesError: budgetCategoriesError,
+  saving: savingBudget,
+  loadCategories: loadBudgetCategories,
+  save: saveFoodBudget
+} = useFoodBudget(async () => {});
 const entryErrors = ref<Record<string, string>>({});
 
 const activeMealTypes = computed(() =>
@@ -342,6 +367,17 @@ const suggestWeek = async () => {
   }
 };
 
+const openBudget = () => {
+  budgetOpen.value = true;
+  loadBudgetCategories();
+};
+
+const saveBudgetSettings = async (payload: IFoodBudgetPayload) => {
+  if (await saveFoodBudget(payload)) {
+    budgetOpen.value = false;
+  }
+};
+
 const openShoppingList = () => {
   router.push({ name: 'shopping-menu-list', query: { week_start: weekStart.value } });
 };
@@ -368,5 +404,10 @@ function mondayOf(date: Date): string {
   return isoDate(copy);
 }
 
-onMounted(load);
+onMounted(async () => {
+  await load();
+  if (route.query.budget === '1') {
+    openBudget();
+  }
+});
 </script>
