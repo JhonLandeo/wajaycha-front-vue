@@ -148,7 +148,7 @@ describe('SideBar', () => {
       '/import',
       '/telegram',
       '/duplicates',
-      '/shopping'
+      '/shopping-today'
     ]);
   });
 
