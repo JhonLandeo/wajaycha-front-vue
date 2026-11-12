@@ -34,7 +34,7 @@ const SECTIONS = [
   ['Importaciones', '/import'],
   ['Telegram', '/telegram'],
   ['Duplicados', '/duplicates'],
-  ['Compras', '/shopping']
+  ['Compras', '/shopping/today']
 ] as const;
 
 test.beforeEach(async ({ page }) => {

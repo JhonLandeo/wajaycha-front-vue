@@ -44,7 +44,7 @@
             <p v-else class="mt-2 text-sm text-gray-400">No hay una comida planificada para hoy.</p>
           </div>
           <router-link v-if="!entryFor(meal.value)" :to="{ name: 'shopping-menu', query: { week_start: weekStart } }"
-            class="text-xs font-bold text-primaryDeep hover:underline dark:text-primary">
+            class="inline-flex min-h-[32px] items-center text-xs font-bold text-primaryDeep hover:underline dark:text-primary">
             Planificar
           </router-link>
         </div>
