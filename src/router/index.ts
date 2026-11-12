@@ -119,22 +119,23 @@ const router = createRouter({
       }
     },
     {
-      /*
-       * Un solo padre con tres hijos: las pestañas viven en el padre y cada
-       * pantalla conserva su URL. El breadcrumb sale de la cadena de rutas
-       * activas, asi que el padre aporta "Compras" y el hijo su propio nombre.
-       */
       path: '/shopping',
       component: () => import('@/views/shopping/ShoppingShell.vue'),
       meta: {
         requireAuth: true,
-        breadcrumb: 'Compras'
+        breadcrumb: 'Alimentación'
       },
       children: [
         {
           path: '',
           name: 'shopping',
-          component: () => import('@/views/shopping/ShoppingPlanView.vue')
+          component: () => import('@/views/shopping/FoodHomeView.vue')
+        },
+        {
+          path: 'plan',
+          name: 'shopping-plan',
+          component: () => import('@/views/shopping/ShoppingPlanView.vue'),
+          meta: { breadcrumb: 'Lista por hábitos' }
         },
         {
           path: 'today',
@@ -144,34 +145,49 @@ const router = createRouter({
         },
         {
           path: 'menu',
-          name: 'shopping-menu',
-          component: () => import('@/views/shopping/MenuView.vue'),
-          meta: { breadcrumb: 'Menú' }
+          component: () => import('@/views/shopping/ShoppingMenuShell.vue'),
+          meta: { breadcrumb: 'Menú' },
+          children: [
+            {
+              path: '',
+              name: 'shopping-menu',
+              component: () => import('@/views/shopping/MenuView.vue')
+            },
+            {
+              path: 'list',
+              name: 'shopping-menu-list',
+              component: () => import('@/views/shopping/MenuShoppingView.vue'),
+              meta: { breadcrumb: 'Compra' }
+            }
+          ]
         },
         {
-          path: 'menu/list',
-          name: 'shopping-menu-list',
-          component: () => import('@/views/shopping/MenuShoppingView.vue'),
-          meta: { breadcrumb: 'Compra' }
+          path: 'despensa',
+          component: () => import('@/views/shopping/ShoppingPantryShell.vue'),
+          meta: { breadcrumb: 'Despensa' },
+          children: [
+            {
+              path: '',
+              name: 'shopping-pantry',
+              component: () => import('@/views/shopping/PantryView.vue')
+            },
+            {
+              path: 'habitos',
+              name: 'shopping-habits',
+              component: () => import('@/views/shopping/HabitsView.vue'),
+              meta: { breadcrumb: 'Hábitos' }
+            }
+          ]
         },
         {
-          path: 'pantry',
-          name: 'shopping-pantry',
-          component: () => import('@/views/shopping/PantryView.vue'),
-          meta: { breadcrumb: 'Despensa' }
-        },
-        {
-          path: 'habits',
-          name: 'shopping-habits',
-          component: () => import('@/views/shopping/HabitsView.vue'),
-          meta: { breadcrumb: 'Hábitos' }
-        },
-        {
-          path: 'recipes',
+          path: 'recetario',
           name: 'shopping-recipes',
           component: () => import('@/views/shopping/RecipesView.vue'),
-          meta: { breadcrumb: 'Recetas' }
-        }
+          meta: { breadcrumb: 'Recetario' }
+        },
+        { path: 'pantry', redirect: { name: 'shopping-pantry' } },
+        { path: 'habits', redirect: { name: 'shopping-habits' } },
+        { path: 'recipes', redirect: { name: 'shopping-recipes' } }
       ]
     },
     {

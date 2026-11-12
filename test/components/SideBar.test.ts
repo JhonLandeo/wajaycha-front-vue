@@ -99,7 +99,7 @@ describe('SideBar', () => {
 
     expect(screen.getByText('WAJAYCHA')).toBeInTheDocument();
 
-    for (const label of ['Dashboard', 'Pareto', 'Ingreso', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados', 'Compras']) {
+    for (const label of ['Dashboard', 'Pareto', 'Ingreso', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados', 'Alimentación']) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });
@@ -148,7 +148,7 @@ describe('SideBar', () => {
       '/import',
       '/telegram',
       '/duplicates',
-      '/shopping-today'
+      '/shopping'
     ]);
   });
 
@@ -157,7 +157,7 @@ describe('SideBar', () => {
 
     await userEvent.hover(screen.getByRole('complementary'));
 
-    for (const label of ['Dashboard', 'Pareto', 'Ingreso', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados', 'Compras']) {
+    for (const label of ['Dashboard', 'Pareto', 'Ingreso', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados', 'Alimentación']) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });

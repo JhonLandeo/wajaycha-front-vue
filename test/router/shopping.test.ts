@@ -17,11 +17,12 @@ describe('shopping routes', () => {
   it.each([
     ['/shopping/today', 'shopping-today'],
     ['/shopping', 'shopping'],
+    ['/shopping/plan', 'shopping-plan'],
     ['/shopping/menu', 'shopping-menu'],
     ['/shopping/menu/list', 'shopping-menu-list'],
-    ['/shopping/pantry', 'shopping-pantry'],
-    ['/shopping/habits', 'shopping-habits'],
-    ['/shopping/recipes', 'shopping-recipes']
+    ['/shopping/despensa', 'shopping-pantry'],
+    ['/shopping/despensa/habitos', 'shopping-habits'],
+    ['/shopping/recetario', 'shopping-recipes']
   ])('serves %s as the route "%s"', async (path, name) => {
     await router.push(path);
 
@@ -29,19 +30,24 @@ describe('shopping routes', () => {
     expect(router.currentRoute.value.fullPath).toBe(path);
   });
 
-  it('shows the screens under one breadcrumb trail rooted at Compras', async () => {
-    await router.push('/shopping/pantry');
+  it('shows the screens under one breadcrumb trail rooted at Alimentación', async () => {
+    await router.push('/shopping/despensa');
     const crumbs = router.currentRoute.value.matched.map((record) => record.meta.breadcrumb);
 
-    expect(crumbs.filter(Boolean)).toEqual(['Compras', 'Despensa']);
+    expect(crumbs.filter(Boolean)).toEqual(['Alimentación', 'Despensa']);
 
-    await router.push('/shopping/habits');
+    await router.push('/shopping/despensa/habitos');
     expect(
       router.currentRoute.value.matched.map((record) => record.meta.breadcrumb).filter(Boolean)
-    ).toEqual(['Compras', 'Hábitos']);
+    ).toEqual(['Alimentación', 'Despensa', 'Hábitos']);
+
+    await router.push('/shopping/menu/list');
+    expect(
+      router.currentRoute.value.matched.map((record) => record.meta.breadcrumb).filter(Boolean)
+    ).toEqual(['Alimentación', 'Menú', 'Compra']);
   });
 
-  it.each(['/shopping/today', '/shopping', '/shopping/menu', '/shopping/menu/list', '/shopping/pantry', '/shopping/habits', '/shopping/recipes'])(
+  it.each(['/shopping/today', '/shopping', '/shopping/plan', '/shopping/menu', '/shopping/menu/list', '/shopping/despensa', '/shopping/despensa/habitos', '/shopping/recetario'])(
     'sends an unauthenticated visitor of %s to the login',
     async (path) => {
       isAuthenticated.mockReturnValue(false);

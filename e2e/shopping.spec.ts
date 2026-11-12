@@ -27,7 +27,7 @@ const mainText = (page: Page) => page.locator('main, #app').first().innerText();
 test.describe('plan: price presentation', () => {
   test('shows a fresh price with its attribution and no warning', async ({ page }) => {
     await stubShopping(page);
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('Comprar 1.5 kg')).toBeVisible();
     await expect(page.getByText('S/ 13.35', { exact: true }).first()).toBeVisible();
@@ -43,7 +43,7 @@ test.describe('plan: price presentation', () => {
         estimate: estimate({ total: null, priced_lines: 0, unpriced_lines: 1, is_partial: true })
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('sin precio')).toBeVisible();
     await expect(page.getByText('sin estimado')).toBeVisible();
@@ -56,7 +56,7 @@ test.describe('plan: price presentation', () => {
         lines: [line({ price: freshPrice({ state: 'stale', period_end: '2026-09-20', attribution: 'Precio online de Plaza Vea al 20/09' }) })]
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText(/Precio del 20\/09/)).toBeVisible();
     await expect(page.getByText('Precio online de Plaza Vea al 20/09')).toBeVisible();
@@ -64,7 +64,7 @@ test.describe('plan: price presentation', () => {
 
   test('marks an equivalence price with "~"', async ({ page }) => {
     await stubShopping(page, { plan: plan({ lines: [line({ price: freshPrice({ basis: 'equivalence' }) })] }) });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('~S/ 8.90 / kg')).toBeVisible();
   });
@@ -79,7 +79,7 @@ test.describe('plan: price presentation', () => {
         estimate: estimate({ total: null, priced_lines: 0, unpriced_lines: 1, is_partial: true })
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('mayorista ▲ 10%')).toBeVisible();
     await expect(page.getByText('sin precio')).toBeVisible();
@@ -92,7 +92,7 @@ test.describe('plan: price presentation', () => {
         estimate: estimate({ total: 13.35, priced_lines: 1, unpriced_lines: 1, is_partial: true })
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByLabel('Estimado de la compra')).toContainText('S/ 13.35');
     await expect(page.getByLabel('Estimado de la compra')).toContainText('parcial: faltan 1 sin precio');
@@ -107,7 +107,7 @@ test.describe('plan: price presentation', () => {
       soonest_expiry_on: null
     }] as never;
     await stubShopping(page, { plan: old });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('Comprar 1.5 kg')).toBeVisible();
     await expect(page.getByText('sin precio')).toHaveCount(0);
@@ -120,7 +120,7 @@ test.describe('plan: price presentation', () => {
         covered: [{ product_id: 1, product_name: 'Arroz', unit: 'kg', needed_quantity: 1, available_quantity: 2.5 }]
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('Tienes 2.5 kg de 1 kg')).toHaveCount(0);
     await page.getByRole('button', { name: /Cubierto \(1\)/ }).click();
@@ -129,7 +129,7 @@ test.describe('plan: price presentation', () => {
 
   test('offers to declare habits when there are none', async ({ page }) => {
     await stubShopping(page, { plan: plan({ lines: [], covered: [], estimate: estimate({ total: 0, priced_lines: 0 }) }) });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await page.getByRole('link', { name: 'Declarar hábitos' }).click();
 
@@ -142,7 +142,7 @@ test.describe('plan: price presentation', () => {
     await page.route('**/api/shopping/weekly-plan*', (route) =>
       fail ? fulfil(route, { message: 'Server Error' }, 500) : fulfil(route, { data: plan() })
     );
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('No pudimos cargar tu plan de compras.')).toBeVisible();
     fail = false;
@@ -175,7 +175,7 @@ test.describe('plan: ceiling states', () => {
       }
       return fulfil(route, { data: foodBudget() });
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await page.getByRole('button', { name: 'Elegir categoría' }).click();
     const sheet = page.getByRole('dialog', { name: 'Presupuesto de comida' });
@@ -194,7 +194,7 @@ test.describe('plan: ceiling states', () => {
     await page.route('**/api/shopping/food-budget*', (route) =>
       route.request().method() === 'PUT' ? fulfil(route, { message: 'x' }, 500) : fulfil(route, { data: foodBudget() })
     );
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await page.getByRole('button', { name: 'Elegir categoría' }).click();
     await page.getByRole('checkbox', { name: 'Mercado' }).click();
@@ -209,7 +209,7 @@ test.describe('plan: ceiling states', () => {
       plan: plan({ ceiling_state: 'unbudgeted', ceiling_resolution: null }),
       foodBudget: foodBudget({ configured: true, monthly_amount: 0, category_name: 'Mercado', category_ids: [5], categories: [{ id: 5, name: 'Mercado', parent_id: null, monthly_budget: 0 }] })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('Mercado no tiene un presupuesto')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Cambiar categoría' })).toBeVisible();
@@ -223,7 +223,7 @@ test.describe('plan: ceiling states', () => {
         estimate: estimate({ ceiling_comparison: { remaining: 380, remaining_after_estimate: 366.65, would_exceed: false } })
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByRole('progressbar', { name: 'Gastado del techo' })).toHaveAttribute('aria-valuenow', '24');
     await expect(page.getByText('queda S/ 366.65 después de la compra')).toBeVisible();
@@ -236,7 +236,7 @@ test.describe('plan: ceiling states', () => {
         estimate: estimate({ ceiling_comparison: { remaining: 10, remaining_after_estimate: -3.35, would_exceed: true } })
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('superaría el techo por S/ 3.35')).toBeVisible();
   });
@@ -252,7 +252,7 @@ test.describe('plan: ceiling states', () => {
         })
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByLabel('Techo de compras')).toContainText('queda S/ 366.65 después de la compra');
     await expect(page.getByLabel('Techo de compras')).toContainText('parcial: faltan 1 sin precio');
@@ -265,7 +265,7 @@ test.describe('plan: ceiling states', () => {
         ceiling: ceiling({ spent: 560, remaining: -60, is_exceeded: true, overspend: 60 })
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await expect(page.getByText('Superaste el techo por S/ 60.00')).toBeVisible();
     await expect(page.getByText('Comprar 1.5 kg')).toBeVisible();
@@ -278,14 +278,13 @@ test.describe('navigation', () => {
     await page.goto('/dashboard');
 
     await page.goto('/shopping');
-    await expect(page.getByRole('navigation', { name: 'Secciones de compras' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Menú, compras y despensa' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Despensa' }).click();
-    await expect(page).toHaveURL(/\/shopping\/pantry$/);
-    await expect(page.getByRole('link', { name: 'Despensa' })).toHaveAttribute('aria-current', 'page');
+    await page.locator('a[href="/shopping/despensa"]').click();
+    await expect(page).toHaveURL(/\/shopping\/despensa$/);
 
-    await page.getByRole('link', { name: 'Hábitos' }).click();
-    await expect(page).toHaveURL(/\/shopping\/habits$/);
+    await page.getByRole('link', { name: 'Hábitos', exact: true }).click();
+    await expect(page).toHaveURL(/\/shopping\/despensa\/habitos$/);
   });
 });
 
@@ -297,7 +296,7 @@ test.describe('pantry', () => {
         pantryItem({ id: 2, product_id: 3, product: PRODUCTS[2], unit: 'l', quantity: '1.000', expires_on: '2020-01-01T00:00:00.000000Z' })
       ]
     });
-    await page.goto('/shopping/pantry');
+    await page.goto('/shopping/despensa');
 
     await expect(page.getByText('2.5 kg · Comprado')).toBeVisible();
     await expect(page.getByText('vencido')).toBeVisible();
@@ -316,7 +315,7 @@ test.describe('pantry', () => {
       }
       return fulfil(route, { data: items });
     });
-    await page.goto('/shopping/pantry');
+    await page.goto('/shopping/despensa');
 
     await page.getByRole('button', { name: 'Agregar mi primer producto' }).click();
     // The dialog's name follows the step ("Elegir producto" while picking), so it is
@@ -342,7 +341,7 @@ test.describe('pantry', () => {
       if (route.request().method() === 'POST') posts += 1;
       return fulfil(route, { data: [] });
     });
-    await page.goto('/shopping/pantry');
+    await page.goto('/shopping/despensa');
 
     await page.getByRole('button', { name: 'Agregar mi primer producto' }).click();
     const dialog = page.getByRole('dialog');
@@ -361,7 +360,7 @@ test.describe('pantry', () => {
         ? fulfil(route, { message: 'x', errors: { unit: ['La unidad no coincide con la unidad canonica del producto.'] } }, 422)
         : fulfil(route, { data: [] })
     );
-    await page.goto('/shopping/pantry');
+    await page.goto('/shopping/despensa');
 
     await page.getByRole('button', { name: 'Agregar mi primer producto' }).click();
     const dialog = page.getByRole('dialog');
@@ -383,7 +382,7 @@ test.describe('pantry', () => {
       items = [];
       return fulfil(route, { status: 'deleted' });
     });
-    await page.goto('/shopping/pantry');
+    await page.goto('/shopping/despensa');
 
     await page.getByRole('button', { name: 'Eliminar Arroz' }).click();
     await page.getByRole('button', { name: 'Cancelar' }).click();
@@ -407,7 +406,7 @@ test.describe('pantry', () => {
       }
       return fulfil(route, { data: PRODUCTS });
     });
-    await page.goto('/shopping/pantry');
+    await page.goto('/shopping/despensa');
 
     await page.getByRole('button', { name: 'Agregar mi primer producto' }).click();
     const dialog = page.getByRole('dialog');
@@ -435,7 +434,7 @@ test.describe('habits', () => {
       }
       return fulfil(route, { data: habits });
     });
-    await page.goto('/shopping/habits');
+    await page.goto('/shopping/despensa/habitos');
 
     await page.getByRole('button', { name: 'Declarar mi primer hábito' }).click();
     const dialog = page.getByRole('dialog');
@@ -459,7 +458,7 @@ test.describe('habits', () => {
       if (route.request().method() === 'POST') posts += 1;
       return fulfil(route, { data: [] });
     });
-    await page.goto('/shopping/habits');
+    await page.goto('/shopping/despensa/habitos');
 
     await page.getByRole('button', { name: 'Declarar mi primer hábito' }).click();
     const dialog = page.getByRole('dialog');
@@ -480,7 +479,7 @@ test.describe('habits', () => {
       habits = [];
       return fulfil(route, { status: 'deleted' });
     });
-    await page.goto('/shopping/habits');
+    await page.goto('/shopping/despensa/habitos');
 
     await page.getByRole('button', { name: 'Eliminar Pollo' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
@@ -508,7 +507,7 @@ test.describe('at 360px', () => {
         })
       })
     });
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
     await expect(page.getByText('Total estimado')).toBeVisible();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -518,7 +517,7 @@ test.describe('at 360px', () => {
 
   test('the category choice is a bottom sheet, not a full screen', async ({ page }) => {
     await stubShopping(page);
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await page.getByRole('button', { name: 'Elegir categoría' }).click();
     const box = await page.getByRole('dialog', { name: 'Presupuesto de comida' }).boundingBox();
@@ -532,7 +531,7 @@ test.describe('at 360px', () => {
 
   test('the pantry form fills the whole screen', async ({ page }) => {
     await stubShopping(page);
-    await page.goto('/shopping/pantry');
+    await page.goto('/shopping/despensa');
 
     await page.getByRole('button', { name: 'Agregar mi primer producto' }).click();
     const box = await page.getByRole('dialog', { name: 'Agregar a la despensa' }).boundingBox();
@@ -546,7 +545,7 @@ test.describe('at 360px', () => {
 
   test('confirming a delete is a bottom sheet', async ({ page }) => {
     await stubShopping(page, { pantry: [pantryItem()] });
-    await page.goto('/shopping/pantry');
+    await page.goto('/shopping/despensa');
 
     await page.getByRole('button', { name: 'Eliminar Arroz' }).click();
     const box = await page.getByRole('dialog').boundingBox();
@@ -572,7 +571,7 @@ test.describe('at 360px', () => {
 
   test('the category list excludes income categories', async ({ page }) => {
     await stubShopping(page);
-    await page.goto('/shopping');
+    await page.goto('/shopping/plan');
 
     await page.getByRole('button', { name: 'Elegir categoría' }).click();
 
