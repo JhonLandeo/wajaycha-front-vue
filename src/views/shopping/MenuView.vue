@@ -35,7 +35,7 @@
       <div>
         <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Adherencia de la semana</p>
         <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">
-          {{ adherence.fulfilled }} de {{ adherence.planned }} comidas en casa · {{ adherence.percentage }}%
+          {{ adherence.fulfilled }} de {{ adherence.planned }} {{ adherence.planned === 1 ? 'comida' : 'comidas' }} en casa · {{ adherence.percentage }}%
         </p>
       </div>
       <p class="text-xs text-gray-500 dark:text-neutral-400">
@@ -47,7 +47,7 @@
     <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-primaryDeep dark:text-primary">
       <button type="button" class="inline-flex min-h-[32px] items-center hover:underline" @click="openBudget">Presupuesto de comida</button>
       <router-link :to="{ name: 'shopping-recipes' }" class="inline-flex min-h-[32px] items-center hover:underline">Recetario</router-link>
-      <router-link :to="{ name: 'shopping' }" class="inline-flex min-h-[32px] items-center hover:underline">Lista por hábitos</router-link>
+      <router-link :to="{ name: 'shopping-plan' }" class="inline-flex min-h-[32px] items-center hover:underline">Lista por hábitos</router-link>
     </div>
 
     <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-gray-500">Cargando menú…</div>
@@ -59,39 +59,60 @@
       <div v-if="visibleDays.length === 0" class="card p-6 text-sm text-gray-500">
         No hay días activos. Configura tus días de planificación.
       </div>
-      <div v-else class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        <article v-for="day in visibleDays" :key="day.date" class="card overflow-hidden">
-          <header class="flex items-center justify-between border-b border-gray-100 px-4 py-2.5 dark:border-neutral-700">
+      <div v-else class="space-y-3">
+        <div class="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Días de la semana">
+          <button v-for="day in visibleDays" :key="day.date" type="button" role="tab"
+            :aria-selected="selectedDate === day.date"
+            class="flex min-h-[56px] min-w-[70px] flex-col items-center justify-center rounded-xl border px-2 text-xs transition-colors"
+            :class="selectedDate === day.date
+              ? 'border-primary bg-primary/10 font-bold text-primaryDeep dark:text-primary'
+              : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
+            @click="selectedDate = day.date">
+            <span class="text-[10px] font-bold uppercase tracking-wider">{{ day.label.slice(0, 3) }}</span>
+            <span class="text-base font-black">{{ day.shortDate.split(' ')[0] }}</span>
+            <span class="mt-0.5 h-1.5 w-1.5 rounded-full"
+              :class="plannedMealsFor(day.date) > 0 ? 'bg-primary' : 'bg-gray-300 dark:bg-neutral-600'"></span>
+          </button>
+        </div>
+
+        <article v-if="selectedDay" class="card overflow-hidden">
+          <header class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 dark:border-neutral-700">
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ day.label }}</p>
-              <p class="text-sm font-black text-gray-900 dark:text-neutral-100">{{ day.shortDate }}</p>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                {{ selectedDay.label }} {{ selectedDay.shortDate }} de noviembre
+              </p>
+              <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Comidas del día</p>
             </div>
             <p class="text-xs text-gray-400">
-              {{ plannedMealsFor(day.date) }} {{ plannedMealsFor(day.date) === 1 ? 'comida' : 'comidas' }}
+              {{ plannedMealsFor(selectedDay.date) }} {{ plannedMealsFor(selectedDay.date) === 1 ? 'comida' : 'comidas' }}
             </p>
           </header>
           <div class="divide-y divide-gray-100 dark:divide-neutral-700">
             <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
               class="flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
-              @click="openEntry(day.date, meal.value)">
+              @click="openEntry(selectedDay.date, meal.value)">
               <div class="min-w-0">
                 <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
-                <template v-if="entryFor(day.date, meal.value)">
+                <template v-if="entryFor(selectedDay.date, meal.value)">
                   <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
                     <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
-                      {{ entryTitle(entryFor(day.date, meal.value)!) }}
+                      {{ entryTitle(entryFor(selectedDay.date, meal.value)!) }}
                     </p>
-                    <span v-if="entryFor(day.date, meal.value)!.kind !== 'recipe'"
+                    <span v-if="entryFor(selectedDay.date, meal.value)!.kind !== 'recipe'"
                       class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                      {{ entryFor(day.date, meal.value)!.kind_label }}
+                      {{ entryFor(selectedDay.date, meal.value)!.kind_label }}
+                    </span>
+                    <span v-if="entryFor(selectedDay.date, meal.value)!.status !== 'planned'"
+                      class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+                      {{ entryFor(selectedDay.date, meal.value)!.status_label }}
                     </span>
                   </div>
-                  <p class="mt-0.5 text-[11px] text-gray-400">{{ entryMeta(entryFor(day.date, meal.value)!) }}</p>
+                  <p class="mt-0.5 text-[11px] text-gray-400">{{ entryMeta(entryFor(selectedDay.date, meal.value)!) }}</p>
                 </template>
                 <p v-else class="mt-1 text-sm text-gray-400">Agregar comida</p>
               </div>
               <span class="shrink-0 text-xs font-bold text-primaryDeep dark:text-primary">
-                {{ entryFor(day.date, meal.value) ? 'Cambiar' : 'Agregar' }}
+                {{ entryFor(selectedDay.date, meal.value) ? 'Cambiar' : 'Agregar' }}
               </span>
             </button>
           </div>
@@ -122,7 +143,7 @@ import { useFoodBudget } from '@/composables/useFoodBudget';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import { validationErrorsOf } from '@/utils/apiErrors';
-import { formatDayMonth } from '@/utils/shoppingFormat';
+import { formatDayMonth, todayInLima } from '@/utils/shoppingFormat';
 import type {
   IFoodBudgetPayload,
   IMealPlan,
@@ -154,6 +175,7 @@ const recipes = ref<IRecipe[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const weekStart = ref(typeof route.query.week_start === 'string' ? route.query.week_start : mondayOf(new Date()));
+const selectedDate = ref<string | null>(null);
 
 const entrySheet = ref<{ date: string; mealType: MealType; entry: IMealPlanEntry | null } | null>(null);
 const settingsOpen = ref(false);
@@ -193,6 +215,8 @@ const visibleDays = computed(() => {
     };
   }).filter((day) => menu.value!.settings.plan_weekdays.includes(day.weekday));
 });
+
+const selectedDay = computed(() => visibleDays.value.find((day) => day.date === selectedDate.value) ?? visibleDays.value[0] ?? null);
 
 const weekRangeLabel = computed(() =>
   menu.value
@@ -255,6 +279,8 @@ const load = async () => {
     menu.value = menuResponse.data.data;
     recipes.value = recipesResponse.data.data;
     weekStart.value = menu.value.week.starts_on;
+    const today = todayInLima();
+    selectedDate.value = visibleDays.value.find((day) => day.date === today)?.date ?? visibleDays.value[0]?.date ?? null;
   } catch {
     error.value = 'No pudimos cargar el menú.';
   } finally {
