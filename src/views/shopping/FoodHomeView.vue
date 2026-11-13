@@ -35,7 +35,8 @@
           </ul>
           <p v-else class="mt-2 text-sm text-gray-500 dark:text-neutral-400">
             No hay comidas planificadas.
-            <router-link :to="{ name: 'shopping-menu' }" class="font-bold text-primaryDeep hover:underline dark:text-primary">
+            <router-link :to="{ name: 'shopping-menu' }"
+              class="inline-flex min-h-[32px] items-center font-bold text-primaryDeep hover:underline dark:text-primary">
               Planificar
             </router-link>
           </p>
