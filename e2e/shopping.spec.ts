@@ -133,7 +133,7 @@ test.describe('plan: price presentation', () => {
 
     await page.getByRole('link', { name: 'Declarar hábitos' }).click();
 
-    await expect(page).toHaveURL(/\/shopping\/habits$/);
+    await expect(page).toHaveURL(/\/shopping\/despensa\/habitos$/);
   });
 
   test('offers a retry when the plan cannot load', async ({ page }) => {
@@ -561,7 +561,7 @@ test.describe('at 360px', () => {
       habits: [habit({ product: { ...PRODUCTS[1], name: LONG } })]
     });
 
-    for (const path of ['/shopping/pantry', '/shopping/habits']) {
+    for (const path of ['/shopping/despensa', '/shopping/despensa/habitos']) {
       await page.goto(path);
       await expect(page.getByText(LONG)).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
