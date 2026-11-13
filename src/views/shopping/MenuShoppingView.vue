@@ -5,9 +5,12 @@
         <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Compra del menú</h2>
         <p class="text-sm text-gray-500 dark:text-neutral-400">{{ weekLabel }}</p>
       </div>
-      <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart } }" class="btn-outline min-h-[44px] px-3 text-sm">
-        Volver al menú
-      </router-link>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="shareShopping">Compartir compra</button>
+        <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart } }" class="btn-outline min-h-[44px] px-3 text-sm">
+          Volver al menú
+        </router-link>
+      </div>
     </div>
 
     <div v-if="loading" role="status" class="card p-6 text-sm text-gray-500">Calculando la compra…</div>
@@ -85,7 +88,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
-import { formatDayMonth, formatMoney } from '@/utils/shoppingFormat';
+import { formatDayMonth, formatMoney, formatQuantity } from '@/utils/shoppingFormat';
+import { shareOnWhatsApp } from '@/utils/whatsappShare';
 import type { IMenuSpending, IWeeklyPlan } from '@/interfaces/IShopping';
 import BudgetStrip from '@/views/shopping/components/BudgetStrip.vue';
 import CoveredSection from '@/views/shopping/components/CoveredSection.vue';
@@ -123,6 +127,28 @@ const load = async () => {
   } finally {
     loading.value = false;
   }
+};
+
+const shareShopping = () => {
+  if (!plan.value) return;
+
+  const lines = [ `Compra de la semana · ${weekLabel.value}` ];
+
+  for (const line of plan.value.lines) {
+    const cost = line.price?.estimated_cost;
+    lines.push(`- ${line.product_name}: ${formatQuantity(line.to_buy_quantity, line.unit)}${cost ? ` · ${formatMoney(cost)}` : ''}`);
+  }
+
+  if (plan.value.lines.length === 0) {
+    lines.push('No hay compras pendientes.');
+  }
+
+  if (plan.value.estimate?.total !== null && plan.value.estimate?.total !== undefined) {
+    lines.push('', `Total estimado: ${formatMoney(plan.value.estimate.total)}`);
+  }
+
+  lines.push('Fuente: menú semanal de Wajaycha.');
+  shareOnWhatsApp(lines.join('\n'));
 };
 
 const goToBudget = () => {

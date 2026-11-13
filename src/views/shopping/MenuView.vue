@@ -31,6 +31,16 @@
       </button>
     </div>
 
+    <div v-if="suggestionVisible" class="card mb-3 flex flex-wrap items-center justify-between gap-3 bg-primary/5 p-4">
+      <p class="text-sm text-gray-700 dark:text-neutral-300">
+        Semana lista. La compra ya está calculada con tu despensa y tus precios.
+      </p>
+      <router-link :to="{ name: 'shopping-menu-list', query: { week_start: weekStart } }"
+        class="inline-flex min-h-[36px] items-center rounded-xl bg-primary px-3 text-xs font-bold text-white hover:bg-primaryDeep">
+        Ver compra
+      </router-link>
+    </div>
+
     <div v-if="menu && adherence.planned > 0" class="card mb-3 flex flex-wrap items-center justify-between gap-3 p-4">
       <div>
         <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Adherencia de la semana</p>
@@ -48,6 +58,7 @@
       <button type="button" class="inline-flex min-h-[32px] items-center hover:underline" @click="openBudget">Presupuesto de comida</button>
       <router-link :to="{ name: 'shopping-recipes' }" class="inline-flex min-h-[32px] items-center hover:underline">Recetario</router-link>
       <router-link :to="{ name: 'shopping-plan' }" class="inline-flex min-h-[32px] items-center hover:underline">Lista por hábitos</router-link>
+      <button type="button" class="inline-flex min-h-[32px] items-center hover:underline" @click="shareMenu">Compartir menú</button>
     </div>
 
     <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-gray-500">Cargando menú…</div>
@@ -60,63 +71,112 @@
         No hay días activos. Configura tus días de planificación.
       </div>
       <div v-else class="space-y-3">
-        <div class="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Días de la semana">
-          <button v-for="day in visibleDays" :key="day.date" type="button" role="tab"
-            :aria-selected="selectedDate === day.date"
-            class="flex min-h-[56px] min-w-[70px] flex-col items-center justify-center rounded-xl border px-2 text-xs transition-colors"
-            :class="selectedDate === day.date
-              ? 'border-primary bg-primary/10 font-bold text-primaryDeep dark:text-primary'
-              : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
-            @click="selectedDate = day.date">
-            <span class="text-[10px] font-bold uppercase tracking-wider">{{ day.label.slice(0, 3) }}</span>
-            <span class="text-base font-black">{{ day.shortDate.split(' ')[0] }}</span>
-            <span class="mt-0.5 h-1.5 w-1.5 rounded-full"
-              :class="plannedMealsFor(day.date) > 0 ? 'bg-primary' : 'bg-gray-300 dark:bg-neutral-600'"></span>
-          </button>
-        </div>
-
-        <article v-if="selectedDay" class="card overflow-hidden">
-          <header class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 dark:border-neutral-700">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                {{ selectedDay.label }} {{ selectedDay.shortDate }} de noviembre
-              </p>
-              <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Comidas del día</p>
-            </div>
-            <p class="text-xs text-gray-400">
-              {{ plannedMealsFor(selectedDay.date) }} {{ plannedMealsFor(selectedDay.date) === 1 ? 'comida' : 'comidas' }}
-            </p>
-          </header>
-          <div class="divide-y divide-gray-100 dark:divide-neutral-700">
-            <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
-              class="flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
-              @click="openEntry(selectedDay.date, meal.value)">
-              <div class="min-w-0">
-                <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
-                <template v-if="entryFor(selectedDay.date, meal.value)">
-                  <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                    <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
-                      {{ entryTitle(entryFor(selectedDay.date, meal.value)!) }}
-                    </p>
-                    <span v-if="entryFor(selectedDay.date, meal.value)!.kind !== 'recipe'"
-                      class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                      {{ entryFor(selectedDay.date, meal.value)!.kind_label }}
-                    </span>
-                    <span v-if="entryFor(selectedDay.date, meal.value)!.status !== 'planned'"
-                      class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
-                      {{ entryFor(selectedDay.date, meal.value)!.status_label }}
-                    </span>
-                  </div>
-                  <p class="mt-0.5 text-[11px] text-gray-400">{{ entryMeta(entryFor(selectedDay.date, meal.value)!) }}</p>
-                </template>
-                <p v-else class="mt-1 text-sm text-gray-400">Agregar comida</p>
-              </div>
-              <span class="shrink-0 text-xs font-bold text-primaryDeep dark:text-primary">
-                {{ entryFor(selectedDay.date, meal.value) ? 'Cambiar' : 'Agregar' }}
-              </span>
+        <div class="flex justify-end">
+          <div class="inline-flex rounded-xl border border-gray-200 p-1 dark:border-neutral-700" role="group" aria-label="Vista del menú">
+            <button type="button"
+              class="min-h-[34px] rounded-lg px-3 text-xs font-bold transition-colors"
+              :class="viewMode === 'week' ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-50 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
+              :aria-pressed="viewMode === 'week'" @click="viewMode = 'week'">
+              Semana
+            </button>
+            <button type="button"
+              class="min-h-[34px] rounded-lg px-3 text-xs font-bold transition-colors"
+              :class="viewMode === 'day' ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-50 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
+              :aria-pressed="viewMode === 'day'" @click="viewMode = 'day'">
+              Día
             </button>
           </div>
-        </article>
+        </div>
+
+        <div v-if="viewMode === 'week'" class="overflow-x-auto pb-1">
+          <div class="grid min-w-[860px] grid-cols-7 gap-2">
+            <article v-for="day in visibleDays" :key="day.date" class="card overflow-hidden">
+              <header class="border-b border-gray-100 px-3 py-2 dark:border-neutral-700">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ day.label.slice(0, 3) }}</p>
+                <p class="text-sm font-black text-gray-900 dark:text-neutral-100">{{ day.shortDate }}</p>
+              </header>
+              <div class="divide-y divide-gray-100 dark:divide-neutral-700">
+                <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
+                  class="block w-full px-3 py-2.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
+                  @click="openEntry(day.date, meal.value)">
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
+                  <template v-if="entryFor(day.date, meal.value)">
+                    <p class="mt-0.5 truncate text-xs font-semibold text-gray-900 dark:text-neutral-100">
+                      {{ entryTitle(entryFor(day.date, meal.value)!) }}
+                    </p>
+                    <p v-if="entryFor(day.date, meal.value)!.kind !== 'recipe'" class="mt-0.5 truncate text-[10px] text-amber-600 dark:text-amber-300">
+                      {{ entryFor(day.date, meal.value)!.kind_label }}
+                    </p>
+                    <p v-else-if="entryFor(day.date, meal.value)!.status !== 'planned'" class="mt-0.5 truncate text-[10px] text-gray-400">
+                      {{ entryFor(day.date, meal.value)!.status_label }}
+                    </p>
+                  </template>
+                  <p v-else class="mt-1 text-xs text-gray-400">Agregar</p>
+                </button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <template v-else>
+          <div class="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Días de la semana">
+            <button v-for="day in visibleDays" :key="day.date" type="button" role="tab"
+              :aria-selected="selectedDate === day.date"
+              class="flex min-h-[56px] min-w-[70px] flex-col items-center justify-center rounded-xl border px-2 text-xs transition-colors"
+              :class="selectedDate === day.date
+                ? 'border-primary bg-primary/10 font-bold text-primaryDeep dark:text-primary'
+                : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
+              @click="selectedDate = day.date">
+              <span class="text-[10px] font-bold uppercase tracking-wider">{{ day.label.slice(0, 3) }}</span>
+              <span class="text-base font-black">{{ day.shortDate.split(' ')[0] }}</span>
+              <span class="mt-0.5 h-1.5 w-1.5 rounded-full"
+                :class="plannedMealsFor(day.date) > 0 ? 'bg-primary' : 'bg-gray-300 dark:bg-neutral-600'"></span>
+            </button>
+          </div>
+
+          <article v-if="selectedDay" class="card overflow-hidden">
+            <header class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 dark:border-neutral-700">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  {{ selectedDay.label }} {{ selectedDay.shortDate }} de noviembre
+                </p>
+                <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Comidas del día</p>
+              </div>
+              <p class="text-xs text-gray-400">
+                {{ plannedMealsFor(selectedDay.date) }} {{ plannedMealsFor(selectedDay.date) === 1 ? 'comida' : 'comidas' }}
+              </p>
+            </header>
+            <div class="divide-y divide-gray-100 dark:divide-neutral-700">
+              <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
+                class="flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
+                @click="openEntry(selectedDay.date, meal.value)">
+                <div class="min-w-0">
+                  <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
+                  <template v-if="entryFor(selectedDay.date, meal.value)">
+                    <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                      <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
+                        {{ entryTitle(entryFor(selectedDay.date, meal.value)!) }}
+                      </p>
+                      <span v-if="entryFor(selectedDay.date, meal.value)!.kind !== 'recipe'"
+                        class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        {{ entryFor(selectedDay.date, meal.value)!.kind_label }}
+                      </span>
+                      <span v-if="entryFor(selectedDay.date, meal.value)!.status !== 'planned'"
+                        class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+                        {{ entryFor(selectedDay.date, meal.value)!.status_label }}
+                      </span>
+                    </div>
+                    <p class="mt-0.5 text-[11px] text-gray-400">{{ entryMeta(entryFor(selectedDay.date, meal.value)!) }}</p>
+                  </template>
+                  <p v-else class="mt-1 text-sm text-gray-400">Agregar comida</p>
+                </div>
+                <span class="shrink-0 text-xs font-bold text-primaryDeep dark:text-primary">
+                  {{ entryFor(selectedDay.date, meal.value) ? 'Cambiar' : 'Agregar' }}
+                </span>
+              </button>
+            </div>
+          </article>
+        </template>
       </div>
     </div>
 
@@ -140,10 +200,12 @@ import { useRoute, useRouter } from 'vue-router';
 import Swal from 'sweetalert2';
 import { useToast } from 'vue-toastification';
 import { useFoodBudget } from '@/composables/useFoodBudget';
+import { useIsMobile } from '@/composables/useMediaQuery';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import { validationErrorsOf } from '@/utils/apiErrors';
 import { formatDayMonth, todayInLima } from '@/utils/shoppingFormat';
+import { shareOnWhatsApp } from '@/utils/whatsappShare';
 import type {
   IFoodBudgetPayload,
   IMealPlan,
@@ -176,6 +238,9 @@ const loading = ref(false);
 const error = ref<string | null>(null);
 const weekStart = ref(typeof route.query.week_start === 'string' ? route.query.week_start : mondayOf(new Date()));
 const selectedDate = ref<string | null>(null);
+const isMobile = useIsMobile();
+const viewMode = ref<'week' | 'day'>(isMobile.value ? 'day' : 'week');
+const suggestionVisible = ref(false);
 
 const entrySheet = ref<{ date: string; mealType: MealType; entry: IMealPlanEntry | null } | null>(null);
 const settingsOpen = ref(false);
@@ -289,11 +354,13 @@ const load = async () => {
 };
 
 const changeWeek = async (delta: number) => {
+  suggestionVisible.value = false;
   weekStart.value = addDays(weekStart.value, delta * 7);
   await load();
 };
 
 const goToCurrentWeek = async () => {
+  suggestionVisible.value = false;
   weekStart.value = mondayOf(new Date());
   await load();
 };
@@ -377,10 +444,12 @@ const suggestWeek = async () => {
   }
 
   suggesting.value = true;
+  suggestionVisible.value = false;
 
   try {
     const response = await MealPlanRepository.suggest(weekStart.value);
     menu.value = response.data.data;
+    suggestionVisible.value = true;
     if (response.data.source === 'fallback') {
       toast.warning('La IA no respondió; armamos una semana de respaldo con tu catálogo.');
     } else {
@@ -402,6 +471,22 @@ const saveBudgetSettings = async (payload: IFoodBudgetPayload) => {
   if (await saveFoodBudget(payload)) {
     budgetOpen.value = false;
   }
+};
+
+const shareMenu = () => {
+  if (!menu.value) return;
+
+  const lines = [ `Menú semanal · ${weekRangeLabel.value}` ];
+
+  for (const day of visibleDays.value) {
+    lines.push('', `${day.label} ${day.shortDate}`);
+    for (const meal of activeMealTypes.value) {
+      const entry = entryFor(day.date, meal.value);
+      lines.push(`${meal.label}: ${entry ? entryTitle(entry) : 'Libre'}`);
+    }
+  }
+
+  shareOnWhatsApp(lines.join('\n'));
 };
 
 const openShoppingList = () => {
