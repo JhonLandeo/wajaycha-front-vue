@@ -55,6 +55,27 @@
       </div>
 
       <div>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Equipamiento</p>
+        <p class="text-xs text-gray-500 dark:text-neutral-400">
+          Solo se propondrán recetas que puedas preparar con lo que tienes.
+        </p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button type="button"
+            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+            :class="availableEquipment === null ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+            :aria-pressed="availableEquipment === null" @click="availableEquipment = null">
+            Sin restricción
+          </button>
+          <button v-for="equipment in EQUIPMENT_OPTIONS" :key="equipment.value" type="button"
+            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+            :class="availableEquipment?.includes(equipment.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+            :aria-pressed="availableEquipment?.includes(equipment.value) ?? false" @click="toggleEquipment(equipment.value)">
+            {{ equipment.label }}
+          </button>
+        </div>
+      </div>
+
+      <div>
         <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">No incluir</p>
         <p class="text-xs text-gray-500 dark:text-neutral-400">
           Productos o comidas que la sugerencia no debe proponer: alergias, dietas o disgustos.
@@ -106,6 +127,7 @@ import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
 import type {
   IMealPlanSettings,
   IMealPlanSettingsPayload,
+  KitchenEquipment,
   MealType,
   MenuStrategy
 } from '@/interfaces/IShopping';
@@ -120,6 +142,15 @@ const STRATEGIES: { value: MenuStrategy; label: string }[] = [
   { value: 'balanced', label: 'Equilibrado' },
   { value: 'use_pantry', label: 'Vaciar despensa' },
   { value: 'save_money', label: 'Ahorrar' }
+];
+
+const EQUIPMENT_OPTIONS: { value: KitchenEquipment; label: string }[] = [
+  { value: 'stove', label: 'Cocina' },
+  { value: 'oven', label: 'Horno' },
+  { value: 'blender', label: 'Licuadora' },
+  { value: 'pressure_cooker', label: 'Olla a presión' },
+  { value: 'microwave', label: 'Microondas' },
+  { value: 'no_cook', label: 'Sin cocción' }
 ];
 
 const DAYS = [
@@ -149,7 +180,15 @@ const excludedTerms = ref<string[]>([...(props.settings.excluded_terms ?? [])]);
 const newExclusion = ref('');
 const maxPrepMinutes = ref<number>(props.settings.max_prep_minutes ?? 0);
 const strategy = ref<MenuStrategy>(props.settings.menu_strategy ?? 'balanced');
+const availableEquipment = ref<KitchenEquipment[] | null>(props.settings.available_equipment ?? null);
 const error = ref('');
+
+const toggleEquipment = (equipment: KitchenEquipment) => {
+  const current = availableEquipment.value ?? [];
+  availableEquipment.value = current.includes(equipment)
+    ? current.filter((candidate) => candidate !== equipment)
+    : [...current, equipment];
+};
 
 const toggleMeal = (meal: MealType) => {
   mealTypes.value = mealTypes.value.includes(meal)
@@ -195,7 +234,8 @@ const confirm = () => {
     plan_weekdays: [...planWeekdays.value].sort((a, b) => a - b),
     excluded_terms: [...excludedTerms.value],
     max_prep_minutes: maxPrepMinutes.value === 0 ? null : maxPrepMinutes.value,
-    menu_strategy: strategy.value
+    menu_strategy: strategy.value,
+    available_equipment: availableEquipment.value
   });
 };
 </script>

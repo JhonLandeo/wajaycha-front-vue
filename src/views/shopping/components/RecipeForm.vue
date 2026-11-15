@@ -46,6 +46,21 @@
         </div>
 
         <div>
+          <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">Equipamiento</p>
+          <p class="text-xs text-gray-500 dark:text-neutral-400">
+            Solo se ofrecerá si tienes este equipamiento.
+          </p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button v-for="equipment in EQUIPMENT_OPTIONS" :key="equipment.value" type="button"
+              class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+              :class="requiredEquipment.includes(equipment.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+              :aria-pressed="requiredEquipment.includes(equipment.value)" @click="toggleEquipment(equipment.value)">
+              {{ equipment.label }}
+            </button>
+          </div>
+        </div>
+
+        <div>
           <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">Comidas</p>
           <div class="mt-2 flex flex-wrap gap-2">
             <button v-for="meal in MEAL_OPTIONS" :key="meal.value" type="button"
@@ -131,7 +146,15 @@
 <script lang="ts" setup>
 import { reactive, ref } from 'vue';
 import ModalDialog from '@/components/ModalDialog.vue';
-import type { IProduct, IRecipe, IRecipePayload, MealType, RecipeCourse, ShoppingUnit } from '@/interfaces/IShopping';
+import type {
+  IProduct,
+  IRecipe,
+  IRecipePayload,
+  KitchenEquipment,
+  MealType,
+  RecipeCourse,
+  ShoppingUnit
+} from '@/interfaces/IShopping';
 import { SHOPPING_UNITS } from '@/utils/shoppingFormat';
 
 const MEAL_OPTIONS: { value: MealType; label: string }[] = [
@@ -144,6 +167,15 @@ const COURSE_OPTIONS: { value: RecipeCourse; label: string }[] = [
   { value: 'main', label: 'Plato principal' },
   { value: 'drink', label: 'Bebida' },
   { value: 'side', label: 'Acompañamiento' }
+];
+
+const EQUIPMENT_OPTIONS: { value: KitchenEquipment; label: string }[] = [
+  { value: 'stove', label: 'Cocina' },
+  { value: 'oven', label: 'Horno' },
+  { value: 'blender', label: 'Licuadora' },
+  { value: 'pressure_cooker', label: 'Olla a presión' },
+  { value: 'microwave', label: 'Microondas' },
+  { value: 'no_cook', label: 'Sin cocción' }
 ];
 
 const MASS = new Set<ShoppingUnit>(['kg', 'g']);
@@ -180,6 +212,7 @@ const prepMinutes = ref<number | ''>(props.recipe?.prep_minutes ?? '');
 const instructions = ref(props.recipe?.instructions ?? '');
 const mealTypes = ref<MealType[]>([...(props.recipe?.meal_types ?? ['lunch'])]);
 const courseValue = ref<RecipeCourse>(props.recipe?.course ?? 'main');
+const requiredEquipment = ref<KitchenEquipment[]>([...(props.recipe?.required_equipment ?? [])]);
 const ingredients = reactive<DraftIngredient[]>(
   props.recipe
     ? props.recipe.ingredients.map((ingredient) => ({
@@ -225,6 +258,12 @@ const removeIngredient = (index: number) => {
   ingredients.splice(index, 1);
 };
 
+const toggleEquipment = (equipment: KitchenEquipment) => {
+  requiredEquipment.value = requiredEquipment.value.includes(equipment)
+    ? requiredEquipment.value.filter((candidate) => candidate !== equipment)
+    : [...requiredEquipment.value, equipment];
+};
+
 const toggleMeal = (meal: MealType) => {
   mealTypes.value = mealTypes.value.includes(meal)
     ? mealTypes.value.filter((candidate) => candidate !== meal)
@@ -263,6 +302,7 @@ const onSave = () => {
     base_servings: Number(baseServings.value),
     meal_types: [...mealTypes.value],
     course: courseValue.value,
+    required_equipment: [...requiredEquipment.value],
     prep_minutes: prepMinutes.value === '' ? null : Number(prepMinutes.value),
     instructions: instructions.value.trim() === '' ? null : instructions.value.trim(),
     ingredients: ingredients.map((ingredient) => ({

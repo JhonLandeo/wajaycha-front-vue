@@ -82,6 +82,12 @@ export type MealType = 'breakfast' | 'lunch' | 'dinner';
 /** Papel de la receta dentro de una comida (ADR-0021). */
 export type RecipeCourse = 'main' | 'drink' | 'side';
 
+/** Equipamiento de cocina que una receta necesita o el usuario declara tener (ADR-0022). */
+export type KitchenEquipment = 'stove' | 'oven' | 'blender' | 'pressure_cooker' | 'microwave' | 'no_cook';
+
+/** Origen de la receta (ADR-0023). */
+export type RecipeOrigin = 'catalog' | 'user' | 'ai';
+
 /** Criterio de la sugerencia semanal (ADR-0020). */
 export type MenuStrategy = 'balanced' | 'use_pantry' | 'save_money';
 
@@ -167,6 +173,9 @@ export interface IRecipe {
     is_global: boolean;
     course?: RecipeCourse;
     course_label?: string;
+    origin?: RecipeOrigin;
+    origin_label?: string;
+    required_equipment?: KitchenEquipment[];
     ingredients: IRecipeIngredient[];
 }
 
@@ -179,6 +188,8 @@ export interface IMealPlanSettings {
     /** Ausente en respuestas antiguas del backend; se lee como `balanced`. */
     menu_strategy?: MenuStrategy;
     menu_strategy_label?: string;
+    /** NULL = sin restricción; [] = no tengo equipamiento. */
+    available_equipment?: KitchenEquipment[] | null;
 }
 
 export interface IMealPlanRecipeSummary {
@@ -189,6 +200,9 @@ export interface IMealPlanRecipeSummary {
     meal_types: MealType[];
     course?: RecipeCourse;
     course_label?: string;
+    origin?: RecipeOrigin;
+    origin_label?: string;
+    required_equipment?: KitchenEquipment[];
     ingredients?: IRecipeIngredient[];
 }
 
@@ -258,6 +272,7 @@ export interface IMealPlanSettingsPayload {
     excluded_terms: string[];
     max_prep_minutes: number | null;
     menu_strategy?: MenuStrategy;
+    available_equipment?: KitchenEquipment[] | null;
 }
 
 export interface IRecipePayload {
@@ -265,6 +280,7 @@ export interface IRecipePayload {
     base_servings: number;
     meal_types: MealType[];
     course?: RecipeCourse;
+    required_equipment?: KitchenEquipment[];
     prep_minutes: number | null;
     instructions: string | null;
     ingredients: {

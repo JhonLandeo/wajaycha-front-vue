@@ -33,6 +33,10 @@
                 class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
                 Catálogo
               </span>
+              <span v-else-if="recipe.origin === 'ai'"
+                class="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                Propuesta IA
+              </span>
               <span v-else
                 class="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
                 Propia
