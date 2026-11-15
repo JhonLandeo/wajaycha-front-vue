@@ -52,12 +52,16 @@
             {{ option.label }}
           </button>
         </div>
+        <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+          {{ strategy === 'use_pantry' ? 'Usa primero lo que ya tienes en la despensa.' : strategy === 'save_money' ? 'Minimiza lo que falta comprar.' : 'Prioriza variedad y perfil; la despensa solo desempata.' }}
+        </p>
       </div>
 
       <div>
         <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Perfil de alimentación</p>
         <p class="text-xs text-gray-500 dark:text-neutral-400">
-          Vegetariano y vegano filtran; alto en proteína y ligero solo priorizan.
+          Vegetariano y vegano filtran; alto en proteína y ligero priorizan recetas etiquetadas.
+          La sugerencia también prefiere recetas que usen tus hábitos.
         </p>
         <div class="mt-2 flex flex-wrap gap-2">
           <button v-for="option in PROFILES" :key="option.value" type="button"

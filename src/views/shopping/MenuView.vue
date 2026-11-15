@@ -68,6 +68,10 @@
         :disabled="sharingImage" @click="shareMenuImage">
         {{ sharingImage ? 'Generando imagen…' : 'Compartir imagen' }}
       </button>
+      <button type="button" class="inline-flex min-h-[32px] items-center font-bold text-red-600 hover:underline dark:text-red-400"
+        @click="clearWeek">
+        Vaciar semana
+      </button>
     </div>
 
     <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-gray-500">Cargando menú…</div>
@@ -154,9 +158,16 @@
                 </p>
                 <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Comidas del día</p>
               </div>
-              <p class="text-xs text-gray-400">
-                {{ plannedMealsFor(selectedDay.date) }} {{ plannedMealsFor(selectedDay.date) === 1 ? 'comida' : 'comidas' }}
-              </p>
+              <div class="flex items-center gap-2">
+                <p class="text-xs text-gray-400">
+                  {{ plannedMealsFor(selectedDay.date) }} {{ plannedMealsFor(selectedDay.date) === 1 ? 'comida' : 'comidas' }}
+                </p>
+                <button v-if="plannedMealsFor(selectedDay.date) > 0" type="button"
+                  class="text-[10px] font-bold text-red-600 hover:underline dark:text-red-400"
+                  @click="clearDay(selectedDay.date)">
+                  Vaciar día
+                </button>
+              </div>
             </header>
             <div class="divide-y divide-gray-100 dark:divide-neutral-700">
               <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
@@ -207,6 +218,10 @@
       :loading="chatLoading" :sending="chatSending" :applying="chatApplying" :error="chatError"
       @close="chatOpen = false" @send="handleChatSend" @apply="handleChatApply" />
 
+    <MenuPreviewSheet v-if="previewOpen && preview" :preview="preview" :source="previewSource"
+      :applying="applyingPreview" :error="previewError" @cancel="cancelPreview" @apply="applyPreview"
+      @remove-entry="removePreviewEntry" @clear-day="clearPreviewDay" @clear-week="clearPreviewWeek" />
+
     <FoodBudgetSheet v-if="budgetOpen" :budget="budget" :categories="budgetCategories"
       :loading="budgetCategoriesLoading" :error="budgetCategoriesError" :saving="savingBudget"
       @close="budgetOpen = false" @retry="loadBudgetCategories" @save="saveBudgetSettings" />
@@ -239,6 +254,7 @@ import type {
 } from '@/interfaces/IShopping';
 import FoodBudgetSheet from '@/views/shopping/components/FoodBudgetSheet.vue';
 import MenuChatSheet from '@/views/shopping/components/MenuChatSheet.vue';
+import MenuPreviewSheet from '@/views/shopping/components/MenuPreviewSheet.vue';
 import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
 import MenuSettingsSheet from '@/views/shopping/components/MenuSettingsSheet.vue';
 
@@ -275,6 +291,11 @@ const suggesting = ref(false);
 const budgetOpen = ref(false);
 const chatOpen = ref(false);
 const sharingImage = ref(false);
+const preview = ref<IMealPlan | null>(null);
+const previewSource = ref<'ai' | 'fallback'>('fallback');
+const previewOpen = ref(false);
+const applyingPreview = ref(false);
+const previewError = ref<string | null>(null);
 
 const {
   budget,
@@ -550,35 +571,126 @@ const suggestWeek = async () => {
     return;
   }
 
-  if ((menu.value?.entries.length ?? 0) > 0) {
-    const result = await Swal.fire({
-      title: '¿Reemplazar el menú de esta semana?',
-      text: 'La sugerencia reemplaza las comidas planificadas.',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'Sugerir',
-      cancelButtonText: 'Cancelar'
-    });
-
-    if (!result.isConfirmed) return;
-  }
-
   suggesting.value = true;
   suggestionVisible.value = false;
+  previewError.value = null;
 
   try {
-    const response = await MealPlanRepository.suggest(weekStart.value);
-    menu.value = response.data.data;
-    suggestionVisible.value = true;
+    const response = await MealPlanRepository.previewSuggestion(weekStart.value);
+    preview.value = response.data.data;
+    previewSource.value = response.data.source;
+    previewOpen.value = true;
+
     if (response.data.source === 'fallback') {
-      toast.warning('La IA no respondió; armamos una semana de respaldo con tu catálogo.');
-    } else {
-      toast.success('Semana sugerida con IA');
+      toast.warning('La IA no respondió; la propuesta usa tu recetario.');
     }
   } catch {
     toast.error('No pudimos sugerir la semana');
   } finally {
     suggesting.value = false;
+  }
+};
+
+const cancelPreview = () => {
+  previewOpen.value = false;
+  preview.value = null;
+  previewError.value = null;
+};
+
+const removePreviewEntry = (id: number) => {
+  if (!preview.value) return;
+
+  const removed = new Set<number>([id]);
+  preview.value.entries = preview.value.entries.filter((entry) => {
+    if (removed.has(entry.id)) return false;
+    if (entry.leftover_of_entry_id !== null && removed.has(entry.leftover_of_entry_id)) {
+      removed.add(entry.id);
+      return false;
+    }
+    return true;
+  });
+};
+
+const clearPreviewDay = (date: string) => {
+  if (!preview.value) return;
+
+  const removed = new Set(
+    preview.value.entries.filter((entry) => entry.plan_date === date).map((entry) => entry.id)
+  );
+  preview.value.entries = preview.value.entries.filter((entry) => {
+    if (removed.has(entry.id)) return false;
+    if (entry.leftover_of_entry_id !== null && removed.has(entry.leftover_of_entry_id)) {
+      removed.add(entry.id);
+      return false;
+    }
+    return true;
+  });
+};
+
+const clearPreviewWeek = () => {
+  if (!preview.value) return;
+  preview.value.entries = [];
+};
+
+const applyPreview = async () => {
+  if (!preview.value || applyingPreview.value) return;
+
+  applyingPreview.value = true;
+  previewError.value = null;
+
+  try {
+    await MealPlanRepository.applySuggestion(weekStart.value, preview.value.entries);
+    previewOpen.value = false;
+    preview.value = null;
+    suggestionVisible.value = true;
+    toast.success('Menú actualizado');
+    await load();
+  } catch {
+    previewError.value = 'No pudimos aplicar la propuesta. Revisa las recetas o vuelve a sugerir.';
+  } finally {
+    applyingPreview.value = false;
+  }
+};
+
+const clearWeek = async () => {
+  const result = await Swal.fire({
+    title: '¿Vaciar la semana?',
+    text: 'Se quitan todas las comidas planificadas.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Vaciar',
+    cancelButtonText: 'Cancelar'
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    await MealPlanRepository.clearWeek(weekStart.value);
+    toast.success('Semana vaciada');
+    await load();
+  } catch {
+    toast.error('No pudimos vaciar la semana');
+  }
+};
+
+const clearDay = async (date: string) => {
+  const result = await Swal.fire({
+    title: '¿Vaciar el día?',
+    text: 'Se quitan las comidas planificadas de ese día.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Vaciar',
+    cancelButtonText: 'Cancelar'
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    await MealPlanRepository.clearDay(date);
+    toast.success('Día vaciado');
+    await load();
+  } catch {
+    toast.error('No pudimos vaciar el día');
   }
 };
 

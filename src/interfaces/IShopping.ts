@@ -214,6 +214,7 @@ export interface IMealPlanRecipeSummary {
     origin_label?: string;
     required_equipment?: KitchenEquipment[];
     diet_tags?: DietTag[];
+    instructions?: string | null;
     ingredients?: IRecipeIngredient[];
 }
 
