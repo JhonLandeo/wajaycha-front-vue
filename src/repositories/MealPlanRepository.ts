@@ -2,6 +2,10 @@ import apiClient from '@/axiosConfig';
 import type { AxiosResponse } from 'axios';
 import type {
   IMealPlan,
+  IMenuChatApplied,
+  IMenuChatHistory,
+  IMenuChatOperation,
+  IMenuChatReply,
   IMenuSpending,
   IMealPlanEntry,
   IMealPlanEntryPayload,
@@ -41,5 +45,20 @@ export default class MealPlanRepository {
 
   static spending(weekStart: string): Promise<AxiosResponse<{ data: IMenuSpending }>> {
     return apiClient.get('/shopping/menu/spending', { params: { week_start: weekStart } });
+  }
+
+  static chatHistory(weekStart: string): Promise<AxiosResponse<{ data: IMenuChatHistory }>> {
+    return apiClient.get('/shopping/menu/chat', { params: { week_start: weekStart } });
+  }
+
+  static sendChat(weekStart: string, message: string): Promise<AxiosResponse<{ data: IMenuChatReply }>> {
+    return apiClient.post('/shopping/menu/chat', { week_start: weekStart, message });
+  }
+
+  static applyChat(
+    weekStart: string,
+    operations: IMenuChatOperation[]
+  ): Promise<AxiosResponse<{ data: IMenuChatApplied }>> {
+    return apiClient.post('/shopping/menu/chat/apply', { week_start: weekStart, operations });
   }
 }

@@ -79,6 +79,71 @@ export interface IConsumptionHabitPayload {
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner';
 
+/** Criterio de la sugerencia semanal (ADR-0020). */
+export type MenuStrategy = 'balanced' | 'use_pantry' | 'save_money';
+
+export interface IMenuChatOperationSwapRecipe {
+    op: 'swap_recipe';
+    date: string;
+    meal: MealType;
+    recipe_id: number;
+}
+
+export interface IMenuChatOperationCookServings {
+    op: 'set_cook_servings';
+    date: string;
+    meal: MealType;
+    cook_servings: number;
+}
+
+export interface IMenuChatOperationEatOut {
+    op: 'mark_eat_out';
+    date: string;
+    meal: MealType;
+}
+
+export interface IMenuChatOperationClearDay {
+    op: 'clear_day';
+    date: string;
+}
+
+export interface IMenuChatOperationRegenerateDay {
+    op: 'regenerate_day';
+    date: string;
+}
+
+export type IMenuChatOperation =
+    | IMenuChatOperationSwapRecipe
+    | IMenuChatOperationCookServings
+    | IMenuChatOperationEatOut
+    | IMenuChatOperationClearDay
+    | IMenuChatOperationRegenerateDay;
+
+export interface IMenuChatMessage {
+    id: number;
+    role: 'user' | 'assistant';
+    content: string;
+    operations: IMenuChatOperation[];
+    created_at: string | null;
+}
+
+export interface IMenuChatHistory {
+    week_start: string;
+    messages: IMenuChatMessage[];
+}
+
+/** Un turno: la IA propone operaciones, pero nada se aplica hasta confirmar. */
+export interface IMenuChatReply {
+    reply: string;
+    operations: IMenuChatOperation[];
+    preview: string[];
+    source: 'ai' | 'fallback';
+}
+
+export interface IMenuChatApplied {
+    applied: IMenuChatOperation[];
+}
+
 export interface IRecipeIngredient {
     id?: number;
     product_id: number;
@@ -106,6 +171,9 @@ export interface IMealPlanSettings {
     plan_weekdays: number[];
     excluded_terms: string[];
     max_prep_minutes: number | null;
+    /** Ausente en respuestas antiguas del backend; se lee como `balanced`. */
+    menu_strategy?: MenuStrategy;
+    menu_strategy_label?: string;
 }
 
 export interface IMealPlanRecipeSummary {
@@ -178,6 +246,7 @@ export interface IMealPlanSettingsPayload {
     plan_weekdays: number[];
     excluded_terms: string[];
     max_prep_minutes: number | null;
+    menu_strategy?: MenuStrategy;
 }
 
 export interface IRecipePayload {

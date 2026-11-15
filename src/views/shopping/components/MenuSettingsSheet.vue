@@ -40,6 +40,21 @@
       </div>
 
       <div>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Cómo sugerir</p>
+        <p class="text-xs text-gray-500 dark:text-neutral-400">
+          Qué debe priorizar la sugerencia al elegir recetas.
+        </p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button v-for="option in STRATEGIES" :key="option.value" type="button"
+            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+            :class="strategy === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+            :aria-pressed="strategy === option.value" @click="strategy = option.value">
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+
+      <div>
         <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">No incluir</p>
         <p class="text-xs text-gray-500 dark:text-neutral-400">
           Productos o comidas que la sugerencia no debe proponer: alergias, dietas o disgustos.
@@ -88,12 +103,23 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
-import type { IMealPlanSettings, IMealPlanSettingsPayload, MealType } from '@/interfaces/IShopping';
+import type {
+  IMealPlanSettings,
+  IMealPlanSettingsPayload,
+  MealType,
+  MenuStrategy
+} from '@/interfaces/IShopping';
 
 const MEALS: { value: MealType; label: string }[] = [
   { value: 'breakfast', label: 'Desayuno' },
   { value: 'lunch', label: 'Almuerzo' },
   { value: 'dinner', label: 'Cena' }
+];
+
+const STRATEGIES: { value: MenuStrategy; label: string }[] = [
+  { value: 'balanced', label: 'Equilibrado' },
+  { value: 'use_pantry', label: 'Vaciar despensa' },
+  { value: 'save_money', label: 'Ahorrar' }
 ];
 
 const DAYS = [
@@ -122,6 +148,7 @@ const planWeekdays = ref<number[]>([...props.settings.plan_weekdays]);
 const excludedTerms = ref<string[]>([...(props.settings.excluded_terms ?? [])]);
 const newExclusion = ref('');
 const maxPrepMinutes = ref<number>(props.settings.max_prep_minutes ?? 0);
+const strategy = ref<MenuStrategy>(props.settings.menu_strategy ?? 'balanced');
 const error = ref('');
 
 const toggleMeal = (meal: MealType) => {
@@ -167,7 +194,8 @@ const confirm = () => {
     meal_types: [...mealTypes.value],
     plan_weekdays: [...planWeekdays.value].sort((a, b) => a - b),
     excluded_terms: [...excludedTerms.value],
-    max_prep_minutes: maxPrepMinutes.value === 0 ? null : maxPrepMinutes.value
+    max_prep_minutes: maxPrepMinutes.value === 0 ? null : maxPrepMinutes.value,
+    menu_strategy: strategy.value
   });
 };
 </script>

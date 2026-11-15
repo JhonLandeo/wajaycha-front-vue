@@ -136,6 +136,9 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['MealPlanRepository.suggest', () => MealPlanRepository.suggest('2026-11-09'), 'POST', '/shopping/menu/suggest'],
   ['MealPlanRepository.updateStatus', () => MealPlanRepository.updateStatus(3, 'cooked'), 'PATCH', '/shopping/menu/entries/3/status'],
   ['MealPlanRepository.spending', () => MealPlanRepository.spending('2026-11-09'), 'GET', '/shopping/menu/spending'],
+  ['MealPlanRepository.chatHistory', () => MealPlanRepository.chatHistory('2026-11-09'), 'GET', '/shopping/menu/chat'],
+  ['MealPlanRepository.sendChat', () => MealPlanRepository.sendChat('2026-11-09', 'hola'), 'POST', '/shopping/menu/chat'],
+  ['MealPlanRepository.applyChat', () => MealPlanRepository.applyChat('2026-11-09', []), 'POST', '/shopping/menu/chat/apply'],
 
   ['IncomeSourceRepository.index', () => IncomeSourceRepository.index(), 'GET', '/income-sources'],
   ['IncomeSourceRepository.store', () => IncomeSourceRepository.store({ name: 'Sueldo', kind: 'salary', amount: 3416, effective_from: '2026-01' }), 'POST', '/income-sources'],

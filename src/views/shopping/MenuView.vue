@@ -9,6 +9,9 @@
         <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="settingsOpen = true">
           Configurar
         </button>
+        <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="openChat">
+          Ajustar por chat
+        </button>
         <button type="button" class="btn-primary min-h-[44px] px-3 text-sm disabled:opacity-60"
           :disabled="suggesting" @click="suggestWeek">
           {{ suggesting ? 'Sugiriendo…' : 'Sugerir semana' }}
@@ -59,6 +62,10 @@
       <router-link :to="{ name: 'shopping-recipes' }" class="inline-flex min-h-[32px] items-center hover:underline">Recetario</router-link>
       <router-link :to="{ name: 'shopping-plan' }" class="inline-flex min-h-[32px] items-center hover:underline">Lista por hábitos</router-link>
       <button type="button" class="inline-flex min-h-[32px] items-center hover:underline" @click="shareMenu">Compartir menú</button>
+      <button type="button" class="inline-flex min-h-[32px] items-center hover:underline disabled:opacity-50"
+        :disabled="sharingImage" @click="shareMenuImage">
+        {{ sharingImage ? 'Generando imagen…' : 'Compartir imagen' }}
+      </button>
     </div>
 
     <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-gray-500">Cargando menú…</div>
@@ -188,6 +195,10 @@
     <MenuSettingsSheet v-if="settingsOpen && menu" :settings="menu.settings" :saving="savingSettings"
       @close="settingsOpen = false" @save="saveSettings" />
 
+    <MenuChatSheet v-if="chatOpen" :messages="chatMessages" :preview="chatPreview" :has-pending="chatHasPending"
+      :loading="chatLoading" :sending="chatSending" :applying="chatApplying" :error="chatError"
+      @close="chatOpen = false" @send="handleChatSend" @apply="handleChatApply" />
+
     <FoodBudgetSheet v-if="budgetOpen" :budget="budget" :categories="budgetCategories"
       :loading="budgetCategoriesLoading" :error="budgetCategoriesError" :saving="savingBudget"
       @close="budgetOpen = false" @retry="loadBudgetCategories" @save="saveBudgetSettings" />
@@ -201,9 +212,12 @@ import Swal from 'sweetalert2';
 import { useToast } from 'vue-toastification';
 import { useFoodBudget } from '@/composables/useFoodBudget';
 import { useIsMobile } from '@/composables/useMediaQuery';
+import { useMenuChat } from '@/composables/useMenuChat';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import { validationErrorsOf } from '@/utils/apiErrors';
+import { renderMenuImage } from '@/utils/menuImage';
+import { shareOrDownload } from '@/utils/menuImageShare';
 import { formatDayMonth, todayInLima } from '@/utils/shoppingFormat';
 import { shareOnWhatsApp } from '@/utils/whatsappShare';
 import type {
@@ -216,6 +230,7 @@ import type {
   MealType
 } from '@/interfaces/IShopping';
 import FoodBudgetSheet from '@/views/shopping/components/FoodBudgetSheet.vue';
+import MenuChatSheet from '@/views/shopping/components/MenuChatSheet.vue';
 import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
 import MenuSettingsSheet from '@/views/shopping/components/MenuSettingsSheet.vue';
 
@@ -248,6 +263,8 @@ const savingEntry = ref(false);
 const savingSettings = ref(false);
 const suggesting = ref(false);
 const budgetOpen = ref(false);
+const chatOpen = ref(false);
+const sharingImage = ref(false);
 
 const {
   budget,
@@ -353,13 +370,39 @@ const load = async () => {
   }
 };
 
+const {
+  messages: chatMessages,
+  preview: chatPreview,
+  hasPending: chatHasPending,
+  loading: chatLoading,
+  sending: chatSending,
+  applying: chatApplying,
+  error: chatError,
+  load: loadChat,
+  send: sendChat,
+  apply: applyChat
+} = useMenuChat(async () => {
+  await load();
+});
+
+const openChat = async () => {
+  chatOpen.value = true;
+  await loadChat(weekStart.value);
+};
+
+const handleChatSend = (text: string) => sendChat(weekStart.value, text);
+
+const handleChatApply = () => applyChat(weekStart.value);
+
 const changeWeek = async (delta: number) => {
+  chatOpen.value = false;
   suggestionVisible.value = false;
   weekStart.value = addDays(weekStart.value, delta * 7);
   await load();
 };
 
 const goToCurrentWeek = async () => {
+  chatOpen.value = false;
   suggestionVisible.value = false;
   weekStart.value = mondayOf(new Date());
   await load();
@@ -487,6 +530,38 @@ const shareMenu = () => {
   }
 
   shareOnWhatsApp(lines.join('\n'));
+};
+
+const shareMenuImage = async () => {
+  if (!menu.value || sharingImage.value) return;
+
+  sharingImage.value = true;
+
+  try {
+    const blob = await renderMenuImage({
+      title: 'Menú semanal',
+      subtitle: weekRangeLabel.value,
+      days: visibleDays.value.map((day) => ({
+        label: day.label,
+        date: day.shortDate,
+        meals: activeMealTypes.value.map((meal) => {
+          const entry = entryFor(day.date, meal.value);
+          return { label: meal.label, text: entry ? entryTitle(entry) : 'Libre' };
+        })
+      })),
+      footer: 'Wajaycha · menú semanal'
+    });
+
+    const outcome = await shareOrDownload(blob, `menu-semanal-${weekStart.value}.png`);
+
+    if (outcome === 'downloaded') {
+      toast.success('Imagen del menú descargada');
+    }
+  } catch {
+    toast.error('No pudimos generar la imagen del menú');
+  } finally {
+    sharingImage.value = false;
+  }
 };
 
 const openShoppingList = () => {
