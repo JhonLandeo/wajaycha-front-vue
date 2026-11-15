@@ -53,9 +53,25 @@ export async function stub(page: Page, path: string, body: Json, status = 200) {
 export async function stubEmptyDashboard(page: Page) {
   await stub(page, '/kpi-data', []);
   await stub(page, '/top-data', { top_five_expenses: [], top_five_incomes: [] });
-  await stub(page, '/weekly-data', []);
   await stub(page, '/monthly-data', []);
   await stub(page, '/transaction-by-category', []);
+  await stub(page, '/pace-data', {
+    year: 2026,
+    month: 1,
+    days_in_month: 31,
+    days_elapsed: 0,
+    is_current_month: false,
+    is_complete_month: false,
+    category_count: 0,
+    monthly_budget: 0,
+    spent: 0,
+    remaining: 0,
+    percentage_used: 0,
+    pace_budget_to_date: 0,
+    projected: null,
+    status: 'no_budget',
+    daily: []
+  });
 }
 
 /** A page envelope carrying the given rows. */
