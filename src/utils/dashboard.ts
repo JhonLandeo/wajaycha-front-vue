@@ -78,6 +78,21 @@ export function monthlySeries(rows: IByMonth[], year: number | null): IMonthlyPo
 }
 
 /**
+ * Running balance month by month: what has been saved (or borrowed) so far
+ * this year. The monthly series already carries income and expense separately;
+ * this is the one figure that answers "am I actually saving?".
+ */
+export function cumulativeBalance(points: IMonthlyPoint[]): number[] {
+  let running = 0;
+
+  return points.map((point) => {
+    running += point.income - point.expense;
+
+    return Number(running.toFixed(2));
+  });
+}
+
+/**
  * Classic Pareto: categories sorted by spend, with the running share so the
  * "few that cause most of it" is visible instead of implied. Beyond `maxSlots`
  * the tail is folded into a single "Otras" bar — a curve with forty categories

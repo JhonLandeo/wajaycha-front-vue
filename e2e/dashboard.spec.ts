@@ -68,17 +68,20 @@ test.describe('the dashboard', () => {
     }
   });
 
-  test('shows every panel the user expects', async ({ page }) => {
+  test('shows the panels the user sees by default', async ({ page }) => {
     await openDashboard(page);
 
     for (const heading of [
       'Pareto de gastos por categoría',
       'Ritmo del presupuesto',
-      'Tendencia del año',
-      'Mayores movimientos'
+      'Ahorro acumulado',
+      'Tendencia del año'
     ]) {
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     }
+
+    // The panel the user said adds no value ships hidden, not removed.
+    await expect(page.getByRole('heading', { name: 'Mayores movimientos' })).toBeHidden();
   });
 
   test('shows a KPI card per figure the API returned', async ({ page }) => {
@@ -96,12 +99,12 @@ test.describe('the dashboard', () => {
     await expect(page.getByText('3,200.50')).toBeVisible();
   });
 
-  test('still renders the empty states when a panel comes back empty', async ({ page }) => {
+  test('still renders the panels when the API returns an empty period', async ({ page }) => {
     await openDashboard(page);
 
     await expect(page.getByRole('heading', { name: 'Pareto de gastos por categoría' })).toBeVisible();
     await expect(page.getByText('Sin gastos categorizados en el periodo.')).toBeVisible();
-    await expect(page.getByText('Sin gastos en el periodo.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ahorro acumulado' })).toBeVisible();
   });
 
   // One failing endpoint must not take the whole screen down: the composable
@@ -115,6 +118,35 @@ test.describe('the dashboard', () => {
     await expect(page.getByText('No se pudieron cargar todos los datos del resumen.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Pareto de gastos por categoría' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Ritmo del presupuesto' })).toBeVisible();
+  });
+
+  test('lets the user hide, show and persist panels', async ({ page }) => {
+    await openDashboard(page);
+    await expect(page.getByRole('heading', { name: 'Mayores movimientos' })).toBeHidden();
+
+    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('button', { name: 'Ocultar Ahorro acumulado' }).click();
+    await page.getByRole('button', { name: 'Mostrar Mayores movimientos' }).click();
+    await page.getByRole('button', { name: 'Listo' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Ahorro acumulado' })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Mayores movimientos' })).toBeVisible();
+
+    await page.reload();
+
+    await expect(page.getByRole('heading', { name: 'Ahorro acumulado' })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Mayores movimientos' })).toBeVisible();
+  });
+
+  test('reorders panels with the accessible controls', async ({ page }) => {
+    await openDashboard(page);
+    await page.getByRole('button', { name: 'Personalizar' }).click();
+
+    const before = await page.getByRole('heading', { name: 'Pareto de gastos por categoría' }).boundingBox();
+    await page.getByRole('button', { name: 'Bajar Pareto de gastos' }).click();
+    const after = await page.getByRole('heading', { name: 'Pareto de gastos por categoría' }).boundingBox();
+
+    expect(after!.x).toBeGreaterThan(before!.x);
   });
 });
 
@@ -240,6 +272,9 @@ test.describe('the dashboard on a phone', () => {
 
   test('keeps a chart header from overlapping its own controls', async ({ page }) => {
     await withData(page);
+    await page.getByRole('button', { name: 'Personalizar' }).click();
+    await page.getByRole('button', { name: 'Mostrar Mayores movimientos' }).click();
+    await page.getByRole('button', { name: 'Listo' }).click();
 
     const heading = page.getByRole('heading', { name: 'Mayores movimientos' });
     const toggle = heading.locator('xpath=..').getByRole('button', { name: 'Gastos' });
