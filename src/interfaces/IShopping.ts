@@ -88,6 +88,12 @@ export type KitchenEquipment = 'stove' | 'oven' | 'blender' | 'pressure_cooker' 
 /** Origen de la receta (ADR-0023). */
 export type RecipeOrigin = 'catalog' | 'user' | 'ai';
 
+/** Perfil de alimentación (ADR-0024). */
+export type DietProfile = 'balanced' | 'vegetarian' | 'vegan' | 'high_protein' | 'light';
+
+/** Etiquetas de dieta por receta (ADR-0024). */
+export type DietTag = 'vegetarian' | 'vegan' | 'high_protein' | 'light';
+
 /** Criterio de la sugerencia semanal (ADR-0020). */
 export type MenuStrategy = 'balanced' | 'use_pantry' | 'save_money';
 
@@ -176,6 +182,7 @@ export interface IRecipe {
     origin?: RecipeOrigin;
     origin_label?: string;
     required_equipment?: KitchenEquipment[];
+    diet_tags?: DietTag[];
     ingredients: IRecipeIngredient[];
 }
 
@@ -190,6 +197,9 @@ export interface IMealPlanSettings {
     menu_strategy_label?: string;
     /** NULL = sin restricción; [] = no tengo equipamiento. */
     available_equipment?: KitchenEquipment[] | null;
+    diet_profile?: DietProfile;
+    diet_profile_label?: string;
+    new_recipes_per_week?: number;
 }
 
 export interface IMealPlanRecipeSummary {
@@ -203,6 +213,7 @@ export interface IMealPlanRecipeSummary {
     origin?: RecipeOrigin;
     origin_label?: string;
     required_equipment?: KitchenEquipment[];
+    diet_tags?: DietTag[];
     ingredients?: IRecipeIngredient[];
 }
 
@@ -273,6 +284,20 @@ export interface IMealPlanSettingsPayload {
     max_prep_minutes: number | null;
     menu_strategy?: MenuStrategy;
     available_equipment?: KitchenEquipment[] | null;
+    diet_profile?: DietProfile;
+    new_recipes_per_week?: number;
+}
+
+export interface IRecipeDraft {
+    name: string;
+    base_servings: number;
+    meal_types: MealType[];
+    course: RecipeCourse;
+    prep_minutes: number | null;
+    required_equipment: KitchenEquipment[];
+    diet_tags: DietTag[];
+    instructions: string;
+    ingredients: IRecipeIngredient[];
 }
 
 export interface IRecipePayload {
@@ -280,7 +305,9 @@ export interface IRecipePayload {
     base_servings: number;
     meal_types: MealType[];
     course?: RecipeCourse;
+    origin?: 'user' | 'ai';
     required_equipment?: KitchenEquipment[];
+    diet_tags?: DietTag[];
     prep_minutes: number | null;
     instructions: string | null;
     ingredients: {

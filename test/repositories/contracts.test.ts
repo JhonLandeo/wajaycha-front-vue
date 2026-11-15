@@ -126,6 +126,7 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['ShoppingRepository.weeklyPlan', () => ShoppingRepository.weeklyPlan(), 'GET', '/shopping/weekly-plan'],
   ['RecipeRepository.index', () => RecipeRepository.index(), 'GET', '/shopping/recipes'],
   ['RecipeRepository.store', () => RecipeRepository.store({} as never), 'POST', '/shopping/recipes'],
+  ['RecipeRepository.draft', () => RecipeRepository.draft('algo con pollo'), 'POST', '/shopping/recipes/draft'],
   ['RecipeRepository.update', () => RecipeRepository.update(3, {} as never), 'PUT', '/shopping/recipes/3'],
   ['RecipeRepository.remove', () => RecipeRepository.remove(3), 'DELETE', '/shopping/recipes/3'],
   ['MealPlanRepository.show', () => MealPlanRepository.show('2026-11-09'), 'GET', '/shopping/menu'],

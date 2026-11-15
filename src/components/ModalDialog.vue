@@ -55,7 +55,7 @@
           </div>
 
           <!-- Sólo el cuerpo hace scroll; encabezado y pie quedan siempre a la vista. -->
-          <div class="relative min-h-0 flex-1">
+          <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
             <div
               v-if="loading"
               class="absolute inset-0 z-10 flex items-center justify-center bg-white/80 dark:bg-neutral-800/80">
@@ -64,7 +64,7 @@
                 <p class="mt-3 text-sm font-medium text-gray-600 dark:text-neutral-300">Cargando datos...</p>
               </div>
             </div>
-            <div class="h-full overflow-y-auto p-6">
+            <div class="min-h-0 flex-1 overflow-y-auto p-6">
               <slot name="body"></slot>
             </div>
           </div>
@@ -77,7 +77,7 @@
           -->
           <div
             v-if="!hideFooter"
-            class="flex flex-shrink-0 items-center border-t border-gray-200 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:border-neutral-700 sm:p-6">
+            class="relative z-10 flex flex-shrink-0 items-center border-t border-gray-200 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:border-neutral-700 dark:bg-neutral-800 sm:p-6">
             <button
               type="submit"
               :disabled="loading"

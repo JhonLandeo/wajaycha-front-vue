@@ -11,6 +11,24 @@
       </div>
 
       <div v-else class="space-y-5">
+        <div v-if="!recipe" class="rounded-xl border border-primary/30 bg-primary/5 p-3">
+          <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Crear con IA</p>
+          <p class="text-xs text-gray-500 dark:text-neutral-400">
+            Describe una idea; la IA completa ingredientes y preparación. Luego puedes editarlos.
+          </p>
+          <div class="mt-2 flex gap-2">
+            <input v-model="aiIdea" type="text" maxlength="300"
+              placeholder="Ej. algo con pollo y verduras para el almuerzo"
+              class="form-input min-h-[44px] min-w-0 flex-1 rounded-xl text-sm" :disabled="aiLoading"
+              @keyup.enter.prevent="emit('draft', aiIdea.trim())" />
+            <button type="button" class="btn-primary min-h-[44px] shrink-0 rounded-xl px-3 text-xs font-bold disabled:opacity-50"
+              :disabled="aiLoading" @click="emit('draft', aiIdea.trim())">
+              {{ aiLoading ? 'Generando…' : 'Generar' }}
+            </button>
+          </div>
+          <p v-if="aiError" role="alert" class="mt-2 text-xs text-red-500">{{ aiError }}</p>
+        </div>
+
         <div>
           <label for="recipe-name" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">Nombre</label>
           <input id="recipe-name" v-model="name" type="text" maxlength="120" placeholder="Arroz con pollo"
@@ -56,6 +74,21 @@
               :class="requiredEquipment.includes(equipment.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
               :aria-pressed="requiredEquipment.includes(equipment.value)" @click="toggleEquipment(equipment.value)">
               {{ equipment.label }}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">Dieta</p>
+          <p class="text-xs text-gray-500 dark:text-neutral-400">
+            Vegetariano y vegano filtran; alto en proteína y ligero priorizan.
+          </p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button v-for="tag in DIET_TAGS" :key="tag.value" type="button"
+              class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+              :class="dietTags.includes(tag.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+              :aria-pressed="dietTags.includes(tag.value)" @click="toggleDietTag(tag.value)">
+              {{ tag.label }}
             </button>
           </div>
         </div>
@@ -144,11 +177,13 @@
 </template>
 
 <script lang="ts" setup>
-import { reactive, ref } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import ModalDialog from '@/components/ModalDialog.vue';
 import type {
   IProduct,
   IRecipe,
+  DietTag,
+  IRecipeDraft,
   IRecipePayload,
   KitchenEquipment,
   MealType,
@@ -167,6 +202,13 @@ const COURSE_OPTIONS: { value: RecipeCourse; label: string }[] = [
   { value: 'main', label: 'Plato principal' },
   { value: 'drink', label: 'Bebida' },
   { value: 'side', label: 'Acompañamiento' }
+];
+
+const DIET_TAGS: { value: DietTag; label: string }[] = [
+  { value: 'vegetarian', label: 'Vegetariano' },
+  { value: 'vegan', label: 'Vegano' },
+  { value: 'high_protein', label: 'Alto en proteína' },
+  { value: 'light', label: 'Ligero' }
 ];
 
 const EQUIPMENT_OPTIONS: { value: KitchenEquipment; label: string }[] = [
@@ -196,12 +238,16 @@ const props = defineProps<{
   catalogueError: string | null;
   saving: boolean;
   serverErrors: Record<string, string>;
+  aiDraft: IRecipeDraft | null;
+  aiLoading: boolean;
+  aiError: string | null;
 }>();
 
 const emit = defineEmits<{
   (e: 'close'): void;
   (e: 'retry'): void;
   (e: 'save', payload: IRecipePayload): void;
+  (e: 'draft', idea: string): void;
 }>();
 
 let nextKey = 1;
@@ -212,7 +258,10 @@ const prepMinutes = ref<number | ''>(props.recipe?.prep_minutes ?? '');
 const instructions = ref(props.recipe?.instructions ?? '');
 const mealTypes = ref<MealType[]>([...(props.recipe?.meal_types ?? ['lunch'])]);
 const courseValue = ref<RecipeCourse>(props.recipe?.course ?? 'main');
+const usedAi = ref(props.recipe?.origin === 'ai');
+const aiIdea = ref('');
 const requiredEquipment = ref<KitchenEquipment[]>([...(props.recipe?.required_equipment ?? [])]);
+const dietTags = ref<DietTag[]>([...(props.recipe?.diet_tags ?? [])]);
 const ingredients = reactive<DraftIngredient[]>(
   props.recipe
     ? props.recipe.ingredients.map((ingredient) => ({
@@ -226,6 +275,30 @@ const ingredients = reactive<DraftIngredient[]>(
 );
 
 const localErrors = ref<Record<string, string>>({});
+
+watch(
+  () => props.aiDraft,
+  (draft) => {
+    if (draft === null) return;
+
+    name.value = draft.name;
+    baseServings.value = draft.base_servings;
+    prepMinutes.value = draft.prep_minutes ?? '';
+    instructions.value = draft.instructions;
+    mealTypes.value = [...draft.meal_types];
+    courseValue.value = draft.course;
+    requiredEquipment.value = [...draft.required_equipment];
+    dietTags.value = [...draft.diet_tags];
+    ingredients.splice(0, ingredients.length, ...draft.ingredients.map((ingredient) => ({
+      key: nextKey++,
+      product_id: ingredient.product_id,
+      quantity: String(Number(ingredient.quantity)),
+      unit: ingredient.unit,
+      is_optional: ingredient.is_optional
+    })));
+    usedAi.value = true;
+  }
+);
 
 const errorFor = (field: string) => localErrors.value[field] ?? props.serverErrors[field];
 
@@ -256,6 +329,12 @@ const addIngredient = () => ingredients.push(newIngredient());
 
 const removeIngredient = (index: number) => {
   ingredients.splice(index, 1);
+};
+
+const toggleDietTag = (tag: DietTag) => {
+  dietTags.value = dietTags.value.includes(tag)
+    ? dietTags.value.filter((candidate) => candidate !== tag)
+    : [...dietTags.value, tag];
 };
 
 const toggleEquipment = (equipment: KitchenEquipment) => {
@@ -303,6 +382,7 @@ const onSave = () => {
     meal_types: [...mealTypes.value],
     course: courseValue.value,
     required_equipment: [...requiredEquipment.value],
+    diet_tags: [...dietTags.value],
     prep_minutes: prepMinutes.value === '' ? null : Number(prepMinutes.value),
     instructions: instructions.value.trim() === '' ? null : instructions.value.trim(),
     ingredients: ingredients.map((ingredient) => ({
@@ -310,7 +390,8 @@ const onSave = () => {
       quantity: Number(ingredient.quantity),
       unit: ingredient.unit,
       is_optional: ingredient.is_optional
-    }))
+    })),
+    origin: usedAi.value ? 'ai' : 'user'
   });
 };
 </script>

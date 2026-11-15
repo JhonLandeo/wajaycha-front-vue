@@ -66,8 +66,9 @@
 
     <RecipeForm v-if="formOpen" :recipe="editing" :products="catalogue.products.value"
       :catalogue-loading="catalogue.loading.value" :catalogue-error="catalogue.error.value"
-      :saving="saving" :server-errors="formErrors" @close="formOpen = false" @retry="catalogue.load"
-      @save="onSave" />
+      :saving="saving" :server-errors="formErrors" :ai-draft="aiDraft" :ai-loading="aiLoading"
+      :ai-error="aiError" @close="formOpen = false" @retry="catalogue.load"
+      @save="onSave" @draft="draftRecipe" />
 
     <ConfirmDeleteSheet v-if="deleting" :title="`¿Eliminar la receta ${deleting.name}?`"
       description="La receta y sus ingredientes se borran. No se puede deshacer." :busy="saving"
@@ -81,7 +82,7 @@ import { useToast } from 'vue-toastification';
 import { useProductCatalogue } from '@/composables/useProductCatalogue';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import { validationErrorsOf } from '@/utils/apiErrors';
-import type { IRecipe, IRecipePayload, MealType } from '@/interfaces/IShopping';
+import type { IRecipe, IRecipeDraft, IRecipePayload, MealType } from '@/interfaces/IShopping';
 import ConfirmDeleteSheet from '@/views/shopping/components/ConfirmDeleteSheet.vue';
 import RecipeForm from '@/views/shopping/components/RecipeForm.vue';
 
@@ -96,6 +97,9 @@ const editing = ref<IRecipe | null>(null);
 const deleting = ref<IRecipe | null>(null);
 const saving = ref(false);
 const formErrors = ref<Record<string, string>>({});
+const aiDraft = ref<IRecipeDraft | null>(null);
+const aiLoading = ref(false);
+const aiError = ref<string | null>(null);
 
 const mealLabel = (meal: MealType) => ({
   breakfast: 'Desayuno',
@@ -121,6 +125,8 @@ const load = async () => {
 const openAdd = () => {
   editing.value = null;
   formErrors.value = {};
+  aiDraft.value = null;
+  aiError.value = null;
   formOpen.value = true;
 };
 
@@ -128,7 +134,26 @@ const openEdit = (recipe: IRecipe) => {
   if (recipe.is_global) return;
   editing.value = recipe;
   formErrors.value = {};
+  aiDraft.value = null;
+  aiError.value = null;
   formOpen.value = true;
+};
+
+const draftRecipe = async (idea: string) => {
+  if (aiLoading.value) return;
+
+  aiLoading.value = true;
+  aiError.value = null;
+  aiDraft.value = null;
+
+  try {
+    const { data } = await RecipeRepository.draft(idea);
+    aiDraft.value = data.data;
+  } catch {
+    aiError.value = 'No pudimos generar la receta. Intenta con otra idea.';
+  } finally {
+    aiLoading.value = false;
+  }
 };
 
 const onSave = async (payload: IRecipePayload) => {

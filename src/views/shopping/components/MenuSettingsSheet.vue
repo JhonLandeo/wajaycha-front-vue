@@ -55,6 +55,32 @@
       </div>
 
       <div>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Perfil de alimentación</p>
+        <p class="text-xs text-gray-500 dark:text-neutral-400">
+          Vegetariano y vegano filtran; alto en proteína y ligero solo priorizan.
+        </p>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <button v-for="option in PROFILES" :key="option.value" type="button"
+            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+            :class="profile === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+            :aria-pressed="profile === option.value" @click="profile = option.value">
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
+
+      <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
+        Recetas nuevas por semana
+        <select v-model.number="newRecipesPerWeek" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
+          <option :value="0">0 · solo mi recetario</option>
+          <option v-for="count in [1, 2, 3, 4, 5]" :key="count" :value="count">{{ count }}</option>
+        </select>
+        <span class="mt-1 block text-xs font-normal text-gray-500 dark:text-neutral-400">
+          Cuántas recetas puede proponer la IA además de las que ya tienes.
+        </span>
+      </label>
+
+      <div>
         <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Equipamiento</p>
         <p class="text-xs text-gray-500 dark:text-neutral-400">
           Solo se propondrán recetas que puedas preparar con lo que tienes.
@@ -125,6 +151,7 @@
 import { ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
 import type {
+  DietProfile,
   IMealPlanSettings,
   IMealPlanSettingsPayload,
   KitchenEquipment,
@@ -142,6 +169,14 @@ const STRATEGIES: { value: MenuStrategy; label: string }[] = [
   { value: 'balanced', label: 'Equilibrado' },
   { value: 'use_pantry', label: 'Vaciar despensa' },
   { value: 'save_money', label: 'Ahorrar' }
+];
+
+const PROFILES: { value: DietProfile; label: string }[] = [
+  { value: 'balanced', label: 'Equilibrado' },
+  { value: 'vegetarian', label: 'Vegetariano' },
+  { value: 'vegan', label: 'Vegano' },
+  { value: 'high_protein', label: 'Alto en proteína' },
+  { value: 'light', label: 'Ligero' }
 ];
 
 const EQUIPMENT_OPTIONS: { value: KitchenEquipment; label: string }[] = [
@@ -181,6 +216,8 @@ const newExclusion = ref('');
 const maxPrepMinutes = ref<number>(props.settings.max_prep_minutes ?? 0);
 const strategy = ref<MenuStrategy>(props.settings.menu_strategy ?? 'balanced');
 const availableEquipment = ref<KitchenEquipment[] | null>(props.settings.available_equipment ?? null);
+const profile = ref<DietProfile>(props.settings.diet_profile ?? 'balanced');
+const newRecipesPerWeek = ref<number>(props.settings.new_recipes_per_week ?? 5);
 const error = ref('');
 
 const toggleEquipment = (equipment: KitchenEquipment) => {
@@ -235,7 +272,9 @@ const confirm = () => {
     excluded_terms: [...excludedTerms.value],
     max_prep_minutes: maxPrepMinutes.value === 0 ? null : maxPrepMinutes.value,
     menu_strategy: strategy.value,
-    available_equipment: availableEquipment.value
+    available_equipment: availableEquipment.value,
+    diet_profile: profile.value,
+    new_recipes_per_week: newRecipesPerWeek.value
   });
 };
 </script>
