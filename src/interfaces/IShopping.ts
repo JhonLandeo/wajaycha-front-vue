@@ -88,6 +88,9 @@ export type KitchenEquipment = 'stove' | 'oven' | 'blender' | 'pressure_cooker' 
 /** Origen de la receta (ADR-0023). */
 export type RecipeOrigin = 'catalog' | 'user' | 'ai';
 
+/** Cocina de la receta (ADR-0028). */
+export type RecipeCuisine = 'peruvian' | 'international';
+
 /** Perfil de alimentación (ADR-0024). */
 export type DietProfile = 'balanced' | 'vegetarian' | 'vegan' | 'high_protein' | 'light';
 
@@ -181,6 +184,8 @@ export interface IRecipe {
     course_label?: string;
     origin?: RecipeOrigin;
     origin_label?: string;
+    cuisine?: RecipeCuisine;
+    cuisine_label?: string;
     required_equipment?: KitchenEquipment[];
     diet_tags?: DietTag[];
     ingredients: IRecipeIngredient[];
@@ -212,6 +217,8 @@ export interface IMealPlanRecipeSummary {
     course_label?: string;
     origin?: RecipeOrigin;
     origin_label?: string;
+    cuisine?: RecipeCuisine;
+    cuisine_label?: string;
     required_equipment?: KitchenEquipment[];
     diet_tags?: DietTag[];
     instructions?: string | null;
@@ -307,6 +314,7 @@ export interface IRecipePayload {
     meal_types: MealType[];
     course?: RecipeCourse;
     origin?: 'user' | 'ai';
+    cuisine?: RecipeCuisine;
     required_equipment?: KitchenEquipment[];
     diet_tags?: DietTag[];
     prep_minutes: number | null;

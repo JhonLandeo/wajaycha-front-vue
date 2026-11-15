@@ -52,6 +52,18 @@
         </div>
 
         <div>
+          <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">Cocina</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button v-for="option in CUISINE_OPTIONS" :key="option.value" type="button"
+              class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+              :class="cuisineValue === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+              :aria-pressed="cuisineValue === option.value" @click="cuisineValue = option.value">
+              {{ option.label }}
+            </button>
+          </div>
+        </div>
+
+        <div>
           <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">Tipo</p>
           <div class="mt-2 flex flex-wrap gap-2">
             <button v-for="course in COURSE_OPTIONS" :key="course.value" type="button"
@@ -188,6 +200,7 @@ import type {
   KitchenEquipment,
   MealType,
   RecipeCourse,
+  RecipeCuisine,
   ShoppingUnit
 } from '@/interfaces/IShopping';
 import { SHOPPING_UNITS } from '@/utils/shoppingFormat';
@@ -202,6 +215,11 @@ const COURSE_OPTIONS: { value: RecipeCourse; label: string }[] = [
   { value: 'main', label: 'Plato principal' },
   { value: 'drink', label: 'Bebida' },
   { value: 'side', label: 'Acompañamiento' }
+];
+
+const CUISINE_OPTIONS: { value: RecipeCuisine; label: string }[] = [
+  { value: 'peruvian', label: 'Peruana' },
+  { value: 'international', label: 'Internacional' }
 ];
 
 const DIET_TAGS: { value: DietTag; label: string }[] = [
@@ -258,6 +276,7 @@ const prepMinutes = ref<number | ''>(props.recipe?.prep_minutes ?? '');
 const instructions = ref(props.recipe?.instructions ?? '');
 const mealTypes = ref<MealType[]>([...(props.recipe?.meal_types ?? ['lunch'])]);
 const courseValue = ref<RecipeCourse>(props.recipe?.course ?? 'main');
+const cuisineValue = ref<RecipeCuisine>(props.recipe?.cuisine ?? 'peruvian');
 const usedAi = ref(props.recipe?.origin === 'ai');
 const aiIdea = ref('');
 const requiredEquipment = ref<KitchenEquipment[]>([...(props.recipe?.required_equipment ?? [])]);
@@ -381,6 +400,7 @@ const onSave = () => {
     base_servings: Number(baseServings.value),
     meal_types: [...mealTypes.value],
     course: courseValue.value,
+    cuisine: cuisineValue.value,
     required_equipment: [...requiredEquipment.value],
     diet_tags: [...dietTags.value],
     prep_minutes: prepMinutes.value === '' ? null : Number(prepMinutes.value),
