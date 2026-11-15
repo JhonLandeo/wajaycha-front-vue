@@ -16,35 +16,70 @@
           </span>
         </div>
 
-        <!--
-          Los filtros viven en la misma fila que el título para no gastar una
-          fila extra. `compact` oculta las etiquetas y los deja a la altura de
-          los botones; el ancho máximo evita que dos campos se estiren por todo
-          el header.
-        -->
-        <div v-if="filtersInline" :class="inlineFilterContainerClass" class="shrink-0">
-          <BaseDynamicFilter
-            v-model="filterDashboard"
-            :config="filterConfig"
-            :grid-class="inlineFilterGridClass"
-            compact />
-        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            v-if="!editing"
+            type="button"
+            class="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600 transition-all hover:bg-gray-50 active:scale-95 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+            @click="startEditing"
+          >
+            <v-icon name="fa-cog" scale="0.8" />
+            Personalizar
+          </button>
+          <template v-else>
+            <button
+              type="button"
+              class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600 transition-all hover:bg-gray-50 active:scale-95 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+              @click="layout.reset()"
+            >
+              Restablecer
+            </button>
+            <button
+              type="button"
+              class="rounded-xl bg-primary px-3 py-2 text-xs font-bold text-white transition-all active:scale-95"
+              @click="editing = false"
+            >
+              Listo
+            </button>
+          </template>
 
-        <!--
-          El botón solo aparece cuando los filtros no entran en la página. Con
-          pocos campos y ancho suficiente, mostrarlos directo ahorra un toque y
-          deja ver el estado activo sin abrir nada.
-        -->
-        <button v-else @click="showFilters = !showFilters"
-          :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700']"
-          class="flex items-center justify-center w-9 h-9 rounded-xl transition-all border shadow-sm active:scale-95 group"
-          :aria-expanded="showFilters"
-          aria-label="Abrir filtros del resumen"
-          title="Filtros">
-          <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" scale="0.9" />
-        </button>
+          <!--
+            Los filtros viven en la misma fila que el título para no gastar una
+            fila extra. `compact` oculta las etiquetas y los deja a la altura de
+            los botones; el ancho máximo evita que dos campos se estiren por todo
+            el header.
+          -->
+          <div v-if="filtersInline" :class="inlineFilterContainerClass" class="shrink-0">
+            <BaseDynamicFilter
+              v-model="filterDashboard"
+              :config="filterConfig"
+              :grid-class="inlineFilterGridClass"
+              compact />
+          </div>
+
+          <!--
+            El botón solo aparece cuando los filtros no entran en la página. Con
+            pocos campos y ancho suficiente, mostrarlos directo ahorra un toque y
+            deja ver el estado activo sin abrir nada.
+          -->
+          <button v-else @click="showFilters = !showFilters"
+            :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700']"
+            class="flex items-center justify-center w-9 h-9 rounded-xl transition-all border shadow-sm active:scale-95 group"
+            :aria-expanded="showFilters"
+            aria-label="Abrir filtros del resumen"
+            title="Filtros">
+            <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" scale="0.9" />
+          </button>
+        </div>
       </div>
     </header>
+
+    <p
+      v-if="editing"
+      class="rounded-xl border border-primary/20 bg-primary/5 px-4 py-2 text-xs font-semibold text-primary dark:border-primary/30 dark:bg-primary/10"
+    >
+      Arrastra las tarjetas desde el asa ⠿ o usa las flechas. Oculta lo que no uses.
+    </p>
 
     <p
       v-if="error"
@@ -79,36 +114,61 @@
       </template>
     </div>
 
-    <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 pr-1">
-      <!-- Category Pareto: where the money actually goes -->
-      <div class="card-lg md:col-span-7 p-4 flex flex-col min-h-[380px]">
-        <CategoryPareto
-          :points="pareto.points"
-          :total="pareto.total"
-          :categories-for-80="pareto.categoriesFor80"
-          :category-count="pareto.categoryCount"
-          class="h-full" />
-      </div>
+    <!-- Personalization mode: every widget, including the hidden ones -->
+    <draggable
+      v-if="editing"
+      v-model="layout.order"
+      :item-key="itemKey"
+      handle=".drag-handle"
+      :animation="180"
+      ghost-class="opacity-40"
+      class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 pr-1"
+    >
+      <template #item="{ element: id }">
+        <WidgetFrame
+          :editing="true"
+          :visible="layout.isVisible(id)"
+          :title="metaFor(id).title"
+          :span-class="metaFor(id).spanClass"
+          :min-height="metaFor(id).minHeight"
+          @toggle="layout.toggle(id)"
+          @move-up="layout.move(id, -1)"
+          @move-down="layout.move(id, 1)"
+        >
+          <DashboardWidgetContent
+            :id="id"
+            :pareto="pareto"
+            :pace="pace"
+            :monthly-trend="monthlyTrend"
+            :top-data-expense="topDataExpense"
+            :top-data-income="topDataIncome"
+            :total-income="totalIncome"
+            :total-expense="totalExpense" />
+        </WidgetFrame>
+      </template>
+    </draggable>
 
-      <!-- Budget pace: the actionable one, next to the Pareto reading -->
-      <div class="card-lg md:col-span-5 p-4 flex flex-col min-h-[380px]">
-        <BudgetPace :pace="pace" class="h-full" />
-      </div>
-
-      <!-- Year trend -->
-      <div class="card-lg md:col-span-7 p-4 flex flex-col min-h-[320px]">
-        <SpendTrend :data="monthlyTrend" class="h-full" />
-      </div>
-
-      <!-- Largest movements: context the donuts never gave -->
-      <div class="card-lg md:col-span-5 p-4 flex flex-col min-h-[380px]">
-        <TopMovements
-          :expenses="topDataExpense"
-          :incomes="topDataIncome"
-          :total-expense="totalExpense"
+    <!-- Normal mode: only what the user chose to see, in their order -->
+    <div v-else class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 pr-1">
+      <WidgetFrame
+        v-for="id in visibleWidgets"
+        :key="id"
+        :editing="false"
+        :visible="true"
+        :title="WIDGET_META[id].title"
+        :span-class="WIDGET_META[id].spanClass"
+        :min-height="WIDGET_META[id].minHeight"
+      >
+        <DashboardWidgetContent
+          :id="id"
+          :pareto="pareto"
+          :pace="pace"
+          :monthly-trend="monthlyTrend"
+          :top-data-expense="topDataExpense"
+          :top-data-income="topDataIncome"
           :total-income="totalIncome"
-          class="h-full" />
-      </div>
+          :total-expense="totalExpense" />
+      </WidgetFrame>
     </div>
 
     <!-- Sliding Filter Drawer -->
@@ -119,10 +179,9 @@
 </template>
 
 <script setup lang="ts">
-import CategoryPareto from "@/views/dashboard/components/CategoryPareto.vue";
-import BudgetPace from "@/views/dashboard/components/BudgetPace.vue";
-import TopMovements from "@/views/dashboard/components/TopMovements.vue";
-import SpendTrend from "@/views/dashboard/components/SpendTrend.vue";
+import draggable from "vuedraggable";
+import WidgetFrame from "@/views/dashboard/components/WidgetFrame.vue";
+import DashboardWidgetContent from "@/views/dashboard/components/DashboardWidgetContent.vue";
 import CardMovements from "@/views/dashboard/components/CardMovements.vue";
 import BaseDrawer from "@/components/BaseDrawer.vue";
 import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
@@ -130,9 +189,23 @@ import type { FilterItem } from "@/components/BaseDynamicFilter.vue";
 
 import { useDashboard } from "@/composables/useDashboard";
 import { useInlineFilters } from "@/composables/useInlineFilters";
-import { ref, computed, watch } from "vue";
+import { useDashboardLayoutStore, type DashboardWidgetId } from "@/stores/dashboardLayout";
+import { ref, computed, watch, onMounted } from "vue";
+
+const WIDGET_META: Record<DashboardWidgetId, { title: string; spanClass: string; minHeight: string }> = {
+  pareto: { title: "Pareto de gastos", spanClass: "md:col-span-7", minHeight: "min-h-[380px]" },
+  pace: { title: "Ritmo del presupuesto", spanClass: "md:col-span-5", minHeight: "min-h-[380px]" },
+  savings: { title: "Ahorro acumulado", spanClass: "md:col-span-5", minHeight: "min-h-[340px]" },
+  trend: { title: "Tendencia del año", spanClass: "md:col-span-7", minHeight: "min-h-[320px]" },
+  movements: { title: "Mayores movimientos", spanClass: "md:col-span-12", minHeight: "min-h-[320px]" }
+};
 
 const showFilters = ref(false);
+const editing = ref(false);
+
+const layout = useDashboardLayoutStore();
+const itemKey = (id: DashboardWidgetId) => id;
+const metaFor = (id: DashboardWidgetId) => WIDGET_META[id];
 
 const {
   filterDashboard,
@@ -147,6 +220,17 @@ const {
   pareto,
   pace
 } = useDashboard();
+
+const visibleWidgets = computed(() =>
+  layout.effectiveOrder.filter((id) => layout.isVisible(id))
+);
+
+const startEditing = () => {
+  layout.reconcile();
+  editing.value = true;
+};
+
+onMounted(() => layout.reconcile());
 
 const filterConfig = computed<FilterItem[]>(() => [
   {

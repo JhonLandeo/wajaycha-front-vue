@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildPareto,
+  cumulativeBalance,
   monthlySeries,
   percentChange,
   previousPeriod,
@@ -65,6 +66,27 @@ describe('monthlySeries', () => {
     const series = monthlySeries([], year);
 
     expect(series).toHaveLength(new Date().getMonth() + 1);
+  });
+});
+
+describe('cumulativeBalance', () => {
+  it('adds what comes in minus what goes out, month by month', () => {
+    expect(cumulativeBalance([
+      { month: 1, name: 'Enero', income: 1000, expense: 400 },
+      { month: 2, name: 'Febrero', income: 1000, expense: 1200 },
+      { month: 3, name: 'Marzo', income: 500, expense: 0 }
+    ])).toEqual([600, 400, 900]);
+  });
+
+  it('returns an empty series for an empty year', () => {
+    expect(cumulativeBalance([])).toEqual([]);
+  });
+
+  it('rounds to cents instead of leaking floating point noise', () => {
+    expect(cumulativeBalance([
+      { month: 1, name: 'Enero', income: 0.1, expense: 0.2 },
+      { month: 2, name: 'Febrero', income: 0.2, expense: 0 }
+    ])).toEqual([-0.1, 0.1]);
   });
 });
 
