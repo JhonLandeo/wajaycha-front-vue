@@ -6,6 +6,14 @@
         <div class="flex items-center gap-3">
           <div class="w-1 h-6 bg-primary rounded-full"></div>
           <h1 class="text-lg font-black text-gray-900 dark:text-neutral-50 tracking-tight">Dashboard</h1>
+          <span
+            v-if="loading"
+            class="text-xs font-semibold text-gray-400 dark:text-neutral-500"
+            role="status"
+            aria-live="polite"
+          >
+            Actualizando…
+          </span>
         </div>
 
         <!--
@@ -38,61 +46,69 @@
       </div>
     </header>
 
-    <!-- Content Area: Fixed Height with Overflow control -->
-    <div
-      class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 pr-1">
+    <p
+      v-if="error"
+      class="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+      role="alert"
+      aria-live="polite"
+    >
+      <v-icon name="hi-exclamation-circle" scale="0.9" />
+      {{ error }}
+    </p>
 
-      <!-- Main Activity Chart (Weekly) -->
-      <div
-        class="card-lg md:col-span-6 p-4 flex flex-col min-h-[350px]">
-        <MovementsByWeek :dataWeekly="weeklyData" v-model:is-checked-weekly="isCheckedWeekly" class="h-full" />
-      </div>
-
-      <!-- Category Distribution -->
-      <div
-        class="card-lg md:col-span-4 p-4 flex flex-col min-h-[350px]">
-        <TransactionByCategory :data="categoryByTransaction" class="h-full" />
-      </div>
-
-      <!-- KPI Cards Stack (Vertical) -->
-      <div class="md:col-span-2 flex flex-col gap-2 min-h-[350px]">
-        <CardMovements 
-          v-for="card in cardData" 
-          :key="card.title" 
-          :title="card.title" 
-          :amount="card.amount" 
+    <!-- KPIs with period-over-period context -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" :aria-busy="loading">
+      <template v-if="cardData.length > 0">
+        <CardMovements
+          v-for="card in cardData"
+          :key="card.title"
+          :title="card.title"
+          :amount="card.amount"
           :typeTransaction="card.type"
-          class="!p-3 !rounded-2xl flex-1 flex flex-col justify-center" 
-        />
+          :unit="card.unit ?? 'currency'"
+          :delta="card.delta ?? null"
+          :deltaUnit="card.deltaUnit ?? 'percent'"
+          :deltaGoodWhen="card.deltaGoodWhen ?? 'up'"
+          class="!p-4" />
+      </template>
+      <template v-else>
+        <div
+          v-for="slot in 4"
+          :key="slot"
+          class="card h-[86px] animate-pulse bg-gray-100 dark:bg-neutral-800"
+          aria-hidden="true" />
+      </template>
+    </div>
+
+    <div class="flex-1 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 pr-1">
+      <!-- Category Pareto: where the money actually goes -->
+      <div class="card-lg md:col-span-7 p-4 flex flex-col min-h-[380px]">
+        <CategoryPareto
+          :points="pareto.points"
+          :total="pareto.total"
+          :categories-for-80="pareto.categoriesFor80"
+          :category-count="pareto.categoryCount"
+          class="h-full" />
       </div>
 
-      <!-- Monthly Summary (Compact) -->
-      <div
-        class="card-lg md:col-span-7 lg:col-span-7 p-4 flex flex-col min-h-[350px]">
-        <MovementsByMonth :dataMonthly="monthlyData" v-model:isChecked="isChecked" class="h-full" />
+      <!-- Budget pace: the actionable one, next to the Pareto reading -->
+      <div class="card-lg md:col-span-5 p-4 flex flex-col min-h-[380px]">
+        <BudgetPace :pace="pace" class="h-full" />
       </div>
 
-      <!--
-        Distribution Donuts (Recurring).
+      <!-- Year trend -->
+      <div class="card-lg md:col-span-7 p-4 flex flex-col min-h-[320px]">
+        <SpendTrend :data="monthlyTrend" class="h-full" />
+      </div>
 
-        `grid-cols-2` era incondicional: en 360 px cada dona quedaba con unos
-        165 px, y como el total va escrito DENTRO del agujero, "S/. 12,345.67"
-        a 16 px medía más que el hueco y se montaba sobre el anillo. Apiladas
-        hasta sm cada una recibe el ancho completo y el número entra sobrado.
-
-        El alto mínimo pasó del contenedor a cada tarjeta. En el contenedor,
-        apilar dos donas dentro de un `min-h-[320px]` les dejaba ~155 px a cada
-        una, que es peor que el problema que se estaba arreglando.
-      -->
-      <div class="md:col-span-5 lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div
-          class="card-lg p-3 min-h-[280px]">
-          <RecurringExpenses :topData="topDataExpense" class="h-full" />
-        </div>
-        <div
-          class="card-lg p-3 min-h-[280px]">
-          <RecurringIncome :topData="topDataIncome" class="h-full" />
-        </div>
+      <!-- Largest movements: context the donuts never gave -->
+      <div class="card-lg md:col-span-5 p-4 flex flex-col min-h-[380px]">
+        <TopMovements
+          :expenses="topDataExpense"
+          :incomes="topDataIncome"
+          :total-expense="totalExpense"
+          :total-income="totalIncome"
+          class="h-full" />
       </div>
     </div>
 
@@ -104,11 +120,10 @@
 </template>
 
 <script setup lang="ts">
-import MovementsByWeek from "@/views/dashboard/components/MovementsByWeek.vue";
-import TransactionByCategory from "@/views/dashboard/components/TransactionByCategory.vue";
-import MovementsByMonth from "@/views/dashboard/components/MovementsByMonth.vue";
-import RecurringExpenses from "@/views/dashboard/components/RecurringExpenses.vue";
-import RecurringIncome from "@/views/dashboard/components/RecurringIncome.vue";
+import CategoryPareto from "@/views/dashboard/components/CategoryPareto.vue";
+import BudgetPace from "@/views/dashboard/components/BudgetPace.vue";
+import TopMovements from "@/views/dashboard/components/TopMovements.vue";
+import SpendTrend from "@/views/dashboard/components/SpendTrend.vue";
 import CardMovements from "@/views/dashboard/components/CardMovements.vue";
 import BaseDrawer from "@/components/BaseDrawer.vue";
 import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
@@ -122,14 +137,16 @@ const showFilters = ref(false);
 
 const {
   filterDashboard,
-  isChecked,
-  isCheckedWeekly,
+  loading,
+  error,
   cardData,
   topDataExpense,
   topDataIncome,
-  weeklyData,
-  monthlyData,
-  categoryByTransaction
+  totalIncome,
+  totalExpense,
+  monthlyTrend,
+  pareto,
+  pace
 } = useDashboard();
 
 const filterConfig = computed<FilterItem[]>(() => [
