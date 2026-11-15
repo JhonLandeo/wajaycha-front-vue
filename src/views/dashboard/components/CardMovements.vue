@@ -1,17 +1,18 @@
 <template>
   <div
-    class="card relative overflow-hidden group p-5 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 hover:-translate-y-1"
+    class="card relative overflow-hidden group p-3 sm:p-4 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 hover:-translate-y-1"
   >
-    <!-- Background Decorator -->
+    <!-- Background Decorator: kept fully inside the card so a two-column phone
+         layout cannot push its box past the viewport, clipped or not. -->
     <div
-      class="absolute -right-4 -top-4 w-24 h-24 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"
+      class="absolute right-0 -top-4 w-24 h-24 rounded-full blur-3xl opacity-10 group-hover:opacity-20 transition-opacity"
       :class="accentColor"
     ></div>
 
-    <div class="flex items-center gap-4 relative z-10 h-full">
+    <div class="flex items-center gap-3 relative z-10 h-full">
       <!-- Icon with Gradient -->
       <div
-        :class="[gradientClass, 'w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-current/20 shrink-0 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3']"
+        :class="[gradientClass, 'w-9 h-9 rounded-xl flex items-center justify-center shadow-lg shadow-current/20 shrink-0 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3']"
       >
         <v-icon v-if="typeTransaction === 'income'" scale="1.2" fill="white" name="gi-receive-money" />
         <v-icon v-else-if="typeTransaction === 'expense'" scale="1.2" fill="white" name="gi-pay-money" />
@@ -24,8 +25,8 @@
           {{ title }}
         </span>
         <div class="flex items-baseline gap-1">
-          <span v-if="unit !== 'percent'" class="text-[0.65rem] font-bold text-gray-400 dark:text-neutral-500">S/.</span>
-          <span class="text-xl font-black text-gray-900 dark:text-neutral-50 tracking-tight leading-none">
+          <span v-if="unit !== 'percent'" class="text-[0.6rem] font-bold text-gray-400 dark:text-neutral-500">S/.</span>
+          <span class="text-base sm:text-lg lg:text-xl font-black text-gray-900 dark:text-neutral-50 tracking-tight leading-none">
             {{ formattedAmount }}
           </span>
           <span v-if="unit === 'percent'" class="text-xs font-bold text-gray-400 dark:text-neutral-500">%</span>

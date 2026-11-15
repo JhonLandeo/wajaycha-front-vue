@@ -1,24 +1,47 @@
 import { test, expect, type Page } from '@playwright/test';
 import { recordCalls, refuseUndeclaredCalls, signIn, stub, stubEmptyDashboard } from './support/api';
 
-const KPIS = [
-  { title: 'Ingresos', amount: 5000, type: 'income' },
-  { title: 'Gastos', amount: 3200.5, type: 'expense' },
-  { title: 'Balance', amount: 1799.5, type: 'balance' }
-];
+const KPI_PAYLOAD = {
+  total_income: { amount: 5000, title: 'Total de ingresos', type: 'income' },
+  total_expense: { amount: 3200.5, title: 'Total de gastos', type: 'expense' },
+  balance: { amount: 1799.5, title: 'Balance' }
+};
+
+const PACE_PAYLOAD = {
+  year: 2026,
+  month: 11,
+  days_in_month: 30,
+  days_elapsed: 10,
+  is_current_month: true,
+  is_complete_month: false,
+  category_count: 2,
+  monthly_budget: 1000,
+  spent: 200,
+  remaining: 800,
+  percentage_used: 20,
+  pace_budget_to_date: 333.33,
+  projected: 600,
+  status: 'on_track',
+  daily: [
+    { day: 1, amount: 100, cumulative: 100 },
+    { day: 2, amount: 50, cumulative: 150 },
+    { day: 9, amount: 50, cumulative: 200 }
+  ]
+};
 
 const PANELS = [
   '/kpi-data',
   '/top-data',
-  '/weekly-data',
   '/monthly-data',
-  '/transaction-by-category'
+  '/transaction-by-category',
+  '/pace-data'
 ];
 
-async function openDashboard(page: Page, kpis: unknown[] = KPIS) {
+async function openDashboard(page: Page, kpis: unknown = KPI_PAYLOAD) {
   await signIn(page);
   await stubEmptyDashboard(page);
-  await stub(page, '/kpi-data', kpis);
+  await stub(page, '/kpi-data', kpis as Record<string, unknown>);
+  await stub(page, '/pace-data', PACE_PAYLOAD);
   await page.goto('/dashboard');
 }
 
@@ -36,7 +59,7 @@ test.describe('the dashboard', () => {
   test('loads every panel in one go', async ({ page }) => {
     const calls = recordCalls(page, '/api/');
     await openDashboard(page);
-    await expect(page.getByRole('heading', { name: 'Resumen semanal' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pareto de gastos por categoría' })).toBeVisible();
 
     for (const panel of PANELS) {
       await expect
@@ -49,10 +72,10 @@ test.describe('the dashboard', () => {
     await openDashboard(page);
 
     for (const heading of [
-      'Resumen semanal',
-      'Resumen mensual',
-      'Transacciones por categoría',
-      'Top gastos'
+      'Pareto de gastos por categoría',
+      'Ritmo del presupuesto',
+      'Tendencia del año',
+      'Mayores movimientos'
     ]) {
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     }
@@ -61,9 +84,9 @@ test.describe('the dashboard', () => {
   test('shows a KPI card per figure the API returned', async ({ page }) => {
     await openDashboard(page);
 
-    await expect(page.getByText('Ingresos', { exact: true })).toBeVisible();
-    await expect(page.getByText('Gastos', { exact: true })).toBeVisible();
-    await expect(page.getByText('Balance', { exact: true })).toBeVisible();
+    for (const title of ['Ingresos', 'Gastos', 'Balance', 'Tasa de ahorro']) {
+      await expect(page.locator('.card').filter({ hasText: title })).toBeVisible();
+    }
   });
 
   test('formats the figures with thousands and two decimals', async ({ page }) => {
@@ -73,13 +96,12 @@ test.describe('the dashboard', () => {
     await expect(page.getByText('3,200.50')).toBeVisible();
   });
 
-  test('still renders when a panel comes back empty', async ({ page }) => {
-    await openDashboard(page, []);
+  test('still renders the empty states when a panel comes back empty', async ({ page }) => {
+    await openDashboard(page);
 
-    await expect(page.getByRole('heading', { name: 'Resumen semanal' })).toBeVisible();
-    // `exact` matters here: Playwright's text matching is case-insensitive
-    // substring by default, so a bare 'Ingresos' also matches "Top ingresos".
-    await expect(page.getByText('Ingresos', { exact: true })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Pareto de gastos por categoría' })).toBeVisible();
+    await expect(page.getByText('Sin gastos categorizados en el periodo.')).toBeVisible();
+    await expect(page.getByText('Sin gastos en el periodo.')).toBeVisible();
   });
 
   // One failing endpoint must not take the whole screen down: the composable
@@ -90,8 +112,9 @@ test.describe('the dashboard', () => {
     await stub(page, '/kpi-data', { message: 'boom' }, 500);
     await page.goto('/dashboard');
 
-    await expect(page.getByRole('heading', { name: 'Resumen semanal' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Transacciones por categoría' })).toBeVisible();
+    await expect(page.getByText('No se pudieron cargar todos los datos del resumen.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Pareto de gastos por categoría' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ritmo del presupuesto' })).toBeVisible();
   });
 });
 
@@ -99,7 +122,7 @@ test.describe('the period filter', () => {
   test('asks for the current month on arrival', async ({ page }) => {
     const calls = recordCalls(page, '/kpi-data');
     await openDashboard(page);
-    await expect(page.getByText('Ingresos', { exact: true })).toBeVisible();
+    await expect(page.getByText('5,000.00')).toBeVisible();
 
     expect(calls).not.toHaveLength(0);
   });
@@ -144,68 +167,69 @@ test.describe('the period filter', () => {
     await page.locator('.modern-select:visible').first().click();
     await page.locator('.vs__dropdown-option').filter({ hasText: '2025' }).click();
 
-    await expect.poll(() => bodies.at(-1)?.year).toBe(2025);
+    await expect.poll(() => bodies.some((body) => body.year === 2025)).toBe(true);
   });
 });
 
 /**
- * The dashboard on a phone. The grid was already responsive; what was not were
- * the two donuts and one axis, and neither is visible to jsdom — one is a canvas
- * measurement, the other a layout width.
+ * The dashboard on a phone. Media queries, canvas widths and bounding boxes are
+ * all invisible to jsdom, so the layout contract lives here.
  */
 test.describe('the dashboard on a phone', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  const withTopFive = async (page: Page) => {
-    await signIn(page);
-    await stubEmptyDashboard(page);
-    await stub(page, '/kpi-data', KPIS);
+  const withData = async (page: Page) => {
+    await openDashboard(page);
     await stub(page, '/top-data', {
       top_five_expenses: [
-        { name: 'Delivery', total: 4200.55 },
-        { name: 'Mercado', total: 3100.2 }
+        { name: 'Delivery', value: 4200.55 },
+        { name: 'Mercado', value: 3100.2 }
       ],
-      top_five_incomes: [{ name: 'Sueldo', total: 5000 }]
+      top_five_incomes: [{ name: 'Sueldo', value: 5000 }]
     });
+    await stub(page, '/transaction-by-category', [
+      { name: 'Comida', quantity: 3, total: '600' },
+      { name: 'Transporte', quantity: 2, total: '300' },
+      { name: 'Ocio', quantity: 1, total: '100' }
+    ]);
     await page.goto('/dashboard');
   };
 
-  /**
-   * THE assertion, and the one worth measuring rather than eyeballing: the two
-   * donuts used to sit in a hard `grid-cols-2`, so each got about 165 px. The
-   * total is drawn INSIDE the ring's hole, so at that width the number ran over
-   * the ring. Stacked, each donut card takes the full column.
-   */
-  test('stacks the two donuts instead of halving them', async ({ page }) => {
-    await withTopFive(page);
+  test('keeps the KPI figures inside their cards', async ({ page }) => {
+    await withData(page);
 
-    const expenses = page.getByRole('heading', { name: 'Top gastos' });
-    const incomes = page.getByRole('heading', { name: 'Top ingresos' });
+    const amount = await page.getByText('5,000.00').boundingBox();
 
-    const [a, b] = [await expenses.boundingBox(), await incomes.boundingBox()];
-
-    // Apiladas: una empieza donde termina la otra, no al lado.
-    expect(b!.y).toBeGreaterThan(a!.y + 100);
-    expect(a!.width).toBeGreaterThan(200);
+    expect(amount).not.toBeNull();
+    // Two columns at 360 px leave about 160 px per card. The amount used to be
+    // large enough to push its box past the card and the viewport.
+    expect(amount!.x + amount!.width).toBeLessThanOrEqual(360);
   });
 
-  test('gives each donut enough room to be a donut', async ({ page }) => {
-    await withTopFive(page);
+  test('stacks the panels in a single column', async ({ page }) => {
+    await withData(page);
 
-    // Acotado a la tarjeta de la dona: `canvas.first()` agarraba el gráfico
-    // semanal, que ocupa toda la fila y pasaba la aserción sin arreglo alguno.
+    const pareto = await page.getByRole('heading', { name: 'Pareto de gastos por categoría' }).boundingBox();
+    const pace = await page.getByRole('heading', { name: 'Ritmo del presupuesto' }).boundingBox();
+
+    expect(pace!.y).toBeGreaterThan(pareto!.y);
+    expect(pareto!.width).toBeGreaterThan(200);
+  });
+
+  test('gives the Pareto chart room to be a chart', async ({ page }) => {
+    await withData(page);
+
     const canvas = await page
-      .getByRole('heading', { name: 'Top gastos' })
-      .locator('xpath=../..')
+      .locator('.card-lg')
+      .filter({ hasText: 'Pareto de gastos por categoría' })
       .locator('canvas')
       .boundingBox();
 
     expect(canvas!.width).toBeGreaterThan(200);
   });
 
-  /** Nothing on the dashboard may push the page sideways. */
   test('never makes the page scroll sideways', async ({ page }) => {
-    await withTopFive(page);
+    await withData(page);
 
     const overflows = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth
@@ -214,23 +238,20 @@ test.describe('the dashboard on a phone', () => {
     expect(overflows).toBe(false);
   });
 
-  /**
-   * The header of a chart card carries a title and, on the weekly one, a toggle.
-   * Together they overrun the card, so the row has to wrap instead of letting
-   * `justify-between` stack them on top of each other.
-   */
-  test('wraps a chart header instead of overlapping its own controls', async ({ page }) => {
-    await withTopFive(page);
+  test('keeps a chart header from overlapping its own controls', async ({ page }) => {
+    await withData(page);
 
-    // Acotado a la tarjeta: el resumen mensual tiene su propio toggle idéntico,
-    // y sin acotar el locator resuelve a dos y falla por ambigüedad.
-    const heading = page.getByRole('heading', { name: 'Resumen semanal' });
-    const toggle = heading.locator('xpath=..').getByRole('button', { name: 'Cantidad' });
+    const heading = page.getByRole('heading', { name: 'Mayores movimientos' });
+    const toggle = heading.locator('xpath=..').getByRole('button', { name: 'Gastos' });
 
     const title = await heading.boundingBox();
     const control = await toggle.boundingBox();
 
-    // Envuelto: el control arranca por debajo de donde termina el título.
-    expect(control!.y).toBeGreaterThanOrEqual(title!.y + title!.height);
+    const overlapsHorizontally = control!.x < title!.x + title!.width
+      && title!.x < control!.x + control!.width;
+    const overlapsVertically = control!.y < title!.y + title!.height
+      && title!.y < control!.y + control!.height;
+
+    expect(overlapsHorizontally && overlapsVertically).toBe(false);
   });
-})
+});

@@ -68,8 +68,7 @@
           :unit="card.unit ?? 'currency'"
           :delta="card.delta ?? null"
           :deltaUnit="card.deltaUnit ?? 'percent'"
-          :deltaGoodWhen="card.deltaGoodWhen ?? 'up'"
-          class="!p-4" />
+          :deltaGoodWhen="card.deltaGoodWhen ?? 'up'" />
       </template>
       <template v-else>
         <div

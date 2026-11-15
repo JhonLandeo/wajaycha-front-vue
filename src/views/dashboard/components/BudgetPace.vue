@@ -41,7 +41,7 @@
       <router-link
         v-if="emptyState.cta"
         :to="{ name: 'pareto' }"
-        class="text-xs font-bold text-primary hover:underline"
+        class="inline-flex min-h-[24px] items-center px-2 text-xs font-bold text-primary hover:underline"
       >
         Configurar presupuestos
       </router-link>
