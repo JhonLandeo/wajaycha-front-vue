@@ -11,15 +11,15 @@ export default class DashboardRepository {
         return apiClient.post('/top-data', params);
     }
 
-    static async getWeeklyData(params: IDashboardFilter): Promise<AxiosResponse> {
-        return apiClient.post('/weekly-data', params);
-    }
-
     static async getMonthlyData(params: IDashboardFilter): Promise<AxiosResponse> {
         return apiClient.post('/monthly-data', params);
     }
 
     static async getTransactionByCategory(params: IDashboardFilter): Promise<AxiosResponse> {
         return apiClient.post('/transaction-by-category', params);
+    }
+
+    static async getPaceData(params: { year: number; month: number }): Promise<AxiosResponse> {
+        return apiClient.post('/pace-data', params);
     }
 }

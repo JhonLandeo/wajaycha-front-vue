@@ -82,9 +82,9 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
 
   ['DashboardRepository.getKpiData', () => DashboardRepository.getKpiData(period as never), 'POST', '/kpi-data'],
   ['DashboardRepository.getTopData', () => DashboardRepository.getTopData(period as never), 'POST', '/top-data'],
-  ['DashboardRepository.getWeeklyData', () => DashboardRepository.getWeeklyData(period as never), 'POST', '/weekly-data'],
   ['DashboardRepository.getMonthlyData', () => DashboardRepository.getMonthlyData(period as never), 'POST', '/monthly-data'],
   ['DashboardRepository.getTransactionByCategory', () => DashboardRepository.getTransactionByCategory(period as never), 'POST', '/transaction-by-category'],
+  ['DashboardRepository.getPaceData', () => DashboardRepository.getPaceData(period as never), 'POST', '/pace-data'],
 
   ['DetailRepository.index', () => DetailRepository.index({}), 'GET', '/details'],
   ['DetailRepository.update', () => DetailRepository.update(4, {}), 'PUT', '/details/4'],
