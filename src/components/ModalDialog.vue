@@ -64,7 +64,7 @@
                 <p class="mt-3 text-sm font-medium text-gray-600 dark:text-neutral-300">Cargando datos...</p>
               </div>
             </div>
-            <div class="min-h-0 flex-1 overflow-y-auto p-6">
+            <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
               <slot name="body"></slot>
             </div>
           </div>

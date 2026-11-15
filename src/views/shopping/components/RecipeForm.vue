@@ -16,12 +16,12 @@
           <p class="text-xs text-gray-500 dark:text-neutral-400">
             Describe una idea; la IA completa ingredientes y preparación. Luego puedes editarlos.
           </p>
-          <div class="mt-2 flex gap-2">
+          <div class="mt-2 flex flex-col gap-2 sm:flex-row">
             <input v-model="aiIdea" type="text" maxlength="300"
               placeholder="Ej. algo con pollo y verduras para el almuerzo"
               class="form-input min-h-[44px] min-w-0 flex-1 rounded-xl text-sm" :disabled="aiLoading"
               @keyup.enter.prevent="emit('draft', aiIdea.trim())" />
-            <button type="button" class="btn-primary min-h-[44px] shrink-0 rounded-xl px-3 text-xs font-bold disabled:opacity-50"
+            <button type="button" class="btn-primary min-h-[44px] w-full shrink-0 rounded-xl px-3 text-xs font-bold disabled:opacity-50 sm:w-auto"
               :disabled="aiLoading" @click="emit('draft', aiIdea.trim())">
               {{ aiLoading ? 'Generando…' : 'Generar' }}
             </button>
@@ -36,7 +36,7 @@
           <p v-if="errorFor('name')" class="mt-1 text-xs text-red-500">{{ errorFor('name') }}</p>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
             Porciones base
             <input v-model.number="baseServings" type="number" min="1" max="20"
@@ -107,12 +107,12 @@
         </div>
 
         <div>
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">Ingredientes</p>
               <p class="text-xs text-gray-500 dark:text-neutral-400">Productos del catálogo, con cantidad y unidad.</p>
             </div>
-            <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" @click="addIngredient">
+            <button type="button" class="btn-outline min-h-[40px] w-full px-3 text-xs sm:w-auto" @click="addIngredient">
               Agregar ingrediente
             </button>
           </div>
