@@ -11,8 +11,8 @@
       </div>
 
       <template v-if="kind === 'recipe'">
-        <div v-if="recipeOptions.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
-          No hay recetas para esta comida. Agrega una en la pestaña Recetas.
+        <div v-if="mainRecipeOptions.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+          No hay platos principales para esta comida. Agrega uno en Recetas.
         </div>
         <template v-else>
           <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
@@ -20,10 +20,47 @@
             <select v-model.number="recipeId" class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
               :class="{ 'border-red-500': errorFor('recipe_id') }">
               <option :value="0">Elegir receta</option>
-              <option v-for="recipe in recipeOptions" :key="recipe.id" :value="recipe.id">{{ recipe.name }}</option>
+              <option v-for="recipe in mainRecipeOptions" :key="recipe.id" :value="recipe.id">{{ recipe.name }}</option>
             </select>
             <p v-if="errorFor('recipe_id')" class="mt-1 text-xs text-red-500">{{ errorFor('recipe_id') }}</p>
           </label>
+
+          <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
+            Bebida (opcional)
+            <select v-model.number="drinkRecipeId" class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
+              :class="{ 'border-red-500': errorFor('drink_recipe_id') }">
+              <option :value="0">Sin bebida</option>
+              <option v-for="recipe in drinkRecipeOptions" :key="recipe.id" :value="recipe.id">{{ recipe.name }}</option>
+            </select>
+            <p v-if="errorFor('drink_recipe_id')" class="mt-1 text-xs text-red-500">{{ errorFor('drink_recipe_id') }}</p>
+          </label>
+
+          <div v-if="selectedRecipe || selectedDrinkRecipe" class="space-y-2">
+            <div v-if="selectedRecipe" class="rounded-xl bg-gray-50 p-3 dark:bg-neutral-900/40">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                Ingredientes · {{ selectedRecipe.name }}
+              </p>
+              <ul class="mt-1.5 space-y-1">
+                <li v-for="ingredient in selectedRecipe.ingredients ?? []"
+                  :key="`main-${ingredient.product_id}-${ingredient.unit}`"
+                  class="text-xs text-gray-600 dark:text-neutral-300">
+                  {{ ingredientLabel(ingredient) }}
+                </li>
+              </ul>
+            </div>
+            <div v-if="selectedDrinkRecipe" class="rounded-xl bg-gray-50 p-3 dark:bg-neutral-900/40">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                Ingredientes · {{ selectedDrinkRecipe.name }}
+              </p>
+              <ul class="mt-1.5 space-y-1">
+                <li v-for="ingredient in selectedDrinkRecipe.ingredients ?? []"
+                  :key="`drink-${ingredient.product_id}-${ingredient.unit}`"
+                  class="text-xs text-gray-600 dark:text-neutral-300">
+                  {{ ingredientLabel(ingredient) }}
+                </li>
+              </ul>
+            </div>
+          </div>
 
           <div class="grid grid-cols-2 gap-3">
             <label class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
@@ -111,7 +148,7 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
-import type { IMealPlanEntry, IMealPlanEntryPayload, IRecipe, MealType } from '@/interfaces/IShopping';
+import type { IMealPlanEntry, IMealPlanEntryPayload, IRecipe, IRecipeIngredient, MealType } from '@/interfaces/IShopping';
 import { formatDayMonth } from '@/utils/shoppingFormat';
 
 type EntryKind = 'recipe' | 'leftover' | 'eat_out' | 'free';
@@ -158,6 +195,7 @@ const emit = defineEmits<{
 const kind = ref<EntryKind>((props.entry?.kind as EntryKind | undefined) ?? 'recipe');
 const status = ref<EntryStatus>((props.entry?.status as EntryStatus | undefined) ?? 'planned');
 const recipeId = ref<number>(props.entry?.recipe_id ?? 0);
+const drinkRecipeId = ref<number>(props.entry?.drink_recipe_id ?? 0);
 const servings = ref<number>(props.entry?.kind === 'recipe' || props.entry?.kind === 'leftover' ? props.entry.servings : props.householdSize);
 const cookServings = ref<number>(props.entry?.kind === 'recipe' ? props.entry.cook_servings : props.householdSize);
 const leftoverSourceId = ref<number>(props.entry?.leftover_of_entry_id ?? 0);
@@ -169,9 +207,43 @@ const description = computed(() => 'Qué se come, para cuántas personas y si de
 
 const errorFor = (field: string) => localErrors.value[field] ?? props.serverErrors[field];
 
-const recipeOptions = computed(() =>
+const compatibleRecipes = computed(() =>
   props.recipes.filter((recipe) => recipe.meal_types.includes(props.mealType))
 );
+
+const mainRecipeOptions = computed(() => {
+  const mains = compatibleRecipes.value.filter((recipe) => recipe.course !== 'drink');
+  const selected = compatibleRecipes.value.find(
+    (recipe) => recipe.id === Number(recipeId.value) && recipe.course !== 'drink'
+  );
+
+  return selected && !mains.some((recipe) => recipe.id === selected.id) ? [...mains, selected] : mains;
+});
+
+const drinkRecipeOptions = computed(() => {
+  const drinks = compatibleRecipes.value.filter(
+    (recipe) => recipe.course === 'drink' && recipe.id !== Number(recipeId.value)
+  );
+  const selected = compatibleRecipes.value.find(
+    (recipe) => recipe.id === Number(drinkRecipeId.value) && recipe.course === 'drink'
+  );
+
+  return selected && !drinks.some((recipe) => recipe.id === selected.id) ? [...drinks, selected] : drinks;
+});
+
+const selectedRecipe = computed(() =>
+  compatibleRecipes.value.find((recipe) => recipe.id === Number(recipeId.value)) ?? null
+);
+
+const selectedDrinkRecipe = computed(() =>
+  compatibleRecipes.value.find((recipe) => recipe.id === Number(drinkRecipeId.value)) ?? null
+);
+
+const ingredientLabel = (ingredient: IRecipeIngredient): string => {
+  const optional = ingredient.is_optional ? ' (opcional)' : '';
+
+  return `${ingredient.product_name ?? 'Producto'} · ${ingredient.quantity} ${ingredient.unit}${optional}`;
+};
 
 const leftoverServings = computed(() => Math.max(0, Number(cookServings.value) - Number(servings.value)));
 
@@ -200,6 +272,9 @@ const confirm = () => {
 
   if (kind.value === 'recipe') {
     if (!recipeId.value) errors.recipe_id = 'Elige una receta.';
+    if (drinkRecipeId.value && Number(drinkRecipeId.value) === Number(recipeId.value)) {
+      errors.drink_recipe_id = 'El acompañamiento no puede ser la misma receta.';
+    }
     if (Number(servings.value) < 1) errors.servings = 'Indica al menos una porción.';
     if (Number(cookServings.value) < Number(servings.value)) {
       errors.cook_servings = 'No puedes cocinar menos de lo que se come.';
@@ -224,6 +299,7 @@ const confirm = () => {
       meal_type: props.mealType,
       kind: 'recipe',
       recipe_id: recipeId.value,
+      drink_recipe_id: drinkRecipeId.value || null,
       status: status.value,
       servings: Number(servings.value),
       cook_servings: Number(cookServings.value),

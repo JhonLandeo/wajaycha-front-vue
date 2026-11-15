@@ -79,6 +79,9 @@ export interface IConsumptionHabitPayload {
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner';
 
+/** Papel de la receta dentro de una comida (ADR-0021). */
+export type RecipeCourse = 'main' | 'drink' | 'side';
+
 /** Criterio de la sugerencia semanal (ADR-0020). */
 export type MenuStrategy = 'balanced' | 'use_pantry' | 'save_money';
 
@@ -162,6 +165,8 @@ export interface IRecipe {
     instructions: string | null;
     is_active: boolean;
     is_global: boolean;
+    course?: RecipeCourse;
+    course_label?: string;
     ingredients: IRecipeIngredient[];
 }
 
@@ -182,6 +187,9 @@ export interface IMealPlanRecipeSummary {
     base_servings: number;
     prep_minutes: number | null;
     meal_types: MealType[];
+    course?: RecipeCourse;
+    course_label?: string;
+    ingredients?: IRecipeIngredient[];
 }
 
 export interface IMealPlanEntry {
@@ -195,6 +203,8 @@ export interface IMealPlanEntry {
     status_label: string;
     recipe_id: number | null;
     recipe: IMealPlanRecipeSummary | null;
+    drink_recipe_id: number | null;
+    drink_recipe: IMealPlanRecipeSummary | null;
     servings: number;
     cook_servings: number;
     leftover_of_entry_id: number | null;
@@ -219,6 +229,7 @@ export interface IMealPlanEntryPayload {
     kind: 'recipe' | 'leftover' | 'eat_out' | 'free';
     status?: 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped';
     recipe_id?: number | null;
+    drink_recipe_id?: number | null;
     servings: number;
     cook_servings?: number;
     leftover_of_entry_id?: number | null;
@@ -253,6 +264,7 @@ export interface IRecipePayload {
     name: string;
     base_servings: number;
     meal_types: MealType[];
+    course?: RecipeCourse;
     prep_minutes: number | null;
     instructions: string | null;
     ingredients: {

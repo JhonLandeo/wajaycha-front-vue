@@ -13,7 +13,7 @@
           Ajustar por chat
         </button>
         <button type="button" class="btn-primary min-h-[44px] px-3 text-sm disabled:opacity-60"
-          :disabled="suggesting" @click="suggestWeek">
+          :disabled="suggesting || visibleDays.length === 0 || weekIsPast" @click="suggestWeek">
           {{ suggesting ? 'Sugiriendo…' : 'Sugerir semana' }}
         </button>
         <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="openShoppingList">
@@ -22,7 +22,7 @@
       </div>
     </div>
 
-    <div class="mb-4 flex items-center gap-2">
+    <div class="mb-4 flex flex-wrap items-center gap-2">
       <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" aria-label="Semana anterior" @click="changeWeek(-1)">
         ← Anterior
       </button>
@@ -32,6 +32,8 @@
       <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" aria-label="Semana siguiente" @click="changeWeek(1)">
         Siguiente →
       </button>
+      <input type="date" aria-label="Elegir semana" class="form-input min-h-[40px] rounded-xl text-xs"
+        :value="weekStart" @change="selectWeek" />
     </div>
 
     <div v-if="suggestionVisible" class="card mb-3 flex flex-wrap items-center justify-between gap-3 bg-primary/5 p-4">
@@ -75,7 +77,7 @@
     </div>
     <div v-else-if="menu" class="space-y-3">
       <div v-if="visibleDays.length === 0" class="card p-6 text-sm text-gray-500">
-        No hay días activos. Configura tus días de planificación.
+        No quedan días por planificar en esta semana.
       </div>
       <div v-else class="space-y-3">
         <div class="flex justify-end">
@@ -96,7 +98,7 @@
         </div>
 
         <div v-if="viewMode === 'week'" class="overflow-x-auto pb-1">
-          <div class="grid min-w-[860px] grid-cols-7 gap-2">
+          <div class="grid gap-2" :class="weekGridClass">
             <article v-for="day in visibleDays" :key="day.date" class="card overflow-hidden">
               <header class="border-b border-gray-100 px-3 py-2 dark:border-neutral-700">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ day.label.slice(0, 3) }}</p>
@@ -116,6 +118,9 @@
                     </p>
                     <p v-else-if="entryFor(day.date, meal.value)!.status !== 'planned'" class="mt-0.5 truncate text-[10px] text-gray-400">
                       {{ entryFor(day.date, meal.value)!.status_label }}
+                    </p>
+                    <p v-if="entryDrinkTitle(entryFor(day.date, meal.value)!)" class="mt-0.5 truncate text-[10px] font-semibold text-primaryDeep dark:text-primary">
+                      + {{ entryDrinkTitle(entryFor(day.date, meal.value)!) }}
                     </p>
                   </template>
                   <p v-else class="mt-1 text-xs text-gray-400">Agregar</p>
@@ -174,6 +179,9 @@
                       </span>
                     </div>
                     <p class="mt-0.5 text-[11px] text-gray-400">{{ entryMeta(entryFor(selectedDay.date, meal.value)!) }}</p>
+                    <p v-if="entryDrinkTitle(entryFor(selectedDay.date, meal.value)!)" class="mt-0.5 text-[11px] font-semibold text-primaryDeep dark:text-primary">
+                      + {{ entryDrinkTitle(entryFor(selectedDay.date, meal.value)!) }}
+                    </p>
                   </template>
                   <p v-else class="mt-1 text-sm text-gray-400">Agregar comida</p>
                 </div>
@@ -251,7 +259,9 @@ const menu = ref<IMealPlan | null>(null);
 const recipes = ref<IRecipe[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
-const weekStart = ref(typeof route.query.week_start === 'string' ? route.query.week_start : mondayOf(new Date()));
+const routeWeekStart = typeof route.query.week_start === 'string' ? route.query.week_start : null;
+const weekStart = ref(routeWeekStart ?? mondayOf(parseIso(todayInLima())));
+const autoAdvanced = ref(false);
 const selectedDate = ref<string | null>(null);
 const isMobile = useIsMobile();
 const viewMode = ref<'week' | 'day'>(isMobile.value ? 'day' : 'week');
@@ -284,7 +294,7 @@ const activeMealTypes = computed(() =>
 const visibleDays = computed(() => {
   if (!menu.value) return [];
 
-  return Array.from({ length: 7 }, (_, index) => {
+  const days = Array.from({ length: 7 }, (_, index) => {
     const date = addDays(menu.value!.week.starts_on, index);
     const parsed = parseIso(date);
     const weekday = ((parsed.getDay() + 6) % 7) + 1;
@@ -296,9 +306,32 @@ const visibleDays = computed(() => {
       shortDate: `${parsed.getDate()} ${MONTHS[parsed.getMonth()]}`
     };
   }).filter((day) => menu.value!.settings.plan_weekdays.includes(day.weekday));
+
+  const today = todayInLima();
+  const isCurrentWeek = menu.value.week.starts_on <= today && today <= menu.value.week.ends_on;
+
+  return isCurrentWeek ? days.filter((day) => day.date >= today) : days;
 });
 
 const selectedDay = computed(() => visibleDays.value.find((day) => day.date === selectedDate.value) ?? visibleDays.value[0] ?? null);
+
+const WEEK_GRID_COLUMNS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4',
+  5: 'grid-cols-5',
+  6: 'grid-cols-6',
+  7: 'grid-cols-7'
+};
+
+const weekIsPast = computed(() => menu.value !== null && menu.value.week.ends_on < todayInLima());
+
+const weekGridClass = computed(() => {
+  const count = Math.min(7, Math.max(1, visibleDays.value.length));
+
+  return count === 7 ? `${WEEK_GRID_COLUMNS[count]} min-w-[860px]` : WEEK_GRID_COLUMNS[count];
+});
 
 const weekRangeLabel = computed(() =>
   menu.value
@@ -337,6 +370,8 @@ const entryTitle = (entry: IMealPlanEntry): string => {
   return entry.recipe?.name ?? entry.leftover_from?.recipe_name ?? 'Receta';
 };
 
+const entryDrinkTitle = (entry: IMealPlanEntry): string | null => entry.drink_recipe?.name ?? null;
+
 const entryMeta = (entry: IMealPlanEntry): string => {
   if (entry.kind === 'eat_out' || entry.kind === 'free') return entry.kind_label;
   if (entry.kind === 'leftover') {
@@ -361,7 +396,23 @@ const load = async () => {
     menu.value = menuResponse.data.data;
     recipes.value = recipesResponse.data.data;
     weekStart.value = menu.value.week.starts_on;
+    void router.replace({ query: { ...route.query, week_start: weekStart.value } });
+
     const today = todayInLima();
+    const isCurrentWeek = menu.value.week.starts_on <= today && today <= menu.value.week.ends_on;
+    const weekday = ((parseIso(today).getDay() + 6) % 7) + 1;
+    const isWeekend = weekday >= 6;
+
+    // En fin de semana se planifica la semana que empieza, no la que termina.
+    // Si la semana en curso ya no tiene días por planificar, también se avanza.
+    // El usuario puede volver a la actual con "Esta semana" o elegir otra fecha.
+    if (!routeWeekStart && !autoAdvanced.value && isCurrentWeek && (isWeekend || visibleDays.value.length === 0)) {
+      autoAdvanced.value = true;
+      weekStart.value = addDays(menu.value.week.starts_on, 7);
+      await load();
+      return;
+    }
+
     selectedDate.value = visibleDays.value.find((day) => day.date === today)?.date ?? visibleDays.value[0]?.date ?? null;
   } catch {
     error.value = 'No pudimos cargar el menú.';
@@ -394,7 +445,22 @@ const handleChatSend = (text: string) => sendChat(weekStart.value, text);
 
 const handleChatApply = () => applyChat(weekStart.value);
 
+const selectWeek = async (event: Event) => {
+  const value = (event.target as HTMLInputElement).value;
+
+  if (value === '') {
+    return;
+  }
+
+  autoAdvanced.value = true;
+  chatOpen.value = false;
+  suggestionVisible.value = false;
+  weekStart.value = mondayOf(parseIso(value));
+  await load();
+};
+
 const changeWeek = async (delta: number) => {
+  autoAdvanced.value = true;
   chatOpen.value = false;
   suggestionVisible.value = false;
   weekStart.value = addDays(weekStart.value, delta * 7);
@@ -402,9 +468,10 @@ const changeWeek = async (delta: number) => {
 };
 
 const goToCurrentWeek = async () => {
+  autoAdvanced.value = true;
   chatOpen.value = false;
   suggestionVisible.value = false;
-  weekStart.value = mondayOf(new Date());
+  weekStart.value = mondayOf(parseIso(todayInLima()));
   await load();
 };
 
@@ -473,6 +540,16 @@ const saveSettings = async (payload: IMealPlanSettingsPayload) => {
 const suggestWeek = async () => {
   if (suggesting.value) return;
 
+  if (weekIsPast.value) {
+    toast.warning('Esa semana ya pasó.');
+    return;
+  }
+
+  if (visibleDays.value.length === 0) {
+    toast.warning('No quedan días por planificar en esta semana.');
+    return;
+  }
+
   if ((menu.value?.entries.length ?? 0) > 0) {
     const result = await Swal.fire({
       title: '¿Reemplazar el menú de esta semana?',
@@ -525,7 +602,8 @@ const shareMenu = () => {
     lines.push('', `${day.label} ${day.shortDate}`);
     for (const meal of activeMealTypes.value) {
       const entry = entryFor(day.date, meal.value);
-      lines.push(`${meal.label}: ${entry ? entryTitle(entry) : 'Libre'}`);
+      const drink = entry ? entryDrinkTitle(entry) : null;
+      lines.push(`${meal.label}: ${entry ? entryTitle(entry) : 'Libre'}${drink ? ` + ${drink}` : ''}`);
     }
   }
 
@@ -546,7 +624,8 @@ const shareMenuImage = async () => {
         date: day.shortDate,
         meals: activeMealTypes.value.map((meal) => {
           const entry = entryFor(day.date, meal.value);
-          return { label: meal.label, text: entry ? entryTitle(entry) : 'Libre' };
+          const drink = entry ? entryDrinkTitle(entry) : null;
+          return { label: meal.label, text: `${entry ? entryTitle(entry) : 'Libre'}${drink ? ` + ${drink}` : ''}` };
         })
       })),
       footer: 'Wajaycha · menú semanal'

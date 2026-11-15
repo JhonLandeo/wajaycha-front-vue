@@ -34,6 +34,18 @@
         </div>
 
         <div>
+          <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">Tipo</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button v-for="course in COURSE_OPTIONS" :key="course.value" type="button"
+              class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
+              :class="courseValue === course.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
+              :aria-pressed="courseValue === course.value" @click="courseValue = course.value">
+              {{ course.label }}
+            </button>
+          </div>
+        </div>
+
+        <div>
           <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">Comidas</p>
           <div class="mt-2 flex flex-wrap gap-2">
             <button v-for="meal in MEAL_OPTIONS" :key="meal.value" type="button"
@@ -119,13 +131,19 @@
 <script lang="ts" setup>
 import { reactive, ref } from 'vue';
 import ModalDialog from '@/components/ModalDialog.vue';
-import type { IProduct, IRecipe, IRecipePayload, MealType, ShoppingUnit } from '@/interfaces/IShopping';
+import type { IProduct, IRecipe, IRecipePayload, MealType, RecipeCourse, ShoppingUnit } from '@/interfaces/IShopping';
 import { SHOPPING_UNITS } from '@/utils/shoppingFormat';
 
 const MEAL_OPTIONS: { value: MealType; label: string }[] = [
   { value: 'breakfast', label: 'Desayuno' },
   { value: 'lunch', label: 'Almuerzo' },
   { value: 'dinner', label: 'Cena' }
+];
+
+const COURSE_OPTIONS: { value: RecipeCourse; label: string }[] = [
+  { value: 'main', label: 'Plato principal' },
+  { value: 'drink', label: 'Bebida' },
+  { value: 'side', label: 'Acompañamiento' }
 ];
 
 const MASS = new Set<ShoppingUnit>(['kg', 'g']);
@@ -161,6 +179,7 @@ const baseServings = ref(props.recipe?.base_servings ?? 2);
 const prepMinutes = ref<number | ''>(props.recipe?.prep_minutes ?? '');
 const instructions = ref(props.recipe?.instructions ?? '');
 const mealTypes = ref<MealType[]>([...(props.recipe?.meal_types ?? ['lunch'])]);
+const courseValue = ref<RecipeCourse>(props.recipe?.course ?? 'main');
 const ingredients = reactive<DraftIngredient[]>(
   props.recipe
     ? props.recipe.ingredients.map((ingredient) => ({
@@ -243,6 +262,7 @@ const onSave = () => {
     name: name.value.trim(),
     base_servings: Number(baseServings.value),
     meal_types: [...mealTypes.value],
+    course: courseValue.value,
     prep_minutes: prepMinutes.value === '' ? null : Number(prepMinutes.value),
     instructions: instructions.value.trim() === '' ? null : instructions.value.trim(),
     ingredients: ingredients.map((ingredient) => ({
