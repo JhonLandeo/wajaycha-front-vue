@@ -36,7 +36,9 @@ export default class MealPlanRepository {
   }
 
   static suggest(weekStart: string): Promise<AxiosResponse<{ data: IMealPlan; source: 'ai' | 'fallback' }>> {
-    return apiClient.post('/shopping/menu/suggest', {}, { params: { week_start: weekStart } });
+    // La sugerencia hace dos llamadas de IA: proponer recetas y armar la
+    // semana. El timeout global de 10 s es para el resto de la API.
+    return apiClient.post('/shopping/menu/suggest', {}, { params: { week_start: weekStart }, timeout: 90_000 });
   }
 
   static updateStatus(id: number, status: 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped'): Promise<AxiosResponse<{ data: IMealPlanEntry }>> {
@@ -52,7 +54,7 @@ export default class MealPlanRepository {
   }
 
   static sendChat(weekStart: string, message: string): Promise<AxiosResponse<{ data: IMenuChatReply }>> {
-    return apiClient.post('/shopping/menu/chat', { week_start: weekStart, message });
+    return apiClient.post('/shopping/menu/chat', { week_start: weekStart, message }, { timeout: 45_000 });
   }
 
   static applyChat(
