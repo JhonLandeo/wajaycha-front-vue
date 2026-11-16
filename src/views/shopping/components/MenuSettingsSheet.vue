@@ -80,7 +80,7 @@
           <option v-for="count in [1, 2, 3, 4, 5]" :key="count" :value="count">{{ count }}</option>
         </select>
         <span class="mt-1 block text-xs font-normal text-gray-500 dark:text-neutral-400">
-          Cuántas recetas puede proponer la IA además de las que ya tienes.
+          Cuántas recetas puede proponer la IA además de las que ya tienes. Incluirlas suma una llamada de IA y hace la sugerencia más lenta; en 0 solo se usa tu recetario.
         </span>
       </label>
 

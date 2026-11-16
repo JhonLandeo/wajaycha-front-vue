@@ -41,8 +41,14 @@ export default class MealPlanRepository {
     return apiClient.post('/shopping/menu/suggest', {}, { params: { week_start: weekStart }, timeout: 90_000 });
   }
 
-  static previewSuggestion(weekStart: string): Promise<AxiosResponse<{ data: IMealPlan; source: 'ai' | 'fallback' }>> {
-    return apiClient.post('/shopping/menu/suggest/preview', {}, { params: { week_start: weekStart }, timeout: 90_000 });
+  static previewSuggestion(
+    weekStart: string,
+    includeNewRecipes = false
+  ): Promise<AxiosResponse<{ data: IMealPlan; source: 'ai' | 'fallback' }>> {
+    return apiClient.post('/shopping/menu/suggest/preview', {}, {
+      params: { week_start: weekStart, include_new_recipes: includeNewRecipes ? 1 : 0 },
+      timeout: 90_000
+    });
   }
 
   static applySuggestion(weekStart: string, entries: IMealPlanEntry[]): Promise<AxiosResponse<{ status: string }>> {

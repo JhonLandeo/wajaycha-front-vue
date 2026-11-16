@@ -11,6 +11,10 @@
       </div>
 
       <div v-else class="space-y-5">
+        <p v-if="recipe?.is_global" class="rounded-xl bg-sky-50 p-3 text-xs font-semibold text-sky-700 dark:bg-sky-900/20 dark:text-sky-300">
+          Estás editando una receta del catálogo. Al guardar se crea una copia tuya; el catálogo compartido no cambia.
+        </p>
+
         <div v-if="!recipe" class="rounded-xl border border-primary/30 bg-primary/5 p-3">
           <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Crear con IA</p>
           <p class="text-xs text-gray-500 dark:text-neutral-400">

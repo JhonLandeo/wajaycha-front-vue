@@ -179,6 +179,7 @@ export interface IRecipe {
     prep_minutes: number | null;
     instructions: string | null;
     is_active: boolean;
+    is_enabled?: boolean;
     is_global: boolean;
     course?: RecipeCourse;
     course_label?: string;

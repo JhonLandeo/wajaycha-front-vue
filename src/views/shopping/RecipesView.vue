@@ -41,6 +41,10 @@
                 class="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
                 Propia
               </span>
+              <span v-if="!(recipe.is_enabled ?? recipe.is_active)"
+                class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                Inactiva
+              </span>
             </div>
             <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">
               {{ recipe.meal_types.map(mealLabel).join(' · ') }}
@@ -55,9 +59,13 @@
             </p>
           </div>
 
-          <div v-if="!recipe.is_global" class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" @click="toggleEnabled(recipe)">
+              {{ (recipe.is_enabled ?? recipe.is_active) ? 'Desactivar' : 'Activar' }}
+            </button>
             <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" @click="openEdit(recipe)">Editar</button>
-            <button type="button" class="min-h-[40px] rounded-xl border border-red-200 px-3 text-xs font-bold text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20"
+            <button v-if="!recipe.is_global" type="button"
+              class="min-h-[40px] rounded-xl border border-red-200 px-3 text-xs font-bold text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20"
               @click="deleting = recipe">Eliminar</button>
           </div>
         </div>
@@ -112,7 +120,7 @@ const load = async () => {
   error.value = null;
 
   try {
-    const { data } = await RecipeRepository.index();
+    const { data } = await RecipeRepository.index(true);
     recipes.value = data.data;
   } catch {
     recipes.value = [];
@@ -131,12 +139,23 @@ const openAdd = () => {
 };
 
 const openEdit = (recipe: IRecipe) => {
-  if (recipe.is_global) return;
   editing.value = recipe;
   formErrors.value = {};
   aiDraft.value = null;
   aiError.value = null;
   formOpen.value = true;
+};
+
+const toggleEnabled = async (recipe: IRecipe) => {
+  const enabled = !(recipe.is_enabled ?? recipe.is_active);
+
+  try {
+    await RecipeRepository.setEnabled(recipe.id, enabled);
+    toast.success(enabled ? 'Receta activada' : 'Receta desactivada para la IA');
+    await load();
+  } catch {
+    toast.error('No pudimos cambiar el estado de la receta');
+  }
 };
 
 const draftRecipe = async (idea: string) => {
@@ -162,10 +181,12 @@ const onSave = async (payload: IRecipePayload) => {
   saving.value = true;
   formErrors.value = {};
 
+  const wasGlobal = editing.value?.is_global ?? false;
+
   try {
     if (editing.value) {
       await RecipeRepository.update(editing.value.id, payload);
-      toast.success('Receta actualizada');
+      toast.success(wasGlobal ? 'Copia creada en tu recetario' : 'Receta actualizada');
     } else {
       await RecipeRepository.store(payload);
       toast.success('Receta agregada');
