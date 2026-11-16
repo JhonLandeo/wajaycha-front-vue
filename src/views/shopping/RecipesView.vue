@@ -167,6 +167,7 @@ const draftRecipe = async (idea: string, usePantry: boolean) => {
 
   try {
     const { data } = await RecipeRepository.draft(idea, usePantry);
+    await catalogue.load();
     aiDraft.value = data.data;
   } catch {
     aiError.value = 'No pudimos generar la receta. Intenta con otra idea.';
