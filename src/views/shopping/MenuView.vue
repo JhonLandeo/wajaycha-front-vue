@@ -230,7 +230,10 @@
       :chat-messages="previewChatMessages" :chat-sending="previewChatSending" :chat-error="previewChatError"
       @cancel="cancelPreview" @apply="applyPreview"
       @remove-entry="removePreviewEntry" @clear-day="clearPreviewDay" @clear-week="clearPreviewWeek"
-      @alternative="handlePreviewAlternative" @send-chat="handlePreviewChat" />
+      @alternative="handlePreviewAlternative" @choose="openRecipePicker" @send-chat="handlePreviewChat" />
+
+    <MenuRecipePickerSheet v-if="pickerOpen" :recipes="recipes" :meal="pickerMeal"
+      :meal-label="pickerMealLabel" @close="pickerOpen = false" @select="selectPreviewRecipe" />
 
     <MenuDaySwapSheet v-if="swapOpen && menu" :days="allPlanDays" :initial-date="swapDate"
       :saving="swapping" :error="swapError" @close="swapOpen = false" @swap="handleSwap" />
@@ -270,6 +273,7 @@ import FoodBudgetSheet from '@/views/shopping/components/FoodBudgetSheet.vue';
 import MenuChatSheet from '@/views/shopping/components/MenuChatSheet.vue';
 import MenuDaySwapSheet from '@/views/shopping/components/MenuDaySwapSheet.vue';
 import MenuPreviewSheet from '@/views/shopping/components/MenuPreviewSheet.vue';
+import MenuRecipePickerSheet from '@/views/shopping/components/MenuRecipePickerSheet.vue';
 import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
 import MenuSettingsSheet from '@/views/shopping/components/MenuSettingsSheet.vue';
 
@@ -316,6 +320,9 @@ const swapOpen = ref(false);
 const swapping = ref(false);
 const swapError = ref<string | null>(null);
 const swapDate = ref('');
+const pickerOpen = ref(false);
+const pickerDate = ref('');
+const pickerMeal = ref<MealType>('lunch');
 
 const {
   budget,
@@ -330,6 +337,10 @@ const entryErrors = ref<Record<string, string>>({});
 
 const activeMealTypes = computed(() =>
   MEALS.filter((meal) => menu.value?.settings.meal_types.includes(meal.value))
+);
+
+const pickerMealLabel = computed(() =>
+  MEALS.find((meal) => meal.value === pickerMeal.value)?.label ?? ''
 );
 
 const allPlanDays = computed(() => {
@@ -629,8 +640,74 @@ const suggestWeek = async () => {
   }
 };
 
+const openRecipePicker = (date: string, meal: MealType) => {
+  if (!preview.value) return;
+
+  pickerDate.value = date;
+  pickerMeal.value = meal;
+  pickerOpen.value = true;
+};
+
+const selectPreviewRecipe = (recipe: IRecipe) => {
+  if (!preview.value) return;
+
+  const date = pickerDate.value;
+  const meal = pickerMeal.value;
+  const current = preview.value.entries.find((entry) => entry.plan_date === date && entry.meal_type === meal);
+  const oldId = current?.id ?? null;
+  const servings = preview.value.settings.household_size;
+  const keepDrink = current?.drink_recipe_id != null
+    && current.drink_recipe != null
+    && current.drink_recipe.meal_types.includes(meal)
+    && current.drink_recipe.course === 'drink';
+  const mealLabel = MEALS.find((option) => option.value === meal)?.label ?? '';
+
+  const nutrition = recipe.nutrition === undefined
+    ? undefined
+    : {
+      calories_kcal: Math.round(recipe.nutrition.calories_kcal * servings),
+      protein_g: Math.round(recipe.nutrition.protein_g * servings * 10) / 10,
+      carbs_g: Math.round(recipe.nutrition.carbs_g * servings * 10) / 10,
+      fat_g: Math.round(recipe.nutrition.fat_g * servings * 10) / 10,
+      is_complete: recipe.nutrition.is_complete,
+      missing: recipe.nutrition.missing
+    };
+
+  preview.value.entries = preview.value.entries.filter((entry) => {
+    if (entry.plan_date === date && entry.meal_type === meal) return false;
+    if (oldId !== null && entry.leftover_of_entry_id === oldId) return false;
+    return true;
+  });
+  preview.value.entries = [
+    ...preview.value.entries,
+    {
+      id: oldId ?? -1 * (preview.value.entries.length + 1),
+      plan_date: date,
+      meal_type: meal,
+      meal_type_label: mealLabel,
+      kind: 'recipe',
+      kind_label: 'Receta',
+      status: 'planned',
+      status_label: 'Pendiente',
+      recipe_id: recipe.id,
+      recipe,
+      drink_recipe_id: keepDrink ? current?.drink_recipe_id ?? null : null,
+      drink_recipe: keepDrink ? current?.drink_recipe ?? null : null,
+      servings,
+      cook_servings: servings,
+      leftover_of_entry_id: null,
+      leftover_from: null,
+      nutrition,
+      notes: null
+    }
+  ];
+  pickerOpen.value = false;
+  toast.success('Plato elegido');
+};
+
 const cancelPreview = () => {
   previewOpen.value = false;
+  pickerOpen.value = false;
   preview.value = null;
   previewError.value = null;
   previewAlternativeLoading.value = null;
@@ -722,6 +799,7 @@ const applyPreview = async () => {
   try {
     await MealPlanRepository.applySuggestion(weekStart.value, preview.value.entries);
     previewOpen.value = false;
+    pickerOpen.value = false;
     preview.value = null;
     previewAlternativeLoading.value = null;
     resetPreviewChat();

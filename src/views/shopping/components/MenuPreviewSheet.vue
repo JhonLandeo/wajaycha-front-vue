@@ -94,6 +94,11 @@
                         class="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
                         {{ entryFor(day.date, meal.value)!.kind_label }}
                       </span>
+                      <span v-if="entryFor(day.date, meal.value)!.recipe?.origin === 'ai'"
+                        title="Recomendación de IA"
+                        class="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                        <span aria-hidden="true">✦</span> IA
+                      </span>
                     </div>
                     <p v-if="entryDrinkTitle(entryFor(day.date, meal.value)!)" class="mt-0.5 truncate text-[11px] font-semibold text-primaryDeep dark:text-primary">
                       + {{ entryDrinkTitle(entryFor(day.date, meal.value)!) }}
@@ -108,6 +113,12 @@
                   <p v-else class="mt-1 text-xs text-gray-400">Sin propuesta</p>
                 </div>
                 <div class="flex shrink-0 flex-col items-end gap-1">
+                  <button type="button"
+                    class="rounded-lg border border-gray-200 px-2 py-1 text-[10px] font-bold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700/30"
+                    :disabled="applying"
+                    @click="emit('choose', day.date, meal.value)">
+                    Elegir
+                  </button>
                   <button type="button"
                     class="rounded-lg border border-primary/30 px-2 py-1 text-[10px] font-bold text-primaryDeep transition-colors hover:bg-primary/5 disabled:opacity-50 dark:text-primary"
                     :disabled="applying || isAlternativeLoading(day.date, meal.value)"
@@ -227,6 +238,7 @@ const emit = defineEmits<{
   (e: 'clear-day', date: string): void;
   (e: 'clear-week'): void;
   (e: 'alternative', date: string, meal: MealType): void;
+  (e: 'choose', date: string, meal: MealType): void;
   (e: 'send-chat', text: string): void;
 }>();
 

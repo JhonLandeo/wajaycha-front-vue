@@ -17,6 +17,8 @@ const entry = (over: Partial<IMealPlanEntry>): IMealPlanEntry => ({
   recipe: {
     id: 7,
     name: 'Arroz con pollo',
+    origin: 'ai',
+    origin_label: 'Propuesta IA',
     base_servings: 2,
     prep_minutes: 30,
     meal_types: ['lunch'],
@@ -128,6 +130,7 @@ describe('MenuPreviewSheet', () => {
     expect(screen.getByText('Sobre el objetivo')).toBeInTheDocument();
     expect(screen.getByText('Cena con carbohidratos')).toBeInTheDocument();
     expect(screen.getByText('Sobras')).toBeInTheDocument();
+    expect(screen.getByText('IA')).toBeInTheDocument();
   });
 
   it('emite la comida para la que se pide otra opción', async () => {
@@ -136,6 +139,14 @@ describe('MenuPreviewSheet', () => {
     await userEvent.click(screen.getAllByRole('button', { name: 'Otra opción' })[1]);
 
     expect(emitted().alternative?.[0]).toEqual(['2027-01-04', 'lunch']);
+  });
+
+  it('emite la comida para elegir un plato directamente', async () => {
+    const { emitted } = renderSheet();
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Elegir' })[1]);
+
+    expect(emitted().choose?.[0]).toEqual(['2027-01-04', 'lunch']);
   });
 
   it('envía el chat desde la propuesta, no desde el menú guardado', async () => {
