@@ -16,11 +16,6 @@
           :disabled="suggesting || visibleDays.length === 0 || weekIsPast" @click="suggestWeek">
           {{ suggesting ? 'Sugiriendo…' : 'Sugerir semana' }}
         </button>
-        <label v-if="menu" class="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold text-gray-500 dark:text-neutral-400">
-          <input v-model="includeNewRecipes" type="checkbox" class="h-4 w-4 accent-primary"
-            :disabled="(menu.settings.new_recipes_per_week ?? 0) === 0" />
-          Incluir platos nuevos
-        </label>
         <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="openShoppingList">
           Ver compra
         </button>
@@ -296,7 +291,6 @@ const suggesting = ref(false);
 const budgetOpen = ref(false);
 const chatOpen = ref(false);
 const sharingImage = ref(false);
-const includeNewRecipes = ref(false);
 const preview = ref<IMealPlan | null>(null);
 const previewSource = ref<'ai' | 'fallback'>('fallback');
 const previewOpen = ref(false);
@@ -582,7 +576,7 @@ const suggestWeek = async () => {
   previewError.value = null;
 
   try {
-    const response = await MealPlanRepository.previewSuggestion(weekStart.value, includeNewRecipes.value);
+    const response = await MealPlanRepository.previewSuggestion(weekStart.value);
     preview.value = response.data.data;
     previewSource.value = response.data.source;
     previewOpen.value = true;
