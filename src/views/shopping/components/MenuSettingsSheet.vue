@@ -100,7 +100,7 @@
         </p>
         <div class="mt-2 grid gap-2 sm:grid-cols-2">
           <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
-            Tiempo máximo en la cena
+            Tiempo objetivo en la cena
             <select v-model.number="dinnerMaxPrepMinutes" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm">
               <option :value="0">Sin límite</option>
               <option :value="15">15 minutos</option>
@@ -116,6 +116,9 @@
               placeholder="Sin tope extra" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm" />
           </label>
         </div>
+        <p class="mt-1 text-[11px] text-gray-500 dark:text-neutral-400">
+          Se permiten hasta 5 minutos más si no hay otra cena que cumpla el objetivo.
+        </p>
       </div>
 
       <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
