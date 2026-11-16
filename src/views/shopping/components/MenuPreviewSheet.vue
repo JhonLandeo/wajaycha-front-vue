@@ -117,7 +117,7 @@
                     class="rounded-lg border border-gray-200 px-2 py-1 text-[10px] font-bold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700/30"
                     :disabled="applying"
                     @click="emit('choose', day.date, meal.value)">
-                    Elegir
+                    {{ entryFor(day.date, meal.value) ? 'Cambiar' : 'Elegir' }}
                   </button>
                   <button type="button"
                     class="rounded-lg border border-primary/30 px-2 py-1 text-[10px] font-bold text-primaryDeep transition-colors hover:bg-primary/5 disabled:opacity-50 dark:text-primary"

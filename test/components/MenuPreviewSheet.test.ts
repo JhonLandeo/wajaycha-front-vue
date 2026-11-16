@@ -144,7 +144,7 @@ describe('MenuPreviewSheet', () => {
   it('emite la comida para elegir un plato directamente', async () => {
     const { emitted } = renderSheet();
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Elegir' })[1]);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Cambiar' })[0]);
 
     expect(emitted().choose?.[0]).toEqual(['2027-01-04', 'lunch']);
   });
