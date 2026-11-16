@@ -88,6 +88,16 @@ export type KitchenEquipment = 'stove' | 'oven' | 'blender' | 'pressure_cooker' 
 /** Origen de la receta (ADR-0023). */
 export type RecipeOrigin = 'catalog' | 'user' | 'ai';
 
+/** Valores aproximados por porción o por entrada (ADR-0031). */
+export interface INutrition {
+  calories_kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  is_complete: boolean;
+  missing: string[];
+}
+
 /** Cocina de la receta (ADR-0028). */
 export type RecipeCuisine = 'peruvian' | 'international';
 
@@ -189,6 +199,7 @@ export interface IRecipe {
     cuisine_label?: string;
     required_equipment?: KitchenEquipment[];
     diet_tags?: DietTag[];
+    nutrition?: INutrition;
     ingredients: IRecipeIngredient[];
 }
 
@@ -206,6 +217,8 @@ export interface IMealPlanSettings {
     diet_profile?: DietProfile;
     diet_profile_label?: string;
     new_recipes_per_week?: number;
+    daily_calorie_target?: number | null;
+    dinner_carb_limit_g?: number | null;
 }
 
 export interface IMealPlanRecipeSummary {
@@ -222,6 +235,7 @@ export interface IMealPlanRecipeSummary {
     cuisine_label?: string;
     required_equipment?: KitchenEquipment[];
     diet_tags?: DietTag[];
+    nutrition?: INutrition;
     instructions?: string | null;
     ingredients?: IRecipeIngredient[];
 }
@@ -248,6 +262,7 @@ export interface IMealPlanEntry {
         meal_type: MealType;
         recipe_name: string | null;
     } | null;
+    nutrition?: INutrition;
     notes: string | null;
 }
 
@@ -295,6 +310,17 @@ export interface IMealPlanSettingsPayload {
     available_equipment?: KitchenEquipment[] | null;
     diet_profile?: DietProfile;
     new_recipes_per_week?: number;
+    daily_calorie_target?: number | null;
+    dinner_carb_limit_g?: number | null;
+}
+
+/** Un turno de chat que ajusta la propuesta del preview (ADR-0032). */
+export interface IPreviewMenuChatReply {
+  reply: string;
+  operations: IMenuChatOperation[];
+  preview: string[];
+  entries: IMealPlanEntry[];
+  source: 'ai' | 'fallback';
 }
 
 export interface IRecipeDraft {

@@ -73,6 +73,26 @@
         </div>
       </div>
 
+      <div>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Objetivo diario</p>
+        <p class="text-xs text-gray-500 dark:text-neutral-400">
+          Valores aproximados por persona. Déjalo vacío para no evaluar calorías ni carbohidratos.
+          No es consejo médico.
+        </p>
+        <div class="mt-2 grid gap-2 sm:grid-cols-2">
+          <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
+            Calorías (kcal)
+            <input v-model.number="dailyCalories" type="number" inputmode="numeric" min="800" max="5000"
+              placeholder="Sin objetivo" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm" />
+          </label>
+          <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
+            Carbohidratos en la cena (g)
+            <input v-model.number="dinnerCarbs" type="number" inputmode="numeric" min="0" max="300"
+              placeholder="Sin límite" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm" />
+          </label>
+        </div>
+      </div>
+
       <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
         Recetas nuevas por semana
         <select v-model.number="newRecipesPerWeek" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
@@ -222,6 +242,8 @@ const strategy = ref<MenuStrategy>(props.settings.menu_strategy ?? 'balanced');
 const availableEquipment = ref<KitchenEquipment[] | null>(props.settings.available_equipment ?? null);
 const profile = ref<DietProfile>(props.settings.diet_profile ?? 'balanced');
 const newRecipesPerWeek = ref<number>(props.settings.new_recipes_per_week ?? 5);
+const dailyCalories = ref<number | string>(props.settings.daily_calorie_target ?? '');
+const dinnerCarbs = ref<number | string>(props.settings.dinner_carb_limit_g ?? '');
 const error = ref('');
 
 const toggleEquipment = (equipment: KitchenEquipment) => {
@@ -258,6 +280,12 @@ const removeExclusion = (term: string) => {
   excludedTerms.value = excludedTerms.value.filter((current) => current !== term);
 };
 
+const positiveNumberOrNull = (value: number | string): number | null => {
+  const numeric = typeof value === 'number' ? value : Number(value);
+
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : null;
+};
+
 const confirm = () => {
   if (mealTypes.value.length === 0) {
     error.value = 'Elige al menos una comida.';
@@ -278,7 +306,9 @@ const confirm = () => {
     menu_strategy: strategy.value,
     available_equipment: availableEquipment.value,
     diet_profile: profile.value,
-    new_recipes_per_week: newRecipesPerWeek.value
+    new_recipes_per_week: newRecipesPerWeek.value,
+    daily_calorie_target: positiveNumberOrNull(dailyCalories.value),
+    dinner_carb_limit_g: positiveNumberOrNull(dinnerCarbs.value)
   });
 };
 </script>

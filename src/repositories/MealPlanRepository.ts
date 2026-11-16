@@ -8,9 +8,11 @@ import type {
   IMenuChatReply,
   IMenuSpending,
   IMealPlanEntry,
+  IPreviewMenuChatReply,
   IMealPlanEntryPayload,
   IMealPlanSettings,
   IMealPlanSettingsPayload,
+  MealType,
   IWeeklyPlan
 } from '@/interfaces/IShopping';
 
@@ -50,6 +52,27 @@ export default class MealPlanRepository {
 
   static applySuggestion(weekStart: string, entries: IMealPlanEntry[]): Promise<AxiosResponse<{ status: string }>> {
     return apiClient.post('/shopping/menu/suggest/apply', { week_start: weekStart, entries }, { timeout: 30_000 });
+  }
+
+  static suggestAlternative(
+    weekStart: string,
+    date: string,
+    meal: MealType,
+    entries: IMealPlanEntry[]
+  ): Promise<AxiosResponse<{ data: IMealPlanEntry }>> {
+    return apiClient.post('/shopping/menu/suggest/alternative', { week_start: weekStart, date, meal, entries }, {
+      timeout: 30_000
+    });
+  }
+
+  static chatPreview(
+    weekStart: string,
+    message: string,
+    entries: IMealPlanEntry[]
+  ): Promise<AxiosResponse<{ data: IPreviewMenuChatReply }>> {
+    return apiClient.post('/shopping/menu/suggest/chat', { week_start: weekStart, message, entries }, {
+      timeout: 45_000
+    });
   }
 
   static clearWeek(weekStart: string): Promise<AxiosResponse<{ status: string }>> {

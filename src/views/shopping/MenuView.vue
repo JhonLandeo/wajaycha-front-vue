@@ -219,8 +219,11 @@
       @close="chatOpen = false" @send="handleChatSend" @apply="handleChatApply" />
 
     <MenuPreviewSheet v-if="previewOpen && preview" :preview="preview" :source="previewSource"
-      :applying="applyingPreview" :error="previewError" @cancel="cancelPreview" @apply="applyPreview"
-      @remove-entry="removePreviewEntry" @clear-day="clearPreviewDay" @clear-week="clearPreviewWeek" />
+      :applying="applyingPreview" :error="previewError" :alternative-loading="previewAlternativeLoading"
+      :chat-messages="previewChatMessages" :chat-sending="previewChatSending" :chat-error="previewChatError"
+      @cancel="cancelPreview" @apply="applyPreview"
+      @remove-entry="removePreviewEntry" @clear-day="clearPreviewDay" @clear-week="clearPreviewWeek"
+      @alternative="handlePreviewAlternative" @send-chat="handlePreviewChat" />
 
     <FoodBudgetSheet v-if="budgetOpen" :budget="budget" :categories="budgetCategories"
       :loading="budgetCategoriesLoading" :error="budgetCategoriesError" :saving="savingBudget"
@@ -236,6 +239,7 @@ import { useToast } from 'vue-toastification';
 import { useFoodBudget } from '@/composables/useFoodBudget';
 import { useIsMobile } from '@/composables/useMediaQuery';
 import { useMenuChat } from '@/composables/useMenuChat';
+import { usePreviewChat } from '@/composables/usePreviewChat';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import { validationErrorsOf } from '@/utils/apiErrors';
@@ -296,6 +300,7 @@ const previewSource = ref<'ai' | 'fallback'>('fallback');
 const previewOpen = ref(false);
 const applyingPreview = ref(false);
 const previewError = ref<string | null>(null);
+const previewAlternativeLoading = ref<string | null>(null);
 
 const {
   budget,
@@ -443,6 +448,14 @@ const load = async () => {
 };
 
 const {
+  messages: previewChatMessages,
+  sending: previewChatSending,
+  error: previewChatError,
+  send: sendPreviewChat,
+  reset: resetPreviewChat
+} = usePreviewChat();
+
+const {
   messages: chatMessages,
   preview: chatPreview,
   hasPending: chatHasPending,
@@ -580,6 +593,8 @@ const suggestWeek = async () => {
     preview.value = response.data.data;
     previewSource.value = response.data.source;
     previewOpen.value = true;
+    previewAlternativeLoading.value = null;
+    resetPreviewChat();
 
     if (response.data.source === 'fallback') {
       toast.warning('La IA no respondió; la propuesta usa tu recetario.');
@@ -595,6 +610,49 @@ const cancelPreview = () => {
   previewOpen.value = false;
   preview.value = null;
   previewError.value = null;
+  previewAlternativeLoading.value = null;
+  resetPreviewChat();
+};
+
+const handlePreviewAlternative = async (date: string, meal: MealType) => {
+  if (!preview.value || previewAlternativeLoading.value !== null) return;
+
+  const key = `${date}|${meal}`;
+  previewAlternativeLoading.value = key;
+
+  try {
+    const { data } = await MealPlanRepository.suggestAlternative(
+      weekStart.value,
+      date,
+      meal,
+      preview.value.entries
+    );
+    const replacement = data.data;
+    const old = preview.value.entries.find((entry) => entry.plan_date === date && entry.meal_type === meal);
+    const oldId = old?.id ?? null;
+
+    preview.value.entries = preview.value.entries.filter((entry) => {
+      if (entry.plan_date === date && entry.meal_type === meal) return false;
+      if (oldId !== null && entry.leftover_of_entry_id === oldId) return false;
+      return true;
+    });
+    preview.value.entries = [...preview.value.entries, replacement];
+    toast.success('Otra opción lista');
+  } catch {
+    toast.error('No pudimos proponer otra opción para esa comida');
+  } finally {
+    previewAlternativeLoading.value = null;
+  }
+};
+
+const handlePreviewChat = async (text: string) => {
+  if (!preview.value) return;
+
+  const updated = await sendPreviewChat(weekStart.value, text, preview.value.entries);
+
+  if (updated) {
+    preview.value.entries = updated;
+  }
 };
 
 const removePreviewEntry = (id: number) => {
@@ -642,6 +700,8 @@ const applyPreview = async () => {
     await MealPlanRepository.applySuggestion(weekStart.value, preview.value.entries);
     previewOpen.value = false;
     preview.value = null;
+    previewAlternativeLoading.value = null;
+    resetPreviewChat();
     suggestionVisible.value = true;
     toast.success('Menú actualizado');
     await load();
