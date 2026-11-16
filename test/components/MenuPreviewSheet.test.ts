@@ -69,6 +69,15 @@ const preview = (): IMealPlan => ({
       plan_date: '2027-01-04',
       meal_type: 'dinner',
       meal_type_label: 'Cena',
+      kind: 'leftover',
+      kind_label: 'Sobras',
+      leftover_of_entry_id: 1,
+      leftover_from: {
+        id: 1,
+        plan_date: '2027-01-04',
+        meal_type: 'lunch',
+        recipe_name: 'Arroz con pollo'
+      },
       recipe: {
         id: 8,
         name: 'Sopa ligera',
@@ -118,6 +127,7 @@ describe('MenuPreviewSheet', () => {
     expect(screen.getByText('Sopa ligera')).toBeInTheDocument();
     expect(screen.getByText('Sobre el objetivo')).toBeInTheDocument();
     expect(screen.getByText('Cena con carbohidratos')).toBeInTheDocument();
+    expect(screen.getByText('Sobras')).toBeInTheDocument();
   });
 
   it('emite la comida para la que se pide otra opción', async () => {

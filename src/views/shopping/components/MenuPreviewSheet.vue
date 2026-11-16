@@ -86,9 +86,15 @@
                 <div class="min-w-0">
                   <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
                   <template v-if="entryFor(day.date, meal.value)">
-                    <p class="mt-0.5 truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
-                      {{ entryTitle(entryFor(day.date, meal.value)!) }}
-                    </p>
+                    <div class="mt-0.5 flex items-center gap-1.5">
+                      <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
+                        {{ entryTitle(entryFor(day.date, meal.value)!) }}
+                      </p>
+                      <span v-if="entryFor(day.date, meal.value)!.kind === 'leftover'"
+                        class="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        {{ entryFor(day.date, meal.value)!.kind_label }}
+                      </span>
+                    </div>
                     <p v-if="entryDrinkTitle(entryFor(day.date, meal.value)!)" class="mt-0.5 truncate text-[11px] font-semibold text-primaryDeep dark:text-primary">
                       + {{ entryDrinkTitle(entryFor(day.date, meal.value)!) }}
                     </p>
