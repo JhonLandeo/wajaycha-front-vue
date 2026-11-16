@@ -93,6 +93,31 @@
         </div>
       </div>
 
+      <div>
+        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Cena</p>
+        <p class="text-xs text-gray-500 dark:text-neutral-400">
+          La cena tiene su propio tiempo y puede tener un tope de calorías. El tiempo general sigue aplicando.
+        </p>
+        <div class="mt-2 grid gap-2 sm:grid-cols-2">
+          <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
+            Tiempo máximo en la cena
+            <select v-model.number="dinnerMaxPrepMinutes" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm">
+              <option :value="0">Sin límite</option>
+              <option :value="15">15 minutos</option>
+              <option :value="20">20 minutos</option>
+              <option :value="25">25 minutos</option>
+              <option :value="30">30 minutos</option>
+              <option :value="45">45 minutos</option>
+            </select>
+          </label>
+          <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
+            Calorías máximas (opcional)
+            <input v-model.number="dinnerCalories" type="number" inputmode="numeric" min="200" max="2000"
+              placeholder="Sin tope extra" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm" />
+          </label>
+        </div>
+      </div>
+
       <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
         Recetas nuevas por semana
         <select v-model.number="newRecipesPerWeek" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
@@ -149,7 +174,7 @@
       </div>
 
       <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
-        Tiempo máximo (opcional)
+        Tiempo máximo general (opcional)
         <select v-model.number="maxPrepMinutes" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
           <option :value="0">Sin límite</option>
           <option :value="20">20 minutos</option>
@@ -244,6 +269,12 @@ const profile = ref<DietProfile>(props.settings.diet_profile ?? 'balanced');
 const newRecipesPerWeek = ref<number>(props.settings.new_recipes_per_week ?? 5);
 const dailyCalories = ref<number | string>(props.settings.daily_calorie_target ?? '');
 const dinnerCarbs = ref<number | string>(props.settings.dinner_carb_limit_g ?? '');
+const dinnerMaxPrepMinutes = ref<number>(
+  props.settings.dinner_max_prep_minutes === null || props.settings.dinner_max_prep_minutes === undefined
+    ? 0
+    : props.settings.dinner_max_prep_minutes
+);
+const dinnerCalories = ref<number | string>(props.settings.dinner_calorie_limit ?? '');
 const error = ref('');
 
 const toggleEquipment = (equipment: KitchenEquipment) => {
@@ -308,7 +339,9 @@ const confirm = () => {
     diet_profile: profile.value,
     new_recipes_per_week: newRecipesPerWeek.value,
     daily_calorie_target: positiveNumberOrNull(dailyCalories.value),
-    dinner_carb_limit_g: positiveNumberOrNull(dinnerCarbs.value)
+    dinner_carb_limit_g: positiveNumberOrNull(dinnerCarbs.value),
+    dinner_max_prep_minutes: dinnerMaxPrepMinutes.value === 0 ? null : dinnerMaxPrepMinutes.value,
+    dinner_calorie_limit: positiveNumberOrNull(dinnerCalories.value)
   });
 };
 </script>

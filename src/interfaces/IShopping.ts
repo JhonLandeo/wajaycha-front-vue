@@ -219,6 +219,8 @@ export interface IMealPlanSettings {
     new_recipes_per_week?: number;
     daily_calorie_target?: number | null;
     dinner_carb_limit_g?: number | null;
+    dinner_max_prep_minutes?: number | null;
+    dinner_calorie_limit?: number | null;
 }
 
 export interface IMealPlanRecipeSummary {
@@ -312,6 +314,8 @@ export interface IMealPlanSettingsPayload {
     new_recipes_per_week?: number;
     daily_calorie_target?: number | null;
     dinner_carb_limit_g?: number | null;
+    dinner_max_prep_minutes?: number | null;
+    dinner_calorie_limit?: number | null;
 }
 
 /** Un turno de chat que ajusta la propuesta del preview (ADR-0032). */
