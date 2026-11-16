@@ -22,4 +22,20 @@ describe('RecipeRepository', () => {
 
     expect(sent).toEqual({ enabled: false });
   });
+
+  it('manda use_pantry al borrador de receta', async () => {
+    let sent: unknown;
+    server.use(
+      http.post(`${API}/shopping/recipes/draft`, async ({ request }) => {
+        sent = await request.json();
+
+        return HttpResponse.json({ data: { name: 'Seco de pollo' } });
+      })
+    );
+
+    await RecipeRepository.draft('seco de pollo', true);
+
+    expect(sent).toEqual({ idea: 'seco de pollo', use_pantry: true });
+  });
+
 });

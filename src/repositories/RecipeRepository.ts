@@ -7,8 +7,8 @@ export default class RecipeRepository {
     return apiClient.get('/shopping/recipes', { params: manage ? { manage: 1 } : {} });
   }
 
-  static draft(idea: string): Promise<AxiosResponse<{ data: IRecipeDraft }>> {
-    return apiClient.post('/shopping/recipes/draft', { idea }, { timeout: 60_000 });
+  static draft(idea: string, usePantry = false): Promise<AxiosResponse<{ data: IRecipeDraft }>> {
+    return apiClient.post('/shopping/recipes/draft', { idea, use_pantry: usePantry }, { timeout: 60_000 });
   }
 
   static store(payload: IRecipePayload): Promise<AxiosResponse<{ data: IRecipe }>> {

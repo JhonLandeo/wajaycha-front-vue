@@ -68,6 +68,9 @@
         :disabled="sharingImage" @click="shareMenuImage">
         {{ sharingImage ? 'Generando imagen…' : 'Compartir imagen' }}
       </button>
+      <button type="button" class="inline-flex min-h-[32px] items-center hover:underline" @click="openSwap()">
+        Intercambiar días
+      </button>
       <button type="button" class="inline-flex min-h-[32px] items-center font-bold text-red-600 hover:underline dark:text-red-400"
         @click="clearWeek">
         Vaciar semana
@@ -162,6 +165,10 @@
                 <p class="text-xs text-gray-400">
                   {{ plannedMealsFor(selectedDay.date) }} {{ plannedMealsFor(selectedDay.date) === 1 ? 'comida' : 'comidas' }}
                 </p>
+                <button type="button" class="text-[10px] font-bold text-primaryDeep hover:underline dark:text-primary"
+                  @click="openSwap(selectedDay.date)">
+                  Intercambiar
+                </button>
                 <button v-if="plannedMealsFor(selectedDay.date) > 0" type="button"
                   class="text-[10px] font-bold text-red-600 hover:underline dark:text-red-400"
                   @click="clearDay(selectedDay.date)">
@@ -225,6 +232,9 @@
       @remove-entry="removePreviewEntry" @clear-day="clearPreviewDay" @clear-week="clearPreviewWeek"
       @alternative="handlePreviewAlternative" @send-chat="handlePreviewChat" />
 
+    <MenuDaySwapSheet v-if="swapOpen && menu" :days="allPlanDays" :initial-date="swapDate"
+      :saving="swapping" :error="swapError" @close="swapOpen = false" @swap="handleSwap" />
+
     <FoodBudgetSheet v-if="budgetOpen" :budget="budget" :categories="budgetCategories"
       :loading="budgetCategoriesLoading" :error="budgetCategoriesError" :saving="savingBudget"
       @close="budgetOpen = false" @retry="loadBudgetCategories" @save="saveBudgetSettings" />
@@ -258,6 +268,7 @@ import type {
 } from '@/interfaces/IShopping';
 import FoodBudgetSheet from '@/views/shopping/components/FoodBudgetSheet.vue';
 import MenuChatSheet from '@/views/shopping/components/MenuChatSheet.vue';
+import MenuDaySwapSheet from '@/views/shopping/components/MenuDaySwapSheet.vue';
 import MenuPreviewSheet from '@/views/shopping/components/MenuPreviewSheet.vue';
 import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
 import MenuSettingsSheet from '@/views/shopping/components/MenuSettingsSheet.vue';
@@ -301,6 +312,10 @@ const previewOpen = ref(false);
 const applyingPreview = ref(false);
 const previewError = ref<string | null>(null);
 const previewAlternativeLoading = ref<string | null>(null);
+const swapOpen = ref(false);
+const swapping = ref(false);
+const swapError = ref<string | null>(null);
+const swapDate = ref('');
 
 const {
   budget,
@@ -317,10 +332,10 @@ const activeMealTypes = computed(() =>
   MEALS.filter((meal) => menu.value?.settings.meal_types.includes(meal.value))
 );
 
-const visibleDays = computed(() => {
+const allPlanDays = computed(() => {
   if (!menu.value) return [];
 
-  const days = Array.from({ length: 7 }, (_, index) => {
+  return Array.from({ length: 7 }, (_, index) => {
     const date = addDays(menu.value!.week.starts_on, index);
     const parsed = parseIso(date);
     const weekday = ((parsed.getDay() + 6) % 7) + 1;
@@ -332,7 +347,12 @@ const visibleDays = computed(() => {
       shortDate: `${parsed.getDate()} ${MONTHS[parsed.getMonth()]}`
     };
   }).filter((day) => menu.value!.settings.plan_weekdays.includes(day.weekday));
+});
 
+const visibleDays = computed(() => {
+  if (!menu.value) return [];
+
+  const days = allPlanDays.value;
   const today = todayInLima();
   const isCurrentWeek = menu.value.week.starts_on <= today && today <= menu.value.week.ends_on;
 
@@ -488,6 +508,7 @@ const selectWeek = async (event: Event) => {
 
   autoAdvanced.value = true;
   chatOpen.value = false;
+  swapOpen.value = false;
   suggestionVisible.value = false;
   weekStart.value = mondayOf(parseIso(value));
   await load();
@@ -496,6 +517,7 @@ const selectWeek = async (event: Event) => {
 const changeWeek = async (delta: number) => {
   autoAdvanced.value = true;
   chatOpen.value = false;
+  swapOpen.value = false;
   suggestionVisible.value = false;
   weekStart.value = addDays(weekStart.value, delta * 7);
   await load();
@@ -504,6 +526,7 @@ const changeWeek = async (delta: number) => {
 const goToCurrentWeek = async () => {
   autoAdvanced.value = true;
   chatOpen.value = false;
+  swapOpen.value = false;
   suggestionVisible.value = false;
   weekStart.value = mondayOf(parseIso(todayInLima()));
   await load();
@@ -709,6 +732,40 @@ const applyPreview = async () => {
     previewError.value = 'No pudimos aplicar la propuesta. Revisa las recetas o vuelve a sugerir.';
   } finally {
     applyingPreview.value = false;
+  }
+};
+
+const openSwap = (date?: string) => {
+  if (allPlanDays.value.length < 2) {
+    toast.warning('Esta semana no tiene dos días activos para intercambiar.');
+    return;
+  }
+
+  swapDate.value = date
+    ?? selectedDate.value
+    ?? visibleDays.value[0]?.date
+    ?? allPlanDays.value[0]?.date
+    ?? '';
+  swapError.value = null;
+  swapOpen.value = true;
+};
+
+const handleSwap = async (dateA: string, dateB: string) => {
+  if (swapping.value) return;
+
+  swapping.value = true;
+  swapError.value = null;
+
+  try {
+    await MealPlanRepository.swapDays(weekStart.value, dateA, dateB);
+    swapOpen.value = false;
+    toast.success('Días intercambiados');
+    await load();
+  } catch (e) {
+    const fields = validationErrorsOf(e);
+    swapError.value = Object.values(fields)[0] ?? 'No pudimos intercambiar los días.';
+  } finally {
+    swapping.value = false;
   }
 };
 

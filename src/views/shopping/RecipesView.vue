@@ -158,7 +158,7 @@ const toggleEnabled = async (recipe: IRecipe) => {
   }
 };
 
-const draftRecipe = async (idea: string) => {
+const draftRecipe = async (idea: string, usePantry: boolean) => {
   if (aiLoading.value) return;
 
   aiLoading.value = true;
@@ -166,7 +166,7 @@ const draftRecipe = async (idea: string) => {
   aiDraft.value = null;
 
   try {
-    const { data } = await RecipeRepository.draft(idea);
+    const { data } = await RecipeRepository.draft(idea, usePantry);
     aiDraft.value = data.data;
   } catch {
     aiError.value = 'No pudimos generar la receta. Intenta con otra idea.';

@@ -129,6 +129,14 @@
         </span>
       </label>
 
+      <label class="flex items-start gap-2 rounded-xl border border-gray-200 p-3 text-xs text-gray-600 dark:border-neutral-700 dark:text-neutral-300">
+        <input v-model="considerPantry" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
+        <span>
+          <span class="block text-sm font-bold text-gray-900 dark:text-neutral-100">Considerar mi despensa al proponer recetas nuevas</span>
+          Desactivado por defecto: la IA respeta la receta tradicional. Actívalo si quieres que aproveche lo que ya tienes.
+        </span>
+      </label>
+
       <div>
         <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Equipamiento</p>
         <p class="text-xs text-gray-500 dark:text-neutral-400">
@@ -275,6 +283,7 @@ const dinnerMaxPrepMinutes = ref<number>(
     : props.settings.dinner_max_prep_minutes
 );
 const dinnerCalories = ref<number | string>(props.settings.dinner_calorie_limit ?? '');
+const considerPantry = ref<boolean>(props.settings.consider_pantry_in_ai_recipes ?? false);
 const error = ref('');
 
 const toggleEquipment = (equipment: KitchenEquipment) => {
@@ -341,7 +350,8 @@ const confirm = () => {
     daily_calorie_target: positiveNumberOrNull(dailyCalories.value),
     dinner_carb_limit_g: positiveNumberOrNull(dinnerCarbs.value),
     dinner_max_prep_minutes: dinnerMaxPrepMinutes.value === 0 ? null : dinnerMaxPrepMinutes.value,
-    dinner_calorie_limit: positiveNumberOrNull(dinnerCalories.value)
+    dinner_calorie_limit: positiveNumberOrNull(dinnerCalories.value),
+    consider_pantry_in_ai_recipes: considerPantry.value
   });
 };
 </script>

@@ -24,12 +24,16 @@
             <input v-model="aiIdea" type="text" maxlength="300"
               placeholder="Ej. algo con pollo y verduras para el almuerzo"
               class="form-input min-h-[44px] min-w-0 flex-1 rounded-xl text-sm" :disabled="aiLoading"
-              @keyup.enter.prevent="emit('draft', aiIdea.trim())" />
+              @keyup.enter.prevent="emit('draft', aiIdea.trim(), aiUsePantry)" />
             <button type="button" class="btn-primary min-h-[44px] w-full shrink-0 rounded-xl px-3 text-xs font-bold disabled:opacity-50 sm:w-auto"
-              :disabled="aiLoading" @click="emit('draft', aiIdea.trim())">
+              :disabled="aiLoading" @click="emit('draft', aiIdea.trim(), aiUsePantry)">
               {{ aiLoading ? 'Generando…' : 'Generar' }}
             </button>
           </div>
+          <label class="mt-2 flex items-start gap-2 text-xs text-gray-600 dark:text-neutral-300">
+            <input v-model="aiUsePantry" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
+            <span>Usar mi despensa para esta idea. Déjalo desmarcado para respetar la receta tradicional.</span>
+          </label>
           <p v-if="aiError" role="alert" class="mt-2 text-xs text-red-500">{{ aiError }}</p>
         </div>
 
@@ -269,7 +273,7 @@ const emit = defineEmits<{
   (e: 'close'): void;
   (e: 'retry'): void;
   (e: 'save', payload: IRecipePayload): void;
-  (e: 'draft', idea: string): void;
+  (e: 'draft', idea: string, usePantry: boolean): void;
 }>();
 
 let nextKey = 1;
@@ -283,6 +287,7 @@ const courseValue = ref<RecipeCourse>(props.recipe?.course ?? 'main');
 const cuisineValue = ref<RecipeCuisine>(props.recipe?.cuisine ?? 'peruvian');
 const usedAi = ref(props.recipe?.origin === 'ai');
 const aiIdea = ref('');
+const aiUsePantry = ref(false);
 const requiredEquipment = ref<KitchenEquipment[]>([...(props.recipe?.required_equipment ?? [])]);
 const dietTags = ref<DietTag[]>([...(props.recipe?.diet_tags ?? [])]);
 const ingredients = reactive<DraftIngredient[]>(

@@ -57,6 +57,26 @@ describe('MealPlanRepository', () => {
     expect(data.data).toEqual(replacement);
   });
 
+  it('pide intercambiar dos días del menú guardado', async () => {
+    let sent: unknown;
+    server.use(
+      http.post(`${API}/shopping/menu/swap-days`, async ({ request }) => {
+        sent = await request.json();
+
+        return HttpResponse.json({ status: 'swapped' });
+      })
+    );
+
+    const { data } = await MealPlanRepository.swapDays('2026-11-09', '2026-11-09', '2026-11-10');
+
+    expect(sent).toEqual({
+      week_start: '2026-11-09',
+      date_a: '2026-11-09',
+      date_b: '2026-11-10'
+    });
+    expect(data.status).toBe('swapped');
+  });
+
   it('manda el chat del preview con la propuesta actual', async () => {
     let sent: unknown;
     server.use(

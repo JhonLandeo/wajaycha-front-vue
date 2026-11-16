@@ -221,6 +221,7 @@ export interface IMealPlanSettings {
     dinner_carb_limit_g?: number | null;
     dinner_max_prep_minutes?: number | null;
     dinner_calorie_limit?: number | null;
+    consider_pantry_in_ai_recipes?: boolean;
 }
 
 export interface IMealPlanRecipeSummary {
@@ -316,6 +317,7 @@ export interface IMealPlanSettingsPayload {
     dinner_carb_limit_g?: number | null;
     dinner_max_prep_minutes?: number | null;
     dinner_calorie_limit?: number | null;
+    consider_pantry_in_ai_recipes?: boolean;
 }
 
 /** Un turno de chat que ajusta la propuesta del preview (ADR-0032). */
