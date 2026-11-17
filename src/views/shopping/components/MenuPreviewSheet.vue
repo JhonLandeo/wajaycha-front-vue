@@ -48,7 +48,10 @@
 
       <div v-else class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <article v-for="day in days" :key="day.date" class="card overflow-hidden">
-          <header class="border-b border-gray-100 px-3 py-2.5 dark:border-neutral-700">
+          <header draggable="true" class="cursor-grab border-b border-gray-100 px-3 py-2.5 active:cursor-grabbing dark:border-neutral-700"
+            @dragstart="startDayDrag(day.date, $event)" @dragover.prevent="dragOver = `day:${day.date}`"
+            @dragleave="dragOver = null" @drop.prevent="dropDay(day.date)" @dragend="clearDrag"
+            :class="dragOver === `day:${day.date}` ? 'bg-primary/5' : ''">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ day.label }}</p>
@@ -81,7 +84,11 @@
           </header>
 
           <div class="divide-y divide-gray-100 dark:divide-neutral-700">
-            <div v-for="meal in activeMeals" :key="`${day.date}|${meal.value}`" class="px-3 py-2.5">
+            <div v-for="meal in activeMeals" :key="`${day.date}|${meal.value}`"
+              class="cursor-grab px-3 py-2.5 active:cursor-grabbing" draggable="true"
+              @dragstart="startMealDrag(day.date, meal.value, $event)" @dragover.prevent="dragOver = `meal:${day.date}|${meal.value}`"
+              @dragleave="dragOver = null" @drop.prevent="dropMeal(day.date, meal.value)" @dragend="clearDrag"
+              :class="dragOver === `meal:${day.date}|${meal.value}` ? 'bg-primary/5' : ''">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
@@ -116,6 +123,12 @@
                   <button type="button"
                     class="rounded-lg border border-gray-200 px-2 py-1 text-[10px] font-bold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700/30"
                     :disabled="applying"
+                    @click="emit('move-request', day.date, meal.value)">
+                    Mover
+                  </button>
+                  <button type="button"
+                    class="rounded-lg border border-gray-200 px-2 py-1 text-[10px] font-bold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700/30"
+                    :disabled="applying"
                     @click="emit('choose', day.date, meal.value)">
                     {{ entryFor(day.date, meal.value) ? 'Cambiar' : 'Elegir' }}
                   </button>
@@ -139,10 +152,16 @@
             <p class="text-[10px] text-gray-400">
               {{ plannedMealsFor(day.date) }} {{ plannedMealsFor(day.date) === 1 ? 'comida' : 'comidas' }}
             </p>
-            <button type="button" class="text-[10px] font-bold text-red-600 hover:underline disabled:opacity-50 dark:text-red-400"
-              :disabled="applying || plannedMealsFor(day.date) === 0" @click="emit('clear-day', day.date)">
-              Vaciar día
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" class="text-[10px] font-bold text-primaryDeep hover:underline disabled:opacity-50 dark:text-primary"
+                :disabled="applying" @click="emit('move-day-request', day.date)">
+                Mover día
+              </button>
+              <button type="button" class="text-[10px] font-bold text-red-600 hover:underline disabled:opacity-50 dark:text-red-400"
+                :disabled="applying || plannedMealsFor(day.date) === 0" @click="emit('clear-day', day.date)">
+                Vaciar día
+              </button>
+            </div>
           </footer>
         </article>
       </div>
@@ -239,6 +258,10 @@ const emit = defineEmits<{
   (e: 'clear-week'): void;
   (e: 'alternative', date: string, meal: MealType): void;
   (e: 'choose', date: string, meal: MealType): void;
+  (e: 'move-request', date: string, meal: MealType): void;
+  (e: 'move-meal', sourceDate: string, targetDate: string, meal: MealType): void;
+  (e: 'move-day-request', date: string): void;
+  (e: 'swap-day', dateA: string, dateB: string): void;
   (e: 'send-chat', text: string): void;
 }>();
 
@@ -256,6 +279,9 @@ const chatInputId = useId();
 const chatOpen = ref(false);
 const chatText = ref('');
 const chatLog = ref<HTMLElement | null>(null);
+const draggingMeal = ref<{ date: string; meal: MealType } | null>(null);
+const draggingDay = ref<string | null>(null);
+const dragOver = ref<string | null>(null);
 
 watch(
   () => props.chatMessages.length,
@@ -266,6 +292,43 @@ watch(
     }
   }
 );
+
+const startMealDrag = (date: string, meal: MealType, event: DragEvent) => {
+  event.stopPropagation();
+  draggingMeal.value = { date, meal };
+  draggingDay.value = null;
+  event.dataTransfer?.setData('text/plain', `${date}|${meal}`);
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+};
+
+const dropMeal = (targetDate: string, meal: MealType) => {
+  const source = draggingMeal.value;
+  if (source !== null && source.meal === meal && source.date !== targetDate) {
+    emit('move-meal', source.date, targetDate, meal);
+  }
+  clearDrag();
+};
+
+const startDayDrag = (date: string, event: DragEvent) => {
+  event.stopPropagation();
+  draggingDay.value = date;
+  draggingMeal.value = null;
+  event.dataTransfer?.setData('text/plain', date);
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+};
+
+const dropDay = (targetDate: string) => {
+  if (draggingDay.value !== null && draggingDay.value !== targetDate) {
+    emit('swap-day', draggingDay.value, targetDate);
+  }
+  clearDrag();
+};
+
+const clearDrag = () => {
+  draggingMeal.value = null;
+  draggingDay.value = null;
+  dragOver.value = null;
+};
 
 const submitChat = () => {
   const message = chatText.value.trim();

@@ -91,6 +91,20 @@ export default class MealPlanRepository {
     return apiClient.post('/shopping/menu/swap-days', { week_start: weekStart, date_a: dateA, date_b: dateB });
   }
 
+  static swapEntries(
+    weekStart: string,
+    dateA: string,
+    dateB: string,
+    meal: MealType
+  ): Promise<AxiosResponse<{ status: string }>> {
+    return apiClient.post('/shopping/menu/swap-entries', {
+      week_start: weekStart,
+      date_a: dateA,
+      date_b: dateB,
+      meal_type: meal
+    });
+  }
+
   static updateStatus(id: number, status: 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped'): Promise<AxiosResponse<{ data: IMealPlanEntry }>> {
     return apiClient.patch(`/shopping/menu/entries/${id}/status`, { status });
   }

@@ -71,6 +71,9 @@
       <button type="button" class="inline-flex min-h-[32px] items-center hover:underline" @click="openSwap()">
         Intercambiar días
       </button>
+      <button type="button" class="inline-flex min-h-[32px] items-center hover:underline" @click="openSavedMoveMeal()">
+        Mover comida
+      </button>
       <button type="button" class="inline-flex min-h-[32px] items-center font-bold text-red-600 hover:underline dark:text-red-400"
         @click="clearWeek">
         Vaciar semana
@@ -107,13 +110,20 @@
         <div v-if="viewMode === 'week'" class="overflow-x-auto pb-1">
           <div class="grid gap-2" :class="weekGridClass">
             <article v-for="day in visibleDays" :key="day.date" class="card overflow-hidden">
-              <header class="border-b border-gray-100 px-3 py-2 dark:border-neutral-700">
+              <header draggable="true" class="cursor-grab border-b border-gray-100 px-3 py-2 active:cursor-grabbing dark:border-neutral-700"
+                @dragstart="startSavedDayDrag(day.date, $event)" @dragover.prevent="savedDragOver = `day:${day.date}`"
+                @dragleave="savedDragOver = null" @drop.prevent="dropSavedDay(day.date)" @dragend="clearSavedDrag"
+                :class="savedDragOver === `day:${day.date}` ? 'bg-primary/5' : ''">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ day.label.slice(0, 3) }}</p>
                 <p class="text-sm font-black text-gray-900 dark:text-neutral-100">{{ day.shortDate }}</p>
               </header>
               <div class="divide-y divide-gray-100 dark:divide-neutral-700">
                 <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
-                  class="block w-full px-3 py-2.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
+                  class="block w-full cursor-grab px-3 py-2.5 text-left transition-colors hover:bg-gray-50 active:cursor-grabbing dark:hover:bg-neutral-700/30"
+                  draggable="true" @dragstart="startSavedMealDrag(day.date, meal.value, $event)"
+                  @dragover.prevent="savedDragOver = `meal:${day.date}|${meal.value}`" @dragleave="savedDragOver = null"
+                  @drop.prevent="dropSavedMeal(day.date, meal.value)" @dragend="clearSavedDrag"
+                  :class="savedDragOver === `meal:${day.date}|${meal.value}` ? 'bg-primary/5' : ''"
                   @click="openEntry(day.date, meal.value)">
                   <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
                   <template v-if="entryFor(day.date, meal.value)">
@@ -230,10 +240,16 @@
       :chat-messages="previewChatMessages" :chat-sending="previewChatSending" :chat-error="previewChatError"
       @cancel="cancelPreview" @apply="applyPreview"
       @remove-entry="removePreviewEntry" @clear-day="clearPreviewDay" @clear-week="clearPreviewWeek"
-      @alternative="handlePreviewAlternative" @choose="openRecipePicker" @send-chat="handlePreviewChat" />
+      @alternative="handlePreviewAlternative" @choose="openRecipePicker"
+      @move-request="openPreviewMoveMeal" @move-meal="handlePreviewMoveMeal"
+      @move-day-request="openPreviewSwap" @swap-day="handlePreviewSwapDay" @send-chat="handlePreviewChat" />
 
     <MenuRecipePickerSheet v-if="pickerOpen" :recipes="recipes" :meal="pickerMeal"
       :meal-label="pickerMealLabel" @close="pickerOpen = false" @select="selectPreviewRecipe" />
+
+    <MenuMoveMealSheet v-if="moveMealOpen && menu" :days="allPlanDays" :meals="activeMealTypes"
+      :initial-date="moveMealSource" :initial-meal="moveMealType" :saving="movingMeal" :error="moveMealError"
+      @close="moveMealOpen = false" @move="handleMoveMeal" />
 
     <MenuDaySwapSheet v-if="swapOpen && menu" :days="allPlanDays" :initial-date="swapDate"
       :saving="swapping" :error="swapError" @close="swapOpen = false" @swap="handleSwap" />
@@ -273,6 +289,7 @@ import FoodBudgetSheet from '@/views/shopping/components/FoodBudgetSheet.vue';
 import MenuChatSheet from '@/views/shopping/components/MenuChatSheet.vue';
 import MenuDaySwapSheet from '@/views/shopping/components/MenuDaySwapSheet.vue';
 import MenuPreviewSheet from '@/views/shopping/components/MenuPreviewSheet.vue';
+import MenuMoveMealSheet from '@/views/shopping/components/MenuMoveMealSheet.vue';
 import MenuRecipePickerSheet from '@/views/shopping/components/MenuRecipePickerSheet.vue';
 import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
 import MenuSettingsSheet from '@/views/shopping/components/MenuSettingsSheet.vue';
@@ -323,6 +340,16 @@ const swapDate = ref('');
 const pickerOpen = ref(false);
 const pickerDate = ref('');
 const pickerMeal = ref<MealType>('lunch');
+const moveMealOpen = ref(false);
+const moveMealSource = ref('');
+const moveMealType = ref<MealType>('lunch');
+const movingMeal = ref(false);
+const moveMealError = ref<string | null>(null);
+const moveMealScope = ref<'preview' | 'saved'>('saved');
+const swapScope = ref<'preview' | 'saved'>('saved');
+const savedDraggingMeal = ref<{ date: string; meal: MealType } | null>(null);
+const savedDraggingDay = ref<string | null>(null);
+const savedDragOver = ref<string | null>(null);
 
 const {
   budget,
@@ -824,12 +851,106 @@ const openSwap = (date?: string) => {
     ?? visibleDays.value[0]?.date
     ?? allPlanDays.value[0]?.date
     ?? '';
+  swapScope.value = 'saved';
   swapError.value = null;
   swapOpen.value = true;
 };
 
+const openPreviewSwap = (date?: string) => {
+  if (!preview.value) return;
+
+  swapDate.value = date
+    ?? selectedDate.value
+    ?? visibleDays.value[0]?.date
+    ?? allPlanDays.value[0]?.date
+    ?? '';
+  swapScope.value = 'preview';
+  swapError.value = null;
+  swapOpen.value = true;
+};
+
+const swapPreviewDays = (dateA: string, dateB: string): boolean => {
+  if (!preview.value || dateA === dateB) return false;
+
+  const affected = preview.value.entries.filter((entry) => entry.plan_date === dateA || entry.plan_date === dateB);
+  const ids = new Set(affected.map((entry) => entry.id));
+
+  if (affected.some((entry) => entry.kind === 'leftover' || entry.status !== 'planned')) {
+    return false;
+  }
+
+  if (preview.value.entries.some((entry) => entry.kind === 'leftover'
+    && (ids.has(entry.id) || (entry.leftover_of_entry_id !== null && ids.has(entry.leftover_of_entry_id))))) {
+    return false;
+  }
+
+  preview.value.entries = preview.value.entries.map((entry) => {
+    if (entry.plan_date === dateA) return { ...entry, plan_date: dateB };
+    if (entry.plan_date === dateB) return { ...entry, plan_date: dateA };
+    return entry;
+  });
+
+  return true;
+};
+
+const movePreviewMeal = (sourceDate: string, targetDate: string, meal: MealType): boolean => {
+  if (!preview.value || sourceDate === targetDate) return false;
+
+  const source = preview.value.entries.find((entry) => entry.plan_date === sourceDate && entry.meal_type === meal);
+  const target = preview.value.entries.find((entry) => entry.plan_date === targetDate && entry.meal_type === meal);
+
+  if (source === undefined || source.kind === 'leftover' || source.status !== 'planned') {
+    return false;
+  }
+
+  if (target !== undefined && (target.kind === 'leftover' || target.status !== 'planned')) {
+    return false;
+  }
+
+  const ids = new Set([source.id, ...(target === undefined ? [] : [target.id])]);
+
+  if (preview.value.entries.some((entry) => entry.kind === 'leftover'
+    && (ids.has(entry.id) || (entry.leftover_of_entry_id !== null && ids.has(entry.leftover_of_entry_id))))) {
+    return false;
+  }
+
+  preview.value.entries = preview.value.entries.map((entry) => {
+    if (entry.id === source.id) return { ...entry, plan_date: targetDate };
+    if (target !== undefined && entry.id === target.id) return { ...entry, plan_date: sourceDate };
+    return entry;
+  });
+
+  return true;
+};
+
+const handlePreviewSwapDay = (dateA: string, dateB: string) => {
+  if (swapPreviewDays(dateA, dateB)) {
+    toast.success('Días intercambiados');
+  } else {
+    toast.error('No puedes intercambiar días con comidas marcadas o sobras.');
+  }
+};
+
+const handlePreviewMoveMeal = (sourceDate: string, targetDate: string, meal: MealType) => {
+  if (movePreviewMeal(sourceDate, targetDate, meal)) {
+    toast.success('Comida movida');
+  } else {
+    toast.error('No puedes mover esa comida: revisa estados o sobras.');
+  }
+};
+
 const handleSwap = async (dateA: string, dateB: string) => {
   if (swapping.value) return;
+
+  if (swapScope.value === 'preview' && preview.value) {
+    if (swapPreviewDays(dateA, dateB)) {
+      swapOpen.value = false;
+      toast.success('Días intercambiados');
+    } else {
+      swapError.value = 'No puedes intercambiar días con comidas marcadas o sobras.';
+    }
+    return;
+  }
 
   swapping.value = true;
   swapError.value = null;
@@ -845,6 +966,120 @@ const handleSwap = async (dateA: string, dateB: string) => {
   } finally {
     swapping.value = false;
   }
+};
+
+const openPreviewMoveMeal = (date: string, meal: MealType) => {
+  moveMealScope.value = 'preview';
+  moveMealSource.value = date;
+  moveMealType.value = meal;
+  moveMealError.value = null;
+  moveMealOpen.value = true;
+};
+
+const openSavedMoveMeal = () => {
+  const date = selectedDate.value
+    ?? visibleDays.value[0]?.date
+    ?? allPlanDays.value[0]?.date
+    ?? '';
+
+  if (date === '') return;
+
+  moveMealScope.value = 'saved';
+  moveMealSource.value = date;
+  moveMealType.value = activeMealTypes.value[0]?.value ?? 'lunch';
+  moveMealError.value = null;
+  moveMealOpen.value = true;
+};
+
+const handleMoveMeal = async (fromDate: string, toDate: string, meal: MealType) => {
+  if (movingMeal.value) return;
+
+  if (moveMealScope.value === 'preview' && preview.value) {
+    if (movePreviewMeal(fromDate, toDate, meal)) {
+      moveMealOpen.value = false;
+      toast.success('Comida movida');
+    } else {
+      moveMealError.value = 'No puedes mover esa comida: revisa estados o sobras.';
+    }
+    return;
+  }
+
+  movingMeal.value = true;
+  moveMealError.value = null;
+
+  try {
+    await MealPlanRepository.swapEntries(weekStart.value, fromDate, toDate, meal);
+    moveMealOpen.value = false;
+    toast.success('Comida movida');
+    await load();
+  } catch (e) {
+    const fields = validationErrorsOf(e);
+    moveMealError.value = Object.values(fields)[0] ?? 'No pudimos mover la comida.';
+  } finally {
+    movingMeal.value = false;
+  }
+};
+
+const startSavedMealDrag = (date: string, meal: MealType, event: DragEvent) => {
+  event.stopPropagation();
+  savedDraggingMeal.value = { date, meal };
+  savedDraggingDay.value = null;
+  event.dataTransfer?.setData('text/plain', `${date}|${meal}`);
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+};
+
+const dropSavedMeal = async (targetDate: string, meal: MealType) => {
+  const source = savedDraggingMeal.value;
+  clearSavedDrag();
+
+  if (source === null || source.meal !== meal || source.date === targetDate) return;
+
+  movingMeal.value = true;
+
+  try {
+    await MealPlanRepository.swapEntries(weekStart.value, source.date, targetDate, meal);
+    toast.success('Comida movida');
+    await load();
+  } catch (e) {
+    const fields = validationErrorsOf(e);
+    toast.error(Object.values(fields)[0] ?? 'No pudimos mover la comida.');
+  } finally {
+    movingMeal.value = false;
+  }
+};
+
+const startSavedDayDrag = (date: string, event: DragEvent) => {
+  event.stopPropagation();
+  savedDraggingDay.value = date;
+  savedDraggingMeal.value = null;
+  event.dataTransfer?.setData('text/plain', date);
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+};
+
+const dropSavedDay = async (targetDate: string) => {
+  const source = savedDraggingDay.value;
+  clearSavedDrag();
+
+  if (source === null || source === targetDate) return;
+
+  swapping.value = true;
+
+  try {
+    await MealPlanRepository.swapDays(weekStart.value, source, targetDate);
+    toast.success('Días intercambiados');
+    await load();
+  } catch (e) {
+    const fields = validationErrorsOf(e);
+    toast.error(Object.values(fields)[0] ?? 'No pudimos intercambiar los días.');
+  } finally {
+    swapping.value = false;
+  }
+};
+
+const clearSavedDrag = () => {
+  savedDraggingMeal.value = null;
+  savedDraggingDay.value = null;
+  savedDragOver.value = null;
 };
 
 const clearWeek = async () => {

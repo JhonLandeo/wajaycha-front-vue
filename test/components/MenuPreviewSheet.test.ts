@@ -149,6 +149,14 @@ describe('MenuPreviewSheet', () => {
     expect(emitted().choose?.[0]).toEqual(['2027-01-04', 'lunch']);
   });
 
+  it('emite la comida para abrir el movimiento', async () => {
+    const { emitted } = renderSheet();
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Mover' })[1]);
+
+    expect(emitted()['move-request']?.[0]).toEqual(['2027-01-04', 'lunch']);
+  });
+
   it('envía el chat desde la propuesta, no desde el menú guardado', async () => {
     const { emitted } = renderSheet();
 

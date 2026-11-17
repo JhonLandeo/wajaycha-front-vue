@@ -77,6 +77,32 @@ describe('MealPlanRepository', () => {
     expect(data.status).toBe('swapped');
   });
 
+  it('pide mover una comida entre dos días', async () => {
+    let sent: unknown;
+    server.use(
+      http.post(`${API}/shopping/menu/swap-entries`, async ({ request }) => {
+        sent = await request.json();
+
+        return HttpResponse.json({ status: 'swapped' });
+      })
+    );
+
+    const { data } = await MealPlanRepository.swapEntries(
+      '2026-11-09',
+      '2026-11-09',
+      '2026-11-10',
+      'lunch'
+    );
+
+    expect(sent).toEqual({
+      week_start: '2026-11-09',
+      date_a: '2026-11-09',
+      date_b: '2026-11-10',
+      meal_type: 'lunch'
+    });
+    expect(data.status).toBe('swapped');
+  });
+
   it('manda el chat del preview con la propuesta actual', async () => {
     let sent: unknown;
     server.use(
