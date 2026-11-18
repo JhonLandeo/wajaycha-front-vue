@@ -128,6 +128,7 @@ describe('MenuEntrySheet', () => {
     expect(screen.getByText('Elegir plato')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /Tostadas con queso/ }));
+    expect(screen.getByRole('button', { name: /Tostadas con queso/ })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Guardar comida' }));
 
     expect(emitted().save?.[0]?.[0]).toMatchObject({ recipe_id: 3 });

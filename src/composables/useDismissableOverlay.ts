@@ -7,6 +7,8 @@ import { onMounted, onUnmounted, ref, type Ref } from "vue";
  * jsdom —no hay maquetación— y filtrar por él dejaría la lista vacía en las
  * pruebas mientras se ve correcta en un navegador.
  */
+let overlayCounter = 0;
+
 const FOCUSABLE = [
   "a[href]",
   "button:not([disabled])",
@@ -54,6 +56,14 @@ export function useDismissableOverlay({ surface, onDismiss, id }: DismissableOve
    */
   let ownsHistoryEntry = false;
 
+  /**
+   * Identidad de la entrada de historial de ESTE overlay. Al abrir una hoja
+   * encima de otra, cada una apila su propia entrada; cuando la hija se cierra,
+   * el `popstate` llega a la padre con la entrada de la padre como estado
+   * actual. Comparar el estado evita que la padre se cierre detrás de la hija.
+   */
+  const stateId = id ?? `overlay-${++overlayCounter}`;
+
   const releaseHistoryEntry = () => {
     if (!ownsHistoryEntry) return;
     ownsHistoryEntry = false;
@@ -72,7 +82,16 @@ export function useDismissableOverlay({ surface, onDismiss, id }: DismissableOve
     onDismiss();
   };
 
-  const onPopState = () => {
+  const onPopState = (event: PopStateEvent) => {
+    if (!ownsHistoryEntry) return;
+
+    const state = event.state as { wajaychaOverlay?: string | boolean } | null;
+    if (state?.wajaychaOverlay === stateId) {
+      // La entrada que volvió es la de este overlay: se cerró una hoja hija
+      // apilada encima, no esta. La padre sigue abierta.
+      return;
+    }
+
     // La entrada ya desapareció del historial: cerrar sin volver a tocarlo.
     ownsHistoryEntry = false;
     dismiss();
@@ -125,7 +144,7 @@ export function useDismissableOverlay({ surface, onDismiss, id }: DismissableOve
     // abierto: se ve el contenido moviéndose bajo un diálogo que no se mueve.
     document.body.style.overflow = "hidden";
 
-    window.history.pushState({ wajaychaOverlay: id ?? true }, "");
+    window.history.pushState({ wajaychaOverlay: stateId }, "");
     ownsHistoryEntry = true;
     window.addEventListener("popstate", onPopState);
 
