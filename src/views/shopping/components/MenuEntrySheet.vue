@@ -15,15 +15,18 @@
           No hay platos principales para esta comida. Agrega uno en Recetas.
         </div>
         <template v-else>
-          <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-            Receta
-            <select v-model.number="recipeId" class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
-              :class="{ 'border-red-500': errorFor('recipe_id') }">
-              <option :value="0">Elegir receta</option>
-              <option v-for="recipe in mainRecipeOptions" :key="recipe.id" :value="recipe.id">{{ recipe.name }}</option>
-            </select>
+          <div>
+            <p class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">Receta</p>
+            <button type="button"
+              class="form-input mt-1.5 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl text-left text-sm"
+              :class="{ 'border-red-500': errorFor('recipe_id') }" @click="pickerOpen = true">
+              <span class="min-w-0 truncate">{{ selectedRecipe?.name ?? 'Elegir receta' }}</span>
+              <span class="shrink-0 text-xs font-bold text-primaryDeep dark:text-primary">
+                {{ selectedRecipe ? 'Cambiar' : 'Elegir' }}
+              </span>
+            </button>
             <p v-if="errorFor('recipe_id')" class="mt-1 text-xs text-red-500">{{ errorFor('recipe_id') }}</p>
-          </label>
+          </div>
 
           <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
             Bebida (opcional)
@@ -37,8 +40,12 @@
 
           <div v-if="selectedRecipe || selectedDrinkRecipe" class="space-y-2">
             <div v-if="selectedRecipe" class="rounded-xl bg-gray-50 p-3 dark:bg-neutral-900/40">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                Ingredientes · {{ selectedRecipe.name }}
+              <p class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                <span>Ingredientes · {{ selectedRecipe.name }}</span>
+                <span v-if="selectedRecipe.origin === 'ai'"
+                  class="rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] tracking-wide text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                  ✦ IA
+                </span>
               </p>
               <ul class="mt-1.5 space-y-1">
                 <li v-for="ingredient in selectedRecipe.ingredients ?? []"
@@ -143,11 +150,15 @@
       </button>
     </template>
   </BaseBottomSheet>
+
+  <MenuRecipePickerSheet v-if="pickerOpen" :recipes="mainRecipeOptions" :meal="mealType"
+    :meal-label="MEAL_LABELS[mealType]" @close="pickerOpen = false" @select="chooseMainRecipe" />
 </template>
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
+import MenuRecipePickerSheet from '@/views/shopping/components/MenuRecipePickerSheet.vue';
 import type { IMealPlanEntry, IMealPlanEntryPayload, IRecipe, IRecipeIngredient, MealType } from '@/interfaces/IShopping';
 import { formatDayMonth } from '@/utils/shoppingFormat';
 
@@ -201,6 +212,7 @@ const cookServings = ref<number>(props.entry?.kind === 'recipe' ? props.entry.co
 const leftoverSourceId = ref<number>(props.entry?.leftover_of_entry_id ?? 0);
 const notes = ref(props.entry?.notes ?? '');
 const localErrors = ref<Record<string, string>>({});
+const pickerOpen = ref(false);
 
 const title = computed(() => `${formatDayMonth(props.planDate)} · ${MEAL_LABELS[props.mealType]}`);
 const description = computed(() => 'Qué se come, para cuántas personas y si deja sobras.');
@@ -238,6 +250,12 @@ const selectedRecipe = computed(() =>
 const selectedDrinkRecipe = computed(() =>
   compatibleRecipes.value.find((recipe) => recipe.id === Number(drinkRecipeId.value)) ?? null
 );
+
+const chooseMainRecipe = (recipe: IRecipe) => {
+  recipeId.value = recipe.id;
+  if (Number(drinkRecipeId.value) === recipe.id) drinkRecipeId.value = 0;
+  pickerOpen.value = false;
+};
 
 const ingredientLabel = (ingredient: IRecipeIngredient): string => {
   const optional = ingredient.is_optional ? ' (opcional)' : '';

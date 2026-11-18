@@ -89,8 +89,12 @@
               @dragstart="startMealDrag(day.date, meal.value, $event)" @dragover.prevent="dragOver = `meal:${day.date}|${meal.value}`"
               @dragleave="dragOver = null" @drop.prevent="dropMeal(day.date, meal.value)" @dragend="clearDrag"
               :class="dragOver === `meal:${day.date}|${meal.value}` ? 'bg-primary/5' : ''">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
+              <div class="flex items-start gap-2">
+                <MealThumb :meal="meal.value" :title="entryFor(day.date, meal.value) ? entryTitle(entryFor(day.date, meal.value)!) : null"
+                  :kind="entryFor(day.date, meal.value)?.kind ?? null"
+                  :image-url="entryFor(day.date, meal.value)?.recipe?.image_url ?? null" size="sm"
+                  :muted="!entryFor(day.date, meal.value)" />
+                <div class="min-w-0 flex-1">
                   <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
                   <template v-if="entryFor(day.date, meal.value)">
                     <div class="mt-0.5 flex items-center gap-1.5">
@@ -119,30 +123,18 @@
                   </template>
                   <p v-else class="mt-1 text-xs text-gray-400">Sin propuesta</p>
                 </div>
-                <div class="flex shrink-0 flex-col items-end gap-1">
-                  <button type="button"
-                    class="rounded-lg border border-gray-200 px-2 py-1 text-[10px] font-bold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700/30"
-                    :disabled="applying"
-                    @click="emit('move-request', day.date, meal.value)">
-                    Mover
-                  </button>
-                  <button type="button"
-                    class="rounded-lg border border-gray-200 px-2 py-1 text-[10px] font-bold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700/30"
-                    :disabled="applying"
-                    @click="emit('choose', day.date, meal.value)">
-                    {{ entryFor(day.date, meal.value) ? 'Cambiar' : 'Elegir' }}
-                  </button>
-                  <button type="button"
-                    class="rounded-lg border border-primary/30 px-2 py-1 text-[10px] font-bold text-primaryDeep transition-colors hover:bg-primary/5 disabled:opacity-50 dark:text-primary"
+                <div class="grid shrink-0 grid-cols-2 gap-1">
+                  <IconButton label="Mover" icon="hi-switch-horizontal" size="sm" variant="outline"
+                    :disabled="applying" @click="emit('move-request', day.date, meal.value)" />
+                  <IconButton :label="entryFor(day.date, meal.value) ? 'Cambiar' : 'Elegir'" icon="hi-pencil" size="sm"
+                    variant="outline" :disabled="applying" @click="emit('choose', day.date, meal.value)" />
+                  <IconButton label="Otra opción" icon="hi-sparkles" size="sm" variant="soft"
+                    :loading="isAlternativeLoading(day.date, meal.value)"
                     :disabled="applying || isAlternativeLoading(day.date, meal.value)"
-                    @click="emit('alternative', day.date, meal.value)">
-                    {{ isAlternativeLoading(day.date, meal.value) ? 'Buscando…' : 'Otra opción' }}
-                  </button>
-                  <button v-if="entryFor(day.date, meal.value)" type="button"
-                    class="text-[10px] font-bold text-red-600 hover:underline disabled:opacity-50 dark:text-red-400"
-                    :disabled="applying" @click="emit('remove-entry', entryFor(day.date, meal.value)!.id)">
-                    Quitar
-                  </button>
+                    @click="emit('alternative', day.date, meal.value)" />
+                  <IconButton v-if="entryFor(day.date, meal.value)" label="Quitar" icon="hi-trash" size="sm"
+                    variant="danger" :disabled="applying"
+                    @click="emit('remove-entry', entryFor(day.date, meal.value)!.id)" />
                 </div>
               </div>
             </div>
@@ -152,15 +144,11 @@
             <p class="text-[10px] text-gray-400">
               {{ plannedMealsFor(day.date) }} {{ plannedMealsFor(day.date) === 1 ? 'comida' : 'comidas' }}
             </p>
-            <div class="flex items-center gap-2">
-              <button type="button" class="text-[10px] font-bold text-primaryDeep hover:underline disabled:opacity-50 dark:text-primary"
-                :disabled="applying" @click="emit('move-day-request', day.date)">
-                Mover día
-              </button>
-              <button type="button" class="text-[10px] font-bold text-red-600 hover:underline disabled:opacity-50 dark:text-red-400"
-                :disabled="applying || plannedMealsFor(day.date) === 0" @click="emit('clear-day', day.date)">
-                Vaciar día
-              </button>
+            <div class="flex items-center gap-1">
+              <IconButton label="Mover día" icon="hi-switch-horizontal" size="sm" variant="outline"
+                :disabled="applying" @click="emit('move-day-request', day.date)" />
+              <IconButton label="Vaciar día" icon="hi-trash" size="sm" variant="danger"
+                :disabled="applying || plannedMealsFor(day.date) === 0" @click="emit('clear-day', day.date)" />
             </div>
           </footer>
         </article>
@@ -175,7 +163,9 @@
               Pide cambios por día o comida. Nada se guarda hasta aplicar.
             </p>
           </div>
-          <span class="text-xs font-bold text-primaryDeep dark:text-primary">{{ chatOpen ? 'Ocultar' : 'Abrir' }}</span>
+          <v-icon name="hi-chevron-down" scale="0.8" aria-hidden="true"
+            class="shrink-0 text-primaryDeep transition-transform dark:text-primary"
+            :class="chatOpen ? 'rotate-180' : ''" />
         </button>
 
         <div v-if="chatOpen" class="border-t border-gray-100 px-3 py-3 dark:border-neutral-700">
@@ -235,8 +225,10 @@
 <script lang="ts" setup>
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
+import IconButton from '@/components/IconButton.vue';
 import type { IMealPlan, IMealPlanEntry, MealType } from '@/interfaces/IShopping';
 import type { IPreviewChatMessage } from '@/composables/usePreviewChat';
+import MealThumb from '@/views/shopping/components/MealThumb.vue';
 import { formatDayMonth, todayInLima } from '@/utils/shoppingFormat';
 
 const props = defineProps<{

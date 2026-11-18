@@ -188,6 +188,7 @@ export interface IRecipe {
     meal_types: MealType[];
     prep_minutes: number | null;
     instructions: string | null;
+    image_url?: string | null;
     is_active: boolean;
     is_enabled?: boolean;
     is_global: boolean;
@@ -239,6 +240,7 @@ export interface IMealPlanRecipeSummary {
     required_equipment?: KitchenEquipment[];
     diet_tags?: DietTag[];
     nutrition?: INutrition;
+    image_url?: string | null;
     instructions?: string | null;
     ingredients?: IRecipeIngredient[];
 }
@@ -352,6 +354,7 @@ export interface IRecipePayload {
     diet_tags?: DietTag[];
     prep_minutes: number | null;
     instructions: string | null;
+    image_url?: string | null;
     ingredients: {
         product_id: number;
         quantity: number;

@@ -26,6 +26,7 @@
     <ul v-else class="space-y-3">
       <li v-for="recipe in recipes" :key="recipe.id" class="card p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
+          <MealThumb :meal="recipe.meal_types[0] ?? 'lunch'" :title="recipe.name" :image-url="recipe.image_url" size="md" />
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="text-base font-bold text-gray-900 dark:text-neutral-100">{{ recipe.name }}</h3>
@@ -92,6 +93,7 @@ import RecipeRepository from '@/repositories/RecipeRepository';
 import { validationErrorsOf } from '@/utils/apiErrors';
 import type { IRecipe, IRecipeDraft, IRecipePayload, MealType } from '@/interfaces/IShopping';
 import ConfirmDeleteSheet from '@/views/shopping/components/ConfirmDeleteSheet.vue';
+import MealThumb from '@/views/shopping/components/MealThumb.vue';
 import RecipeForm from '@/views/shopping/components/RecipeForm.vue';
 
 const toast = useToast();

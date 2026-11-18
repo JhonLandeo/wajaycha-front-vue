@@ -10,9 +10,10 @@
 
       <ul v-else class="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 dark:divide-neutral-700 dark:border-neutral-700">
         <li v-for="recipe in filtered" :key="recipe.id">
-          <button type="button" class="flex w-full items-start justify-between gap-3 px-3 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
+          <button type="button" class="flex w-full items-start gap-3 px-3 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
             @click="emit('select', recipe)">
-            <div class="min-w-0">
+            <MealThumb :meal="meal" :title="recipe.name" :image-url="recipe.image_url" size="sm" />
+            <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">{{ recipe.name }}</p>
                 <span v-if="recipe.origin === 'ai'"
@@ -29,7 +30,7 @@
                 <template v-if="recipe.nutrition"> · {{ recipe.nutrition.calories_kcal }} kcal · {{ recipe.nutrition.carbs_g }} g carb</template>
               </p>
             </div>
-            <span class="shrink-0 text-xs font-bold text-primaryDeep dark:text-primary">Elegir</span>
+            <v-icon name="hi-chevron-right" scale="0.7" class="mt-1 shrink-0 text-gray-300 dark:text-neutral-600" aria-hidden="true" />
           </button>
         </li>
       </ul>
@@ -40,6 +41,7 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
+import MealThumb from '@/views/shopping/components/MealThumb.vue';
 import type { IRecipe, MealType } from '@/interfaces/IShopping';
 import { matchesSearch } from '@/utils/shoppingFormat';
 

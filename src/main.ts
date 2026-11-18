@@ -94,7 +94,20 @@ import {
   HiSun,
   HiMoon,
   HiDesktopComputer,
-  HiShoppingCart
+  HiShoppingCart,
+  HiCalendar,
+  HiChatAlt2,
+  HiCog,
+  HiCash,
+  HiBookOpen,
+  HiClipboardList,
+  HiShare,
+  HiPhotograph,
+  HiSwitchHorizontal,
+  HiSparkles,
+  HiPencil,
+  HiArrowRight,
+  HiTrash
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -151,7 +164,20 @@ addIcons(
   HiSun,
   HiMoon,
   HiDesktopComputer,
-  HiShoppingCart
+  HiShoppingCart,
+  HiCalendar,
+  HiChatAlt2,
+  HiCog,
+  HiCash,
+  HiBookOpen,
+  HiClipboardList,
+  HiShare,
+  HiPhotograph,
+  HiSwitchHorizontal,
+  HiSparkles,
+  HiPencil,
+  HiArrowRight,
+  HiTrash
 );
 
 const app = createApp(App);

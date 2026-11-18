@@ -44,6 +44,14 @@
           <p v-if="errorFor('name')" class="mt-1 text-xs text-red-500">{{ errorFor('name') }}</p>
         </div>
 
+        <div>
+          <label for="recipe-image" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">Imagen (URL)</label>
+          <input id="recipe-image" v-model="imageUrl" type="url" maxlength="2048" placeholder="https://..."
+            class="form-input min-h-[44px] w-full rounded-xl text-sm" :class="{ 'border-red-500': errorFor('image_url') }" />
+          <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">Opcional. Se usa como portada en el menú y el recetario.</p>
+          <p v-if="errorFor('image_url')" class="mt-1 text-xs text-red-500">{{ errorFor('image_url') }}</p>
+        </div>
+
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
             Porciones base
@@ -282,6 +290,7 @@ const name = ref(props.recipe?.name ?? '');
 const baseServings = ref(props.recipe?.base_servings ?? 2);
 const prepMinutes = ref<number | ''>(props.recipe?.prep_minutes ?? '');
 const instructions = ref(props.recipe?.instructions ?? '');
+const imageUrl = ref(props.recipe?.image_url ?? '');
 const mealTypes = ref<MealType[]>([...(props.recipe?.meal_types ?? ['lunch'])]);
 const courseValue = ref<RecipeCourse>(props.recipe?.course ?? 'main');
 const cuisineValue = ref<RecipeCuisine>(props.recipe?.cuisine ?? 'peruvian');
@@ -313,6 +322,7 @@ watch(
     baseServings.value = draft.base_servings;
     prepMinutes.value = draft.prep_minutes ?? '';
     instructions.value = draft.instructions;
+    imageUrl.value = '';
     mealTypes.value = [...draft.meal_types];
     courseValue.value = draft.course;
     requiredEquipment.value = [...draft.required_equipment];
@@ -386,6 +396,13 @@ const validate = (): boolean => {
   }
   if (mealTypes.value.length === 0) errors.meal_types = 'Elige al menos una comida.';
   if (ingredients.length === 0) errors.ingredients = 'Agrega al menos un ingrediente.';
+  if (imageUrl.value.trim() !== '') {
+    try {
+      new URL(imageUrl.value.trim());
+    } catch {
+      errors.image_url = 'Ingresa una URL pública válida.';
+    }
+  }
 
   ingredients.forEach((ingredient, index) => {
     if (!ingredient.product_id) errors[`ingredients.${index}.product_id`] = 'Elige un producto.';
@@ -414,6 +431,7 @@ const onSave = () => {
     diet_tags: [...dietTags.value],
     prep_minutes: prepMinutes.value === '' ? null : Number(prepMinutes.value),
     instructions: instructions.value.trim() === '' ? null : instructions.value.trim(),
+    image_url: imageUrl.value.trim() === '' ? null : imageUrl.value.trim(),
     ingredients: ingredients.map((ingredient) => ({
       product_id: ingredient.product_id,
       quantity: Number(ingredient.quantity),

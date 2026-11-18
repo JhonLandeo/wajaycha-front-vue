@@ -26,7 +26,8 @@ const recipes = [
 
 const renderSheet = () =>
   render(MenuRecipePickerSheet, {
-    props: { recipes, meal: 'lunch', mealLabel: 'Almuerzo' }
+    props: { recipes, meal: 'lunch', mealLabel: 'Almuerzo' },
+    global: { stubs: { 'v-icon': true } }
   });
 
 describe('MenuRecipePickerSheet', () => {

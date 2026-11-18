@@ -118,7 +118,8 @@ const renderSheet = () =>
       chatMessages: [{ role: 'assistant', content: 'Puedo cambiar la cena.' }],
       chatSending: false,
       chatError: null
-    }
+    },
+    global: { stubs: { 'v-icon': true } }
   });
 
 describe('MenuPreviewSheet', () => {
@@ -181,7 +182,8 @@ describe('MenuPreviewSheet', () => {
         chatMessages: [],
         chatSending: false,
         chatError: null
-      }
+      },
+      global: { stubs: { 'v-icon': true } }
     });
 
     expect(screen.getByRole('button', { name: /Aplicando/ })).toBeDisabled();

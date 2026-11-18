@@ -1,0 +1,104 @@
+<template>
+  <span v-if="showImage" :class="[sizeClass, toneClass]" class="inline-flex shrink-0 overflow-hidden border border-white/60 ring-1 ring-black/5 dark:border-neutral-700/60 dark:ring-white/5">
+    <img :src="imageUrl!" :alt="alt" loading="lazy" class="h-full w-full object-cover" @error="imageFailed = true" />
+  </span>
+  <span v-else role="img" :aria-label="alt" :class="[sizeClass, toneClass, muted ? 'opacity-50 grayscale' : '']"
+    class="inline-flex shrink-0 items-center justify-center border border-white/60 ring-1 ring-black/5 dark:border-neutral-700/60 dark:ring-white/5">
+    <span aria-hidden="true">{{ emoji }}</span>
+  </span>
+</template>
+
+<script lang="ts" setup>
+import { computed, ref, watch } from 'vue';
+import type { MealType } from '@/interfaces/IShopping';
+
+type MealKind = 'recipe' | 'leftover' | 'eat_out' | 'free' | null;
+
+const props = withDefaults(defineProps<{
+  meal: MealType;
+  title?: string | null;
+  kind?: MealKind;
+  imageUrl?: string | null;
+  size?: 'xs' | 'sm' | 'md';
+  muted?: boolean;
+}>(), {
+  title: null,
+  kind: null,
+  imageUrl: null,
+  size: 'sm',
+  muted: false
+});
+
+const MEAL_LABELS: Record<MealType, string> = {
+  breakfast: 'desayuno',
+  lunch: 'almuerzo',
+  dinner: 'cena'
+};
+
+const MEAL_FALLBACK: Record<MealType, string> = {
+  breakfast: '🥣',
+  lunch: '🍛',
+  dinner: '🍲'
+};
+
+const FOOD_HINTS: ReadonlyArray<[RegExp, string]> = [
+  [/huevo|tortilla|omelet/, '🍳'],
+  [/pollo|pavo/, '🍗'],
+  [/pescado|atun|marisco|ceviche|jurel|bonito/, '🐟'],
+  [/carne|res|cerdo|bife|lomo|chicharron/, '🥩'],
+  [/sopa|crema|caldo|menestr|aguadito/, '🍲'],
+  [/ensalada|verduras|vegetal|brocoli/, '🥗'],
+  [/pasta|fideo|tallarin|spaghetti|lasana/, '🍝'],
+  [/arroz|quinua|quinoa|trigo/, '🍚'],
+  [/pan|tostada|sandwich|arepa/, '🍞'],
+  [/avena|yogur|granola|cereal|muesli/, '🥣'],
+  [/fruta|platano|manzana|papaya|naranja|fresa|mango/, '🍎'],
+  [/cafe|infusion/, '☕'],
+  [/jugo|batido|limonada|chicha/, '🥤'],
+  [/papa|papas|camote/, '🥔'],
+  [/taco|wrap|burrito/, '🌯'],
+  [/postre|torta|galleta|queque/, '🍰']
+];
+
+const SIZES = {
+  xs: 'h-7 w-7 rounded-lg text-sm',
+  sm: 'h-9 w-9 rounded-xl text-lg',
+  md: 'h-12 w-12 rounded-2xl text-2xl'
+};
+
+const TONES: Record<MealType, string> = {
+  breakfast: 'bg-gradient-to-br from-amber-100 to-orange-50 dark:from-amber-900/40 dark:to-orange-900/20',
+  lunch: 'bg-gradient-to-br from-emerald-100 to-lime-50 dark:from-emerald-900/40 dark:to-lime-900/20',
+  dinner: 'bg-gradient-to-br from-indigo-100 to-sky-50 dark:from-indigo-900/40 dark:to-sky-900/20'
+};
+
+const imageFailed = ref(false);
+
+watch(() => props.imageUrl, () => {
+  imageFailed.value = false;
+});
+
+const showImage = computed(() => Boolean(props.imageUrl) && !imageFailed.value);
+const sizeClass = computed(() => SIZES[props.size]);
+const toneClass = computed(() => TONES[props.meal]);
+
+const emoji = computed(() => {
+  if (props.kind === 'leftover') return '🍱';
+  if (props.kind === 'eat_out') return '🍽️';
+  if (props.kind === 'free') return '🥗';
+
+  const text = (props.title ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  const match = FOOD_HINTS.find(([pattern]) => pattern.test(text));
+
+  return match?.[1] ?? MEAL_FALLBACK[props.meal];
+});
+
+const alt = computed(() => {
+  const label = props.title ?? MEAL_LABELS[props.meal];
+
+  return showImage.value ? `Foto de ${label}` : `Ilustración de ${label}`;
+});
+</script>
