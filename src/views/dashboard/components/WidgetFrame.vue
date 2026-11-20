@@ -1,5 +1,5 @@
 <template>
-  <Card size="lg" padding="md" :class="[spanClass, minHeight, 'relative flex flex-col']">
+  <Card size="lg" padding="md" data-testid="widget" :class="[spanClass, minHeight, 'relative flex flex-col']">
     <!--
       Edit controls live ABOVE the widget instead of floating over it: the
       charts already put a title, a toggle or a total on their top-right, and an

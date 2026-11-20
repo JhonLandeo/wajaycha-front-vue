@@ -88,7 +88,7 @@ test.describe('the dashboard', () => {
     await openDashboard(page);
 
     for (const title of ['Ingresos', 'Gastos', 'Balance', 'Tasa de ahorro']) {
-      await expect(page.locator('.card').filter({ hasText: title })).toBeVisible();
+      await expect(page.getByTestId('kpi-card').filter({ hasText: title })).toBeVisible();
     }
   });
 
@@ -252,7 +252,7 @@ test.describe('the dashboard on a phone', () => {
     await withData(page);
 
     const canvas = await page
-      .locator('.card-lg')
+      .getByTestId('widget')
       .filter({ hasText: 'Pareto de gastos por categoría' })
       .locator('canvas')
       .boundingBox();

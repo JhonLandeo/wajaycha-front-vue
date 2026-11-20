@@ -52,7 +52,7 @@
 
     <div v-else-if="!loading"
       class="w-full rounded-2xl border-2 border-dashed border-line bg-surface-raised py-12">
-      <EmptyState icon="hi-solid-search" title="No se encontraron clasificaciones" />
+      <EmptyState icon="hi-solid-search" title="No se encontraron clasificaciones." />
     </div>
 
     <EditOrCreateParetoModal v-if="modal" :typeAction="currentAction" :paretoId="currentParetoId" v-model:modal="modal"

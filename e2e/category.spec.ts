@@ -101,8 +101,8 @@ test.describe('switching how the list is shown', () => {
 
     await page.getByTitle('Vista de tabla').click();
 
-    await expect(page.getByRole('cell', { name: 'Mercado' })).toBeVisible();
-    await expect(page.getByRole('cell', { name: 'Sueldo' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Mercado', exact: true })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Sueldo', exact: true })).toBeVisible();
   });
 
   test('goes back to cards', async ({ page }) => {
@@ -176,7 +176,7 @@ test.describe('removing a category', () => {
 
     await page.getByTitle('Eliminar').click();
 
-    await expect(page.getByText('¿Estás seguro?')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Eliminar categoría' })).toBeVisible();
     await expect(page.getByText('Esta acción eliminará la categoría permanentemente.')).toBeVisible();
   });
 
@@ -191,7 +191,7 @@ test.describe('removing a category', () => {
     await page.getByTitle('Eliminar').click();
     await page.getByRole('button', { name: 'Cancelar' }).click();
 
-    await expect(page.getByText('¿Estás seguro?')).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Eliminar categoría' })).toBeHidden();
     expect(deleted).toBe(false);
   });
 

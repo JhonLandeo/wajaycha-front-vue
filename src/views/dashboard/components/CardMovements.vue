@@ -1,6 +1,7 @@
 <template>
   <Card
     padding="none"
+    data-testid="kpi-card"
     class="relative overflow-hidden group p-3 sm:p-4 hover:shadow-2xl hover:shadow-action/5 transition-all duration-500 hover:-translate-y-1"
   >
     <!-- Background Decorator: kept fully inside the card so a two-column phone
