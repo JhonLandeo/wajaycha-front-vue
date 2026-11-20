@@ -43,9 +43,10 @@ const expectScreenshot = (page: Page, name: string) =>
     animations: 'disabled',
     caret: 'hide',
     // Un botón de 80x40 son 3.200 px: con el 1% del viewport (10.240 px) un
-    // cambio de color localizado pasaba inadvertido. 100 px tolera el
-    // antialiasing de una fuente y sigue viendo una primitiva cambiada.
-    maxDiffPixels: 100,
+    // cambio de color localizado pasaba inadvertido. 400 px absorbe el
+    // antialiasing del runner (158–202 px medidos en CI) y sigue viendo una
+    // primitiva cambiada.
+    maxDiffPixels: 400,
     threshold: 0.2,
   });
 
