@@ -3,111 +3,109 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <span aria-hidden="true"
-          class="hidden h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-emerald-100 text-2xl shadow-sm dark:from-primary/20 dark:to-emerald-900/20 sm:flex">
+          class="hidden h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/15 to-success/10 text-2xl shadow-sm from-action/10 to-success/10 sm:flex">
           🍽️
         </span>
         <div>
-          <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Menú semanal</h2>
-          <p class="text-sm text-gray-500 dark:text-neutral-400">{{ weekRangeLabel }}</p>
+          <h2 class="text-lg font-bold text-ink">Menú semanal</h2>
+          <p class="text-sm text-ink-muted">{{ weekRangeLabel }}</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <IconButton label="Configurar menú" icon="hi-cog" variant="outline" @click="settingsOpen = true" />
         <IconButton label="Ajustar por chat" icon="hi-chat-alt-2" variant="outline" @click="openChat" />
         <IconButton label="Ver compra" icon="hi-shopping-cart" variant="outline" @click="openShoppingList" />
-        <button type="button"
-          class="btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-sm disabled:opacity-60"
-          :disabled="suggesting || visibleDays.length === 0 || weekIsPast" @click="suggestWeek">
+        <Button type="button" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm disabled:opacity-60" :disabled="suggesting || visibleDays.length === 0 || weekIsPast" @click="suggestWeek">
           <v-icon name="hi-sparkles" scale="0.8" aria-hidden="true" />
           <span>{{ suggesting ? 'Sugiriendo…' : 'Sugerir semana' }}</span>
-        </button>
+        </Button>
       </div>
     </div>
 
     <div class="mb-4 flex flex-wrap items-center gap-2">
-      <div class="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white p-1 dark:border-neutral-700 dark:bg-neutral-800">
+      <div class="inline-flex items-center gap-1 rounded-xl border border-line bg-surface p-1 border-line bg-surface">
         <IconButton label="Semana anterior" icon="hi-chevron-left" size="sm" @click="changeWeek(-1)" />
         <button type="button"
-          class="min-h-[32px] rounded-lg px-2.5 text-xs font-bold text-gray-600 transition-colors hover:bg-gray-50 hover:text-primaryDeep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:text-neutral-300 dark:hover:bg-neutral-700/40 dark:hover:text-primary"
+          class="min-h-8 rounded-lg px-2.5 text-xs font-bold text-ink-soft transition-colors hover:bg-surface-raised hover:text-action-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40 text-ink-soft hover:bg-surface-hover hover:text-action-strong"
           @click="goToCurrentWeek">
           Hoy
         </button>
         <IconButton label="Semana siguiente" icon="hi-chevron-right" size="sm" @click="changeWeek(1)" />
       </div>
       <label
-        class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 dark:border-neutral-700 dark:bg-neutral-800">
-        <v-icon name="hi-calendar" scale="0.75" class="text-gray-400" aria-hidden="true" />
+        class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 border-line bg-surface">
+        <v-icon name="hi-calendar" scale="0.75" class="text-ink-faint" aria-hidden="true" />
         <span class="sr-only">Elegir semana</span>
-        <input type="date" class="bg-transparent text-xs font-semibold text-gray-700 outline-none dark:text-neutral-200"
+        <input type="date" class="bg-transparent text-xs font-semibold text-ink-soft outline-none text-ink-soft"
           :value="weekStart" @change="selectWeek" />
       </label>
     </div>
 
-    <div v-if="suggestionVisible" class="card mb-3 flex flex-wrap items-center justify-between gap-3 bg-primary/5 p-4">
-      <p class="text-sm text-gray-700 dark:text-neutral-300">
+    <div v-if="suggestionVisible" class="card mb-3 flex flex-wrap items-center justify-between gap-3 bg-action/5 p-4">
+      <p class="text-sm text-ink-soft">
         Semana lista. La compra ya está calculada con tu despensa y tus precios.
       </p>
       <router-link :to="{ name: 'shopping-menu-list', query: { week_start: weekStart } }"
-        class="inline-flex min-h-[36px] items-center rounded-xl bg-primary px-3 text-xs font-bold text-white hover:bg-primaryDeep">
+        class="inline-flex min-h-9 items-center rounded-xl bg-action px-3 text-xs font-bold text-white hover:bg-action-strong">
         Ver compra
       </router-link>
     </div>
 
     <div v-if="menu && adherence.planned > 0" class="card mb-3 flex flex-wrap items-center justify-between gap-3 p-4">
       <div>
-        <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Adherencia de la semana</p>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">
+        <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Adherencia de la semana</p>
+        <p class="text-sm font-bold text-ink">
           {{ adherence.fulfilled }} de {{ adherence.planned }} {{ adherence.planned === 1 ? 'comida' : 'comidas' }} en casa · {{ adherence.percentage }}%
         </p>
       </div>
-      <p class="text-xs text-gray-500 dark:text-neutral-400">
+      <p class="text-xs text-ink-muted">
         Cociné {{ adherence.cooked }} · Sobras {{ adherence.leftovers }} · Comí fuera {{ adherence.ateOut }} ·
         No cociné {{ adherence.skipped }} · Pendientes {{ adherence.pending }}
       </p>
     </div>
 
-    <div class="mb-4 flex flex-wrap items-center gap-1 rounded-2xl border border-gray-200 bg-white p-1.5 dark:border-neutral-700 dark:bg-neutral-800">
+    <div class="mb-4 flex flex-wrap items-center gap-1 rounded-2xl border border-line bg-surface p-1.5 border-line bg-surface">
       <IconButton label="Presupuesto de comida" icon="hi-cash" @click="openBudget" />
       <router-link :to="{ name: 'shopping-recipes' }" aria-label="Recetario" title="Recetario"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:text-neutral-400 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-100">
+        class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40 text-ink-muted hover:bg-surface-hover hover:text-ink">
         <v-icon name="hi-book-open" scale="0.9" aria-hidden="true" />
       </router-link>
       <router-link :to="{ name: 'shopping-plan' }" aria-label="Lista por hábitos" title="Lista por hábitos"
-        class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:text-neutral-400 dark:hover:bg-neutral-700/40 dark:hover:text-neutral-100">
+        class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40 text-ink-muted hover:bg-surface-hover hover:text-ink">
         <v-icon name="hi-clipboard-list" scale="0.9" aria-hidden="true" />
       </router-link>
-      <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-neutral-700" aria-hidden="true"></span>
+      <span class="mx-1 h-6 w-px bg-line" aria-hidden="true"></span>
       <IconButton label="Compartir menú" icon="hi-share" @click="shareMenu" />
       <IconButton :label="sharingImage ? 'Generando imagen…' : 'Compartir imagen'" icon="hi-photograph"
         :loading="sharingImage" :disabled="sharingImage" @click="shareMenuImage" />
-      <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-neutral-700" aria-hidden="true"></span>
+      <span class="mx-1 h-6 w-px bg-line" aria-hidden="true"></span>
       <IconButton label="Intercambiar días" icon="hi-switch-horizontal" @click="openSwap()" />
       <IconButton label="Mover comida" icon="hi-arrow-right" @click="openSavedMoveMeal()" />
-      <span class="mx-1 h-6 w-px bg-gray-200 dark:bg-neutral-700" aria-hidden="true"></span>
-      <IconButton label="Vaciar semana" icon="hi-trash" variant="danger" @click="clearWeek" />
+      <span class="mx-1 h-6 w-px bg-line" aria-hidden="true"></span>
+      <IconButton label="Vaciar semana" icon="hi-trash" variant="danger" @click="requestClearWeek" />
     </div>
 
-    <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-gray-500">Cargando menú…</div>
+    <div v-if="loading && !menu" role="status" class="card p-6 text-sm text-ink-muted">Cargando menú…</div>
     <div v-else-if="error" role="alert" class="card p-4">
-      <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-      <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="load">Reintentar</button>
+      <p class="text-sm text-danger">{{ error }}</p>
+      <Button variant="outline" type="button" class="mt-3 min-h-11" @click="load">Reintentar</Button>
     </div>
     <div v-else-if="menu" class="space-y-3">
-      <div v-if="visibleDays.length === 0" class="card p-6 text-sm text-gray-500">
+      <div v-if="visibleDays.length === 0" class="card p-6 text-sm text-ink-muted">
         No quedan días por planificar en esta semana.
       </div>
       <div v-else class="space-y-3">
         <div class="flex justify-end">
-          <div class="inline-flex rounded-xl border border-gray-200 bg-white p-1 dark:border-neutral-700 dark:bg-neutral-800" role="group" aria-label="Vista del menú">
+          <div class="inline-flex rounded-xl border border-line bg-surface p-1 border-line bg-surface" role="group" aria-label="Vista del menú">
             <button type="button" aria-label="Vista semanal" title="Vista semanal"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              :class="viewMode === 'week' ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-50 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40"
+              :class="viewMode === 'week' ? 'bg-action text-white' : 'text-ink-muted hover:bg-surface-raised text-ink-muted hover:bg-surface-hover'"
               :aria-pressed="viewMode === 'week'" @click="viewMode = 'week'">
               <v-icon name="hi-view-grid" scale="0.7" aria-hidden="true" />
             </button>
             <button type="button" aria-label="Vista diaria" title="Vista diaria"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              :class="viewMode === 'day' ? 'bg-primary text-white' : 'text-gray-500 hover:bg-gray-50 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40"
+              :class="viewMode === 'day' ? 'bg-action text-white' : 'text-ink-muted hover:bg-surface-raised text-ink-muted hover:bg-surface-hover'"
               :aria-pressed="viewMode === 'day'" @click="viewMode = 'day'">
               <v-icon name="hi-view-list" scale="0.7" aria-hidden="true" />
             </button>
@@ -117,47 +115,47 @@
         <div v-if="viewMode === 'week'" class="overflow-x-auto pb-1">
           <div class="grid gap-2" :class="weekGridClass">
             <article v-for="day in visibleDays" :key="day.date" class="card overflow-hidden">
-              <header draggable="true" class="cursor-grab border-b border-gray-100 px-3 py-2 active:cursor-grabbing dark:border-neutral-700"
+              <header draggable="true" class="cursor-grab border-b border-line-soft px-3 py-2 active:cursor-grabbing border-line"
                 @dragstart="startSavedDayDrag(day.date, $event)" @dragover.prevent="savedDragOver = `day:${day.date}`"
                 @dragleave="savedDragOver = null" @drop.prevent="dropSavedDay(day.date)" @dragend="clearSavedDrag"
-                :class="savedDragOver === `day:${day.date}` ? 'bg-primary/5' : ''">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ day.label.slice(0, 3) }}</p>
-                <p class="text-sm font-black text-gray-900 dark:text-neutral-100">{{ day.shortDate }}</p>
+                :class="savedDragOver === `day:${day.date}` ? 'bg-action/5' : ''">
+                <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ day.label.slice(0, 3) }}</p>
+                <p class="text-sm font-black text-ink">{{ day.shortDate }}</p>
               </header>
-              <div class="divide-y divide-gray-100 dark:divide-neutral-700">
+              <div class="divide-y divide-line-soft">
                 <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
-                  class="flex w-full cursor-grab items-start gap-2 px-3 py-2.5 text-left transition-colors hover:bg-gray-50 active:cursor-grabbing dark:hover:bg-neutral-700/30"
+                  class="flex w-full cursor-grab items-start gap-2 px-3 py-2.5 text-left transition-colors hover:bg-surface-raised active:cursor-grabbing hover:bg-surface-hover"
                   draggable="true" @dragstart="startSavedMealDrag(day.date, meal.value, $event)"
                   @dragover.prevent="savedDragOver = `meal:${day.date}|${meal.value}`" @dragleave="savedDragOver = null"
                   @drop.prevent="dropSavedMeal(day.date, meal.value)" @dragend="clearSavedDrag"
-                  :class="savedDragOver === `meal:${day.date}|${meal.value}` ? 'bg-primary/5' : ''"
+                  :class="savedDragOver === `meal:${day.date}|${meal.value}` ? 'bg-action/5' : ''"
                   @click="openEntry(day.date, meal.value)">
                   <MealThumb :meal="meal.value" :title="entryFor(day.date, meal.value) ? entryTitle(entryFor(day.date, meal.value)!) : null"
                     :kind="entryFor(day.date, meal.value)?.kind ?? null"
                     :image-url="entryFor(day.date, meal.value)?.recipe?.image_url ?? null" size="sm"
                     :muted="!entryFor(day.date, meal.value)" />
                   <span class="min-w-0 flex-1">
-                    <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
+                    <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ meal.label }}</p>
                     <template v-if="entryFor(day.date, meal.value)">
-                      <p class="mt-0.5 truncate text-xs font-semibold text-gray-900 dark:text-neutral-100">
+                      <p class="mt-0.5 truncate text-xs font-semibold text-ink">
                         {{ entryTitle(entryFor(day.date, meal.value)!) }}
-                        <span v-if="entryIsAi(entryFor(day.date, meal.value))" class="font-bold text-violet-600 dark:text-violet-300">
+                        <span v-if="entryIsAi(entryFor(day.date, meal.value))" class="font-bold text-ai text-ai">
                           ✦ IA
                         </span>
                       </p>
-                      <p v-if="entryFor(day.date, meal.value)!.kind !== 'recipe'" class="mt-0.5 truncate text-[10px] text-amber-600 dark:text-amber-300">
+                      <p v-if="entryFor(day.date, meal.value)!.kind !== 'recipe'" class="mt-0.5 truncate text-2xs text-warning text-warning">
                         {{ entryFor(day.date, meal.value)!.kind_label }}
                       </p>
-                      <p v-else-if="entryFor(day.date, meal.value)!.status !== 'planned'" class="mt-0.5 truncate text-[10px] text-gray-400">
+                      <p v-else-if="entryFor(day.date, meal.value)!.status !== 'planned'" class="mt-0.5 truncate text-2xs text-ink-faint">
                         {{ entryFor(day.date, meal.value)!.status_label }}
                       </p>
-                      <p v-if="entryDrinkTitle(entryFor(day.date, meal.value)!)" class="mt-0.5 truncate text-[10px] font-semibold text-primaryDeep dark:text-primary">
+                      <p v-if="entryDrinkTitle(entryFor(day.date, meal.value)!)" class="mt-0.5 truncate text-2xs font-semibold text-action-strong ">
                         + {{ entryDrinkTitle(entryFor(day.date, meal.value)!) }}
                       </p>
                     </template>
-                    <p v-else class="mt-1 text-xs text-gray-400">Agregar</p>
+                    <p v-else class="mt-1 text-xs text-ink-faint">Agregar</p>
                   </span>
-                  <v-icon name="hi-chevron-right" scale="0.6" class="mt-2 shrink-0 text-gray-300 dark:text-neutral-600" aria-hidden="true" />
+                  <v-icon name="hi-chevron-right" scale="0.6" class="mt-2 shrink-0 text-ink-faint" aria-hidden="true" />
                 </button>
               </div>
             </article>
@@ -168,72 +166,72 @@
           <div class="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Días de la semana">
             <button v-for="day in visibleDays" :key="day.date" type="button" role="tab"
               :aria-selected="selectedDate === day.date"
-              class="flex min-h-[56px] min-w-[70px] flex-col items-center justify-center rounded-xl border px-2 text-xs transition-colors"
+              class="flex min-h-14 min-w-18 flex-col items-center justify-center rounded-xl border px-2 text-xs transition-colors"
               :class="selectedDate === day.date
-                ? 'border-primary bg-primary/10 font-bold text-primaryDeep dark:text-primary'
-                : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
+                ? 'border-action bg-action/10 font-bold text-action-strong '
+                : 'border-line text-ink-muted hover:bg-surface-raised border-line text-ink-muted hover:bg-surface-hover'"
               @click="selectedDate = day.date">
-              <span class="text-[10px] font-bold uppercase tracking-wider">{{ day.label.slice(0, 3) }}</span>
+              <span class="text-2xs font-bold uppercase tracking-wider">{{ day.label.slice(0, 3) }}</span>
               <span class="text-base font-black">{{ day.shortDate.split(' ')[0] }}</span>
               <span class="mt-0.5 h-1.5 w-1.5 rounded-full"
-                :class="plannedMealsFor(day.date) > 0 ? 'bg-primary' : 'bg-gray-300 dark:bg-neutral-600'"></span>
+                :class="plannedMealsFor(day.date) > 0 ? 'bg-action' : 'bg-line-strong bg-line-strong'"></span>
             </button>
           </div>
 
           <article v-if="selectedDay" class="card overflow-hidden">
-            <header class="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 dark:border-neutral-700">
+            <header class="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3 border-line">
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">
                   {{ selectedDay.label }} {{ selectedDay.shortDate }}
                 </p>
-                <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Comidas del día</p>
+                <p class="text-sm font-bold text-ink">Comidas del día</p>
               </div>
               <div class="flex items-center gap-2">
-                <p class="text-xs text-gray-400">
+                <p class="text-xs text-ink-faint">
                   {{ plannedMealsFor(selectedDay.date) }} {{ plannedMealsFor(selectedDay.date) === 1 ? 'comida' : 'comidas' }}
                 </p>
                 <IconButton label="Intercambiar día" icon="hi-switch-horizontal" size="sm"
                   @click="openSwap(selectedDay.date)" />
                 <IconButton v-if="plannedMealsFor(selectedDay.date) > 0" label="Vaciar día" icon="hi-trash"
-                  variant="danger" size="sm" @click="clearDay(selectedDay.date)" />
+                  variant="danger" size="sm" @click="requestClearDay(selectedDay.date)" />
               </div>
             </header>
-            <div class="divide-y divide-gray-100 dark:divide-neutral-700">
+            <div class="divide-y divide-line-soft">
               <button v-for="meal in activeMealTypes" :key="meal.value" type="button"
-                class="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
+                class="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover/30"
                 @click="openEntry(selectedDay.date, meal.value)">
                 <MealThumb :meal="meal.value" :title="entryFor(selectedDay.date, meal.value) ? entryTitle(entryFor(selectedDay.date, meal.value)!) : null"
                   :kind="entryFor(selectedDay.date, meal.value)?.kind ?? null"
                   :image-url="entryFor(selectedDay.date, meal.value)?.recipe?.image_url ?? null" size="md"
                   :muted="!entryFor(selectedDay.date, meal.value)" />
                 <div class="min-w-0 flex-1">
-                  <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
+                  <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ meal.label }}</p>
                   <template v-if="entryFor(selectedDay.date, meal.value)">
                     <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
-                      <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
+                      <p class="truncate text-sm font-semibold text-ink">
                         {{ entryTitle(entryFor(selectedDay.date, meal.value)!) }}
                       </p>
                       <span v-if="entryIsAi(entryFor(selectedDay.date, meal.value))"
-                        class="rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                        class="rounded-full bg-ai/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-ai bg-ai/10 text-ai">
                         ✦ IA
                       </span>
                       <span v-if="entryFor(selectedDay.date, meal.value)!.kind !== 'recipe'"
-                        class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        class="rounded-full bg-warning/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-warning bg-warning/10 text-warning">
                         {{ entryFor(selectedDay.date, meal.value)!.kind_label }}
                       </span>
                       <span v-if="entryFor(selectedDay.date, meal.value)!.status !== 'planned'"
-                        class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+                        class="rounded-full bg-surface-hover px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-ink-muted bg-surface-hover text-ink-soft">
                         {{ entryFor(selectedDay.date, meal.value)!.status_label }}
                       </span>
                     </div>
-                    <p class="mt-0.5 text-[11px] text-gray-400">{{ entryMeta(entryFor(selectedDay.date, meal.value)!) }}</p>
-                    <p v-if="entryDrinkTitle(entryFor(selectedDay.date, meal.value)!)" class="mt-0.5 text-[11px] font-semibold text-primaryDeep dark:text-primary">
+                    <p class="mt-0.5 text-2xs text-ink-faint">{{ entryMeta(entryFor(selectedDay.date, meal.value)!) }}</p>
+                    <p v-if="entryDrinkTitle(entryFor(selectedDay.date, meal.value)!)" class="mt-0.5 text-2xs font-semibold text-action-strong ">
                       + {{ entryDrinkTitle(entryFor(selectedDay.date, meal.value)!) }}
                     </p>
                   </template>
-                  <p v-else class="mt-1 text-sm text-gray-400">Agregar comida</p>
+                  <p v-else class="mt-1 text-sm text-ink-faint">Agregar comida</p>
                 </div>
-                <v-icon name="hi-chevron-right" scale="0.7" class="mt-3 shrink-0 text-gray-300 dark:text-neutral-600" aria-hidden="true" />
+                <v-icon name="hi-chevron-right" scale="0.7" class="mt-3 shrink-0 text-ink-faint" aria-hidden="true" />
               </button>
             </div>
           </article>
@@ -275,13 +273,20 @@
     <FoodBudgetSheet v-if="budgetOpen" :budget="budget" :categories="budgetCategories"
       :loading="budgetCategoriesLoading" :error="budgetCategoriesError" :saving="savingBudget"
       @close="budgetOpen = false" @retry="loadBudgetCategories" @save="saveBudgetSettings" />
+
+    <ConfirmDialog
+      v-model="confirmClearOpen"
+      :title="clearTitle"
+      :message="clearMessage"
+      confirm-text="Vaciar"
+      :loading="clearing"
+      @confirm="confirmClear" />
   </section>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import Swal from 'sweetalert2';
 import { useToast } from 'vue-toastification';
 import { useFoodBudget } from '@/composables/useFoodBudget';
 import { useIsMobile } from '@/composables/useMediaQuery';
@@ -303,6 +308,7 @@ import type {
   IRecipe,
   MealType
 } from '@/interfaces/IShopping';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import IconButton from '@/components/IconButton.vue';
 import FoodBudgetSheet from '@/views/shopping/components/FoodBudgetSheet.vue';
 import MenuChatSheet from '@/views/shopping/components/MenuChatSheet.vue';
@@ -313,6 +319,7 @@ import MenuRecipePickerSheet from '@/views/shopping/components/MenuRecipePickerS
 import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
 import MealThumb from '@/views/shopping/components/MealThumb.vue';
 import MenuSettingsSheet from '@/views/shopping/components/MenuSettingsSheet.vue';
+import Button from "@/components/Button.vue";
 
 const MEALS: { value: MealType; label: string }[] = [
   { value: 'breakfast', label: 'Desayuno' },
@@ -1105,45 +1112,50 @@ const clearSavedDrag = () => {
   savedDragOver.value = null;
 };
 
-const clearWeek = async () => {
-  const result = await Swal.fire({
-    title: '¿Vaciar la semana?',
-    text: 'Se quitan todas las comidas planificadas.',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Vaciar',
-    cancelButtonText: 'Cancelar'
-  });
+const confirmClearOpen = ref(false);
+const clearing = ref(false);
+const pendingClear = ref<{ kind: 'week' | 'day'; date?: string } | null>(null);
 
-  if (!result.isConfirmed) return;
+const clearTitle = computed(() =>
+  pendingClear.value?.kind === 'day' ? '¿Vaciar el día?' : '¿Vaciar la semana?'
+);
 
-  try {
-    await MealPlanRepository.clearWeek(weekStart.value);
-    toast.success('Semana vaciada');
-    await load();
-  } catch {
-    toast.error('No pudimos vaciar la semana');
-  }
+const clearMessage = computed(() =>
+  pendingClear.value?.kind === 'day'
+    ? 'Se quitan las comidas planificadas de ese día.'
+    : 'Se quitan todas las comidas planificadas.'
+);
+
+const requestClearWeek = () => {
+  pendingClear.value = { kind: 'week' };
+  confirmClearOpen.value = true;
 };
 
-const clearDay = async (date: string) => {
-  const result = await Swal.fire({
-    title: '¿Vaciar el día?',
-    text: 'Se quitan las comidas planificadas de ese día.',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Vaciar',
-    cancelButtonText: 'Cancelar'
-  });
+const requestClearDay = (date: string) => {
+  pendingClear.value = { kind: 'day', date };
+  confirmClearOpen.value = true;
+};
 
-  if (!result.isConfirmed) return;
+const confirmClear = async () => {
+  const pending = pendingClear.value;
+  if (!pending) return;
 
+  clearing.value = true;
   try {
-    await MealPlanRepository.clearDay(date);
-    toast.success('Día vaciado');
+    if (pending.kind === 'week') {
+      await MealPlanRepository.clearWeek(weekStart.value);
+      toast.success('Semana vaciada');
+    } else if (pending.date) {
+      await MealPlanRepository.clearDay(pending.date);
+      toast.success('Día vaciado');
+    }
     await load();
   } catch {
-    toast.error('No pudimos vaciar el día');
+    toast.error(pending.kind === 'week' ? 'No pudimos vaciar la semana' : 'No pudimos vaciar el día');
+  } finally {
+    clearing.value = false;
+    confirmClearOpen.value = false;
+    pendingClear.value = null;
   }
 };
 

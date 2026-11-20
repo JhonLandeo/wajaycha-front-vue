@@ -14,17 +14,17 @@
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
     :class="[
-      'fixed top-0 left-0 z-40 h-screen w-64 bg-gray-50 dark:bg-neutral-900 transition-all duration-300',
+      'fixed top-0 left-0 z-dropdown h-screen w-64 bg-surface-raised transition-all duration-300',
       isDrawerOpen ? 'translate-x-0' : '-translate-x-full',
       'md:translate-x-0',
       isHovered ? 'md:w-64' : 'md:w-16',
     ]"
     aria-label="Sidebar"
-    class="bg-secondary dark:bg-neutral-900 hover:shadow-lg transition-all border border-r-2 border-gray-200 dark:border-neutral-800"
+    class="bg-surface-raised hover:shadow-lg transition-all border border-r-2 border-line"
   >
     <div class="h-full px-3 py-4 flex flex-col">
       <div class="mb-8 flex items-center gap-2">
-        <a href="#" class="flex-1 flex items-center justify-center text-primaryDeep dark:text-primary font-black text-2xl tracking-tighter">
+        <a href="#" class="flex-1 flex items-center justify-center text-action-strong font-black text-2xl tracking-tighter">
           {{ showLabels ? 'WAJAYCHA' : 'WJ' }}
         </a>
         <!--
@@ -34,7 +34,7 @@
         -->
         <button
           type="button"
-          class="md:hidden p-2 rounded-lg text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors focus:ring-2 focus:ring-primary"
+          class="md:hidden p-2 rounded-lg text-ink-faint hover:text-ink-muted hover:bg-surface-hover hover:bg-surface-hover transition-colors focus:ring-2 focus:ring-action"
           aria-label="Cerrar menú"
           @click="emits('close')"
         >
@@ -51,7 +51,7 @@
           -->
           <router-link
             :to="{ name: `${item.route}` }"
-            class="flex items-center p-2 text-gray-900 dark:text-neutral-300 rounded-2xl hover:bg-gray-100 dark:hover:bg-neutral-800 group transition-all"
+            class="flex items-center p-2 text-ink-soft rounded-2xl hover:bg-surface-hover hover:bg-surface-hover group transition-all"
             exact-active-class="custom-exact-active"
             @click="emits('close')"
           >
@@ -68,29 +68,29 @@
         existe. Se ve igual con el riel angosto que con el cajón abierto: los
         tres botones se apilan solos cuando no entran en fila.
       -->
-      <div class="mt-auto pt-4 border-t border-gray-100 dark:border-neutral-800">
+      <div class="mt-auto pt-4 border-t border-line-soft">
         <ThemeToggle />
       </div>
 
       <!-- Profile Section -->
-      <div class="pt-4 border-t border-gray-100 dark:border-neutral-800">
+      <div class="pt-4 border-t border-line-soft">
         <div v-if="auth" class="flex flex-col gap-2">
             <div class="card flex items-center gap-3 p-2">
-                <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-action/10 flex items-center justify-center text-action-strong shrink-0">
                     <v-icon name="fa-user" />
                 </div>
                 <div v-if="showLabels" class="flex flex-col min-w-0">
-                    <span class="text-sm font-bold text-gray-900 dark:text-neutral-100 truncate">{{ auth.user.name }}</span>
-                    <span class="text-[10px] text-gray-500 dark:text-neutral-400 truncate">{{ auth.user.email }}</span>
+                    <span class="text-sm font-bold text-ink truncate">{{ auth.user.name }}</span>
+                    <span class="text-2xs text-ink-muted truncate">{{ auth.user.email }}</span>
                 </div>
             </div>
 
             <button v-if="showLabels" @click="logout"
-                class="flex items-center gap-3 p-2 w-full text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all font-bold text-xs uppercase tracking-widest mt-1">
+                class="flex items-center gap-3 p-2 w-full text-danger hover:bg-danger/10 rounded-xl transition-all font-bold text-xs uppercase tracking-widest mt-1">
                 <v-icon name="hi-logout" scale="0.9" />
                 <span>Cerrar sesión</span>
             </button>
-            <button v-else @click="logout" class="p-3 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl flex justify-center" title="Cerrar sesión" aria-label="Cerrar sesión">
+            <button v-else @click="logout" class="p-3 text-danger hover:bg-danger/10 rounded-xl flex justify-center" title="Cerrar sesión" aria-label="Cerrar sesión">
                 <v-icon name="hi-logout" scale="1.1" />
             </button>
         </div>
@@ -167,10 +167,10 @@ watch(isHovered, (isExpanded) => {
 
 <style scoped>
 /*
- * `bg-primaryDeep` y no `bg-primary`: blanco sobre #2ECC71 da 2.1:1 y AA pide
+ * `bg-action-strong` y no `bg-action`: blanco sobre #2ECC71 da 2.1:1 y AA pide
  * 4.5:1. Es el item de menu ACTIVO, el que mas se lee de los ocho.
  */
 .custom-exact-active {
-  @apply bg-primaryDeep text-white shadow-lg;
+  @apply bg-action-strong text-white shadow-lg;
 }
 </style>

@@ -6,26 +6,26 @@
 <template>
     <BaseBottomSheet title="Elegir categoría"
         description="Es el techo con el que se compara tu lista de compras." @close="emit('close')">
-        <p v-if="loading" role="status" class="py-4 text-sm text-gray-500 dark:text-neutral-400">
+        <p v-if="loading" role="status" class="py-4 text-sm text-ink-muted">
             Cargando categorías…
         </p>
 
         <div v-else-if="error" class="py-4">
-            <p role="alert" class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-            <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="emit('retry')">Reintentar</button>
+            <p role="alert" class="text-sm text-danger">{{ error }}</p>
+            <Button variant="outline" type="button" class="mt-3 min-h-11" @click="emit('retry')">Reintentar</Button>
         </div>
 
-        <p v-else-if="categories.length === 0" class="py-4 text-sm text-gray-500 dark:text-neutral-400">
+        <p v-else-if="categories.length === 0" class="py-4 text-sm text-ink-muted">
             No tienes categorías de gasto todavía.
         </p>
 
         <ul v-else role="radiogroup" aria-label="Categorías de gasto" class="space-y-2 pb-2">
             <li v-for="category in categories" :key="category.id">
                 <button type="button" role="radio" :aria-checked="category.id === selectedId" :disabled="saving"
-                    class="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border px-4 text-left text-sm transition-colors disabled:opacity-50"
+                    class="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border px-4 text-left text-sm transition-colors disabled:opacity-50"
                     :class="category.id === selectedId
-                        ? 'border-primary bg-primary/10 font-bold text-primaryDeep dark:text-primary'
-                        : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700/50'"
+                        ? 'border-action bg-action/10 font-bold text-action-strong '
+                        : 'border-line text-ink-soft hover:bg-surface-raised border-line text-ink-soft hover:bg-surface-hover'"
                     @click="selectedId = category.id">
                     <span class="truncate">{{ category.name }}</span>
                     <v-icon v-if="category.id === selectedId" name="ri-checkbox-circle-line" scale="0.9"
@@ -35,11 +35,9 @@
         </ul>
 
         <template #actions>
-            <button type="button"
-                class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
-                :disabled="saving || selectedId === null" @click="confirm">
+            <Button type="button" class="min-h-11 w-full rounded-xl text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50" :disabled="saving || selectedId === null" @click="confirm">
                 {{ saving ? 'Guardando…' : 'Confirmar' }}
-            </button>
+            </Button>
         </template>
     </BaseBottomSheet>
 </template>
@@ -48,6 +46,7 @@
 import { ref } from "vue";
 import BaseBottomSheet from "@/components/BaseBottomSheet.vue";
 import type { ICategory } from "@/interfaces/ICategory";
+import Button from "@/components/Button.vue";
 
 const props = defineProps<{
     categories: ICategory[];

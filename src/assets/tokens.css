@@ -1,0 +1,56 @@
+/*
+ * Tokens semánticos de color.
+ *
+ * Nivel 1 (primitivos) vive en `src/design/tokens.ts`; acá solo se expone el
+ * nivel 2 que las plantillas pueden nombrar: `bg-surface`, `text-ink-muted`,
+ * `border-line`, `bg-action`, etc.
+ *
+ * Los valores van en tripletes RGB separados por espacio para que Tailwind 3
+ * pueda componer opacidad (`bg-surface/60`). Se importa antes de las utilidades
+ * (ver `assets/main.css`).
+ *
+ * Un color nuevo se agrega primero a `docs/design/design-system.md` y a
+ * `src/design/tokens.ts`, después acá.
+ */
+
+:root {
+  --wj-surface: 255 255 255;
+  --wj-surface-raised: 248 248 248;
+  --wj-surface-hover: 243 244 246;
+  --wj-ink: 17 24 39;
+  --wj-ink-soft: 55 65 81;
+  --wj-ink-muted: 107 114 128;
+  --wj-ink-faint: 156 163 175;
+  --wj-line: 229 231 235;
+  --wj-line-soft: 243 244 246;
+  --wj-line-strong: 209 213 219;
+  --wj-action: 46 204 113;
+  --wj-action-strong: 30 132 73;
+  --wj-action-solid: 30 132 73;
+  --wj-danger: 220 38 38;
+  --wj-success: 4 120 87;
+  --wj-warning: 180 83 9;
+  --wj-info: 29 78 216;
+  --wj-ai: 109 40 217;
+}
+
+.dark {
+  --wj-surface: 38 38 38;
+  --wj-surface-raised: 23 23 23;
+  --wj-surface-hover: 64 64 64;
+  --wj-ink: 245 245 245;
+  --wj-ink-soft: 212 212 212;
+  --wj-ink-muted: 163 163 163;
+  --wj-ink-faint: 115 115 115;
+  --wj-line: 64 64 64;
+  --wj-line-soft: 64 64 64;
+  --wj-line-strong: 82 82 82;
+  --wj-action: 46 204 113;
+  --wj-action-strong: 126 217 165;
+  --wj-action-solid: 30 132 73;
+  --wj-danger: 248 113 113;
+  --wj-success: 110 231 183;
+  --wj-warning: 252 211 77;
+  --wj-info: 147 197 253;
+  --wj-ai: 167 139 250;
+}

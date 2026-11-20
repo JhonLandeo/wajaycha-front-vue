@@ -1,10 +1,10 @@
 <template>
   <div class="flex flex-col gap-2 h-full">
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h3 class="text-base md:text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">
+      <h3 class="text-base md:text-lg font-black text-ink tracking-tight">
         Tendencia del año
       </h3>
-      <span class="text-xs font-semibold text-gray-400 dark:text-neutral-500">
+      <span class="text-xs font-semibold text-ink-faint">
         Ingresos y gastos por mes
       </span>
     </div>
@@ -27,6 +27,7 @@ import {
 import VChart from "vue-echarts";
 import { computed, ref, onMounted, onUnmounted } from "vue";
 import { formatCurrency } from "@/utils/formatters";
+import { chartTheme, withAlpha } from "@/design/tokens";
 import type { IMonthlyPoint } from "@/interfaces/IDashboard";
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, LegendComponent]);
@@ -50,17 +51,19 @@ onMounted(() => {
 const compact = (value: number) =>
   new Intl.NumberFormat('es-PE', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 
+const theme = computed(() => chartTheme(isDark.value));
+
 const option = computed(() => ({
   backgroundColor: 'transparent',
   tooltip: {
     trigger: "axis",
-    backgroundColor: isDark.value ? '#262626' : '#fff',
-    borderColor: isDark.value ? '#404040' : '#f3f4f6',
-    textStyle: { color: isDark.value ? '#f5f5f5' : '#374151' },
+    backgroundColor: theme.value.tooltipBg,
+    borderColor: theme.value.tooltipBorder,
+    textStyle: { color: theme.value.tooltipText },
     padding: [12, 16],
     borderRadius: 12,
     shadowBlur: 10,
-    shadowColor: 'rgba(0,0,0,0.1)',
+    shadowColor: theme.value.shadow,
     valueFormatter: (value: unknown) => formatCurrency(Number(value))
   },
   legend: {
@@ -70,7 +73,7 @@ const option = computed(() => ({
     itemHeight: 10,
     itemGap: 24,
     textStyle: {
-      color: isDark.value ? '#a3a3a3' : '#6b7280',
+      color: theme.value.legend,
       fontSize: 12,
       fontWeight: 500
     }
@@ -89,7 +92,7 @@ const option = computed(() => ({
     axisTick: { show: false },
     axisLine: { show: false },
     axisLabel: {
-      color: isDark.value ? '#737373' : '#9ca3af',
+      color: theme.value.axis,
       fontSize: 12,
       margin: 16
     }
@@ -98,12 +101,12 @@ const option = computed(() => ({
     type: "value",
     splitLine: {
       lineStyle: {
-        color: isDark.value ? '#262626' : '#f3f4f6',
+        color: theme.value.grid,
         type: 'dashed'
       }
     },
     axisLabel: {
-      color: isDark.value ? '#737373' : '#9ca3af',
+      color: theme.value.axis,
       fontSize: 12,
       formatter: (value: number) => compact(value)
     }
@@ -115,15 +118,15 @@ const option = computed(() => ({
       data: props.data.map((point) => point.expense),
       smooth: true,
       showSymbol: false,
-      lineStyle: { width: 3, color: '#ef4444' },
-      itemStyle: { color: '#ef4444' },
+      lineStyle: { width: 3, color: theme.value.series.red },
+      itemStyle: { color: theme.value.series.red },
       areaStyle: {
         color: {
           type: 'linear',
           x: 0, y: 0, x2: 0, y2: 1,
           colorStops: [
-            { offset: 0, color: 'rgba(239, 68, 68, 0.18)' },
-            { offset: 1, color: 'rgba(239, 68, 68, 0)' }
+            { offset: 0, color: withAlpha(theme.value.series.red, 0.18) },
+            { offset: 1, color: withAlpha(theme.value.series.red, 0) }
           ]
         }
       }
@@ -134,8 +137,8 @@ const option = computed(() => ({
       data: props.data.map((point) => point.income),
       smooth: true,
       showSymbol: false,
-      lineStyle: { width: 3, color: '#10b981' },
-      itemStyle: { color: '#10b981' }
+      lineStyle: { width: 3, color: theme.value.series.green },
+      itemStyle: { color: theme.value.series.green }
     }
   ]
 }));

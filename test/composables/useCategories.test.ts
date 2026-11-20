@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 import { nextTick } from 'vue';
 import { withSetup } from '../helpers/withSetup';
 import CategoryRepository from '@/repositories/CategoryRepository';
-import Swal from 'sweetalert2';
 import { useCategories, ActionType } from '@/composables/useCategories';
 
 const { toast } = vi.hoisted(() => ({
@@ -15,16 +14,8 @@ vi.mock('@/repositories/CategoryRepository', () => ({
   default: { index: vi.fn(), delete: vi.fn() }
 }));
 
-vi.mock('sweetalert2', () => ({
-  default: { fire: vi.fn() }
-}));
-
 const indexMock = CategoryRepository.index as Mock;
 const deleteMock = CategoryRepository.delete as Mock;
-const fireMock = Swal.fire as unknown as Mock;
-
-const confirmDialog = () => fireMock.mockResolvedValue({ isConfirmed: true });
-const dismissDialog = () => fireMock.mockResolvedValue({ isConfirmed: false });
 
 describe('useCategories', () => {
   let onRefreshTable: Mock;
@@ -92,18 +83,7 @@ describe('useCategories', () => {
     expect(result).toEqual({ data: [], total: 0 });
   });
 
-  it('does not delete anything when the confirmation is dismissed', async () => {
-    dismissDialog();
-
-    const [categories] = withSetup(() => useCategories(onRefreshTable));
-    await categories.deleteCategory(12);
-
-    expect(deleteMock).not.toHaveBeenCalled();
-    expect(onRefreshTable).not.toHaveBeenCalled();
-  });
-
-  it('deletes, notifies and reloads once the deletion is confirmed', async () => {
-    confirmDialog();
+  it('deletes, notifies and reloads', async () => {
     deleteMock.mockResolvedValue({});
 
     const [categories] = withSetup(() => useCategories(onRefreshTable));
@@ -115,7 +95,6 @@ describe('useCategories', () => {
   });
 
   it('does not claim success nor reload when the deletion fails', async () => {
-    confirmDialog();
     deleteMock.mockRejectedValue(new Error('constraint violation'));
 
     const [categories] = withSetup(() => useCategories(onRefreshTable));

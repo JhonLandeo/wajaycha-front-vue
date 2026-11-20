@@ -1,7 +1,7 @@
 <template>
   <section v-if="showNotice" aria-label="Ingreso planificado"
     class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
-    :class="isOver ? 'text-red-600 dark:text-red-400' : 'text-amber-700 dark:text-amber-300'">
+    :class="isOver ? 'text-danger' : 'text-warning'">
     <p class="flex items-center gap-1.5">
       <v-icon name="hi-exclamation-circle" scale="0.7" aria-hidden="true" />
       <span v-if="isOver">
@@ -14,7 +14,7 @@
       </span>
     </p>
     <router-link :to="{ name: 'income' }"
-      class="inline-flex min-h-[24px] items-center font-bold underline-offset-2 hover:underline">
+      class="inline-flex min-h-6 items-center font-bold underline-offset-2 hover:underline">
       Editar ingreso
     </router-link>
   </section>

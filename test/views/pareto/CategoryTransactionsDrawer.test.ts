@@ -133,6 +133,6 @@ describe('CategoryTransactionsDrawer', () => {
         expect(screen.getByText(/1,200\.00/)).toBeTruthy();
         expect(screen.getByText('Noviembre')).toBeTruthy();
         expect(screen.getByText('Seguro marzo')).toBeTruthy();
-        expect(screen.getByText('Seguro noviembre').closest('li')).toHaveClass('bg-amber-50/70');
+        expect(screen.getByText('Seguro noviembre').closest('li')).toHaveClass('bg-warning/10');
     });
 });

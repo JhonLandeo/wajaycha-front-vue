@@ -1,39 +1,39 @@
 <template>
     <div class="p-5 max-w-3xl">
         <header class="mb-6">
-            <h1 class="text-2xl font-black tracking-tight text-gray-900 dark:text-neutral-100">
+            <h1 class="text-2xl font-black tracking-tight text-ink">
                 Posibles duplicados
             </h1>
             <!-- Las tres puertas van nombradas y no resumidas: el usuario reconoce el
                  par por donde entro cada lado, y la tarjeta rotula justamente eso. -->
-            <p class="mt-2 text-sm text-gray-500 dark:text-neutral-400">
+            <p class="mt-2 text-sm text-ink-muted">
                 Un mismo pago puede llegar más de una vez: por la foto que le mandas al bot,
                 por el Excel de Yape y por el estado de cuenta del banco. Cuando no queda
                 duda los unimos solos; cuando la coincidencia no alcanza, te preguntamos.
             </p>
         </header>
 
-        <p v-if="loading" class="text-sm text-gray-500 dark:text-neutral-400" role="status">
+        <p v-if="loading" class="text-sm text-ink-muted" role="status">
             Buscando posibles duplicados…
         </p>
 
-        <p v-else-if="error" role="alert" class="text-sm text-red-500">
+        <p v-else-if="error" role="alert" class="text-sm text-danger">
             {{ error }}
-            <button type="button" class="ml-2 font-bold text-primary hover:underline" @click="load">
+            <button type="button" class="ml-2 font-bold text-action-strong hover:underline" @click="load">
                 Reintentar
             </button>
         </p>
 
         <section v-else-if="hasNothingToShow"
-            class="rounded-2xl border border-primary/30 bg-primary/5 p-4"
+            class="rounded-2xl border border-action/30 bg-action/5 p-4"
             aria-live="polite">
             <div class="flex items-start gap-3">
-                <v-icon name="ri-checkbox-circle-line" scale="1.2" class="text-primary shrink-0 mt-0.5" />
+                <v-icon name="ri-checkbox-circle-line" scale="1.2" class="text-action-strong shrink-0 mt-0.5" />
                 <div>
-                    <h2 class="text-sm font-bold text-gray-900 dark:text-neutral-100">
+                    <h2 class="text-sm font-bold text-ink">
                         No hay nada por revisar
                     </h2>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-neutral-300">
+                    <p class="mt-1 text-sm text-ink-soft">
                         Ningún movimiento parece estar cargado dos veces.
                     </p>
                 </div>
@@ -42,7 +42,7 @@
 
         <template v-else>
             <section v-if="pendingCount > 0" class="mb-8">
-                <h2 class="mb-2 text-sm font-black uppercase tracking-wide text-gray-900 dark:text-neutral-100">
+                <h2 class="mb-2 text-sm font-black uppercase tracking-wide text-ink">
                     Necesitan tu decisión
                 </h2>
 
@@ -51,7 +51,7 @@
                 <!-- Esta lista ya no recibe el caso frecuente: los pagos de Yape contra el
                      estado de cuenta se resuelven solos. Lo que llega aca es lo que de
                      verdad no se puede decidir sin una persona, y por eso deberia ser corto. -->
-                <p class="mb-4 rounded-xl bg-amber-50 dark:bg-amber-900/10 p-3 text-sm text-amber-700 dark:text-amber-500"
+                <p class="mb-4 rounded-xl bg-warning/10 p-3 text-sm text-warning"
                     role="status">
                     Hasta que decidas, estos movimientos siguen sumando dos veces en tus reportes.
                 </p>

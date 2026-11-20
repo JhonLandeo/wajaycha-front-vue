@@ -10,32 +10,32 @@
 -->
 <template>
     <div v-if="view.kind !== 'absent'" class="text-right">
-        <p v-if="view.kind === 'unknown'" class="text-sm italic text-gray-500 dark:text-neutral-400">
+        <p v-if="view.kind === 'unknown'" class="text-sm italic text-ink-muted">
             {{ view.label }}
         </p>
 
         <template v-else>
-            <p v-if="view.cost" class="text-base font-bold tabular-nums text-gray-900 dark:text-neutral-100">
+            <p v-if="view.cost" class="text-base font-bold tabular-nums text-ink">
                 {{ view.cost }}
             </p>
-            <p class="text-xs tabular-nums text-gray-500 dark:text-neutral-400">
+            <p class="text-xs tabular-nums text-ink-muted">
                 {{ view.unitPrice }} / {{ unit }}
             </p>
-            <p v-if="view.stale" class="text-xs font-semibold text-amber-600 dark:text-amber-500">
+            <p v-if="view.stale" class="text-xs font-semibold text-warning">
                 <span aria-hidden="true">⚠</span> Precio del {{ view.staleDate }}, puede haber cambiado
             </p>
-            <p v-if="view.attribution" class="text-xs text-gray-500 dark:text-neutral-400">
+            <p v-if="view.attribution" class="text-xs text-ink-muted">
                 {{ view.attribution }}
             </p>
 
-            <div v-if="view.alternative" class="mt-1 border-t border-dashed border-gray-200 pt-1 dark:border-neutral-700">
-                <p class="text-xs tabular-nums text-gray-500 dark:text-neutral-400">
+            <div v-if="view.alternative" class="mt-1 border-t border-dashed border-line pt-1 border-line">
+                <p class="text-xs tabular-nums text-ink-muted">
                     Otra fuente: {{ view.alternative.unitPrice }} / {{ unit }}
                 </p>
-                <p v-if="view.alternative.stale" class="text-xs font-semibold text-amber-600 dark:text-amber-500">
+                <p v-if="view.alternative.stale" class="text-xs font-semibold text-warning">
                     <span aria-hidden="true">⚠</span> Precio del {{ view.alternative.staleDate }}, puede haber cambiado
                 </p>
-                <p v-if="view.alternative.attribution" class="text-xs text-gray-500 dark:text-neutral-400">
+                <p v-if="view.alternative.attribution" class="text-xs text-ink-muted">
                     {{ view.alternative.attribution }}
                 </p>
             </div>

@@ -5,7 +5,7 @@
     mínimo. El texto ya dice el estado; el fondo solo lo acelera.
   -->
   <span
-    class="inline-flex shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest"
+    class="inline-flex shrink-0 rounded-full border px-2 py-0.5 text-2xs font-bold uppercase tracking-widest"
     :class="tone">
     {{ label }}
   </span>
@@ -29,17 +29,17 @@ const props = defineProps<{
  */
 const TONES: Record<ImportStatus, string> = {
   completed:
-    "border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/30 dark:text-green-400",
+    "border-success/30 bg-success/10 text-success",
   failed:
-    "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-400",
+    "border-danger/30 bg-danger/10 text-danger",
   processing:
-    "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+    "border-info/30 bg-info/10 text-info",
   pending:
-    "border-yellow-200 bg-yellow-50 text-yellow-800 dark:border-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+    "border-warning/30 bg-warning/10 text-warning",
 };
 
 const FALLBACK =
-  "border-gray-200 bg-gray-50 text-gray-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400";
+  "border-line bg-surface-hover text-ink-muted";
 
 const tone = computed(() => TONES[props.status] ?? FALLBACK);
 </script>

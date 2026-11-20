@@ -9,13 +9,13 @@
     description="Confirma con Listo para guardarla. Si cierras, no se aplica."
     @close="onDismiss">
     <div v-if="transactionData" class="space-y-4">
-      <div class="rounded-xl bg-gray-50 p-3 text-sm dark:bg-neutral-900/60">
-        <p class="font-medium text-gray-900 dark:text-neutral-100">{{ transactionData.name }}</p>
-        <p class="mt-1 text-gray-500 dark:text-neutral-400">
+      <div class="rounded-xl bg-surface-raised p-3 text-sm">
+        <p class="font-medium text-ink">{{ transactionData.name }}</p>
+        <p class="mt-1 text-ink-muted">
           {{ transactionData.date_operation }} · S/ {{ transactionData.amount }} ·
           {{ transactionData.type_transaction === 'income' ? 'Ingreso' : 'Gasto' }}
         </p>
-        <p v-if="transactionData.category_name" class="mt-2 text-sm font-semibold text-primaryDeep dark:text-primary">
+        <p v-if="transactionData.category_name" class="mt-2 text-sm font-semibold text-action-strong">
           {{ transactionData.category_name }}
         </p>
       </div>
@@ -33,38 +33,29 @@
           Fichas y no un `<select>`: el desplegable nativo abre una capa del
           sistema ENCIMA de la hoja, y apilar capas en 360px desorienta. Una
           ficha es un toque, se ve entera y entra en el objetivo táctil.
-
-          Además reemplaza al par «¿tuviste motivo? sí/no» más el desplegable
-          condicional: el motivo O está elegido O no está, y con eso desaparece
-          la validación que obligaba a elegir uno tras haber dicho que sí.
         -->
-        <p :id="reasonLabelId" class="mb-2 text-sm font-medium text-gray-900 dark:text-neutral-100">
+        <p :id="reasonLabelId" class="mb-2 text-sm font-medium text-ink">
           ¿Hubo algún motivo?
         </p>
         <div class="flex flex-wrap gap-2" role="group" :aria-labelledby="reasonLabelId">
-          <button
+          <Button
             v-for="tag in tags"
             :key="tag.id"
-            type="button"
-            :aria-pressed="tagId === tag.id"
-            class="min-h-[44px] rounded-full border px-4 text-sm transition-colors"
-            :class="tagId === tag.id
-              ? 'border-primaryDeep bg-primaryDeep text-white'
-              : 'border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-neutral-600 dark:text-neutral-200 dark:hover:bg-neutral-700'"
+            :variant="tagId === tag.id ? 'primary' : 'outline'"
+            size="sm"
+            class="rounded-full"
+            :pressed="tagId === tag.id"
             @click="toggleTag(tag.id)">
             {{ tag.name }}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
 
     <template #actions>
-      <button
-        type="button"
-        class="min-h-[44px] w-full rounded-lg bg-primaryDeep px-5 text-sm font-medium text-white hover:bg-primaryDarker focus:outline-none focus:ring-4 focus:ring-primary/40"
-        @click="onSubmit">
+      <Button block @click="onSubmit">
         Listo
-      </button>
+      </Button>
     </template>
   </BaseBottomSheet>
 </template>
@@ -73,6 +64,7 @@
 import { ref, useId, watch } from 'vue';
 import BaseBottomSheet from "@/components/BaseBottomSheet.vue";
 import BaseSwitch from "@/components/BaseSwitch.vue";
+import Button from "@/components/Button.vue";
 import type { ITag } from "@/interfaces/ITag";
 import type { IUpdateCategoryPayload } from "@/interfaces/ITransaction";
 

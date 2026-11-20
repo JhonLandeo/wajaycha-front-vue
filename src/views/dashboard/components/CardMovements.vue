@@ -1,6 +1,7 @@
 <template>
-  <div
-    class="card relative overflow-hidden group p-3 sm:p-4 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500 hover:-translate-y-1"
+  <Card
+    padding="none"
+    class="relative overflow-hidden group p-3 sm:p-4 hover:shadow-2xl hover:shadow-action/5 transition-all duration-500 hover:-translate-y-1"
   >
     <!-- Background Decorator: kept fully inside the card so a two-column phone
          layout cannot push its box past the viewport, clipped or not. -->
@@ -9,10 +10,10 @@
       :class="accentColor"
     ></div>
 
-    <div class="flex items-center gap-3 relative z-10 h-full">
+    <div class="flex items-center gap-3 relative z-raised h-full">
       <!-- Icon with Gradient -->
       <div
-        :class="[gradientClass, 'w-9 h-9 rounded-xl flex items-center justify-center shadow-lg shadow-current/20 shrink-0 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3']"
+        :class="[gradientClass, 'w-9 h-9 rounded-xl flex items-center justify-center shadow-lg shrink-0 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3']"
       >
         <v-icon v-if="typeTransaction === 'income'" scale="1.2" fill="white" name="gi-receive-money" />
         <v-icon v-else-if="typeTransaction === 'expense'" scale="1.2" fill="white" name="gi-pay-money" />
@@ -21,30 +22,31 @@
       </div>
 
       <div class="flex flex-col flex-1 min-w-0">
-        <span class="text-[10px] font-bold text-gray-400 dark:text-neutral-500 uppercase tracking-widest leading-none mb-1">
+        <span class="text-2xs font-bold text-ink-faint uppercase tracking-widest leading-none mb-1">
           {{ title }}
         </span>
         <div class="flex items-baseline gap-1">
-          <span v-if="unit !== 'percent'" class="text-[0.6rem] font-bold text-gray-400 dark:text-neutral-500">S/.</span>
-          <span class="text-base sm:text-lg lg:text-xl font-black text-gray-900 dark:text-neutral-50 tracking-tight leading-none">
+          <span v-if="unit !== 'percent'" class="text-2xs font-bold text-ink-faint">S/.</span>
+          <span class="text-base sm:text-lg lg:text-xl font-black text-ink tracking-tight leading-none">
             {{ formattedAmount }}
           </span>
-          <span v-if="unit === 'percent'" class="text-xs font-bold text-gray-400 dark:text-neutral-500">%</span>
+          <span v-if="unit === 'percent'" class="text-xs font-bold text-ink-faint">%</span>
         </div>
         <span
           v-if="delta !== null && delta !== undefined"
-          class="mt-1.5 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold"
+          class="mt-1.5 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-2xs font-bold"
           :class="deltaClass"
         >
           {{ deltaLabel }}
         </span>
       </div>
     </div>
-  </div>
+  </Card>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
+import Card from "@/components/Card.vue";
 
 const props = withDefaults(defineProps<{
   title: string;
@@ -87,35 +89,32 @@ const deltaLabel = computed(() => {
 const deltaClass = computed(() => {
   const value = props.delta ?? 0;
   if (value === 0) {
-    return "bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-neutral-400";
+    return "bg-surface-hover text-ink-muted";
   }
 
   const isGood = props.deltaGoodWhen === "down" ? value < 0 : value > 0;
 
   return isGood
-    ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300"
-    : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300";
+    ? "bg-success/10 text-success"
+    : "bg-danger/10 text-danger";
 });
 
 const gradientClass = computed(() => {
   if (props.typeTransaction === "income") {
-    return "bg-gradient-to-br from-emerald-400 to-teal-600 text-emerald-600";
+    return "bg-success text-success shadow-success/20";
   } else if (props.typeTransaction === "expense") {
-    return "bg-gradient-to-br from-rose-400 to-red-600 text-rose-600";
+    return "bg-danger text-danger shadow-danger/20";
   } else if (props.typeTransaction === "savings") {
-    return "bg-gradient-to-br from-amber-400 to-orange-600 text-amber-600";
+    return "bg-warning text-warning shadow-warning/20";
   } else {
-    return "bg-gradient-to-br from-blue-400 to-indigo-600 text-blue-600";
+    return "bg-info text-info shadow-info/20";
   }
 });
 
 const accentColor = computed(() => {
-  if (props.typeTransaction === "income") return "bg-emerald-400";
-  if (props.typeTransaction === "expense") return "bg-rose-400";
-  if (props.typeTransaction === "savings") return "bg-amber-400";
-  return "bg-blue-400";
+  if (props.typeTransaction === "income") return "bg-success";
+  if (props.typeTransaction === "expense") return "bg-danger";
+  if (props.typeTransaction === "savings") return "bg-warning";
+  return "bg-info";
 });
 </script>
-
-<style scoped>
-</style>

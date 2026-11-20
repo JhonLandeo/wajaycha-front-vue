@@ -1,30 +1,30 @@
 <template>
-  <div class="h-full bg-gray-50/50 dark:bg-neutral-900/50 p-4 md:p-6 overflow-hidden flex flex-col gap-4">
+  <div class="flex h-full flex-col gap-4 overflow-hidden bg-surface-raised/50 p-4 md:p-6">
     <!-- Header Section -->
     <div class="flex-shrink-0 mb-4">
-      <div class="card-lg p-4">
+      <Card size="lg" padding="md">
         <div class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4">
           <div class="flex flex-1 items-center gap-3 min-w-0">
             <!-- Search Bar (Always visible) -->
             <div class="relative flex-1 max-w-md">
               <span class="absolute inset-y-0 left-0 flex items-center pl-3">
-                <v-icon name="hi-search" class="text-gray-400" />
+                <v-icon name="hi-search" class="text-ink-faint" />
               </span>
               <input v-model="filterDashboard.search" type="text" placeholder="Buscar transacción..."
-                class="form-input !pl-12 w-full bg-gray-50 dark:bg-neutral-900 border-transparent rounded-2xl h-10 text-sm focus:bg-white" />
+                class="form-input !pl-12 w-full bg-surface-raised border-transparent rounded-2xl h-10 text-sm focus:bg-surface" />
             </div>
 
             <!--
               Este botón se queda siempre: el inline solo muestra periodo,
               tipo y categoría, pero el drawer todavía guarda monto y switches.
             -->
-            <button @click="showFilters = !showFilters"
-              :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-700/50']"
-              class="flex items-center justify-center w-10 h-10 rounded-2xl transition-all border shadow-sm active:scale-95 group"
-              :aria-expanded="showFilters"
-              title="Filtros" aria-label="Mostrar filtros">
-              <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" />
-            </button>
+            <IconButton
+              icon="hi-adjustments"
+              :label="showFilters ? 'Ocultar filtros' : 'Mostrar filtros'"
+              variant="outline"
+              :selected="showFilters"
+              :expanded="showFilters"
+              @click="showFilters = !showFilters" />
           </div>
 
           <!--
@@ -41,22 +41,23 @@
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <button @click="openCreateModal"
-              class="btn-primary flex items-center gap-2 px-6 h-10 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/40 active:scale-95 transition-all text-sm font-bold">
-              <v-icon name="hi-plus" />
-              <span>Nueva</span>
-            </button>
+            <Button @click="openCreateModal">
+              <template #leading>
+                <v-icon name="hi-plus" />
+              </template>
+              Nueva
+            </Button>
           </div>
         </div>
-      </div>
+      </Card>
 
       <!-- Sliding Filter Drawer -->
       <BaseDrawer v-model="showFilters" title="Filtros de transacciones">
         <BaseDynamicFilter v-model="filterDashboard" :config="drawerFilterConfig">
           <template #footer>
-            <div class="mt-8 pt-8 border-t border-gray-50 dark:border-neutral-700/50 flex flex-wrap items-center gap-6">
+            <div class="mt-8 pt-8 border-t border-line-soft flex flex-wrap items-center gap-6">
               <BaseSwitch v-model="filterDashboard.recurring" label="Recurrentes" />
-              <div class="h-4 w-px bg-gray-200 dark:bg-neutral-700 hidden sm:block"></div>
+              <div class="h-4 w-px bg-line hidden sm:block"></div>
               <div class="flex items-center gap-6">
                 <BaseSwitch v-model="filterDashboard.weekend" label="Fin de semana" />
                 <BaseSwitch v-model="filterDashboard.workday" label="Días laborables" />
@@ -81,15 +82,15 @@
         -->
         <template v-if="isMobile" #custom-display="{ items, loading }">
           <div v-if="loading" class="flex flex-col items-center gap-3 p-10">
-            <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-            <span class="font-medium text-gray-400">Cargando datos...</span>
+            <div class="h-8 w-8 animate-spin rounded-full border-4 border-action-solid border-t-transparent"></div>
+            <span class="font-medium text-ink-faint">Cargando datos...</span>
           </div>
-          <ul v-else-if="items.length" class="divide-y divide-gray-100 dark:divide-neutral-700">
+          <ul v-else-if="items.length" class="divide-y divide-line-soft">
             <li v-for="item in (items as ITransaction[])" :key="item.id">
               <TransactionListRow :transaction="item" @select="selectedTransaction = item" />
             </li>
           </ul>
-          <div v-else class="p-10 text-center text-gray-400">
+          <div v-else class="p-10 text-center text-ink-faint">
             <v-icon name="hi-database" scale="2" class="mb-2 opacity-20" />
             <p>No hay datos disponibles.</p>
           </div>
@@ -99,10 +100,10 @@
           <TransactionNameCell :transaction="row" />
         </template>
         <template #cell(category)="{ row }">
-          <div class="justify-center" style="width: 100%;">
-            <v-select class="w-full" :options="optionsCategory" label="name" :reduce="(option: ICategory) => option.id"
-              :filter-by="filterOptionByName" :model-value="row.category_id"
-              @update:modelValue="(value: number | null) => onRowCategoryChange(row, value)" />
+          <div class="w-full">
+            <BaseSelect class="w-full" :options="categoryOptions" :filter-by="filterOptionByName"
+              :model-value="row.category_id"
+              @update:model-value="(value: number | null) => onRowCategoryChange(row, value)" />
           </div>
         </template>
         <!--
@@ -113,7 +114,7 @@
         -->
         <template #cell(amount)="{ row }">
           <span class="font-semibold tabular-nums"
-            :class="row.type_transaction === 'income' ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'">
+            :class="row.type_transaction === 'income' ? 'text-success' : 'text-danger'">
             {{ row.type_transaction === 'income' ? '+' : '-' }}{{ formatCurrency(Math.abs(Number(row.amount))) }}
           </span>
         </template>
@@ -122,21 +123,16 @@
         </template>
         <template #cell(actions)="{ row }">
           <!--
-            `p-2 -m-2`: el ícono se ve igual, el área tocable pasa de 19x22 a
-            35x38. El mínimo de WCAG 2.2 AA son 24x24, y uno de estos dos botones
-            BORRA un movimiento — con el dedo, 19 px de ancho al lado de "editar"
-            es pedir un borrado por accidente.
+            IconButton ya garantiza el objetivo táctil de 44x44. El span queda
+            para las filas importadas, que no se editan: un botón deshabilitado
+            no explica por qué, el tooltip sí.
           -->
           <div class="flex gap-1">
-            <button v-if="row.is_manual" @click="openEditModal(row.id)" class="text-blue-600 hover:text-blue-800 p-2 -m-2"
-              title="Editar" aria-label="Editar transacción">
-              <v-icon fill="orange" name="fa-edit" />
-            </button>
-            <button v-if="row.is_manual" @click="deleteTransaction(row.id)" class="text-red-600 hover:text-red-800 p-2 -m-2 ml-3"
-              title="Eliminar" aria-label="Eliminar transacción">
-              <v-icon name="fa-trash-alt" />
-            </button>
-            <span v-else class="text-gray-400 cursor-not-allowed" v-tooltip="'Solo manuales'">
+            <IconButton v-if="row.is_manual" icon="fa-edit" label="Editar transacción" variant="ghost"
+              tone="info" @click="openEditModal(row.id)" />
+            <IconButton v-if="row.is_manual" icon="fa-trash-alt" label="Eliminar transacción" variant="danger"
+              @click="requestDelete(row.id)" />
+            <span v-else class="cursor-not-allowed text-ink-faint" v-tooltip="'Solo manuales'">
               <v-icon name="fa-edit" class="opacity-30" />
             </span>
           </div>
@@ -150,6 +146,13 @@
     <TransactionActionsSheet v-if="selectedTransaction" :transaction="selectedTransaction" :categories="optionsCategory"
       @close="selectedTransaction = null" @update-category="onSheetCategoryChange" @edit="onSheetEdit"
       @delete="onSheetDelete" />
+    <ConfirmDialog
+      v-model="confirmDeleteOpen"
+      title="Eliminar movimiento"
+      message="No podrás revertir esta acción."
+      confirm-text="Sí, eliminar"
+      :loading="deleting"
+      @confirm="confirmDelete" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -158,6 +161,12 @@ import BaseDrawer from "@/components/BaseDrawer.vue";
 import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
 import type { FilterItem } from "@/components/BaseDynamicFilter.vue";
 import BaseSwitch from "@/components/BaseSwitch.vue";
+import BaseSelect from "@/components/BaseSelect.vue";
+import type { SelectOption } from "@/components/BaseSelect.vue";
+import Button from "@/components/Button.vue";
+import Card from "@/components/Card.vue";
+import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import IconButton from "@/components/IconButton.vue";
 import TransactionModal from "@/views/transaction/components/TransactionModal.vue";
 import TransactionNameCell from "@/views/transaction/components/TransactionNameCell.vue";
 import TypeTransactionBadge from "@/views/transaction/components/TypeTransactionBadge.vue";
@@ -173,7 +182,6 @@ import { useInlineFilters } from "@/composables/useInlineFilters";
 import { useIsMobile } from "@/composables/useMediaQuery";
 import { formatCurrency } from "@/utils/formatters";
 import { filterOptionByName } from "@/utils/search";
-import type { ICategory } from "@/interfaces/ICategory";
 import type { ITransaction } from "@/interfaces/ITransaction";
 
 const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
@@ -182,6 +190,10 @@ const isMobile = useIsMobile();
 
 /** El movimiento cuya hoja de acciones está abierta. `null` es "ninguna". */
 const selectedTransaction = ref<ITransaction | null>(null);
+
+const confirmDeleteOpen = ref(false);
+const pendingDeleteId = ref<number | null>(null);
+const deleting = ref(false);
 
 const refreshTable = () => {
   if (tableRef.value) {
@@ -204,6 +216,31 @@ const {
   openEditModal,
   deleteTransaction
 } = useTransactions(refreshTable);
+
+const categoryOptions = computed<SelectOption<number | null>[]>(() =>
+  optionsCategory.value.map((category) => ({ value: category.id, label: category.name }))
+);
+
+/**
+ * El borrado se confirma en la vista y no en el composable: el composable no
+ * puede montar un diálogo, y `Swal` dejaba el texto destructivo fuera del
+ * design system. La vista es dueña de la superficie; el composable, del dato.
+ */
+const requestDelete = (id: number) => {
+  pendingDeleteId.value = id;
+  confirmDeleteOpen.value = true;
+};
+
+const confirmDelete = async () => {
+  const id = pendingDeleteId.value;
+  if (id === null) return;
+
+  deleting.value = true;
+  await deleteTransaction(id);
+  deleting.value = false;
+  confirmDeleteOpen.value = false;
+  pendingDeleteId.value = null;
+};
 
 /**
  * Movimientos puede abrirse desde Pareto con la categoría y el periodo en la
@@ -290,7 +327,7 @@ const onSheetEdit = () => {
 const onSheetDelete = () => {
   const id = selectedTransaction.value?.id;
   selectedTransaction.value = null;
-  if (id) deleteTransaction(id);
+  if (id) requestDelete(id);
 };
 
 const allFilters = computed<FilterItem[]>(() => [

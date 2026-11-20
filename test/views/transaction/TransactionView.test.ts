@@ -29,12 +29,6 @@ vi.mock('@/repositories/TagRepository', () => ({
   }
 }));
 
-vi.mock('sweetalert2', () => ({
-  default: {
-    fire: vi.fn()
-  }
-}));
-
 vi.mock('vue-toastification', () => ({
   useToast: vi.fn(() => ({
     success: vi.fn(),

@@ -13,11 +13,11 @@
 <template>
     <router-link
         :to="to"
-        class="flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-gray-100 dark:active:bg-neutral-700/40 can-hover:hover:bg-gray-50 can-hover:dark:hover:bg-neutral-700/30"
+        class="flex min-h-20 w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-surface-hover can-hover:hover:bg-surface-hover"
         :aria-label="accessibleName">
         <div class="min-w-0 flex-1">
             <div class="flex items-baseline justify-between gap-3">
-                <p class="truncate text-sm font-bold text-gray-900 dark:text-neutral-100">{{ name }}</p>
+                <p class="truncate text-sm font-bold text-ink">{{ name }}</p>
                 <!--
                     `tabular-nums`: apilados uno debajo del otro, los montos de
                     tres bandas se comparan de un vistazo solo si los digitos
@@ -29,7 +29,7 @@
             </div>
 
             <div
-                class="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-neutral-700/80"
+                class="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-hover"
                 role="progressbar"
                 :aria-valuenow="Math.round(health.barWidth)"
                 aria-valuemin="0"
@@ -39,8 +39,8 @@
                     :style="{ width: `${health.barWidth}%` }"></div>
             </div>
 
-            <p class="mt-1.5 truncate text-xs text-gray-500 dark:text-neutral-400">
-                <span :class="health.status === 'over' ? 'font-semibold text-red-600 dark:text-red-500' : ''">
+            <p class="mt-1.5 truncate text-xs text-ink-muted">
+                <span :class="health.status === 'over' ? 'font-semibold text-danger' : ''">
                     {{ marginLabel }}
                 </span>
                 <template v-if="health.status !== 'unbudgeted'">
@@ -49,7 +49,7 @@
             </p>
         </div>
 
-        <v-icon name="hi-chevron-right" class="shrink-0 text-gray-300 dark:text-neutral-600" aria-hidden="true" />
+        <v-icon name="hi-chevron-right" class="shrink-0 text-ink-faint" aria-hidden="true" />
     </router-link>
 </template>
 
@@ -71,17 +71,17 @@ const props = defineProps<{
 const health = computed(() => describeBand(props.spent, props.budget, props.percentageSpent));
 
 const BAR_TONES = {
-    'on-track': 'bg-green-500',
-    warning: 'bg-orange-500',
-    over: 'bg-red-500',
-    unbudgeted: 'bg-gray-300 dark:bg-neutral-600'
+    'on-track': 'bg-success',
+    warning: 'bg-warning',
+    over: 'bg-danger',
+    unbudgeted: 'bg-line-strong'
 } as const;
 
 const AMOUNT_TONES = {
-    'on-track': 'text-gray-900 dark:text-neutral-100',
-    warning: 'text-orange-600 dark:text-orange-500',
-    over: 'text-red-600 dark:text-red-500',
-    unbudgeted: 'text-gray-500 dark:text-neutral-400'
+    'on-track': 'text-ink',
+    warning: 'text-warning',
+    over: 'text-danger',
+    unbudgeted: 'text-ink-muted'
 } as const;
 
 const barTone = computed(() => BAR_TONES[health.value.status]);

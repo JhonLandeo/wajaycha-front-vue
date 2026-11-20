@@ -1,14 +1,14 @@
 <template>
-  <div class="h-full bg-gray-50/50 dark:bg-neutral-900/50 p-3 md:p-4 flex flex-col gap-3 md:gap-4 overflow-y-auto">
+  <div class="h-full bg-surface-raised/50 p-3 md:p-4 flex flex-col gap-3 md:gap-4 overflow-y-auto">
     <!-- Compact Header -->
-    <header class="card flex-shrink-0 px-5 py-3">
+    <Card as="header" padding="none" class="flex-shrink-0 px-5 py-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-1 h-6 bg-primary rounded-full"></div>
-          <h1 class="text-lg font-black text-gray-900 dark:text-neutral-50 tracking-tight">Dashboard</h1>
+          <div class="w-1 h-6 bg-action-solid rounded-full"></div>
+          <h1 class="text-lg font-black text-ink tracking-tight">Dashboard</h1>
           <span
             v-if="loading"
-            class="text-xs font-semibold text-gray-400 dark:text-neutral-500"
+            class="text-xs font-semibold text-ink-faint"
             role="status"
             aria-live="polite"
           >
@@ -17,30 +17,24 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button
+          <Button
             v-if="!editing"
-            type="button"
-            class="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600 transition-all hover:bg-gray-50 active:scale-95 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
+            variant="outline"
+            size="sm"
             @click="startEditing"
           >
-            <v-icon name="fa-cog" scale="0.8" />
+            <template #leading>
+              <v-icon name="fa-cog" scale="0.8" />
+            </template>
             Personalizar
-          </button>
+          </Button>
           <template v-else>
-            <button
-              type="button"
-              class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-600 transition-all hover:bg-gray-50 active:scale-95 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
-              @click="layout.reset()"
-            >
+            <Button variant="outline" size="sm" @click="layout.reset()">
               Restablecer
-            </button>
-            <button
-              type="button"
-              class="rounded-xl bg-primary px-3 py-2 text-xs font-bold text-white transition-all active:scale-95"
-              @click="editing = false"
-            >
+            </Button>
+            <Button size="sm" @click="editing = false">
               Listo
-            </button>
+            </Button>
           </template>
 
           <!--
@@ -62,28 +56,28 @@
             pocos campos y ancho suficiente, mostrarlos directo ahorra un toque y
             deja ver el estado activo sin abrir nada.
           -->
-          <button v-else @click="showFilters = !showFilters"
-            :class="[showFilters ? 'bg-primary text-white border-primary shadow-primary/20' : 'bg-white dark:bg-neutral-800 text-gray-500 border-gray-100 dark:border-neutral-700']"
-            class="flex items-center justify-center w-9 h-9 rounded-xl transition-all border shadow-sm active:scale-95 group"
-            :aria-expanded="showFilters"
-            aria-label="Abrir filtros del resumen"
-            title="Filtros">
-            <v-icon name="hi-adjustments" :class="{ 'scale-110': showFilters }" class="transition-transform" scale="0.9" />
-          </button>
+          <IconButton
+            v-else
+            icon="hi-adjustments"
+            :label="showFilters ? 'Cerrar filtros del resumen' : 'Abrir filtros del resumen'"
+            variant="outline"
+            :selected="showFilters"
+            :expanded="showFilters"
+            @click="showFilters = !showFilters" />
         </div>
       </div>
-    </header>
+    </Card>
 
     <p
       v-if="editing"
-      class="rounded-xl border border-primary/20 bg-primary/5 px-4 py-2 text-xs font-semibold text-primary dark:border-primary/30 dark:bg-primary/10"
+      class="rounded-xl border border-action/20 bg-action/5 px-4 py-2 text-xs font-semibold text-action-strong"
     >
       Arrastra las tarjetas desde el asa ⠿ o usa las flechas. Oculta lo que no uses.
     </p>
 
     <p
       v-if="error"
-      class="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+      class="flex items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 px-4 py-2 text-sm font-semibold text-warning"
       role="alert"
       aria-live="polite"
     >
@@ -109,7 +103,7 @@
         <div
           v-for="slot in 4"
           :key="slot"
-          class="card h-[86px] animate-pulse bg-gray-100 dark:bg-neutral-800"
+          class="h-24 animate-pulse rounded-2xl border border-line-soft bg-surface-hover"
           aria-hidden="true" />
       </template>
     </div>
@@ -186,6 +180,9 @@ import CardMovements from "@/views/dashboard/components/CardMovements.vue";
 import BaseDrawer from "@/components/BaseDrawer.vue";
 import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
 import type { FilterItem } from "@/components/BaseDynamicFilter.vue";
+import Button from "@/components/Button.vue";
+import Card from "@/components/Card.vue";
+import IconButton from "@/components/IconButton.vue";
 
 import { useDashboard } from "@/composables/useDashboard";
 import { useInlineFilters } from "@/composables/useInlineFilters";
@@ -193,11 +190,11 @@ import { useDashboardLayoutStore, type DashboardWidgetId } from "@/stores/dashbo
 import { ref, computed, watch, onMounted } from "vue";
 
 const WIDGET_META: Record<DashboardWidgetId, { title: string; spanClass: string; minHeight: string }> = {
-  pareto: { title: "Pareto de gastos", spanClass: "md:col-span-7", minHeight: "min-h-[380px]" },
-  pace: { title: "Ritmo del presupuesto", spanClass: "md:col-span-5", minHeight: "min-h-[380px]" },
-  savings: { title: "Ahorro acumulado", spanClass: "md:col-span-5", minHeight: "min-h-[340px]" },
-  trend: { title: "Tendencia del año", spanClass: "md:col-span-7", minHeight: "min-h-[320px]" },
-  movements: { title: "Mayores movimientos", spanClass: "md:col-span-12", minHeight: "min-h-[320px]" }
+  pareto: { title: "Pareto de gastos", spanClass: "md:col-span-7", minHeight: "min-h-96" },
+  pace: { title: "Ritmo del presupuesto", spanClass: "md:col-span-5", minHeight: "min-h-96" },
+  savings: { title: "Ahorro acumulado", spanClass: "md:col-span-5", minHeight: "min-h-80" },
+  trend: { title: "Tendencia del año", spanClass: "md:col-span-7", minHeight: "min-h-80" },
+  movements: { title: "Mayores movimientos", spanClass: "md:col-span-12", minHeight: "min-h-80" }
 };
 
 const showFilters = ref(false);
@@ -283,5 +280,3 @@ watch(filtersInline, (isInline) => {
   }
 });
 </script>
-
-<style scoped></style>

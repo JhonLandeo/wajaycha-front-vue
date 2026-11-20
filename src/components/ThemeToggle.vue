@@ -19,11 +19,11 @@
     <div class="flex flex-wrap justify-center gap-1">
       <div v-for="option in OPTIONS" :key="option.value" class="relative">
         <input :id="`theme-${option.value}`" type="radio" name="theme"
-          class="peer absolute inset-0 z-10 w-full h-full m-0 opacity-0 cursor-pointer"
+          class="peer absolute inset-0 z-raised w-full h-full m-0 opacity-0 cursor-pointer"
           :value="option.value" :checked="preference === option.value"
           @change="setPreference(option.value)" />
         <label :for="`theme-${option.value}`"
-          class="flex items-center justify-center w-10 h-10 rounded-xl cursor-pointer transition-colors motion-reduce:transition-none text-gray-500 dark:text-neutral-400 hover:bg-gray-100 dark:hover:bg-neutral-800 peer-checked:bg-primaryDeep peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primaryDeep">
+          class="flex items-center justify-center w-10 h-10 rounded-xl cursor-pointer transition-colors motion-reduce:transition-none text-ink-muted hover:bg-surface-hover hover:bg-surface-hover peer-checked:bg-action-strong peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action-strong">
           <v-icon :name="option.icon" scale="1.1" />
           <span class="sr-only">{{ option.label }}</span>
         </label>

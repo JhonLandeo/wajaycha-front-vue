@@ -1,10 +1,10 @@
 <template>
     <section>
-        <h2 class="mb-2 text-sm font-black uppercase tracking-wide text-gray-900 dark:text-neutral-100">
+        <h2 class="mb-2 text-sm font-black uppercase tracking-wide text-ink">
             Unificados automáticamente
         </h2>
 
-        <div class="card">
+        <Card padding="none">
             <!-- Un acierto del sistema no debería costarle atención al usuario. Esta
                  línea es un recibo, no una tarea: lo que garantiza el diseño es que el
                  usuario PUEDA ver lo que se unificó, no que TENGA que revisarlo. -->
@@ -14,29 +14,29 @@
                 :aria-controls="detailId"
                 @click="expanded = !expanded">
                 <span class="min-w-0">
-                    <span class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
+                    <span class="block text-sm font-bold text-ink">
                         {{ summary }}
                     </span>
-                    <span class="mt-1 block text-xs text-gray-500 dark:text-neutral-400">
+                    <span class="mt-1 block text-xs text-ink-muted">
                         Ninguno se borró. Ábrelo solo si algo no te cuadra.
                     </span>
                 </span>
 
                 <v-icon :name="expanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"
                     scale="1.2"
-                    class="shrink-0 text-gray-400 dark:text-neutral-500" />
+                    class="shrink-0 text-ink-faint" />
             </button>
 
             <!-- El contenedor existe siempre para que `aria-controls` apunte a algo real;
                  las tarjetas se montan recién al abrir, que es lo que evita construir
                  cientos de nodos que nadie pidió. -->
             <div :id="detailId">
-                <div v-if="expanded" class="border-t border-gray-200 dark:border-neutral-700 p-4">
+                <div v-if="expanded" class="border-t border-line p-4">
                     <!-- El motivo más frecuente es el estructural y por eso va primero: Yape lo
                          emite el BCP, así que un pago con la tarjeta ESTÁ en el estado de cuenta
                          por definición, no por parecido. Si se toca una regla en
                          DuplicateCandidateDetector, este texto es parte del cambio. -->
-                    <p class="mb-4 text-sm text-gray-500 dark:text-neutral-400">
+                    <p class="mb-4 text-sm text-ink-muted">
                         Los unimos sin preguntarte porque no quedaba duda: tu Yape se descuenta de
                         tu tarjeta, así que un pago del mismo día y monto que aparece en el estado
                         de cuenta es el mismo. Si alguno estuvo mal, sepáralo y vuelve a contar
@@ -54,12 +54,13 @@
                     </ul>
                 </div>
             </div>
-        </div>
+        </Card>
     </section>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref, useId } from "vue";
+import Card from "@/components/Card.vue";
 import DuplicateCandidateCard from "./DuplicateCandidateCard.vue";
 import type { IReconciliationCandidate } from "@/interfaces/IReconciliation";
 

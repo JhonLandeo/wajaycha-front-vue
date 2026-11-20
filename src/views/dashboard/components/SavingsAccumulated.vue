@@ -2,10 +2,10 @@
   <div class="flex flex-col gap-2 h-full">
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <div>
-        <h3 class="text-base md:text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">
+        <h3 class="text-base md:text-lg font-black text-ink tracking-tight">
           Ahorro acumulado
         </h3>
-        <p class="text-xs font-semibold text-gray-400 dark:text-neutral-500">
+        <p class="text-xs font-semibold text-ink-faint">
           Ingresos − gastos del año
         </p>
       </div>
@@ -19,8 +19,8 @@
     </div>
 
     <div v-else class="flex-1 flex flex-col items-center justify-center gap-2 text-center">
-      <v-icon name="hi-search" scale="1.8" class="text-gray-300 dark:text-neutral-600" />
-      <p class="text-sm text-gray-500 dark:text-neutral-400">Sin datos del año.</p>
+      <v-icon name="hi-search" scale="1.8" class="text-ink-faint" />
+      <p class="text-sm text-ink-muted">Sin datos del año.</p>
     </div>
   </div>
 </template>
@@ -37,6 +37,7 @@ import {
 import VChart from "vue-echarts";
 import { computed, ref, onMounted, onUnmounted } from "vue";
 import { formatCurrency } from "@/utils/formatters";
+import { chartTheme, withAlpha } from "@/design/tokens";
 import { cumulativeBalance } from "@/utils/dashboard";
 import type { IMonthlyPoint } from "@/interfaces/IDashboard";
 
@@ -61,23 +62,25 @@ onMounted(() => {
 const balance = computed(() => cumulativeBalance(props.data));
 const finalBalance = computed(() => balance.value[balance.value.length - 1] ?? 0);
 const finalClass = computed(() => finalBalance.value < 0
-  ? "text-rose-500 dark:text-rose-400"
-  : "text-emerald-600 dark:text-emerald-400");
+  ? "text-danger"
+  : "text-success");
 
 const compact = (value: number) =>
   new Intl.NumberFormat('es-PE', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+
+const theme = computed(() => chartTheme(isDark.value));
 
 const option = computed(() => ({
   backgroundColor: 'transparent',
   tooltip: {
     trigger: "axis",
-    backgroundColor: isDark.value ? '#262626' : '#fff',
-    borderColor: isDark.value ? '#404040' : '#f3f4f6',
-    textStyle: { color: isDark.value ? '#f5f5f5' : '#374151' },
+    backgroundColor: theme.value.tooltipBg,
+    borderColor: theme.value.tooltipBorder,
+    textStyle: { color: theme.value.tooltipText },
     padding: [12, 16],
     borderRadius: 12,
     shadowBlur: 10,
-    shadowColor: 'rgba(0,0,0,0.1)',
+    shadowColor: theme.value.shadow,
     valueFormatter: (value: unknown) => formatCurrency(Number(value))
   },
   grid: {
@@ -94,7 +97,7 @@ const option = computed(() => ({
     axisTick: { show: false },
     axisLine: { show: false },
     axisLabel: {
-      color: isDark.value ? '#737373' : '#9ca3af',
+      color: theme.value.axis,
       fontSize: 12,
       margin: 16
     }
@@ -103,12 +106,12 @@ const option = computed(() => ({
     type: "value",
     splitLine: {
       lineStyle: {
-        color: isDark.value ? '#262626' : '#f3f4f6',
+        color: theme.value.grid,
         type: 'dashed'
       }
     },
     axisLabel: {
-      color: isDark.value ? '#737373' : '#9ca3af',
+      color: theme.value.axis,
       fontSize: 11,
       formatter: (value: number) => compact(value)
     }
@@ -120,22 +123,22 @@ const option = computed(() => ({
       data: balance.value,
       smooth: true,
       showSymbol: false,
-      lineStyle: { width: 3, color: '#10b981' },
-      itemStyle: { color: '#10b981' },
+      lineStyle: { width: 3, color: theme.value.series.green },
+      itemStyle: { color: theme.value.series.green },
       areaStyle: {
         color: {
           type: 'linear',
           x: 0, y: 0, x2: 0, y2: 1,
           colorStops: [
-            { offset: 0, color: 'rgba(16, 185, 129, 0.22)' },
-            { offset: 1, color: 'rgba(16, 185, 129, 0)' }
+            { offset: 0, color: withAlpha(theme.value.series.green, 0.22) },
+            { offset: 1, color: withAlpha(theme.value.series.green, 0) }
           ]
         }
       },
       markLine: {
         silent: true,
         symbol: 'none',
-        lineStyle: { color: '#9ca3af', type: 'dashed', opacity: 0.6 },
+        lineStyle: { color: theme.value.series.muted, type: 'dashed', opacity: 0.6 },
         label: { show: false },
         data: [{ yAxis: 0 }]
       }

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-neutral-900">
+  <div class="min-h-screen bg-surface-raised">
     <SideBar
       :is-drawer-open="isDrawerOpen"
       @update-expanded="isRailExpanded = $event"
@@ -14,7 +14,7 @@
     -->
     <div
       v-if="isDrawerOpen"
-      class="fixed inset-0 z-30 bg-black/50 md:hidden"
+      class="fixed inset-0 z-sticky bg-black/50 md:hidden"
       aria-hidden="true"
       @click="isDrawerOpen = false"
     ></div>
@@ -32,17 +32,17 @@
       <!--
         Esta es la barra superior. El fondo y el borde viven acá y no en
         `AppBreadcrumbs`: ahí adentro el `<nav>` es un item flex y se encoge a su
-        contenido, así que su propio `bg-white` con `border-b` se veía como una
+        contenido, así que su propio `bg-surface` con `border-b` se veía como una
         cajita flotante del ancho de "Inicio" en vez de una barra.
 
         `py-1` y no más: los enlaces de adentro ya traen `py-2.5` propio, que
         es lo que les da el área tocable. Sumarle padding acá sólo engorda la
         barra sin agrandar nada de lo que se toca.
       -->
-      <div class="flex items-center gap-2 px-4 md:px-6 py-1 bg-white dark:bg-neutral-900 border-b border-gray-200 dark:border-neutral-800">
+      <div class="flex items-center gap-2 px-4 md:px-6 py-1 bg-surface border-b border-line">
         <button
           type="button"
-          class="md:hidden p-2 -ml-2 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors focus:ring-2 focus:ring-primary"
+          class="md:hidden p-2 -ml-2 rounded-lg text-ink-muted hover:bg-surface-hover hover:bg-surface-hover transition-colors focus:ring-2 focus:ring-action"
           aria-label="Abrir menú"
           aria-controls="app-sidebar"
           :aria-expanded="isDrawerOpen"

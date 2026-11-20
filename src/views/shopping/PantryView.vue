@@ -1,37 +1,37 @@
 <template>
     <section>
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Despensa</h2>
+            <h2 class="text-lg font-bold text-ink">Despensa</h2>
             <div class="flex items-center gap-2">
-                <router-link :to="{ name: 'shopping-habits' }" class="btn-outline min-h-[44px] px-3 text-sm">
+                <router-link :to="{ name: 'shopping-habits' }" class="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-3 text-sm font-bold text-ink-soft hover:bg-surface-hover">
                     Hábitos
                 </router-link>
-                <button type="button" class="btn-primary min-h-[44px]" @click="openAdd">Agregar</button>
+                <Button type="button" class="min-h-11" @click="openAdd">Agregar</Button>
             </div>
         </div>
 
         <div v-if="loading && items.length === 0" role="status" aria-label="Cargando la despensa" class="space-y-3 animate-pulse">
-            <div class="h-14 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
-            <div class="h-14 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
-            <div class="h-14 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
+            <div class="h-14 rounded-xl bg-surface-hover"></div>
+            <div class="h-14 rounded-xl bg-surface-hover"></div>
+            <div class="h-14 rounded-xl bg-surface-hover"></div>
         </div>
 
         <div v-else-if="error" role="alert" class="card p-4">
-            <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-            <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="load">Reintentar</button>
+            <p class="text-sm text-danger">{{ error }}</p>
+            <Button variant="outline" type="button" class="mt-3 min-h-11" @click="load">Reintentar</Button>
         </div>
 
         <div v-else-if="items.length === 0" class="card p-6 text-center">
-            <p class="text-base font-bold text-gray-900 dark:text-neutral-100">Tu despensa está vacía</p>
-            <p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
+            <p class="text-base font-bold text-ink">Tu despensa está vacía</p>
+            <p class="mt-1 text-sm text-ink-muted">
                 Lo que anotes aquí se descuenta de lo que te falta comprar.
             </p>
-            <button type="button" class="btn-primary mt-4 min-h-[44px]" @click="openAdd">
+            <Button type="button" class="mt-4 min-h-11" @click="openAdd">
                 Agregar mi primer producto
-            </button>
+            </Button>
         </div>
 
-        <ul v-else class="divide-y divide-gray-100 dark:divide-neutral-700">
+        <ul v-else class="divide-y divide-line-soft">
             <PantryItemRow v-for="item in items" :key="item.id" :item="item" :today="today"
                 @edit="openEdit(item)" @remove="deleting = item" />
         </ul>
@@ -57,6 +57,7 @@ import { todayInLima } from "@/utils/shoppingFormat";
 import ConfirmDeleteSheet from "@/views/shopping/components/ConfirmDeleteSheet.vue";
 import PantryItemForm from "@/views/shopping/components/PantryItemForm.vue";
 import PantryItemRow from "@/views/shopping/components/PantryItemRow.vue";
+import Button from "@/components/Button.vue";
 
 const { items, loading, error, saving, formErrors, load, save, remove, clearFormErrors } = usePantry();
 const catalogue = useProductCatalogue();

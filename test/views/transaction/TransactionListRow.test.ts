@@ -37,14 +37,14 @@ describe('TransactionListRow', () => {
 
     const amount = screen.getByText('-S/ 120.50');
     expect(amount).toBeInTheDocument();
-    expect(amount.className).toContain('text-red-600');
+    expect(amount.className).toContain('text-danger');
   });
 
   it('marca un ingreso en verde y con signo positivo', () => {
     row({ type_transaction: 'income', amount: 5000 });
 
     const amount = screen.getByText('+S/ 5,000.00');
-    expect(amount.className).toContain('text-green-600');
+    expect(amount.className).toContain('text-success');
   });
 
   it('el signo sale del tipo y no del signo del monto', () => {
@@ -52,7 +52,7 @@ describe('TransactionListRow', () => {
     // Un `amount > 0 ? verde : rojo` pintaba de verde hasta los gastos.
     row({ type_transaction: 'expense', amount: 120.5 });
 
-    expect(screen.getByText('-S/ 120.50').className).toContain('text-red-600');
+    expect(screen.getByText('-S/ 120.50').className).toContain('text-danger');
   });
 
   it('no adelanta la fecha un día por zona horaria', () => {
@@ -68,7 +68,7 @@ describe('TransactionListRow', () => {
 
     const label = screen.getByText('Sin categoría');
     expect(label).toBeInTheDocument();
-    expect(label.className).toContain('text-orange-600');
+    expect(label.className).toContain('text-warning');
   });
 
   it('la fila entera es un solo botón con nombre accesible completo', () => {

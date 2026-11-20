@@ -14,39 +14,38 @@
                 :create-product="createProduct" @pick="onPick" @cancel="picking = false" @retry="emit('retry')" />
 
             <div v-else class="space-y-4">
-                <div>
-                    <p class="mb-1.5 text-sm font-semibold text-gray-700 dark:text-neutral-300">Producto</p>
-                    <p v-if="habit && product" class="min-h-[44px] py-2.5 text-sm font-semibold text-gray-900 dark:text-neutral-100">
-                        {{ product.name }}
-                    </p>
-                    <button v-else type="button" :aria-label="product ? `Cambiar producto: ${product.name}` : 'Elegir producto'"
-                        class="form-input flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl text-left text-sm"
-                        :class="{ 'border-red-500': productError }" @click="picking = true">
-                        <span class="min-w-0 truncate" :class="product ? 'font-semibold' : 'text-gray-400'">
-                            {{ product ? product.name : 'Elegir producto' }}
-                        </span>
-                        <v-icon name="hi-chevron-right" scale="0.8" aria-hidden="true" />
-                    </button>
-                    <p v-if="productError" class="mt-1 text-xs text-red-500">{{ productError }}</p>
-                </div>
+                <Field label="Producto" :error="productError">
+                    <template #default>
+                        <p v-if="habit && product" class="min-h-11 py-2.5 text-sm font-semibold text-ink">
+                            {{ product.name }}
+                        </p>
+                        <button v-else type="button" :aria-label="product ? `Cambiar producto: ${product.name}` : 'Elegir producto'"
+                            class="form-input flex min-h-11 w-full items-center justify-between gap-3 rounded-xl text-left text-sm"
+                            :class="{ 'border-danger': productError }" @click="picking = true">
+                            <span class="min-w-0 truncate" :class="product ? 'font-semibold' : 'text-ink-faint'">
+                                {{ product ? product.name : 'Elegir producto' }}
+                            </span>
+                            <v-icon name="hi-chevron-right" scale="0.8" aria-hidden="true" />
+                        </button>
+                    </template>
+                </Field>
 
-                <div>
-                    <label :for="quantityId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-                        Cantidad por semana
-                    </label>
-                    <input :id="quantityId" v-model="quantity" type="number" inputmode="decimal" step="any"
-                        class="form-input min-h-[44px] w-full rounded-xl text-sm"
-                        :class="{ 'border-red-500': quantityError }" />
-                    <p v-if="quantityError" class="mt-1 text-xs text-red-500">{{ quantityError }}</p>
-                </div>
+                <Field label="Cantidad por semana" :input-id="quantityId" :error="quantityError">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            v-model="quantity" type="number" inputmode="decimal" step="any"
+                            class="form-input min-h-11 w-full rounded-xl text-sm" />
+                    </template>
+                </Field>
 
-                <div>
-                    <label :for="unitId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">Unidad</label>
-                    <input :id="unitId" :value="product?.unit ?? ''" type="text" readonly
-                        class="form-input min-h-[44px] w-full cursor-not-allowed rounded-xl bg-gray-50 text-sm dark:bg-neutral-900" />
-                    <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">Es la unidad del producto y no se cambia.</p>
-                    <p v-if="serverErrors.unit" class="mt-1 text-xs text-red-500">{{ serverErrors.unit }}</p>
-                </div>
+                <Field label="Unidad" :input-id="unitId" :error="serverErrors.unit"
+                    hint="Es la unidad del producto y no se cambia.">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            :value="product?.unit ?? ''" type="text" readonly
+                            class="form-input min-h-11 w-full cursor-not-allowed rounded-xl bg-surface-raised text-sm" />
+                    </template>
+                </Field>
             </div>
         </template>
     </ModalDialog>
@@ -55,6 +54,7 @@
 <script lang="ts" setup>
 import { computed, ref, useId } from "vue";
 import ModalDialog from "@/components/ModalDialog.vue";
+import Field from "@/components/Field.vue";
 import ProductPicker from "@/views/shopping/components/ProductPicker.vue";
 import type {
     IConsumptionHabit,

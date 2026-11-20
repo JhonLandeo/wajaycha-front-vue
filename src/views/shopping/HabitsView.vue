@@ -1,32 +1,32 @@
 <template>
     <section>
         <div class="mb-3 flex items-center justify-between gap-3">
-            <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Hábitos</h2>
-            <button type="button" class="btn-primary min-h-[44px]" @click="openAdd">Declarar</button>
+            <h2 class="text-lg font-bold text-ink">Hábitos</h2>
+            <Button type="button" class="min-h-11" @click="openAdd">Declarar</Button>
         </div>
 
         <div v-if="loading && habits.length === 0" role="status" aria-label="Cargando los hábitos" class="space-y-3 animate-pulse">
-            <div class="h-14 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
-            <div class="h-14 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
-            <div class="h-14 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
+            <div class="h-14 rounded-xl bg-surface-hover"></div>
+            <div class="h-14 rounded-xl bg-surface-hover"></div>
+            <div class="h-14 rounded-xl bg-surface-hover"></div>
         </div>
 
         <div v-else-if="error" role="alert" class="card p-4">
-            <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-            <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="load">Reintentar</button>
+            <p class="text-sm text-danger">{{ error }}</p>
+            <Button variant="outline" type="button" class="mt-3 min-h-11" @click="load">Reintentar</Button>
         </div>
 
         <div v-else-if="habits.length === 0" class="card p-6 text-center">
-            <p class="text-base font-bold text-gray-900 dark:text-neutral-100">Aún no declaraste hábitos</p>
-            <p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
+            <p class="text-base font-bold text-ink">Aún no declaraste hábitos</p>
+            <p class="mt-1 text-sm text-ink-muted">
                 Dinos cuánto consumes por semana y armamos la lista de lo que te falta.
             </p>
-            <button type="button" class="btn-primary mt-4 min-h-[44px]" @click="openAdd">
+            <Button type="button" class="mt-4 min-h-11" @click="openAdd">
                 Declarar mi primer hábito
-            </button>
+            </Button>
         </div>
 
-        <ul v-else class="divide-y divide-gray-100 dark:divide-neutral-700">
+        <ul v-else class="divide-y divide-line-soft">
             <HabitRow v-for="habit in habits" :key="habit.id" :habit="habit" @edit="openEdit(habit)"
                 @remove="deleting = habit" />
         </ul>
@@ -53,6 +53,7 @@ import type { IConsumptionHabit, IConsumptionHabitPayload } from "@/interfaces/I
 import ConfirmDeleteSheet from "@/views/shopping/components/ConfirmDeleteSheet.vue";
 import HabitForm from "@/views/shopping/components/HabitForm.vue";
 import HabitRow from "@/views/shopping/components/HabitRow.vue";
+import Button from "@/components/Button.vue";
 
 const { habits, loading, error, saving, formErrors, load, save, remove, clearFormErrors } = useHabits();
 const catalogue = useProductCatalogue();

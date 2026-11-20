@@ -21,18 +21,18 @@ describe('ImportStatusBadge', () => {
     // importación que urge mirar era la única sin color.
     badge('failed');
 
-    expect(rendered().className).toContain('text-red-700');
+    expect(rendered().className).toContain('text-danger');
   });
 
   it('no reconoce error ni canceled, que el enum no emite', () => {
     badge('error');
-    expect(rendered().className).toContain('text-gray-600');
+    expect(rendered().className).toContain('text-ink-muted');
   });
 
   it.each([
-    ['completed', 'text-green-700'],
-    ['processing', 'text-blue-700'],
-    ['pending', 'text-yellow-800']
+    ['completed', 'text-success'],
+    ['processing', 'text-info'],
+    ['pending', 'text-warning']
   ])('pinta %s', (status, expected) => {
     badge(status);
 
@@ -42,7 +42,7 @@ describe('ImportStatusBadge', () => {
   it('cae a un tono neutro ante un estado desconocido en vez de quedarse sin color', () => {
     badge('lo-que-sea');
 
-    expect(rendered().className).toContain('text-gray-600');
+    expect(rendered().className).toContain('text-ink-muted');
   });
 
   it('el color no es la única señal: el texto dice el estado', () => {

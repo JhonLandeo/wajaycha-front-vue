@@ -2,21 +2,21 @@
   <section>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Compra del menú</h2>
-        <p class="text-sm text-gray-500 dark:text-neutral-400">{{ weekLabel }}</p>
+        <h2 class="text-lg font-bold text-ink">Compra del menú</h2>
+        <p class="text-sm text-ink-muted">{{ weekLabel }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn-outline min-h-[44px] px-3 text-sm" @click="shareShopping">Compartir compra</button>
-        <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart } }" class="btn-outline min-h-[44px] px-3 text-sm">
+        <Button variant="outline" type="button" class="min-h-11 px-3 text-sm" @click="shareShopping">Compartir compra</Button>
+        <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart } }" class="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-3 text-sm font-bold text-ink-soft hover:bg-surface-hover">
           Volver al menú
         </router-link>
       </div>
     </div>
 
-    <div v-if="loading" role="status" class="card p-6 text-sm text-gray-500">Calculando la compra…</div>
+    <div v-if="loading" role="status" class="card p-6 text-sm text-ink-muted">Calculando la compra…</div>
     <div v-else-if="error" role="alert" class="card p-4">
-      <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-      <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="load">Reintentar</button>
+      <p class="text-sm text-danger">{{ error }}</p>
+      <Button variant="outline" type="button" class="mt-3 min-h-11" @click="load">Reintentar</Button>
     </div>
     <div v-else-if="plan" class="space-y-4">
       <BudgetStrip :ceiling-state="plan.ceiling_state" :ceiling="plan.ceiling" :estimate="plan.estimate"
@@ -25,42 +25,42 @@
       <section v-if="spending" class="card p-4" aria-label="Gasto real vs menú">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Gasto real vs menú</p>
-            <p class="mt-1 text-sm text-gray-600 dark:text-neutral-300">
+            <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Gasto real vs menú</p>
+            <p class="mt-1 text-sm text-ink-soft">
               El gasto real incluye toda la comida de tus categorías, no solo este menú.
             </p>
           </div>
-          <p v-if="spending.weekly_target !== null" class="text-xs font-semibold text-gray-500 dark:text-neutral-400">
+          <p v-if="spending.weekly_target !== null" class="text-xs font-semibold text-ink-muted">
             Objetivo semanal {{ formatMoney(spending.weekly_target) }}
           </p>
         </div>
 
         <dl class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Estimado menú</dt>
-            <dd class="mt-0.5 text-lg font-black tabular-nums text-gray-900 dark:text-neutral-100">
+            <dt class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Estimado menú</dt>
+            <dd class="mt-0.5 text-lg font-black tabular-nums text-ink">
               {{ spending.planned_cost !== null ? formatMoney(spending.planned_cost) : 'Sin estimar' }}
             </dd>
-            <p v-if="spending.planned_cost === null" class="text-[11px] text-gray-400">
+            <p v-if="spending.planned_cost === null" class="text-2xs text-ink-faint">
               Faltan precios para calcularlo.
             </p>
           </div>
           <div>
-            <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Gasto real de comida</dt>
-            <dd class="mt-0.5 text-lg font-black tabular-nums text-gray-900 dark:text-neutral-100">
+            <dt class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Gasto real de comida</dt>
+            <dd class="mt-0.5 text-lg font-black tabular-nums text-ink">
               {{ spending.actual_spent !== null ? formatMoney(spending.actual_spent) : 'Sin presupuesto' }}
             </dd>
-            <p v-if="spending.actual_spent === null" class="text-[11px] text-gray-400">
+            <p v-if="spending.actual_spent === null" class="text-2xs text-ink-faint">
               Configura tu presupuesto de comida.
             </p>
           </div>
           <div>
-            <dt class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Diferencia</dt>
+            <dt class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Diferencia</dt>
             <dd class="mt-0.5 text-lg font-black tabular-nums"
-              :class="(spending.difference ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-primaryDeep dark:text-primary'">
+              :class="(spending.difference ?? 0) > 0 ? 'text-danger' : 'text-action-strong '">
               {{ spending.difference === null ? '—' : `${spending.difference > 0 ? '+' : ''}${formatMoney(spending.difference)}` }}
             </dd>
-            <p v-if="spending.is_partial && spending.planned_cost !== null" class="text-[11px] text-amber-600">
+            <p v-if="spending.is_partial && spending.planned_cost !== null" class="text-2xs text-warning">
               Estimado parcial: faltan {{ spending.unpriced_lines }} líneas con precio.
             </p>
           </div>
@@ -69,13 +69,13 @@
 
       <EstimateSummary :estimate="plan.estimate" />
 
-      <ul v-if="plan.lines.length > 0" class="divide-y divide-gray-100 dark:divide-neutral-700">
+      <ul v-if="plan.lines.length > 0" class="divide-y divide-line-soft">
         <PlanLineRow v-for="line in plan.lines" :key="line.product_id" :line="line" />
       </ul>
-      <p v-else-if="plan.covered.length === 0" class="card p-6 text-sm text-gray-500 dark:text-neutral-400">
+      <p v-else-if="plan.covered.length === 0" class="card p-6 text-sm text-ink-muted">
         No hay comidas planificadas para esta semana. Vuelve al menú y agrega algunas.
       </p>
-      <p v-else class="card p-4 text-sm text-gray-600 dark:text-neutral-300">
+      <p v-else class="card p-4 text-sm text-ink-soft">
         Tu despensa cubre todo lo del menú de esta semana.
       </p>
 
@@ -95,6 +95,7 @@ import BudgetStrip from '@/views/shopping/components/BudgetStrip.vue';
 import CoveredSection from '@/views/shopping/components/CoveredSection.vue';
 import EstimateSummary from '@/views/shopping/components/EstimateSummary.vue';
 import PlanLineRow from '@/views/shopping/components/PlanLineRow.vue';
+import Button from "@/components/Button.vue";
 
 const route = useRoute();
 const router = useRouter();

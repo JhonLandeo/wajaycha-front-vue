@@ -1,27 +1,29 @@
 <template>
-  <form class="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-gray-50 p-3 dark:bg-neutral-900/40 sm:grid-cols-2"
+  <form class="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-surface-raised p-3 sm:grid-cols-2"
     @submit.prevent="onSubmit">
-    <div>
-      <label :for="`version-amount-${source.id}`" class="mb-1 block text-xs font-semibold text-gray-600 dark:text-neutral-300">Nuevo monto</label>
-      <input :id="`version-amount-${source.id}`" v-model.number="amount" type="number" inputmode="decimal" step="0.01"
-        class="form-input min-h-[40px] w-full rounded-xl text-sm" :class="{ 'border-red-500': errors.amount }" />
-      <p v-if="errors.amount" class="mt-1 text-xs text-red-500">{{ errors.amount }}</p>
-    </div>
-    <div>
-      <label :for="`version-from-${source.id}`" class="mb-1 block text-xs font-semibold text-gray-600 dark:text-neutral-300">Vigente desde</label>
-      <input :id="`version-from-${source.id}`" v-model="effective_from" type="month"
-        class="form-input min-h-[40px] w-full rounded-xl text-sm" :class="{ 'border-red-500': errors.effective_from }" />
-      <p v-if="errors.effective_from" class="mt-1 text-xs text-red-500">{{ errors.effective_from }}</p>
-    </div>
+    <Field label="Nuevo monto" :input-id="`version-amount-${source.id}`" :error="errors.amount">
+      <template #default="{ id, describedBy, invalid }">
+        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+          v-model.number="amount" type="number" inputmode="decimal" step="0.01"
+          class="form-input min-h-10 w-full rounded-xl text-sm" />
+      </template>
+    </Field>
+
+    <Field label="Vigente desde" :input-id="`version-from-${source.id}`" :error="errors.effective_from">
+      <template #default="{ id, describedBy, invalid }">
+        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+          v-model="effective_from" type="month"
+          class="form-input min-h-10 w-full rounded-xl text-sm" />
+      </template>
+    </Field>
+
     <div class="flex gap-2 sm:col-span-2">
-      <button type="submit" class="btn-primary min-h-[40px] flex-1 justify-center text-xs disabled:opacity-50"
-        :disabled="saving">
+      <Button type="submit" class="flex-1" :loading="saving">
         {{ saving ? 'Guardando…' : 'Guardar monto' }}
-      </button>
-      <button type="button" class="btn-outline min-h-[40px] flex-1 justify-center text-xs" :disabled="saving"
-        @click="emit('cancel')">
+      </Button>
+      <Button variant="outline" class="flex-1" :disabled="saving" @click="emit('cancel')">
         Cancelar
-      </button>
+      </Button>
     </div>
   </form>
 </template>
@@ -32,6 +34,8 @@ import { ref } from 'vue';
 import { useField, useForm } from 'vee-validate';
 import * as yup from 'yup';
 import { useToast } from 'vue-toastification';
+import Button from '@/components/Button.vue';
+import Field from '@/components/Field.vue';
 import IncomeSourceRepository from '@/repositories/IncomeSourceRepository';
 import type { IIncomeSource } from '@/interfaces/IIncomeSource';
 import { currentMonth, MONTH_PATTERN } from '@/views/income/incomeMonth';

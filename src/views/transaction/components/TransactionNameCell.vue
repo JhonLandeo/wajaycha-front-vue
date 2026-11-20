@@ -8,35 +8,35 @@
       }" class="h-6" alt="Icono de Yape">
     </div>
     <div>
-      <span v-if="transaction.frequency > 1 && (transaction.category_id == null || transaction.category_id === undefined)"
-        class="bg-orange-100 text-orange-800 text-[10px] font-bold me-2 px-1.5 py-0.5 rounded-full border border-orange-400">
+      <Badge
+        v-if="transaction.frequency > 1 && (transaction.category_id == null || transaction.category_id === undefined)"
+        variant="warning"
+        class="me-2">
         {{ transaction.frequency }}
-      </span>
-      <span v-if="transaction.frequency_general" class="text-green-800 font-bold underline"
+      </Badge>
+      <span v-if="transaction.frequency_general" class="font-bold text-success underline"
         v-tooltip="`${titleFrequencyGeneral(transaction.frequency_general, transaction.source_type)}`">
         {{ transaction.detail_name }}
       </span>
       <span v-else>
         {{ transaction.detail_name }}
       </span>
-      <span v-if="transaction.is_manual"
-        class="ml-2 bg-indigo-100 text-indigo-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-indigo-200">
+      <Badge v-if="transaction.is_manual" variant="info" class="ml-2">
         MANUAL
-      </span>
+      </Badge>
       <strong v-if="transaction.message"> ({{ transaction.message }})</strong>
       <br>
       <span>{{ transaction.suggest_name }}</span>
-      <div class="flex gap-1 flex-wrap mt-1" v-if="transaction.tags && transaction.tags.length > 0">
-        <span v-for="({ tag }, idx) in transaction.tags" :key="idx"
-          class="bg-blue-200 border border-blue-500 text-blue-900 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-widest">
+      <div v-if="transaction.tags && transaction.tags.length > 0" class="mt-1 flex flex-wrap gap-1">
+        <Badge v-for="({ tag }, idx) in transaction.tags" :key="idx" variant="info">
           {{ tag }}
-        </span>
+        </Badge>
       </div>
     </div>
     <div class="flex flex-col gap-2" v-if="transaction.yape_trans && transaction.yape_trans.length > 0">
       <template v-for="(item, index) in transaction.yape_trans" :key="index">
         <div
-          class="bg-purple-100 text-purple-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded border border-purple-400 flex items-center gap-2">
+          class="me-2 flex items-center gap-2 rounded border border-ai/40 bg-ai/10 px-2.5 py-0.5 text-xs font-medium text-ai">
           <img v-lazy="{
             src: 'yape-icon.png',
             loading: 'yape-icon.png',
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import Badge from "@/components/Badge.vue";
 import type { ITransaction } from "@/interfaces/ITransaction";
 import { titleYape, titleFrequencyGeneral } from "@/utils/formatters";
 

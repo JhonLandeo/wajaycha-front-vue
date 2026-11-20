@@ -1,21 +1,21 @@
 <template>
-  <form class="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-gray-50 p-3 dark:bg-neutral-900/40 sm:grid-cols-2"
+  <form class="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-surface-raised p-3 sm:grid-cols-2"
     @submit.prevent="onSubmit">
-    <div>
-      <label :for="`close-to-${source.id}`" class="mb-1 block text-xs font-semibold text-gray-600 dark:text-neutral-300">Cerrar al mes</label>
-      <input :id="`close-to-${source.id}`" v-model="effective_to" type="month"
-        class="form-input min-h-[40px] w-full rounded-xl text-sm" :class="{ 'border-red-500': errors.effective_to }" />
-      <p v-if="errors.effective_to" class="mt-1 text-xs text-red-500">{{ errors.effective_to }}</p>
-    </div>
+    <Field label="Cerrar al mes" :input-id="`close-to-${source.id}`" :error="errors.effective_to">
+      <template #default="{ id, describedBy, invalid }">
+        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+          v-model="effective_to" type="month"
+          class="form-input min-h-10 w-full rounded-xl text-sm" />
+      </template>
+    </Field>
+
     <div class="flex items-end gap-2">
-      <button type="submit" class="btn-primary min-h-[40px] flex-1 justify-center text-xs disabled:opacity-50"
-        :disabled="closing">
+      <Button type="submit" class="flex-1" :loading="closing">
         {{ closing ? 'Cerrando…' : 'Confirmar cierre' }}
-      </button>
-      <button type="button" class="btn-outline min-h-[40px] flex-1 justify-center text-xs" :disabled="closing"
-        @click="emit('cancel')">
+      </Button>
+      <Button variant="outline" class="flex-1" :disabled="closing" @click="emit('cancel')">
         Cancelar
-      </button>
+      </Button>
     </div>
   </form>
 </template>
@@ -26,6 +26,8 @@ import { ref } from 'vue';
 import { useField, useForm } from 'vee-validate';
 import * as yup from 'yup';
 import { useToast } from 'vue-toastification';
+import Button from '@/components/Button.vue';
+import Field from '@/components/Field.vue';
 import IncomeSourceRepository from '@/repositories/IncomeSourceRepository';
 import type { IIncomeSource } from '@/interfaces/IIncomeSource';
 import { currentMonth, MONTH_PATTERN } from '@/views/income/incomeMonth';

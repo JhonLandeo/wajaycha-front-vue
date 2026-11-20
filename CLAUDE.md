@@ -42,8 +42,26 @@ error path is incomplete.
 
 ## UI and UX
 
+Read `../docs/design/design-system.md` before writing UI; it is the source of
+truth for tokens, primitives and prohibitions. It is also executable:
+
+- `npm run lint:ui` fails on arbitrary text sizes, `min-h-[44px]`, numeric
+  `z-*`, hex in `.vue`/`.ts` outside `src/design/`, retired dependencies and a
+  new direct `v-select`.
+- `npm run test:design` keeps `src/design/registry.ts` in sync with
+  `src/components/` and enforces that stable primitives do not import network
+  or Pinia.
+- `npm run test:visual` compares 13 key screens against committed snapshots.
+  Review the diff first; regenerate with `npm run test:visual:update` only when
+  the change was intended.
+- Compose only with components in `src/design/registry.ts`. A new shared
+  component or token is added to the registry/documentation **before** it is
+  used. See `../docs/design/ai-ui-contract.md` for the full flow.
+- `src/views/transaction/` is the reference module: no color `dark:`, no direct
+  `v-select`, no `Swal`, primitives composed instead of raw controls.
+
 - Tailwind utility classes. No hardcoded hex values — use the design tokens in
-  the Tailwind config.
+  the Tailwind config (`bg-surface`, `text-ink`, `border-line`, `bg-action`).
 - Mobile-first. Build for the small screen, scale up with `md:` / `lg:`.
 - Use computed properties to avoid recomputing on every render, particularly for
   long lists such as monthly transaction history.
@@ -63,6 +81,10 @@ Three runners, and they do not overlap:
 - **Playwright** (`npm run test:e2e`) — browser flows against a production build,
   with the API answered by `page.route` so no test can reach a real environment.
   Specs live in `e2e/`.
+- **Playwright visual** (`npm run test:visual`) — 13 key screens (desktop light
+  and dark, 390px) with empty data and a fixed date. It is a separate project
+  from the functional suite and runs on a fresh build: `reuseExistingServer` is
+  `false` on purpose.
 - **Stryker** (`npm run test:mutation`) — mutation testing. It is the only number
   that says whether the assertions are worth anything; coverage only says a line
   was executed. Runs on a schedule in CI, not per pull request.

@@ -1,10 +1,10 @@
 <template>
-    <article class="card p-4">
+    <Card as="article" padding="md">
         <header class="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="text-sm font-bold text-gray-900 dark:text-neutral-100">
+            <h2 class="text-sm font-bold text-ink">
                 {{ amount }}
             </h2>
-            <span class="text-xs text-gray-500 dark:text-neutral-400">
+            <span class="text-xs text-ink-muted">
                 {{ typeLabel }}
             </span>
         </header>
@@ -13,51 +13,59 @@
             <!-- Las dos descripciones son justamente las que no coinciden. Verlas
                  juntas es lo unico que permite decidir. -->
             <section v-for="side in sides" :key="side.movement.id"
-                class="rounded-xl bg-gray-50 dark:bg-neutral-900 p-3">
-                <p class="text-xs font-bold uppercase tracking-wide text-primary">
+                class="rounded-xl bg-surface-raised p-3">
+                <p class="text-xs font-bold uppercase tracking-wide text-action-strong">
                     {{ side.origin }}
                 </p>
-                <p class="mt-1 text-sm font-medium text-gray-900 dark:text-neutral-100 break-words">
+                <p class="mt-1 text-sm font-medium text-ink break-words">
                     {{ side.movement.description ?? 'Sin descripción' }}
                 </p>
-                <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400 tabular-nums">
+                <p class="mt-1 text-xs text-ink-muted tabular-nums">
                     {{ formatMoment(side.movement.date_operation) }}
                 </p>
                 <p v-if="side.movement.message"
-                    class="mt-1 text-xs text-gray-500 dark:text-neutral-400 break-words">
+                    class="mt-1 text-xs text-ink-muted break-words">
                     {{ side.movement.message }}
                 </p>
             </section>
         </div>
 
         <div v-if="mode === 'ask'" class="mt-4 flex flex-col sm:flex-row gap-3">
-            <button type="button" class="btn-primary" :disabled="resolving" @click="emit('confirm')">
-                <v-icon name="ri-links-line" scale="1.1" />
+            <Button :disabled="resolving" @click="emit('confirm')">
+                <template #leading>
+                    <v-icon name="ri-links-line" scale="1.1" />
+                </template>
                 Es el mismo movimiento
-            </button>
-            <button type="button" class="btn-outline" :disabled="resolving" @click="emit('reject')">
-                <v-icon name="ri-scissors-cut-line" scale="1.1" />
+            </Button>
+            <Button variant="outline" :disabled="resolving" @click="emit('reject')">
+                <template #leading>
+                    <v-icon name="ri-scissors-cut-line" scale="1.1" />
+                </template>
                 Son distintos
-            </button>
+            </Button>
         </div>
 
         <!-- Ya unificado. La unica accion que falta es la que revierte, porque una
              decision automatica sin vuelta atras es una decision en silencio. -->
         <div v-else class="mt-4">
-            <button type="button" class="btn-outline" :disabled="resolving" @click="emit('undo')">
-                <v-icon name="ri-scissors-cut-line" scale="1.1" />
+            <Button variant="outline" :disabled="resolving" @click="emit('undo')">
+                <template #leading>
+                    <v-icon name="ri-scissors-cut-line" scale="1.1" />
+                </template>
                 No era el mismo, sepáralos
-            </button>
+            </Button>
         </div>
 
-        <p class="mt-3 text-xs text-gray-500 dark:text-neutral-400">
+        <p class="mt-3 text-xs text-ink-muted">
             {{ footnote }}
         </p>
-    </article>
+    </Card>
 </template>
 
 <script lang="ts" setup>
 import { computed } from "vue";
+import Button from "@/components/Button.vue";
+import Card from "@/components/Card.vue";
 import { formatCurrency } from "@/utils/formatters";
 import type { IReconciliationCandidate } from "@/interfaces/IReconciliation";
 

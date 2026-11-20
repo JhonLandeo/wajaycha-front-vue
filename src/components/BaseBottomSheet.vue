@@ -2,7 +2,7 @@
   <teleport to="body">
     <div
       v-if="visible"
-      class="fixed inset-0 z-50 flex items-end justify-center bg-gray-500/50 sm:items-center sm:p-4 sm:backdrop-blur-sm"
+      class="fixed inset-0 z-sheet flex items-end justify-center bg-surface-raised0/50 sm:items-center sm:p-4 sm:backdrop-blur-sm"
       @click.self="close"
       @keydown="onKeydown">
       <!--
@@ -20,25 +20,25 @@
         aria-modal="true"
         :aria-labelledby="titleId"
         tabindex="-1"
-        class="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl border-gray-100 bg-white outline-none dark:border-neutral-700 dark:bg-neutral-800 sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:shadow-xl"
+        class="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl border-line-soft bg-surface outline-none sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:shadow-xl"
         :class="sizeClass">
         <!-- Asa: no se arrastra, dice que esto sube desde abajo y se puede bajar. -->
         <div class="flex justify-center pt-3 sm:hidden" aria-hidden="true">
-          <div class="h-1 w-10 rounded-full bg-gray-300 dark:bg-neutral-600"></div>
+          <div class="h-1 w-10 rounded-full bg-line-strong bg-line-strong"></div>
         </div>
 
         <div class="flex flex-shrink-0 items-start justify-between gap-3 px-5 pb-3 pt-4">
           <div class="min-w-0">
-            <h2 :id="titleId" class="text-lg font-semibold text-gray-900 dark:text-neutral-100">
+            <h2 :id="titleId" class="text-lg font-semibold text-ink">
               {{ title }}
             </h2>
-            <p v-if="description" class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
+            <p v-if="description" class="mt-1 text-sm text-ink-muted">
               {{ description }}
             </p>
           </div>
           <button
             type="button"
-            class="-me-2 inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
+            class="-me-2 inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-hover hover:text-ink"
             @click="close">
             <svg class="h-3 w-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
               <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

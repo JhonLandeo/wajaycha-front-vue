@@ -13,49 +13,49 @@
     Pareto, es una guia telefonica.
 -->
 <template>
-    <div class="min-h-full bg-gray-50/50 p-4 dark:bg-neutral-900/50 md:p-6">
+    <div class="min-h-full bg-surface-raised/50 p-4 md:p-6">
         <div class="mx-auto flex max-w-3xl flex-col gap-4">
-            <div class="card-lg flex flex-col gap-3 p-4">
+            <Card size="lg" padding="md" class="flex flex-col gap-3">
                 <router-link :to="backTo"
-                    class="inline-flex w-fit items-center gap-2 py-2.5 text-sm font-medium text-gray-600 hover:text-primaryDeep dark:text-neutral-300 dark:hover:text-primary">
+                    class="inline-flex w-fit items-center gap-2 py-2.5 text-sm font-medium text-ink-soft hover:text-action-strong">
                     <v-icon name="hi-chevron-left" scale="0.9" aria-hidden="true" />
                     Volver a Pareto
                 </router-link>
 
                 <div>
-                    <h1 class="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-neutral-50">
+                    <h1 class="text-2xl font-extrabold tracking-tight text-ink">
                         {{ band?.name ?? 'Banda' }}
                     </h1>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">{{ periodLabel }}</p>
+                    <p class="mt-1 text-sm text-ink-muted">{{ periodLabel }}</p>
                 </div>
-            </div>
+            </Card>
 
             <div v-if="loading" class="flex flex-col items-center gap-3 p-10">
-                <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-                <span class="font-medium text-gray-400">Cargando la banda…</span>
+                <div class="h-8 w-8 animate-spin rounded-full border-4 border-action-solid border-t-transparent"></div>
+                <span class="font-medium text-ink-faint">Cargando la banda…</span>
             </div>
 
-            <div v-else-if="!band"
-                class="card-lg flex flex-col items-center gap-3 p-10 text-center text-gray-500 dark:text-neutral-400">
-                <v-icon name="hi-solid-search" scale="2" class="text-gray-300" aria-hidden="true" />
-                <p>Esta banda no existe en el periodo que estás mirando.</p>
-            </div>
+            <Card v-else-if="!band" size="lg" padding="none" class="p-10">
+                <EmptyState
+                    icon="hi-solid-search"
+                    title="Esta banda no existe en el periodo que estás mirando." />
+            </Card>
 
             <template v-else>
                 <!-- ¿Voy bien? La misma pregunta de la lista, con espacio para contestarla entera. -->
-                <section class="card p-5" aria-labelledby="band-progress-heading">
+                <Card as="section" padding="none" class="p-5" aria-labelledby="band-progress-heading">
                     <h2 id="band-progress-heading" class="sr-only">Consumo de la banda</h2>
 
                     <div class="flex items-baseline justify-between gap-3">
-                        <p class="text-3xl font-extrabold tabular-nums text-gray-900 dark:text-neutral-100">
+                        <p class="text-3xl font-extrabold tabular-nums text-ink">
                             {{ formatCurrency(band.spent) }}
                         </p>
-                        <p class="text-sm font-medium text-gray-500 dark:text-neutral-400">
+                        <p class="text-sm font-medium text-ink-muted">
                             de {{ formatCurrency(band.monthly_budget) }}
                         </p>
                     </div>
 
-                    <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-gray-200 shadow-inner dark:bg-neutral-700/80"
+                    <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-hover shadow-inner"
                         role="progressbar" :aria-valuenow="Math.round(health.barWidth)" aria-valuemin="0"
                         aria-valuemax="100" :aria-label="`Consumo de ${band.name}`">
                         <div class="h-full transition-all duration-700 ease-out" :class="barTone"
@@ -63,7 +63,7 @@
                     </div>
 
                     <p class="mt-2 text-sm font-semibold"
-                        :class="health.status === 'over' ? 'text-red-600 dark:text-red-500' : 'text-gray-700 dark:text-neutral-300'">
+                        :class="health.status === 'over' ? 'text-danger' : 'text-ink-soft'">
                         {{ marginLabel }}
                     </p>
 
@@ -72,54 +72,53 @@
                         pregunta sobre COMO se armo el plan, no sobre como va el mes,
                         y arriba competia con la unica cifra que el usuario vino a ver.
                     -->
-                    <div class="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-4 dark:border-neutral-700">
-                        <span
-                            class="rounded-md border border-blue-100 bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-600 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
+                    <div class="mt-4 flex flex-wrap gap-2 border-t border-line-soft pt-4">
+                        <Badge variant="info">
                             Meta: {{ band.percentage }}%
-                        </span>
+                        </Badge>
                         <span class="rounded-md border px-2 py-0.5 text-xs font-semibold" :class="configuredTone">
                             Configurado: {{ band.actual_percentage }}%
                         </span>
                     </div>
-                </section>
+                </Card>
 
                 <!-- ¿Dónde se me fue? -->
-                <section class="card overflow-hidden" aria-labelledby="band-spend-heading">
+                <Card as="section" padding="none" class="overflow-hidden" aria-labelledby="band-spend-heading">
                     <div class="px-4 pb-2 pt-4">
                         <h2 id="band-spend-heading"
-                            class="text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-neutral-400">
+                            class="text-sm font-bold uppercase tracking-wider text-ink-muted">
                             Dónde se te fue
                         </h2>
-                        <p v-if="vital.length" class="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+                        <p v-if="vital.length" class="mt-1 text-xs text-ink-muted">
                             {{ vitalSummary }}
                         </p>
                     </div>
 
-                    <ul v-if="vital.length" class="divide-y divide-gray-100 dark:divide-neutral-700">
+                    <ul v-if="vital.length" class="divide-y divide-line-soft">
                         <li v-for="row in vital" :key="row.category.id">
                             <ParetoCategoryRow :ranked="row" @select="openSheet(row.category)" />
                         </li>
                     </ul>
 
-                    <p v-else class="px-4 pb-4 text-sm text-gray-500 dark:text-neutral-400">
+                    <p v-else class="px-4 pb-4 text-sm text-ink-muted">
                         Todavía no hay gasto registrado en esta banda para el periodo.
                     </p>
 
                     <template v-if="rest.length">
                         <button type="button"
-                            class="flex min-h-[48px] w-full items-center justify-between gap-2 border-t border-gray-100 px-4 text-sm font-medium text-gray-600 dark:border-neutral-700 dark:text-neutral-300"
+                            class="flex min-h-12 w-full items-center justify-between gap-2 border-t border-line-soft px-4 text-sm font-medium text-ink-soft"
                             :aria-expanded="restExpanded" @click="restExpanded = !restExpanded">
                             <span>{{ restLabel }}</span>
                             <v-icon :name="restExpanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.9"
                                 aria-hidden="true" />
                         </button>
-                        <ul v-show="restExpanded" class="divide-y divide-gray-100 dark:divide-neutral-700">
+                        <ul v-show="restExpanded" class="divide-y divide-line-soft">
                             <li v-for="row in rest" :key="row.category.id">
                                 <ParetoCategoryRow :ranked="row" @select="openSheet(row.category)" />
                             </li>
                         </ul>
                     </template>
-                </section>
+                </Card>
 
                 <!--
                     Los sobres anuales van aparte y sin barra agregada: un sobre se
@@ -127,22 +126,23 @@
                     advertencia sobre un presupuesto que nadie paso. Cada uno lleva
                     su propio consumo del año.
                 -->
-                <section v-if="envelopes.length" class="card overflow-hidden" aria-labelledby="band-envelopes-heading">
+                <Card v-if="envelopes.length" as="section" padding="none" class="overflow-hidden"
+                    aria-labelledby="band-envelopes-heading">
                     <div class="px-4 pb-2 pt-4">
                         <h2 id="band-envelopes-heading"
-                            class="text-sm font-bold uppercase tracking-wider text-amber-600 dark:text-amber-500">
+                            class="text-sm font-bold uppercase tracking-wider text-warning">
                             Sobres anuales
                         </h2>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+                        <p class="mt-1 text-xs text-ink-muted">
                             Se miden contra el año entero, no contra este mes.
                         </p>
                     </div>
-                    <ul class="divide-y divide-gray-100 dark:divide-neutral-700">
+                    <ul class="divide-y divide-line-soft">
                         <li v-for="envelope in envelopes" :key="envelope.id">
                             <ParetoEnvelopeRow :category="envelope" @select="openSheet(envelope)" />
                         </li>
                     </ul>
-                </section>
+                </Card>
             </template>
         </div>
 
@@ -163,6 +163,9 @@ import ParetoCategoryRow from '@/views/pareto/components/ParetoCategoryRow.vue';
 import ParetoEnvelopeRow from '@/views/pareto/components/ParetoEnvelopeRow.vue';
 import ParetoCategorySheet from '@/views/pareto/components/ParetoCategorySheet.vue';
 import CategoryTransactionsDrawer from '@/views/pareto/components/CategoryTransactionsDrawer.vue';
+import Badge from '@/components/Badge.vue';
+import Card from '@/components/Card.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import ParetoClassificationRepository from '@/repositories/ParetoClassificationRepository';
 import CategoryRepository from '@/repositories/CategoryRepository';
 import type { IPareto, IParetoCategory } from '@/interfaces/IPareto';
@@ -235,10 +238,10 @@ const health = computed(() =>
 );
 
 const BAR_TONES = {
-    'on-track': 'bg-green-500',
-    warning: 'bg-orange-500',
-    over: 'bg-red-500',
-    unbudgeted: 'bg-gray-300 dark:bg-neutral-600'
+    'on-track': 'bg-success',
+    warning: 'bg-warning',
+    over: 'bg-danger',
+    unbudgeted: 'bg-line-strong'
 } as const;
 
 const barTone = computed(() => BAR_TONES[health.value.status]);
@@ -252,9 +255,9 @@ const marginLabel = computed(() => {
 /** La misma tolerancia que la tarjeta de escritorio: ±2 puntos es dar en la meta. */
 const configuredTone = computed(() => {
     const diff = Math.abs((band.value?.actual_percentage ?? 0) - (band.value?.percentage ?? 0));
-    if (diff <= 2) return 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400 border-green-100 dark:border-green-800';
-    if (diff <= 5) return 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/20 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800';
-    return 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400 border-red-100 dark:border-red-800';
+    if (diff <= 2) return 'bg-success/10 text-success border-success/30';
+    if (diff <= 5) return 'bg-warning/10 text-warning border-warning/30';
+    return 'bg-danger/10 text-danger border-danger/30';
 });
 
 /**

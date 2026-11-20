@@ -1,16 +1,16 @@
 <template>
   <div class="flex flex-col gap-2 h-full">
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h3 class="text-base md:text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">
+      <h3 class="text-base md:text-lg font-black text-ink tracking-tight">
         Pareto de gastos por categoría
       </h3>
-      <span class="text-xs font-bold text-gray-400 dark:text-neutral-500">
+      <span class="text-xs font-bold text-ink-faint">
         Total {{ formatCurrency(total) }}
       </span>
     </div>
 
-    <p v-if="categoryCount > 0" class="text-xs font-semibold text-gray-500 dark:text-neutral-400">
-      <span class="text-primary">{{ categoriesFor80 }} de {{ categoryCount }}</span>
+    <p v-if="categoryCount > 0" class="text-xs font-semibold text-ink-muted">
+      <span class="text-action-strong">{{ categoriesFor80 }} de {{ categoryCount }}</span>
       categorías concentran el 80% del gasto
     </p>
 
@@ -19,8 +19,8 @@
     </div>
 
     <div v-else class="flex-1 flex flex-col items-center justify-center gap-2 text-center">
-      <v-icon name="hi-search" scale="1.8" class="text-gray-300 dark:text-neutral-600" />
-      <p class="text-sm text-gray-500 dark:text-neutral-400">Sin gastos categorizados en el periodo.</p>
+      <v-icon name="hi-search" scale="1.8" class="text-ink-faint" />
+      <p class="text-sm text-ink-muted">Sin gastos categorizados en el periodo.</p>
     </div>
   </div>
 </template>
@@ -38,6 +38,7 @@ import {
 import VChart from "vue-echarts";
 import { computed, ref, onMounted, onUnmounted } from "vue";
 import { formatCurrency } from "@/utils/formatters";
+import { chartTheme } from "@/design/tokens";
 import type { ParetoPoint } from "@/interfaces/IDashboard";
 
 use([CanvasRenderer, BarChart, LineChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent]);
@@ -85,17 +86,19 @@ const tooltipFormatter = (params: unknown): string => {
   ].join('');
 };
 
+const theme = computed(() => chartTheme(isDark.value));
+
 const option = computed(() => ({
   backgroundColor: 'transparent',
   tooltip: {
     trigger: "axis",
-    backgroundColor: isDark.value ? '#262626' : '#fff',
-    borderColor: isDark.value ? '#404040' : '#f3f4f6',
-    textStyle: { color: isDark.value ? '#f5f5f5' : '#374151' },
+    backgroundColor: theme.value.tooltipBg,
+    borderColor: theme.value.tooltipBorder,
+    textStyle: { color: theme.value.tooltipText },
     padding: [12, 16],
     borderRadius: 12,
     shadowBlur: 10,
-    shadowColor: 'rgba(0,0,0,0.1)',
+    shadowColor: theme.value.shadow,
     formatter: tooltipFormatter
   },
   legend: {
@@ -105,7 +108,7 @@ const option = computed(() => ({
     itemHeight: 10,
     itemGap: 24,
     textStyle: {
-      color: isDark.value ? '#a3a3a3' : '#6b7280',
+      color: theme.value.legend,
       fontSize: 12,
       fontWeight: 500
     }
@@ -123,7 +126,7 @@ const option = computed(() => ({
     axisTick: { show: false },
     axisLine: { show: false },
     axisLabel: {
-      color: isDark.value ? '#737373' : '#9ca3af',
+      color: theme.value.axis,
       fontSize: 11,
       formatter: (value: string) => (value.length > 10 ? `${value.substring(0, 10)}..` : value),
       margin: 16
@@ -134,12 +137,12 @@ const option = computed(() => ({
       type: "value",
       splitLine: {
         lineStyle: {
-          color: isDark.value ? '#262626' : '#f3f4f6',
+          color: theme.value.grid,
           type: 'dashed'
         }
       },
       axisLabel: {
-        color: isDark.value ? '#737373' : '#9ca3af',
+        color: theme.value.axis,
         fontSize: 12,
         formatter: (value: number) => compact(value)
       }
@@ -150,7 +153,7 @@ const option = computed(() => ({
       max: 100,
       splitLine: { show: false },
       axisLabel: {
-        color: isDark.value ? '#737373' : '#9ca3af',
+        color: theme.value.axis,
         fontSize: 12,
         formatter: '{value}%'
       }
@@ -167,14 +170,14 @@ const option = computed(() => ({
           type: 'linear',
           x: 0, y: 0, x2: 0, y2: 1,
           colorStops: [
-            { offset: 0, color: '#3b82f6' },
-            { offset: 1, color: '#60a5fa' }
+            { offset: 0, color: theme.value.series.blue },
+            { offset: 1, color: theme.value.series.blueLight }
           ]
         },
         borderRadius: [8, 8, 0, 0]
       },
       emphasis: {
-        itemStyle: { color: '#2563eb' }
+        itemStyle: { color: theme.value.series.blueDark }
       }
     },
     {
@@ -185,16 +188,16 @@ const option = computed(() => ({
       smooth: false,
       symbol: 'circle',
       symbolSize: 7,
-      lineStyle: { width: 2, color: '#f59e0b' },
-      itemStyle: { color: '#f59e0b' },
+      lineStyle: { width: 2, color: theme.value.series.amber },
+      itemStyle: { color: theme.value.series.amber },
       markLine: {
         silent: true,
         symbol: 'none',
-        lineStyle: { color: '#f59e0b', type: 'dashed', opacity: 0.6 },
+        lineStyle: { color: theme.value.series.amber, type: 'dashed', opacity: 0.6 },
         label: {
           formatter: () => '80%',
           position: 'insideEndTop',
-          color: '#f59e0b',
+          color: theme.value.series.amber,
           fontSize: 10,
           fontWeight: 700
         },

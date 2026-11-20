@@ -2,67 +2,67 @@
   <BaseBottomSheet :title="title" :description="description" @close="emit('close')">
     <div class="space-y-4 pb-2">
       <div class="flex flex-wrap gap-2">
-        <button v-for="option in KIND_OPTIONS" :key="option.value" type="button"
-          class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
-          :class="kind === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
-          :aria-pressed="kind === option.value" @click="kind = option.value">
+        <Button v-for="option in KIND_OPTIONS" :key="option.value" type="button" size="sm"
+          :variant="kind === option.value ? 'soft' : 'outline'"
+          :pressed="kind === option.value" @click="kind = option.value">
           {{ option.label }}
-        </button>
+        </Button>
       </div>
 
       <template v-if="kind === 'recipe'">
-        <div v-if="mainRecipeOptions.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+        <div v-if="mainRecipeOptions.length === 0" class="rounded-xl bg-surface-raised p-3 text-xs text-ink-muted">
           No hay platos principales para esta comida. Agrega uno en Recetas.
         </div>
         <template v-else>
-          <div>
-            <p class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">Receta</p>
-            <button type="button"
-              class="form-input mt-1.5 flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl text-left text-sm"
-              :class="{ 'border-red-500': errorFor('recipe_id') }" @click="pickerOpen = true">
-              <span class="min-w-0 truncate">{{ selectedRecipe?.name ?? 'Elegir receta' }}</span>
-              <span class="shrink-0 text-xs font-bold text-primaryDeep dark:text-primary">
-                {{ selectedRecipe ? 'Cambiar' : 'Elegir' }}
-              </span>
-            </button>
-            <p v-if="errorFor('recipe_id')" class="mt-1 text-xs text-red-500">{{ errorFor('recipe_id') }}</p>
-          </div>
+          <Field label="Receta" :error="errorFor('recipe_id')">
+            <template #default>
+              <button type="button"
+                class="form-input mt-1.5 flex min-h-11 w-full items-center justify-between gap-2 rounded-xl text-left text-sm"
+                :class="{ 'border-danger': errorFor('recipe_id') }" @click="pickerOpen = true">
+                <span class="min-w-0 truncate">{{ selectedRecipe?.name ?? 'Elegir receta' }}</span>
+                <span class="shrink-0 text-xs font-bold text-action-strong">
+                  {{ selectedRecipe ? 'Cambiar' : 'Elegir' }}
+                </span>
+              </button>
+            </template>
+          </Field>
 
-          <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-            Bebida (opcional)
-            <select v-model.number="drinkRecipeId" class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
-              :class="{ 'border-red-500': errorFor('drink_recipe_id') }">
-              <option :value="0">Sin bebida</option>
-              <option v-for="recipe in drinkRecipeOptions" :key="recipe.id" :value="recipe.id">{{ recipe.name }}</option>
-            </select>
-            <p v-if="errorFor('drink_recipe_id')" class="mt-1 text-xs text-red-500">{{ errorFor('drink_recipe_id') }}</p>
-          </label>
+          <Field label="Bebida (opcional)" input-id="entry-drink" :error="errorFor('drink_recipe_id')">
+            <template #default="{ id, describedBy, invalid }">
+              <select :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                v-model.number="drinkRecipeId"
+                class="form-input mt-1.5 min-h-11 w-full rounded-xl text-sm">
+                <option :value="0">Sin bebida</option>
+                <option v-for="recipe in drinkRecipeOptions" :key="recipe.id" :value="recipe.id">{{ recipe.name }}</option>
+              </select>
+            </template>
+          </Field>
 
           <div v-if="selectedRecipe || selectedDrinkRecipe" class="space-y-2">
-            <div v-if="selectedRecipe" class="rounded-xl bg-gray-50 p-3 dark:bg-neutral-900/40">
-              <p class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <div v-if="selectedRecipe" class="rounded-xl bg-surface-raised p-3">
+              <p class="flex flex-wrap items-center gap-1.5 text-2xs font-bold uppercase tracking-wider text-ink-faint">
                 <span>Ingredientes · {{ selectedRecipe.name }}</span>
                 <span v-if="selectedRecipe.origin === 'ai'"
-                  class="rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] tracking-wide text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                  class="rounded-full bg-ai/10 px-1.5 py-0.5 text-2xs tracking-wide text-ai">
                   ✦ IA
                 </span>
               </p>
               <ul class="mt-1.5 space-y-1">
                 <li v-for="ingredient in selectedRecipe.ingredients ?? []"
                   :key="`main-${ingredient.product_id}-${ingredient.unit}`"
-                  class="text-xs text-gray-600 dark:text-neutral-300">
+                  class="text-xs text-ink-soft">
                   {{ ingredientLabel(ingredient) }}
                 </li>
               </ul>
             </div>
-            <div v-if="selectedDrinkRecipe" class="rounded-xl bg-gray-50 p-3 dark:bg-neutral-900/40">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <div v-if="selectedDrinkRecipe" class="rounded-xl bg-surface-raised p-3">
+              <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">
                 Ingredientes · {{ selectedDrinkRecipe.name }}
               </p>
               <ul class="mt-1.5 space-y-1">
                 <li v-for="ingredient in selectedDrinkRecipe.ingredients ?? []"
                   :key="`drink-${ingredient.product_id}-${ingredient.unit}`"
-                  class="text-xs text-gray-600 dark:text-neutral-300">
+                  class="text-xs text-ink-soft">
                   {{ ingredientLabel(ingredient) }}
                 </li>
               </ul>
@@ -70,23 +70,23 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <label class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
-              Porciones a comer
-              <input v-model.number="servings" type="number" min="1" max="20"
-                class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
-                :class="{ 'border-red-500': errorFor('servings') }" />
-              <p v-if="errorFor('servings')" class="mt-1 text-xs text-red-500">{{ errorFor('servings') }}</p>
-            </label>
-            <label class="text-sm font-semibold text-gray-700 dark:text-neutral-300">
-              Porciones a cocinar
-              <input v-model.number="cookServings" type="number" min="1" max="50"
-                class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
-                :class="{ 'border-red-500': errorFor('cook_servings') }" />
-              <p v-if="errorFor('cook_servings')" class="mt-1 text-xs text-red-500">{{ errorFor('cook_servings') }}</p>
-            </label>
+            <Field label="Porciones a comer" :error="errorFor('servings')">
+              <template #default="{ id, describedBy, invalid }">
+                <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                  v-model.number="servings" type="number" min="1" max="20"
+                  class="form-input mt-1.5 min-h-11 w-full rounded-xl text-sm" />
+              </template>
+            </Field>
+            <Field label="Porciones a cocinar" :error="errorFor('cook_servings')">
+              <template #default="{ id, describedBy, invalid }">
+                <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                  v-model.number="cookServings" type="number" min="1" max="50"
+                  class="form-input mt-1.5 min-h-11 w-full rounded-xl text-sm" />
+              </template>
+            </Field>
           </div>
 
-          <p v-if="leftoverServings > 0" class="rounded-xl bg-amber-50 p-3 text-xs font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+          <p v-if="leftoverServings > 0" class="rounded-xl bg-warning/10 p-3 text-xs font-semibold text-warning">
             Cocinas {{ leftoverServings }} {{ leftoverServings === 1 ? 'porción extra' : 'porciones extra' }}.
             Puedes usarlas en otra comida como sobras.
           </p>
@@ -94,60 +94,59 @@
       </template>
 
       <template v-else-if="kind === 'leftover'">
-        <div v-if="availableSources.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+        <div v-if="availableSources.length === 0" class="rounded-xl bg-surface-raised p-3 text-xs text-ink-muted">
           No hay comidas anteriores con sobras disponibles.
         </div>
         <template v-else>
-          <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-            Comida de origen
-            <select v-model.number="leftoverSourceId" class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
-              :class="{ 'border-red-500': errorFor('leftover_of_entry_id') }">
-              <option :value="0">Elegir comida</option>
-              <option v-for="source in availableSources" :key="source.entry.id" :value="source.entry.id">
-                {{ source.label }} ({{ source.available }} disp.)
-              </option>
-            </select>
-            <p v-if="errorFor('leftover_of_entry_id')" class="mt-1 text-xs text-red-500">{{ errorFor('leftover_of_entry_id') }}</p>
-          </label>
+          <Field label="Comida de origen" input-id="entry-leftover-source" :error="errorFor('leftover_of_entry_id')">
+            <template #default="{ id, describedBy, invalid }">
+              <select :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                v-model.number="leftoverSourceId"
+                class="form-input mt-1.5 min-h-11 w-full rounded-xl text-sm">
+                <option :value="0">Elegir comida</option>
+                <option v-for="source in availableSources" :key="source.entry.id" :value="source.entry.id">
+                  {{ source.label }} ({{ source.available }} disp.)
+                </option>
+              </select>
+            </template>
+          </Field>
 
-          <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-            Porciones de sobras
-            <input v-model.number="servings" type="number" min="1" max="20"
-              class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm"
-              :class="{ 'border-red-500': errorFor('servings') }" />
-            <p v-if="errorFor('servings')" class="mt-1 text-xs text-red-500">{{ errorFor('servings') }}</p>
-          </label>
+          <Field label="Porciones de sobras" :error="errorFor('servings')">
+            <template #default="{ id, describedBy, invalid }">
+              <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                v-model.number="servings" type="number" min="1" max="20"
+                class="form-input mt-1.5 min-h-11 w-full rounded-xl text-sm" />
+            </template>
+          </Field>
         </template>
       </template>
 
       <div v-if="entry">
-        <p class="text-sm font-semibold text-gray-700 dark:text-neutral-300">¿Qué pasó?</p>
+        <p class="text-sm font-semibold text-ink-soft">¿Qué pasó?</p>
         <div class="mt-2 flex flex-wrap gap-2">
-          <button v-for="option in STATUS_OPTIONS" :key="option.value" type="button"
-            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
-            :class="status === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
-            :aria-pressed="status === option.value" @click="status = option.value">
+          <Button v-for="option in STATUS_OPTIONS" :key="option.value" type="button" size="sm"
+            :variant="status === option.value ? 'soft' : 'outline'"
+            :pressed="status === option.value" @click="status = option.value">
             {{ option.label }}
-          </button>
+          </Button>
         </div>
       </div>
 
-      <label class="block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-        Nota (opcional)
-        <input v-model="notes" type="text" maxlength="255"
-          class="form-input mt-1.5 min-h-[44px] w-full rounded-xl text-sm" />
-      </label>
+      <Field label="Nota (opcional)">
+        <template #default="{ id, describedBy }">
+          <input :id="id" :aria-describedby="describedBy" v-model="notes" type="text" maxlength="255"
+            class="form-input mt-1.5 min-h-11 w-full rounded-xl text-sm" />
+        </template>
+      </Field>
     </div>
 
     <template #actions>
-      <button type="button" class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:opacity-50"
-        :disabled="saving" @click="confirm">
+      <Button type="button" block :disabled="saving" @click="confirm">
         {{ saving ? 'Guardando…' : 'Guardar comida' }}
-      </button>
-      <button v-if="entry" type="button" class="min-h-[44px] w-full rounded-xl px-4 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-900/20"
-        :disabled="saving" @click="emit('remove')">
+      </Button>
+      <Button v-if="entry" variant="danger-outline" block :disabled="saving" @click="emit('remove')">
         Quitar del menú
-      </button>
+      </Button>
     </template>
   </BaseBottomSheet>
 
@@ -158,9 +157,11 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
+import Field from '@/components/Field.vue';
 import MenuRecipePickerSheet from '@/views/shopping/components/MenuRecipePickerSheet.vue';
 import type { IMealPlanEntry, IMealPlanEntryPayload, IRecipe, IRecipeIngredient, MealType } from '@/interfaces/IShopping';
 import { formatDayMonth } from '@/utils/shoppingFormat';
+import Button from "@/components/Button.vue";
 
 type EntryKind = 'recipe' | 'leftover' | 'eat_out' | 'free';
 type EntryStatus = 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped';

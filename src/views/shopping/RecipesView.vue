@@ -1,26 +1,26 @@
 <template>
   <section>
     <div class="mb-3 flex items-center justify-between gap-3">
-      <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Recetas</h2>
-      <button type="button" class="btn-primary min-h-[44px]" @click="openAdd">Agregar receta</button>
+      <h2 class="text-lg font-bold text-ink">Recetas</h2>
+      <Button type="button" class="min-h-11" @click="openAdd">Agregar receta</Button>
     </div>
 
     <div v-if="loading && recipes.length === 0" role="status" aria-label="Cargando las recetas" class="space-y-3 animate-pulse">
-      <div class="h-24 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
-      <div class="h-24 rounded-xl bg-gray-100 dark:bg-neutral-800"></div>
+      <div class="h-24 rounded-xl bg-surface-hover"></div>
+      <div class="h-24 rounded-xl bg-surface-hover"></div>
     </div>
 
     <div v-else-if="error" role="alert" class="card p-4">
-      <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-      <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="load">Reintentar</button>
+      <p class="text-sm text-danger">{{ error }}</p>
+      <Button variant="outline" type="button" class="mt-3 min-h-11" @click="load">Reintentar</Button>
     </div>
 
     <div v-else-if="recipes.length === 0" class="card p-6 text-center">
-      <p class="text-base font-bold text-gray-900 dark:text-neutral-100">Todavía no hay recetas</p>
-      <p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
+      <p class="text-base font-bold text-ink">Todavía no hay recetas</p>
+      <p class="mt-1 text-sm text-ink-muted">
         Agrega una receta propia o usa el catálogo compartido.
       </p>
-      <button type="button" class="btn-primary mt-4 min-h-[44px]" @click="openAdd">Agregar mi primera receta</button>
+      <Button type="button" class="mt-4 min-h-11" @click="openAdd">Agregar mi primera receta</Button>
     </div>
 
     <ul v-else class="space-y-3">
@@ -29,44 +29,44 @@
           <MealThumb :meal="recipe.meal_types[0] ?? 'lunch'" :title="recipe.name" :image-url="recipe.image_url" size="md" />
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base font-bold text-gray-900 dark:text-neutral-100">{{ recipe.name }}</h3>
+              <h3 class="text-base font-bold text-ink">{{ recipe.name }}</h3>
               <span v-if="recipe.is_global"
-                class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+                class="rounded-full bg-surface-hover px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-ink-muted bg-surface-hover text-ink-soft">
                 Catálogo
               </span>
               <span v-else-if="recipe.origin === 'ai'"
-                class="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                class="rounded-full bg-ai/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-ai bg-ai/10 text-ai">
                 Propuesta IA
               </span>
               <span v-else
-                class="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
+                class="rounded-full bg-info/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-info bg-info/10 text-info">
                 Propia
               </span>
               <span v-if="!(recipe.is_enabled ?? recipe.is_active)"
-                class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                class="rounded-full bg-warning/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-warning bg-warning/10 text-warning">
                 Inactiva
               </span>
             </div>
-            <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+            <p class="mt-1 text-xs text-ink-muted">
               {{ recipe.meal_types.map(mealLabel).join(' · ') }}
-              <span class="text-gray-300">|</span>
+              <span class="text-ink-faint">|</span>
               {{ recipe.base_servings }} {{ recipe.base_servings === 1 ? 'porción' : 'porciones' }}
               <template v-if="recipe.prep_minutes"> · {{ recipe.prep_minutes }} min</template>
-              <span class="text-gray-300">|</span>
+              <span class="text-ink-faint">|</span>
               {{ recipe.ingredients.length }} {{ recipe.ingredients.length === 1 ? 'ingrediente' : 'ingredientes' }}
             </p>
-            <p class="mt-1 truncate text-xs text-gray-400">
+            <p class="mt-1 truncate text-xs text-ink-faint">
               {{ recipe.ingredients.map((ingredient) => ingredient.product_name).filter(Boolean).join(', ') }}
             </p>
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" @click="toggleEnabled(recipe)">
+            <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-hover" @click="toggleEnabled(recipe)">
               {{ (recipe.is_enabled ?? recipe.is_active) ? 'Desactivar' : 'Activar' }}
             </button>
-            <button type="button" class="btn-outline min-h-[40px] px-3 text-xs" @click="openEdit(recipe)">Editar</button>
+            <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-hover" @click="openEdit(recipe)">Editar</button>
             <button v-if="!recipe.is_global" type="button"
-              class="min-h-[40px] rounded-xl border border-red-200 px-3 text-xs font-bold text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20"
+              class="min-h-10 rounded-xl border border-danger/30 px-3 text-xs font-bold text-danger hover:bg-danger/10 border-danger/30 text-danger hover:bg-danger/10"
               @click="deleting = recipe">Eliminar</button>
           </div>
         </div>
@@ -95,6 +95,7 @@ import type { IRecipe, IRecipeDraft, IRecipePayload, MealType } from '@/interfac
 import ConfirmDeleteSheet from '@/views/shopping/components/ConfirmDeleteSheet.vue';
 import MealThumb from '@/views/shopping/components/MealThumb.vue';
 import RecipeForm from '@/views/shopping/components/RecipeForm.vue';
+import Button from "@/components/Button.vue";
 
 const toast = useToast();
 const catalogue = useProductCatalogue();

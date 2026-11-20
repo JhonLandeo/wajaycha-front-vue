@@ -2,35 +2,35 @@
   <BaseBottomSheet title="Elegir plato" :description="`Platos para ${mealLabel.toLowerCase()}.`" @close="emit('close')">
     <div class="space-y-3 pb-2">
       <input v-model="query" type="search" placeholder="Buscar plato…" aria-label="Buscar plato"
-        class="form-input min-h-[44px] w-full rounded-xl text-sm" />
+        class="form-input min-h-11 w-full rounded-xl text-sm" />
 
-      <p v-if="filtered.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+      <p v-if="filtered.length === 0" class="rounded-xl bg-surface-raised p-3 text-xs text-ink-muted bg-surface-raised text-ink-muted">
         No hay platos compatibles con esta comida.
       </p>
 
-      <ul v-else class="divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200 dark:divide-neutral-700 dark:border-neutral-700">
+      <ul v-else class="divide-y divide-line-soft overflow-hidden rounded-xl border border-line divide-line-soft border-line">
         <li v-for="recipe in filtered" :key="recipe.id">
-          <button type="button" class="flex w-full items-start gap-3 px-3 py-3 text-left transition-colors hover:bg-gray-50 dark:hover:bg-neutral-700/30"
+          <button type="button" class="flex w-full items-start gap-3 px-3 py-3 text-left transition-colors hover:bg-surface-hover/30"
             @click="emit('select', recipe)">
             <MealThumb :meal="meal" :title="recipe.name" :image-url="recipe.image_url" size="sm" />
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5">
-                <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">{{ recipe.name }}</p>
+                <p class="truncate text-sm font-semibold text-ink">{{ recipe.name }}</p>
                 <span v-if="recipe.origin === 'ai'"
-                  class="inline-flex items-center gap-1 rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                  class="inline-flex items-center gap-1 rounded-full bg-ai/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-ai bg-ai/10 text-ai">
                   <span aria-hidden="true">✦</span> IA
                 </span>
                 <span v-if="recipe.diet_tags?.includes('light')"
-                  class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+                  class="rounded-full bg-success/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-success bg-success/10 text-success">
                   Light
                 </span>
               </div>
-              <p class="mt-0.5 text-[11px] text-gray-400">
+              <p class="mt-0.5 text-2xs text-ink-faint">
                 {{ recipe.prep_minutes === null ? 'Sin tiempo' : `${recipe.prep_minutes} min` }}
                 <template v-if="recipe.nutrition"> · {{ recipe.nutrition.calories_kcal }} kcal · {{ recipe.nutrition.carbs_g }} g carb</template>
               </p>
             </div>
-            <v-icon name="hi-chevron-right" scale="0.7" class="mt-1 shrink-0 text-gray-300 dark:text-neutral-600" aria-hidden="true" />
+            <v-icon name="hi-chevron-right" scale="0.7" class="mt-1 shrink-0 text-ink-faint" aria-hidden="true" />
           </button>
         </li>
       </ul>

@@ -2,24 +2,24 @@
   <div class="flex flex-col gap-2 h-full">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
-        <h3 class="text-base md:text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">
+        <h3 class="text-base md:text-lg font-black text-ink tracking-tight">
           Ritmo del presupuesto
         </h3>
-        <p v-if="hasBudget" class="text-xs font-semibold text-gray-500 dark:text-neutral-400">
+        <p v-if="hasBudget" class="text-xs font-semibold text-ink-muted">
           Gastado {{ spentLabel }} de {{ budgetLabel }}
         </p>
       </div>
-      <span class="shrink-0 rounded-lg px-2 py-1 text-[11px] font-bold" :class="statusClass">
+      <span class="shrink-0 rounded-lg px-2 py-1 text-2xs font-bold" :class="statusClass">
         {{ statusLabel }}
       </span>
     </div>
 
     <template v-if="showChart">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-gray-500 dark:text-neutral-400">
-        <span :class="isOver ? 'text-rose-500 dark:text-rose-400' : ''">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-ink-muted">
+        <span :class="isOver ? 'text-danger' : ''">
           {{ remainingLabel }}
         </span>
-        <span v-if="hasProjection" class="text-gray-400 dark:text-neutral-500">
+        <span v-if="hasProjection" class="text-ink-faint">
           · Proyección {{ projectedLabel }}
         </span>
       </div>
@@ -28,20 +28,20 @@
         <v-chart class="chart" :option="option" autoresize />
       </div>
 
-      <p class="text-[11px] font-medium text-gray-400 dark:text-neutral-500">
+      <p class="text-2xs font-medium text-ink-faint">
         Solo presupuestos mensuales ({{ pace?.category_count ?? 0 }} categorías). Los sobres anuales no se ritman.
       </p>
     </template>
 
     <div v-else class="flex-1 flex flex-col items-center justify-center gap-2 text-center">
-      <v-icon :name="emptyState.icon" scale="1.8" class="text-gray-300 dark:text-neutral-600" />
-      <p class="max-w-[220px] text-sm text-gray-500 dark:text-neutral-400">
+      <v-icon :name="emptyState.icon" scale="1.8" class="text-ink-faint" />
+      <p class="max-w-[220px] text-sm text-ink-muted">
         {{ emptyState.message }}
       </p>
       <router-link
         v-if="emptyState.cta"
         :to="{ name: 'pareto' }"
-        class="inline-flex min-h-[24px] items-center px-2 text-xs font-bold text-primary hover:underline"
+        class="inline-flex min-h-6 items-center px-2 text-xs font-bold text-action-strong hover:underline"
       >
         Configurar presupuestos
       </router-link>
@@ -62,6 +62,7 @@ import {
 import VChart from "vue-echarts";
 import { computed, ref, onMounted, onUnmounted } from "vue";
 import { formatCurrency } from "@/utils/formatters";
+import { chartTheme } from "@/design/tokens";
 import type { IBudgetPace } from "@/interfaces/IDashboard";
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, LegendComponent, MarkLineComponent]);
@@ -95,13 +96,13 @@ const statusLabel = computed(() => props.pace ? STATUS_LABELS[props.pace.status]
 const statusClass = computed(() => {
   switch (props.pace?.status) {
     case "over":
-      return "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300";
+      return "bg-danger/10 text-danger";
     case "watch":
-      return "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300";
+      return "bg-warning/10 text-warning";
     case "on_track":
-      return "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300";
+      return "bg-success/10 text-success";
     default:
-      return "bg-gray-100 text-gray-500 dark:bg-neutral-800 dark:text-neutral-400";
+      return "bg-surface-hover text-ink-muted";
   }
 });
 
@@ -151,6 +152,8 @@ const option = computed(() => {
   const pace = props.pace;
   if (!pace) return {};
 
+  const theme = chartTheme(isDark.value);
+
   const days = Array.from({ length: pace.days_in_month }, (_, index) => String(index + 1));
 
   const actual = (() => {
@@ -182,13 +185,13 @@ const option = computed(() => {
     backgroundColor: 'transparent',
     tooltip: {
       trigger: "axis",
-      backgroundColor: isDark.value ? '#262626' : '#fff',
-      borderColor: isDark.value ? '#404040' : '#f3f4f6',
-      textStyle: { color: isDark.value ? '#f5f5f5' : '#374151' },
+      backgroundColor: theme.tooltipBg,
+      borderColor: theme.tooltipBorder,
+      textStyle: { color: theme.tooltipText },
       padding: [12, 16],
       borderRadius: 12,
       shadowBlur: 10,
-      shadowColor: 'rgba(0,0,0,0.1)',
+      shadowColor: theme.shadow,
       valueFormatter: (value: unknown) => value === null || value === undefined
         ? '—'
         : formatCurrency(Number(value))
@@ -200,7 +203,7 @@ const option = computed(() => {
       itemHeight: 10,
       itemGap: 18,
       textStyle: {
-        color: isDark.value ? '#a3a3a3' : '#6b7280',
+        color: theme.legend,
         fontSize: 11,
         fontWeight: 500
       }
@@ -219,7 +222,7 @@ const option = computed(() => {
       axisTick: { show: false },
       axisLine: { show: false },
       axisLabel: {
-        color: isDark.value ? '#737373' : '#9ca3af',
+        color: theme.axis,
         fontSize: 11,
         interval: 4,
         margin: 14
@@ -229,12 +232,12 @@ const option = computed(() => {
       type: "value",
       splitLine: {
         lineStyle: {
-          color: isDark.value ? '#262626' : '#f3f4f6',
+          color: theme.grid,
           type: 'dashed'
         }
       },
       axisLabel: {
-        color: isDark.value ? '#737373' : '#9ca3af',
+        color: theme.axis,
         fontSize: 11,
         formatter: (value: number) => new Intl.NumberFormat('es-PE', {
           notation: 'compact',
@@ -250,8 +253,8 @@ const option = computed(() => {
         smooth: false,
         showSymbol: false,
         connectNulls: false,
-        lineStyle: { width: 3, color: '#3b82f6' },
-        itemStyle: { color: '#3b82f6' }
+        lineStyle: { width: 3, color: theme.series.blue },
+        itemStyle: { color: theme.series.blue }
       },
       {
         name: "Ritmo ideal",
@@ -259,16 +262,16 @@ const option = computed(() => {
         data: ideal,
         smooth: false,
         showSymbol: false,
-        lineStyle: { width: 2, color: '#9ca3af', type: 'dashed' },
-        itemStyle: { color: '#9ca3af' },
+        lineStyle: { width: 2, color: theme.series.muted, type: 'dashed' },
+        itemStyle: { color: theme.series.muted },
         markLine: {
           silent: true,
           symbol: 'none',
-          lineStyle: { color: '#f43f5e', type: 'dashed', opacity: 0.6 },
+          lineStyle: { color: theme.series.rose, type: 'dashed', opacity: 0.6 },
           label: {
             formatter: () => 'Presupuesto',
             position: 'insideEndTop',
-            color: '#f43f5e',
+            color: theme.series.rose,
             fontSize: 10,
             fontWeight: 700
           },
@@ -283,8 +286,8 @@ const option = computed(() => {
             smooth: false,
             showSymbol: false,
             connectNulls: false,
-            lineStyle: { width: 2, color: '#f59e0b', type: 'dashed' },
-            itemStyle: { color: '#f59e0b' }
+            lineStyle: { width: 2, color: theme.series.amber, type: 'dashed' },
+            itemStyle: { color: theme.series.amber }
           }]
         : [])
     ]

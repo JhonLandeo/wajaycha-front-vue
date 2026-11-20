@@ -1,12 +1,12 @@
 <template>
     <div class=" p-5">
         <div class="flex gap-5">
-            <button class="btn-primary" @click="openModal()">
+            <Button @click="openModal()">
                 Importar PDF
-            </button>
-            <button class="btn-primary" @click="openModalYape()">
+            </Button>
+            <Button @click="openModalYape()">
                 Importar Yape
-            </button>
+            </Button>
         </div>
         <div>
             <Table :fields="fields" :fetch-data="myProvider" ref="tableRef">
@@ -17,24 +17,21 @@
                 -->
                 <template v-if="isMobile" #custom-display="{ items, loading }">
                     <div v-if="loading" class="flex flex-col items-center gap-3 p-10">
-                        <div class="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-                        <span class="font-medium text-gray-400">Cargando datos...</span>
+                        <div class="h-8 w-8 animate-spin rounded-full border-4 border-action-solid border-t-transparent"></div>
+                        <span class="font-medium text-ink-faint">Cargando datos...</span>
                     </div>
-                    <ul v-else-if="items.length" class="divide-y divide-gray-100 dark:divide-neutral-700">
+                    <ul v-else-if="items.length" class="divide-y divide-line-soft">
                         <li v-for="item in (items as IImport[])" :key="item.id">
                             <ImportListRow :item="item" @download="downloadFile(item.id, item.name)" />
                         </li>
                     </ul>
-                    <div v-else class="p-10 text-center text-gray-400">
-                        <v-icon name="hi-database" scale="2" class="mb-2 opacity-20" />
-                        <p>No hay datos disponibles.</p>
-                    </div>
+                    <EmptyState v-else icon="hi-database" title="No hay datos disponibles." compact />
                 </template>
 
                 <template #cell(file)="{ row }">
-                    <button v-tooltip="`${row.name}`" @click="downloadFile(row.id, row.name)">
-                        <v-icon :name="fileIcon(row.extension)" />
-                    </button>
+                    <IconButton size="sm" variant="ghost" :icon="fileIcon(row.extension)"
+                        :label="`Descargar ${row.name}`" v-tooltip="`${row.name}`"
+                        @click="downloadFile(row.id, row.name)" />
                 </template>
                 <template #cell(financial_name)="{ row }">
                     <span v-if="row.payment_service">({{ row.payment_service }})</span>
@@ -56,21 +53,26 @@
     <Modal v-if="modal" @close="modal = false" :title="'Importar PDF'" @ok="onPdfSubmit" :loading="loadingData">
         <template #body>
 
-            <form class="mx-auto">
-                <label for="financialSelected" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Banco</label>
-                <BaseSelect v-model="financialSelected" :options="financialOptions" input-id="financialSelected"
-                    class="w-full" :invalid="Boolean(pdfErrors.financialSelected)" aria-label="Banco" />
-                <span class="text-xs text-red-500 mt-1" v-if="pdfErrors.financialSelected">{{
-                    pdfErrors.financialSelected
-                    }}</span>
+            <form class="mx-auto space-y-4">
+                <Field label="Banco" input-id="financialSelected" :error="pdfErrors.financialSelected">
+                    <template #default="{ id, invalid }">
+                        <BaseSelect v-model="financialSelected" :options="financialOptions" :input-id="id"
+                            class="w-full" :invalid="invalid" aria-label="Banco" />
+                    </template>
+                </Field>
 
-                <label for="pdfFile" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
-                <input id="pdfFile" @change="handlePdfFileChange" type="file" class="form-input"
-                    :class="{ 'border-red-500': pdfErrors.file }" />
-                <span class="text-xs text-red-500 mt-1" v-if="pdfErrors.file">{{ pdfErrors.file }}</span>
+                <Field label="Archivo" input-id="pdfFile" :error="pdfErrors.file">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            @change="handlePdfFileChange" type="file" class="form-input" />
+                    </template>
+                </Field>
 
-                <label for="pdfPassword" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Contraseña</label>
-                <input id="pdfPassword" type="text" v-model="pdfPassword" class="form-input" />
+                <Field label="Contraseña" input-id="pdfPassword">
+                    <template #default="{ id }">
+                        <input :id="id" type="text" v-model="pdfPassword" class="form-input" />
+                    </template>
+                </Field>
             </form>
         </template>
     </Modal>
@@ -80,10 +82,12 @@
         <template #body>
 
             <form class="mx-auto">
-                <label for="yapeFile" class="block mb-2 text-sm font-medium text-gray-900  mt-5">Archivo</label>
-                <input id="yapeFile" @change="handleYapeFileChange" type="file" class="form-input"
-                    :class="{ 'border-red-500': yapeErrors.file }" />
-                <span class="text-xs text-red-500 mt-1" v-if="yapeErrors.file">{{ yapeErrors.file }}</span>
+                <Field label="Archivo" input-id="yapeFile" :error="yapeErrors.file">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            @change="handleYapeFileChange" type="file" class="form-input" />
+                    </template>
+                </Field>
             </form>
         </template>
     </Modal>
@@ -92,6 +96,10 @@
 import { computed, onMounted, ref, type ComponentPublicInstance } from "vue";
 import Table from "@/components/TablePaginate.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
+import Button from "@/components/Button.vue";
+import EmptyState from "@/components/EmptyState.vue";
+import Field from "@/components/Field.vue";
+import IconButton from "@/components/IconButton.vue";
 import Modal from "@/components/ModalDialog.vue";
 import type TablePaginate from "@/components/TablePaginate.vue";
 import ImportListRow from "@/views/import/components/ImportListRow.vue";

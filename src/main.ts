@@ -10,15 +10,10 @@ import App from "@/App.vue";
 import { useThemeStore } from "@/stores/theme";
 import router from "./router";
 
-import VueCookies from "vue-cookies";
 
 // datepicker
 import VueDatePicker from "@vuepic/vue-datepicker";
 import "@vuepic/vue-datepicker/dist/main.css";
-
-// alert
-import VueSweetalert2 from "vue-sweetalert2";
-import "sweetalert2/dist/sweetalert2.min.css";
 
 // toast
 import Toast from "vue-toastification";
@@ -197,11 +192,7 @@ app.use(router);
 app.use(money);
 
 app.use(VueLazyLoad, {});
-app.use(VueSweetalert2);
 app.use(Toast);
 app.directive("tooltip", tooltipDirective);
-app.use(VueCookies, {
-  expires: "1d",
-});
 
 app.mount("#app");

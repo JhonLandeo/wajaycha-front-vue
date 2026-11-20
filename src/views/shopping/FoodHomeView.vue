@@ -2,41 +2,41 @@
   <div class="space-y-3">
     <header class="flex flex-wrap items-end justify-between gap-2">
       <div>
-        <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Alimentación</p>
-        <h1 class="mt-0.5 text-2xl font-black tracking-tight text-gray-900 dark:text-neutral-100">Menú, compras y despensa</h1>
+        <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Alimentación</p>
+        <h1 class="mt-0.5 text-2xl font-black tracking-tight text-ink">Menú, compras y despensa</h1>
       </div>
-      <p class="text-xs text-gray-500 dark:text-neutral-400">{{ todayLabel }}</p>
+      <p class="text-xs text-ink-muted">{{ todayLabel }}</p>
     </header>
 
-    <div v-if="loading" role="status" class="card p-5 text-sm text-gray-500">Cargando tu alimentación…</div>
+    <div v-if="loading" role="status" class="card p-5 text-sm text-ink-muted">Cargando tu alimentación…</div>
 
     <div v-else class="grid gap-3 lg:grid-cols-2">
       <div class="space-y-3">
         <section class="card p-3" aria-labelledby="today-heading">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="today-heading" class="text-sm font-bold text-gray-900 dark:text-neutral-100">Hoy</h2>
+            <h2 id="today-heading" class="text-sm font-bold text-ink">Hoy</h2>
             <router-link :to="{ name: 'shopping-today' }"
-              class="inline-flex min-h-[32px] items-center text-xs font-bold text-primaryDeep hover:underline dark:text-primary">
+              class="inline-flex min-h-8 items-center text-xs font-bold text-action-strong hover:underline ">
               Ver hoy
             </router-link>
           </div>
 
-          <ul v-if="todayMeals.length > 0" class="mt-2 divide-y divide-gray-100 dark:divide-neutral-700">
+          <ul v-if="todayMeals.length > 0" class="mt-2 divide-y divide-line-soft">
             <li v-for="meal in todayMeals" :key="meal.value" class="flex flex-wrap items-center gap-2 py-2">
-              <div class="w-16 shrink-0 text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</div>
+              <div class="w-16 shrink-0 text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ meal.label }}</div>
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">{{ meal.recipe }}</p>
-                <p class="truncate text-[11px] text-gray-400">{{ meal.meta }}</p>
+                <p class="truncate text-sm font-semibold text-ink">{{ meal.recipe }}</p>
+                <p class="truncate text-2xs text-ink-faint">{{ meal.meta }}</p>
               </div>
-              <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+              <span class="rounded-full bg-surface-hover px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-ink-muted bg-surface-hover text-ink-soft">
                 {{ meal.statusLabel }}
               </span>
             </li>
           </ul>
-          <p v-else class="mt-2 text-sm text-gray-500 dark:text-neutral-400">
+          <p v-else class="mt-2 text-sm text-ink-muted">
             No hay comidas planificadas.
             <router-link :to="{ name: 'shopping-menu' }"
-              class="inline-flex min-h-[32px] items-center font-bold text-primaryDeep hover:underline dark:text-primary">
+              class="inline-flex min-h-8 items-center font-bold text-action-strong hover:underline ">
               Planificar
             </router-link>
           </p>
@@ -45,44 +45,44 @@
         <section class="card p-3" aria-labelledby="shopping-heading">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 id="shopping-heading" class="text-sm font-bold text-gray-900 dark:text-neutral-100">Compra de la semana</h2>
-              <p class="text-[11px] text-gray-400">{{ weekLabel }}</p>
+              <h2 id="shopping-heading" class="text-sm font-bold text-ink">Compra de la semana</h2>
+              <p class="text-2xs text-ink-faint">{{ weekLabel }}</p>
             </div>
             <router-link :to="{ name: 'shopping-menu-list', query: { week_start: weekStart } }"
-              class="inline-flex min-h-[32px] items-center rounded-lg bg-primary px-2.5 text-[11px] font-bold text-white hover:bg-primaryDeep">
+              class="inline-flex min-h-8 items-center rounded-lg bg-action px-2.5 text-2xs font-bold text-white hover:bg-action-strong">
               Ver compra
             </router-link>
           </div>
           <div class="mt-2 grid grid-cols-3 gap-2 text-sm">
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Estimado</p>
-              <p class="mt-0.5 text-base font-black tabular-nums text-gray-900 dark:text-neutral-100">
+              <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Estimado</p>
+              <p class="mt-0.5 text-base font-black tabular-nums text-ink">
                 {{ spending?.planned_cost !== null && spending?.planned_cost !== undefined ? formatMoney(spending.planned_cost) : 'Sin estimar' }}
               </p>
             </div>
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Gasto real</p>
-              <p class="mt-0.5 text-base font-black tabular-nums text-gray-900 dark:text-neutral-100">
+              <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Gasto real</p>
+              <p class="mt-0.5 text-base font-black tabular-nums text-ink">
                 {{ spending?.actual_spent !== null && spending?.actual_spent !== undefined ? formatMoney(spending.actual_spent) : 'Sin presupuesto' }}
               </p>
             </div>
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Diferencia</p>
+              <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Diferencia</p>
               <p class="mt-0.5 text-base font-black tabular-nums"
-                :class="(spending?.difference ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-primaryDeep dark:text-primary'">
+                :class="(spending?.difference ?? 0) > 0 ? 'text-danger' : 'text-action-strong '">
                 {{ spending?.difference !== null && spending?.difference !== undefined
                   ? `${spending.difference > 0 ? '+' : ''}${formatMoney(spending.difference)}`
                   : '—' }}
               </p>
             </div>
           </div>
-          <div class="mt-2 flex flex-wrap gap-3 border-t border-gray-100 pt-2 text-xs font-bold text-primaryDeep dark:border-neutral-700 dark:text-primary">
+          <div class="mt-2 flex flex-wrap gap-3 border-t border-line-soft pt-2 text-xs font-bold text-action-strong border-line ">
             <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart, budget: '1' } }"
-              class="inline-flex min-h-[32px] items-center hover:underline">
+              class="inline-flex min-h-8 items-center hover:underline">
               Presupuesto
             </router-link>
             <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart } }"
-              class="inline-flex min-h-[32px] items-center hover:underline">
+              class="inline-flex min-h-8 items-center hover:underline">
               Revisar menú
             </router-link>
           </div>
@@ -91,62 +91,62 @@
 
       <section class="card p-3" aria-labelledby="actions-heading">
         <div class="flex items-center justify-between gap-2">
-          <h2 id="actions-heading" class="text-sm font-bold text-gray-900 dark:text-neutral-100">Ir a</h2>
-          <p class="text-[10px] text-gray-400">Accesos directos</p>
+          <h2 id="actions-heading" class="text-sm font-bold text-ink">Ir a</h2>
+          <p class="text-2xs text-ink-faint">Accesos directos</p>
         </div>
 
         <div class="mt-2 grid grid-cols-2 gap-2">
           <router-link :to="{ name: 'shopping-menu' }"
-            class="flex min-h-[72px] items-center gap-2 rounded-xl border border-gray-100 p-2.5 transition-colors hover:border-primary/40 hover:bg-primary/5 dark:border-neutral-700 dark:hover:bg-neutral-700/30">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primaryDeep dark:text-primary">
+            class="flex min-h-18 items-center gap-2 rounded-xl border border-line-soft p-2.5 transition-colors hover:border-action/40 hover:bg-action/5 border-line hover:bg-surface-hover">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-action/10 text-action-strong ">
               <v-icon name="hi-shopping-cart" scale="0.7" aria-hidden="true" />
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold text-gray-900 dark:text-neutral-100">Menú</span>
-              <span class="block truncate text-[10px] text-gray-400">{{ menuSummary }}</span>
+              <span class="block text-xs font-bold text-ink">Menú</span>
+              <span class="block truncate text-2xs text-ink-faint">{{ menuSummary }}</span>
             </span>
           </router-link>
 
           <router-link :to="{ name: 'shopping-pantry' }"
-            class="flex min-h-[72px] items-center gap-2 rounded-xl border border-gray-100 p-2.5 transition-colors hover:border-primary/40 hover:bg-primary/5 dark:border-neutral-700 dark:hover:bg-neutral-700/30">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
+            class="flex min-h-18 items-center gap-2 rounded-xl border border-line-soft p-2.5 transition-colors hover:border-action/40 hover:bg-action/5 border-line hover:bg-surface-hover">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-success/10 text-success bg-success/10 text-success">
               <v-icon name="fa-boxes" scale="0.7" aria-hidden="true" />
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold text-gray-900 dark:text-neutral-100">Despensa</span>
-              <span class="block truncate text-[10px] text-gray-400">{{ pantrySummary }}</span>
+              <span class="block text-xs font-bold text-ink">Despensa</span>
+              <span class="block truncate text-2xs text-ink-faint">{{ pantrySummary }}</span>
             </span>
           </router-link>
 
           <router-link :to="{ name: 'shopping-recipes' }"
-            class="flex min-h-[72px] items-center gap-2 rounded-xl border border-gray-100 p-2.5 transition-colors hover:border-primary/40 hover:bg-primary/5 dark:border-neutral-700 dark:hover:bg-neutral-700/30">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300">
+            class="flex min-h-18 items-center gap-2 rounded-xl border border-line-soft p-2.5 transition-colors hover:border-action/40 hover:bg-action/5 border-line hover:bg-surface-hover">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info/10 text-info bg-info/10 text-info">
               <v-icon name="fa-edit" scale="0.7" aria-hidden="true" />
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold text-gray-900 dark:text-neutral-100">Recetario</span>
-              <span class="block truncate text-[10px] text-gray-400">{{ recipesSummary }}</span>
+              <span class="block text-xs font-bold text-ink">Recetario</span>
+              <span class="block truncate text-2xs text-ink-faint">{{ recipesSummary }}</span>
             </span>
           </router-link>
 
           <router-link :to="{ name: 'shopping-habits' }"
-            class="flex min-h-[72px] items-center gap-2 rounded-xl border border-gray-100 p-2.5 transition-colors hover:border-primary/40 hover:bg-primary/5 dark:border-neutral-700 dark:hover:bg-neutral-700/30">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+            class="flex min-h-18 items-center gap-2 rounded-xl border border-line-soft p-2.5 transition-colors hover:border-action/40 hover:bg-action/5 border-line hover:bg-surface-hover">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning bg-warning/10 text-warning">
               <v-icon name="hi-refresh" scale="0.7" aria-hidden="true" />
             </span>
             <span class="min-w-0">
-              <span class="block text-xs font-bold text-gray-900 dark:text-neutral-100">Hábitos</span>
-              <span class="block truncate text-[10px] text-gray-400">{{ habitsSummary }}</span>
+              <span class="block text-xs font-bold text-ink">Hábitos</span>
+              <span class="block truncate text-2xs text-ink-faint">{{ habitsSummary }}</span>
             </span>
           </router-link>
         </div>
 
-        <div class="mt-2 flex flex-wrap gap-3 border-t border-gray-100 pt-2 text-xs font-bold text-primaryDeep dark:border-neutral-700 dark:text-primary">
+        <div class="mt-2 flex flex-wrap gap-3 border-t border-line-soft pt-2 text-xs font-bold text-action-strong border-line ">
           <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart, budget: '1' } }"
-            class="inline-flex min-h-[32px] items-center hover:underline">
+            class="inline-flex min-h-8 items-center hover:underline">
             Presupuesto de comida
           </router-link>
-          <router-link :to="{ name: 'shopping-plan' }" class="inline-flex min-h-[32px] items-center hover:underline">
+          <router-link :to="{ name: 'shopping-plan' }" class="inline-flex min-h-8 items-center hover:underline">
             Lista por hábitos
           </router-link>
         </div>

@@ -126,6 +126,70 @@ jobs:
           path: reports/mutation/
           retention-days: 30
 
+  ui-contract:
+    name: UI contract (design system)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Blocking on purpose. This is the gate that stops a generated interface
+      # from inventing typography, stacking layers, colors or components:
+      # docs/decisions/0047-design-system-as-executable-contract.md.
+      - name: Verify the UI contract
+        run: npm run lint:ui
+
+      - name: Verify the component registry
+        run: npm run test:design
+
+  visual:
+    name: Visual regression (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install chromium
+
+      # Las capturas viven en `e2e/visual.spec.ts-snapshots` y están atadas a
+      # Linux + Chromium. Actualizarlas es un acto explícito:
+      # `npm run test:visual:update`, nunca parte de un CI verde.
+      - name: Run the visual suite
+        run: npm run test:visual
+
+      - name: Publish the failure report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   lint:
     # Not a gate yet: the codebase still reports 50 ESLint errors, all of them in
     # `src/`. This job keeps the debt visible without blocking merges. Remove

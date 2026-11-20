@@ -9,7 +9,7 @@
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
-      <div v-show="modelValue" class="fixed inset-0 z-40 bg-transparent" @click="$emit('update:modelValue', false)"></div>
+      <div v-show="modelValue" class="fixed inset-0 z-overlay bg-transparent" @click="$emit('update:modelValue', false)"></div>
     </transition>
 
     <!-- Drawer Panel -->
@@ -21,11 +21,11 @@
       leave-from-class="translate-x-0"
       leave-to-class="translate-x-full"
     >
-      <div v-show="modelValue" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm flex flex-col bg-white dark:bg-neutral-800 shadow-2xl border-l border-gray-100 dark:border-neutral-700">
+      <div v-show="modelValue" class="fixed inset-y-0 right-0 z-sheet w-full max-w-sm flex flex-col bg-surface shadow-2xl border-l border-line-soft">
         <!-- Header -->
-        <div class="flex flex-shrink-0 items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-neutral-700">
-          <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ title }}</h2>
-          <button @click="$emit('update:modelValue', false)" class="p-2 -mr-2 rounded-lg text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors focus:ring-2 focus:ring-primary">
+        <div class="flex flex-shrink-0 items-center justify-between px-6 py-4 border-b border-line-soft">
+          <h2 class="text-lg font-bold text-ink">{{ title }}</h2>
+          <button @click="$emit('update:modelValue', false)" class="p-2 -mr-2 rounded-lg text-ink-faint hover:text-ink-muted hover:bg-surface-hover hover:bg-surface-hover transition-colors focus:ring-2 focus:ring-action">
             <v-icon name="hi-x" />
           </button>
         </div>
@@ -36,7 +36,7 @@
         </div>
         
         <!-- Footer (Optional) -->
-        <div v-if="$slots.footer" class="p-6 border-t border-gray-100 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-900/50 flex-shrink-0">
+        <div v-if="$slots.footer" class="p-6 border-t border-line-soft bg-surface-raised/50 flex-shrink-0">
            <slot name="footer"></slot>
         </div>
       </div>

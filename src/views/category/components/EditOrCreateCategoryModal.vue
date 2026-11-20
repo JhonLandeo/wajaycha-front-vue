@@ -2,42 +2,46 @@
     <Modal @close="closeModal" :title="typeAction == 'edit' ? 'Editar categoria' : 'Crear categoria'" @ok="handleSave"
         :loading="loadingData">
         <template #body>
-            <form class="mx-auto">
-                <label for="category-name" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
-                <input id="category-name" v-model="name" type="text" class="form-input" :class="{ 'border-red-500': errors.name }"
-                    placeholder="Comida" />
-                <span class="text-xs text-red-500 mt-1" v-if="errors.name">{{ errors.name }}</span>
+            <form class="mx-auto space-y-4">
+                <Field label="Nombre" :error="errors.name">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            v-model="name" type="text" class="form-input" placeholder="Comida" />
+                    </template>
+                </Field>
 
-                <label for="budget-amount" class="block mb-2 text-sm font-medium text-gray-900 mt-4">{{ budgetLabel
-                }}</label>
-                <input id="budget-amount" v-model="monthly_budget" type="number" class="form-input"
-                    :class="{ 'border-red-500': errors.monthly_budget }" placeholder="100" />
-                <span class="text-xs text-red-500 mt-1" v-if="errors.monthly_budget">{{ errors.monthly_budget }}</span>
+                <Field :label="budgetLabel" :error="errors.monthly_budget">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            v-model="monthly_budget" type="number" class="form-input" placeholder="100" />
+                    </template>
+                </Field>
 
-                <template v-if="type === 'expense'">
-                    <label for="budget-period" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Periodo del
-                        presupuesto</label>
-                    <BaseSelect v-model="budget_period" :options="budgetPeriodOptions" input-id="budget-period"
-                        class="w-full" :invalid="Boolean(errors.budget_period)" aria-label="Periodo del presupuesto" />
-                    <span class="text-xs text-red-500 mt-1" v-if="errors.budget_period">{{ errors.budget_period }}</span>
-                    <p class="text-xs text-gray-500 mt-1">
-                        Elige anual para gastos que no se repiten todos los meses: salud, seguros, mantenimiento,
-                        matrículas. Se miden contra el año, no contra el mes.
-                    </p>
-                </template>
+                <Field
+                    v-if="type === 'expense'"
+                    label="Periodo del presupuesto"
+                    :error="errors.budget_period"
+                    hint="Elige anual para gastos que no se repiten todos los meses: salud, seguros, mantenimiento, matrículas. Se miden contra el año, no contra el mes.">
+                    <template #default="{ id, invalid }">
+                        <BaseSelect v-model="budget_period" :options="budgetPeriodOptions" :input-id="id"
+                            class="w-full" :invalid="invalid" aria-label="Periodo del presupuesto" />
+                    </template>
+                </Field>
 
-                <label for="pareto" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Clasificacion
-                    pareto</label>
-                <BaseSelect v-model="pareto_classification_id" :options="paretoOptions" input-id="pareto"
-                    class="w-full" :invalid="Boolean(errors.pareto_classification_id)"
-                    placeholder="Seleccione una clasificación" aria-label="Clasificación Pareto" />
-                <span class="text-xs text-red-500 mt-1" v-if="errors.pareto_classification_id">{{
-                    errors.pareto_classification_id }}</span>
+                <Field label="Clasificacion pareto" :error="errors.pareto_classification_id">
+                    <template #default="{ id, invalid }">
+                        <BaseSelect v-model="pareto_classification_id" :options="paretoOptions" :input-id="id"
+                            class="w-full" :invalid="invalid" placeholder="Seleccione una clasificación"
+                            aria-label="Clasificación Pareto" />
+                    </template>
+                </Field>
 
-                <label for="category-type" class="block mt-4 text-sm font-medium text-gray-900 ">Tipo</label>
-                <BaseSelect v-model="type" :options="typeOptions" input-id="category-type" class="w-full"
-                    :invalid="Boolean(errors.type)" aria-label="Tipo" />
-                <span class="text-xs text-red-500 mt-1" v-if="errors.type">{{ errors.type }}</span>
+                <Field label="Tipo" :error="errors.type">
+                    <template #default="{ id, invalid }">
+                        <BaseSelect v-model="type" :options="typeOptions" :input-id="id" class="w-full"
+                            :invalid="invalid" aria-label="Tipo" />
+                    </template>
+                </Field>
             </form>
         </template>
     </Modal>
@@ -48,6 +52,7 @@ import type { IParetoClassification } from "@/interfaces/IPareto";
 import { computed, onMounted, ref, type Ref, watch } from "vue";
 import Modal from "@/components/ModalDialog.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
+import Field from "@/components/Field.vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";

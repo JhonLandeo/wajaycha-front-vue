@@ -4,7 +4,6 @@ import { withSetup } from '../helpers/withSetup';
 import TransactionRepository from '@/repositories/TransactionRepository';
 import CategoryRepository from '@/repositories/CategoryRepository';
 import TagRepository from '@/repositories/TagRepository';
-import Swal from 'sweetalert2';
 import { useTransactions } from '@/composables/useTransactions';
 
 const { toast } = vi.hoisted(() => ({
@@ -25,17 +24,12 @@ vi.mock('@/repositories/TagRepository', () => ({
   default: { index: vi.fn() }
 }));
 
-vi.mock('sweetalert2', () => ({
-  default: { fire: vi.fn() }
-}));
-
 const indexMock = TransactionRepository.index as Mock;
 const showMock = TransactionRepository.show as Mock;
 const updateMock = TransactionRepository.update as Mock;
 const destroyMock = TransactionRepository.destroy as Mock;
 const allCategoriesMock = CategoryRepository.all as Mock;
 const tagsMock = TagRepository.index as Mock;
-const fireMock = Swal.fire as unknown as Mock;
 
 const selection = {
   category_id: 5,
@@ -214,21 +208,7 @@ describe('useTransactions', () => {
     expect(toast.error).toHaveBeenCalledWith('Error al obtener la transacción');
   });
 
-  it('does not destroy anything when the confirmation is dismissed', async () => {
-    fireMock.mockResolvedValue({ isConfirmed: false });
-
-    const [transactions] = withSetup(() => useTransactions(onRefreshTable));
-    await flushPromises();
-    onRefreshTable.mockClear();
-
-    await transactions.deleteTransaction(5);
-
-    expect(destroyMock).not.toHaveBeenCalled();
-    expect(onRefreshTable).not.toHaveBeenCalled();
-  });
-
   it('destroys, notifies and reloads once the deletion is confirmed', async () => {
-    fireMock.mockResolvedValue({ isConfirmed: true });
     destroyMock.mockResolvedValue({});
 
     const [transactions] = withSetup(() => useTransactions(onRefreshTable));
@@ -243,7 +223,6 @@ describe('useTransactions', () => {
   });
 
   it('does not reload the table when the deletion fails', async () => {
-    fireMock.mockResolvedValue({ isConfirmed: true });
     destroyMock.mockRejectedValue(new Error('500'));
 
     const [transactions] = withSetup(() => useTransactions(onRefreshTable));

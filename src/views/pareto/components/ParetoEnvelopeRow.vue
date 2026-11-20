@@ -8,18 +8,18 @@
 -->
 <template>
     <button type="button"
-        class="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-amber-100/60 dark:active:bg-amber-900/20 can-hover:hover:bg-amber-50/60 can-hover:dark:hover:bg-amber-900/10"
+        class="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-warning/10 can-hover:hover:bg-warning/5"
         :aria-label="accessibleName" @click="emit('select')">
         <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">{{ category.name }}</p>
-            <p class="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
+            <p class="truncate text-sm font-semibold text-ink">{{ category.name }}</p>
+            <p class="mt-0.5 text-xs text-ink-muted">
                 {{ formatCurrency(category.spent) }} de {{ formatCurrency(category.budget_in_window) }} en el año
             </p>
         </div>
 
         <span class="shrink-0 text-sm font-bold tabular-nums" :class="tone">{{ usage }}%</span>
 
-        <v-icon name="hi-chevron-right" class="shrink-0 text-gray-300 dark:text-neutral-600" aria-hidden="true" />
+        <v-icon name="hi-chevron-right" class="shrink-0 text-ink-faint" aria-hidden="true" />
     </button>
 </template>
 
@@ -41,10 +41,10 @@ const usage = computed(() => {
 const health = computed(() => describeBand(props.category.spent, props.category.budget_in_window, usage.value));
 
 const TONES = {
-    'on-track': 'text-amber-600 dark:text-amber-500',
-    warning: 'text-orange-500',
-    over: 'text-red-600 dark:text-red-500',
-    unbudgeted: 'text-gray-500 dark:text-neutral-400'
+    'on-track': 'text-warning',
+    warning: 'text-warning',
+    over: 'text-danger',
+    unbudgeted: 'text-ink-muted'
 } as const;
 
 const tone = computed(() => TONES[health.value.status]);

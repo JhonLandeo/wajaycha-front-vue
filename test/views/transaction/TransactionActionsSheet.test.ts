@@ -45,8 +45,8 @@ const VSelectStub = defineComponent({
         },
         [
           h('option', { value: '' }, ''),
-          ...(props.options as { id: number; name: string }[]).map((option) =>
-            h('option', { value: String(option.id) }, option.name)
+          ...(props.options as { value: number; label: string }[]).map((option) =>
+            h('option', { value: String(option.value) }, option.label)
           )
         ]
       );

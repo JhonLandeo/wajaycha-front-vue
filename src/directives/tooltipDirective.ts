@@ -1,4 +1,5 @@
 import { type Directive, type DirectiveBinding } from "vue";
+import { tooltip as tooltipTokens } from "@/design/tokens";
 
 interface TooltipElement extends HTMLElement {
   _tooltip?: HTMLDivElement;
@@ -16,8 +17,8 @@ const tooltipDirective: Directive<TooltipElement, string> = {
     // Estilos base (Premium & Modern)
     Object.assign(tooltip.style, {
       position: "absolute",
-      backgroundColor: "#1e293b", // Slate 800
-      color: "#f8fafc", // Slate 50
+      backgroundColor: tooltipTokens.background,
+      color: tooltipTokens.text, // Slate 50
       padding: "6px 12px",
       borderRadius: "8px",
       fontSize: "12px",
@@ -29,8 +30,8 @@ const tooltipDirective: Directive<TooltipElement, string> = {
       pointerEvents: "none",
       transition: "opacity 0.2s ease, transform 0.2s ease",
       transform: "translateY(4px)",
-      boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1)",
-      border: "1px solid rgba(255, 255, 255, 0.1)",
+      boxShadow: tooltipTokens.shadow,
+      border: `1px solid ${tooltipTokens.border}`,
     });
 
     // Asignar el tooltip al elemento

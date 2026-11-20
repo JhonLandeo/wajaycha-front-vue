@@ -30,4 +30,17 @@ export default [
   ...tseslint.configs.recommended,
   ...pluginVue.configs["flat/essential"],
   {files: ["**/*.vue"], languageOptions: {parserOptions: {parser: tseslint.parser}}},
+  // El design system nombra estas primitivas sin prefijo (`Button`, `Field`,
+  // `Badge`, `Card`). Son componentes PascalCase, no etiquetas nativas: en una
+  // plantilla `<Button>` y `<button>` son cosas distintas. Renombrarlas a
+  // `BaseButton` para satisfacer la regla rompería el contrato del documento.
+  {
+    files: [
+      "src/components/Button.vue",
+      "src/components/Field.vue",
+      "src/components/Badge.vue",
+      "src/components/Card.vue"
+    ],
+    rules: { "vue/multi-word-component-names": "off" }
+  },
 ];

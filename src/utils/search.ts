@@ -18,7 +18,7 @@ export const normalizeForSearch = (value: string): string =>
  * "futbol".
  */
 export const filterOptionByName = (
-  _option: { name?: string },
+  _option: unknown,
   label: string | null | undefined,
   search: string
 ): boolean => {

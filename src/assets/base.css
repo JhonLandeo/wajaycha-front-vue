@@ -23,102 +23,46 @@
  */
 @layer components {
     .card {
-        @apply bg-white dark:bg-neutral-800 rounded-2xl border border-gray-100 dark:border-neutral-700 shadow-sm;
+        @apply bg-surface rounded-2xl border border-line-soft shadow-sm;
     }
 
     .card-lg {
-        @apply bg-white dark:bg-neutral-800 rounded-3xl border border-gray-100 dark:border-neutral-700 shadow-sm;
+        @apply bg-surface rounded-3xl border border-line-soft shadow-sm;
     }
 }
 
 @layer base {
   h1 {
-    @apply text-4xl font-black tracking-tighter text-gray-900 dark:text-neutral-50;
+    @apply text-4xl font-black tracking-tighter text-ink;
   }
 
   h2 {
-    @apply text-3xl font-extrabold tracking-tight text-gray-800 dark:text-neutral-100;
+    @apply text-3xl font-extrabold tracking-tight text-ink;
   }
 
   h3 {
-    @apply text-2xl font-bold text-gray-800 dark:text-neutral-100;
+    @apply text-2xl font-bold text-ink;
   }
 
   h4 {
-    @apply text-xl font-bold text-gray-700 dark:text-neutral-200;
+    @apply text-xl font-bold text-ink-soft;
   }
 
   h5 {
-    @apply text-lg font-semibold text-gray-700 dark:text-neutral-200;
+    @apply text-lg font-semibold text-ink-soft;
   }
 
   h6 {
-    @apply text-base font-semibold text-gray-600 dark:text-neutral-300;
+    @apply text-base font-semibold text-ink-soft;
   }
 
   p {
-    @apply text-base text-gray-500 dark:text-neutral-400 leading-relaxed;
+    @apply text-base text-ink-muted leading-relaxed;
   }
 
   small {
-    @apply text-sm text-gray-400 dark:text-neutral-500;
+    @apply text-sm text-ink-faint;
   }
-}
-
-/* color palette from <https://github.com/vuejs/theme> */
-:root {
-  --vt-c-white: #ffffff;
-  --vt-c-white-soft: #f8f8f8;
-  --vt-c-white-mute: #f2f2f2;
-
-  --vt-c-black: #181818;
-  --vt-c-black-soft: #222222;
-  --vt-c-black-mute: #282828;
-
-  --vt-c-indigo: #2c3e50;
-
-  --vt-c-divider-light-1: rgba(60, 60, 60, 0.29);
-  --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
-  --vt-c-divider-dark-1: rgba(84, 84, 84, 0.65);
-  --vt-c-divider-dark-2: rgba(84, 84, 84, 0.48);
-
-  --vt-c-text-light-1: var(--vt-c-indigo);
-  --vt-c-text-light-2: rgba(60, 60, 60, 0.66);
-  --vt-c-text-dark-1: var(--vt-c-white);
-  --vt-c-text-dark-2: rgba(235, 235, 235, 0.64);
-}
-
-/* semantic color variables for this project */
-:root {
-  --color-background: var(--vt-c-white);
-  --color-background-soft: var(--vt-c-white-soft);
-  --color-background-mute: var(--vt-c-white-mute);
-
-  --color-border: var(--vt-c-divider-light-2);
-  --color-border-hover: var(--vt-c-divider-light-1);
-
-  --color-heading: var(--vt-c-text-light-1);
-  --color-text: var(--vt-c-text-light-1);
-
-  --section-gap: 160px;
-}
-
-/*
- * `.dark` y no `@media (prefers-color-scheme: dark)`: con `darkMode: 'class'`
- * manda la elección de la persona, no el sistema operativo. Con la media query,
- * quien eligiera tema claro con el SO en oscuro veía estas variables cambiar
- * igual, y media pantalla se le iba al otro lado.
- */
-:root.dark {
-  --color-background: var(--vt-c-black);
-  --color-background-soft: var(--vt-c-black-soft);
-  --color-background-mute: var(--vt-c-black-mute);
-
-  --color-border: var(--vt-c-divider-dark-2);
-  --color-border-hover: var(--vt-c-divider-dark-1);
-
-  --color-heading: var(--vt-c-text-dark-1);
-  --color-text: var(--vt-c-text-dark-2);
 }
 
 *,
@@ -131,7 +75,6 @@
 
 body {
   min-height: 100vh;
-  /* color: var(--color-text); */
   transition:
     color 0.5s,
     background-color 0.5s;
@@ -153,16 +96,7 @@ body {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #F8F8F8;
-}
-
-/*
- * El fondo del `body` estaba clavado en claro. En modo oscuro las tarjetas se
- * iban a `neutral-900` y la página quedaba gris claro detrás: el contraste al
- * revés y los bordes de cada tarjeta brillando.
- */
-:root.dark body {
-  background: #171717;
+  background: rgb(var(--wj-surface-raised));
 }
 
 /*

@@ -9,7 +9,7 @@
   <teleport to="body">
     <div
       v-if="modal"
-      class="fixed inset-0 z-50 flex bg-gray-500/50 sm:items-center sm:justify-center sm:p-4 sm:backdrop-blur-sm"
+      class="fixed inset-0 z-sheet flex bg-surface-raised0/50 sm:items-center sm:justify-center sm:p-4 sm:backdrop-blur-sm"
       @click.self="closeModal"
       @keydown="onKeydown">
       <!--
@@ -27,7 +27,7 @@
         aria-modal="true"
         :aria-labelledby="titleId"
         tabindex="-1"
-        class="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-white outline-none border-gray-100 dark:border-neutral-700 dark:bg-neutral-800 sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:shadow-xl"
+        class="relative flex h-dvh w-full flex-col overflow-hidden bg-surface outline-none border-line-soft sm:m-auto sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:border sm:shadow-xl"
         :class="sizeClass">
         <!--
           `@submit.prevent` y no sólo `@click.prevent` en el botón: en móvil la
@@ -37,14 +37,14 @@
         -->
         <form class="flex min-h-0 flex-1 flex-col" @submit.prevent="emit('ok')">
           <div
-            class="flex flex-shrink-0 items-start justify-between gap-3 border-b border-gray-200 p-4 dark:border-neutral-700">
-            <h3 :id="titleId" class="text-xl font-semibold text-gray-900 dark:text-neutral-100">
+            class="flex flex-shrink-0 items-start justify-between gap-3 border-b border-line p-4">
+            <h3 :id="titleId" class="text-xl font-semibold text-ink">
               {{ title }}
             </h3>
             <!-- 44px: el mínimo táctil de WCAG 2.2. Antes eran 32. -->
             <button
               type="button"
-              class="-me-2 inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-transparent text-gray-500 hover:bg-gray-200 hover:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-neutral-100"
+              class="-me-2 inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-lg bg-transparent text-ink-muted hover:bg-surface-hover hover:text-ink"
               @click="closeModal">
               <svg class="h-3 w-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -58,10 +58,10 @@
           <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
             <div
               v-if="loading"
-              class="absolute inset-0 z-10 flex items-center justify-center bg-white/80 dark:bg-neutral-800/80">
+              class="absolute inset-0 z-raised flex items-center justify-center bg-surface/80">
               <div class="flex flex-col items-center">
-                <div class="h-12 w-12 animate-spin rounded-full border-b-2 border-blue-700"></div>
-                <p class="mt-3 text-sm font-medium text-gray-600 dark:text-neutral-300">Cargando datos...</p>
+                <div class="h-12 w-12 animate-spin rounded-full border-b-2 border-action-solid"></div>
+                <p class="mt-3 text-sm font-medium text-ink-soft">Cargando datos...</p>
               </div>
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
@@ -77,13 +77,12 @@
           -->
           <div
             v-if="!hideFooter"
-            class="relative z-10 flex flex-shrink-0 items-center border-t border-gray-200 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:border-neutral-700 dark:bg-neutral-800 sm:p-6">
-            <button
-              type="submit"
-              :disabled="loading"
-              class="min-h-[44px] w-full rounded-lg bg-blue-700 px-5 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-50 sm:w-auto">
-              <slot name="ok"></slot> Guardar
-            </button>
+            class="relative z-raised flex flex-shrink-0 items-center border-t border-line bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6">
+            <slot name="footer">
+              <Button type="submit" :disabled="loading" class="sm:w-auto">
+                <slot name="ok"></slot> Guardar
+              </Button>
+            </slot>
           </div>
         </form>
       </div>
@@ -93,6 +92,7 @@
 
 <script lang="ts" setup>
 import { computed, ref, useId } from "vue";
+import Button from "@/components/Button.vue";
 import { useDismissableOverlay } from "@/composables/useDismissableOverlay";
 
 /**

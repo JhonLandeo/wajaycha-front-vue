@@ -3,206 +3,209 @@
     <div class="space-y-5 pb-2">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Personas</p>
-          <p class="text-xs text-gray-500 dark:text-neutral-400">Para cuántas personas cocinas.</p>
+          <p class="text-sm font-bold text-ink">Personas</p>
+          <p class="text-xs text-ink-muted">Para cuántas personas cocinas.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" class="btn-outline h-10 w-10 justify-center p-0" aria-label="Quitar una persona"
-            @click="householdSize = Math.max(1, householdSize - 1)">−</button>
+          <IconButton icon="hi-minus-circle" label="Quitar una persona" variant="outline"
+            @click="householdSize = Math.max(1, householdSize - 1)" />
           <span class="w-6 text-center text-sm font-black tabular-nums">{{ householdSize }}</span>
-          <button type="button" class="btn-outline h-10 w-10 justify-center p-0" aria-label="Agregar una persona"
-            @click="householdSize = Math.min(20, householdSize + 1)">+</button>
+          <IconButton icon="hi-plus" label="Agregar una persona" variant="outline"
+            @click="householdSize = Math.min(20, householdSize + 1)" />
         </div>
       </div>
 
       <div>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Comidas</p>
+        <p class="text-sm font-bold text-ink">Comidas</p>
         <div class="mt-2 flex flex-wrap gap-2">
-          <button v-for="meal in MEALS" :key="meal.value" type="button"
-            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
-            :class="mealTypes.includes(meal.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
-            :aria-pressed="mealTypes.includes(meal.value)" @click="toggleMeal(meal.value)">
+          <Button v-for="meal in MEALS" :key="meal.value" type="button" size="sm"
+            :variant="mealTypes.includes(meal.value) ? 'soft' : 'outline'"
+            :pressed="mealTypes.includes(meal.value)" @click="toggleMeal(meal.value)">
             {{ meal.label }}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Días que planificas</p>
+        <p class="text-sm font-bold text-ink">Días que planificas</p>
         <div class="mt-2 flex flex-wrap gap-2">
-          <button v-for="day in DAYS" :key="day.value" type="button"
-            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
-            :class="planWeekdays.includes(day.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
-            :aria-pressed="planWeekdays.includes(day.value)" @click="toggleDay(day.value)">
+          <Button v-for="day in DAYS" :key="day.value" type="button" size="sm"
+            :variant="planWeekdays.includes(day.value) ? 'soft' : 'outline'"
+            :pressed="planWeekdays.includes(day.value)" @click="toggleDay(day.value)">
             {{ day.label }}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Cómo sugerir</p>
-        <p class="text-xs text-gray-500 dark:text-neutral-400">
+        <p class="text-sm font-bold text-ink">Cómo sugerir</p>
+        <p class="text-xs text-ink-muted">
           Qué debe priorizar la sugerencia al elegir recetas.
         </p>
         <div class="mt-2 flex flex-wrap gap-2">
-          <button v-for="option in STRATEGIES" :key="option.value" type="button"
-            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
-            :class="strategy === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
-            :aria-pressed="strategy === option.value" @click="strategy = option.value">
+          <Button v-for="option in STRATEGIES" :key="option.value" type="button" size="sm"
+            :variant="strategy === option.value ? 'soft' : 'outline'"
+            :pressed="strategy === option.value" @click="strategy = option.value">
             {{ option.label }}
-          </button>
+          </Button>
         </div>
-        <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">
+        <p class="mt-1 text-xs text-ink-muted">
           {{ strategy === 'use_pantry' ? 'Usa primero lo que ya tienes en la despensa.' : strategy === 'save_money' ? 'Minimiza lo que falta comprar.' : 'Prioriza variedad y perfil; la despensa solo desempata.' }}
         </p>
       </div>
 
       <div>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Perfil de alimentación</p>
-        <p class="text-xs text-gray-500 dark:text-neutral-400">
+        <p class="text-sm font-bold text-ink">Perfil de alimentación</p>
+        <p class="text-xs text-ink-muted">
           Vegetariano y vegano filtran; alto en proteína y ligero priorizan recetas etiquetadas.
           La sugerencia también prefiere recetas que usen tus hábitos.
         </p>
         <div class="mt-2 flex flex-wrap gap-2">
-          <button v-for="option in PROFILES" :key="option.value" type="button"
-            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
-            :class="profile === option.value ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
-            :aria-pressed="profile === option.value" @click="profile = option.value">
+          <Button v-for="option in PROFILES" :key="option.value" type="button" size="sm"
+            :variant="profile === option.value ? 'soft' : 'outline'"
+            :pressed="profile === option.value" @click="profile = option.value">
             {{ option.label }}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Objetivo diario</p>
-        <p class="text-xs text-gray-500 dark:text-neutral-400">
+        <p class="text-sm font-bold text-ink">Objetivo diario</p>
+        <p class="text-xs text-ink-muted">
           Valores aproximados por persona. Déjalo vacío para no evaluar calorías ni carbohidratos.
           No es consejo médico.
         </p>
         <div class="mt-2 grid gap-2 sm:grid-cols-2">
-          <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
-            Calorías (kcal)
-            <input v-model.number="dailyCalories" type="number" inputmode="numeric" min="800" max="5000"
-              placeholder="Sin objetivo" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm" />
-          </label>
-          <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
-            Carbohidratos en la cena (g)
-            <input v-model.number="dinnerCarbs" type="number" inputmode="numeric" min="0" max="300"
-              placeholder="Sin límite" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm" />
-          </label>
+          <Field label="Calorías (kcal)">
+            <template #default="{ id, describedBy }">
+              <input :id="id" :aria-describedby="describedBy" v-model.number="dailyCalories"
+                type="number" inputmode="numeric" min="800" max="5000" placeholder="Sin objetivo"
+                class="form-input mt-1 min-h-11 w-full rounded-xl text-sm" />
+            </template>
+          </Field>
+          <Field label="Carbohidratos en la cena (g)">
+            <template #default="{ id, describedBy }">
+              <input :id="id" :aria-describedby="describedBy" v-model.number="dinnerCarbs"
+                type="number" inputmode="numeric" min="0" max="300" placeholder="Sin límite"
+                class="form-input mt-1 min-h-11 w-full rounded-xl text-sm" />
+            </template>
+          </Field>
         </div>
       </div>
 
       <div>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Cena</p>
-        <p class="text-xs text-gray-500 dark:text-neutral-400">
+        <p class="text-sm font-bold text-ink">Cena</p>
+        <p class="text-xs text-ink-muted">
           La cena tiene su propio tiempo y puede tener un tope de calorías. El tiempo general sigue aplicando.
         </p>
         <div class="mt-2 grid gap-2 sm:grid-cols-2">
-          <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
-            Tiempo objetivo en la cena
-            <select v-model.number="dinnerMaxPrepMinutes" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm">
-              <option :value="0">Sin límite</option>
-              <option :value="15">15 minutos</option>
-              <option :value="20">20 minutos</option>
-              <option :value="25">25 minutos</option>
-              <option :value="30">30 minutos</option>
-              <option :value="45">45 minutos</option>
-            </select>
-          </label>
-          <label class="block text-xs font-bold text-gray-600 dark:text-neutral-300">
-            Calorías máximas (opcional)
-            <input v-model.number="dinnerCalories" type="number" inputmode="numeric" min="200" max="2000"
-              placeholder="Sin tope extra" class="form-input mt-1 min-h-[44px] w-full rounded-xl text-sm" />
-          </label>
+          <Field label="Tiempo objetivo en la cena" input-id="dinner-prep-minutes">
+            <template #default="{ id, describedBy }">
+              <select :id="id" :aria-describedby="describedBy" v-model.number="dinnerMaxPrepMinutes"
+                class="form-input mt-1 min-h-11 w-full rounded-xl text-sm">
+                <option :value="0">Sin límite</option>
+                <option :value="15">15 minutos</option>
+                <option :value="20">20 minutos</option>
+                <option :value="25">25 minutos</option>
+                <option :value="30">30 minutos</option>
+                <option :value="45">45 minutos</option>
+              </select>
+            </template>
+          </Field>
+          <Field label="Calorías máximas (opcional)">
+            <template #default="{ id, describedBy }">
+              <input :id="id" :aria-describedby="describedBy" v-model.number="dinnerCalories"
+                type="number" inputmode="numeric" min="200" max="2000" placeholder="Sin tope extra"
+                class="form-input mt-1 min-h-11 w-full rounded-xl text-sm" />
+            </template>
+          </Field>
         </div>
-        <p class="mt-1 text-[11px] text-gray-500 dark:text-neutral-400">
+        <p class="mt-1 text-2xs text-ink-muted">
           Se permiten hasta 5 minutos más si no hay otra cena que cumpla el objetivo.
         </p>
       </div>
 
-      <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
-        Recetas nuevas por semana
-        <select v-model.number="newRecipesPerWeek" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
-          <option :value="0">0 · solo mi recetario</option>
-          <option v-for="count in [1, 2, 3, 4, 5]" :key="count" :value="count">{{ count }}</option>
-        </select>
-        <span class="mt-1 block text-xs font-normal text-gray-500 dark:text-neutral-400">
-          Cuántas recetas puede proponer la IA además de las que ya tienes. Incluirlas suma una llamada de IA y hace la sugerencia más lenta; en 0 solo se usa tu recetario.
-        </span>
-      </label>
+      <Field label="Recetas nuevas por semana" input-id="new-recipes-per-week"
+        hint="Cuántas recetas puede proponer la IA además de las que ya tienes. Incluirlas suma una llamada de IA y hace la sugerencia más lenta; en 0 solo se usa tu recetario.">
+        <template #default="{ id }">
+          <select :id="id" v-model.number="newRecipesPerWeek" class="form-input mt-2 min-h-11 w-full rounded-xl text-sm">
+            <option :value="0">0 · solo mi recetario</option>
+            <option v-for="count in [1, 2, 3, 4, 5]" :key="count" :value="count">{{ count }}</option>
+          </select>
+        </template>
+      </Field>
 
-      <label class="flex items-start gap-2 rounded-xl border border-gray-200 p-3 text-xs text-gray-600 dark:border-neutral-700 dark:text-neutral-300">
-        <input v-model="considerPantry" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
+      <label class="flex items-start gap-2 rounded-xl border border-line p-3 text-xs text-ink-soft">
+        <input v-model="considerPantry" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-line-strong text-action-strong focus:ring-action" />
         <span>
-          <span class="block text-sm font-bold text-gray-900 dark:text-neutral-100">Considerar mi despensa al proponer recetas nuevas</span>
+          <span class="block text-sm font-bold text-ink">Considerar mi despensa al proponer recetas nuevas</span>
           Desactivado por defecto: la IA respeta la receta tradicional. Actívalo si quieres que aproveche lo que ya tienes.
         </span>
       </label>
 
       <div>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Equipamiento</p>
-        <p class="text-xs text-gray-500 dark:text-neutral-400">
+        <p class="text-sm font-bold text-ink">Equipamiento</p>
+        <p class="text-xs text-ink-muted">
           Solo se propondrán recetas que puedas preparar con lo que tienes.
         </p>
         <div class="mt-2 flex flex-wrap gap-2">
-          <button type="button"
-            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
-            :class="availableEquipment === null ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
-            :aria-pressed="availableEquipment === null" @click="availableEquipment = null">
+          <Button type="button" size="sm"
+            :variant="availableEquipment === null ? 'soft' : 'outline'"
+            :pressed="availableEquipment === null" @click="availableEquipment = null">
             Sin restricción
-          </button>
-          <button v-for="equipment in EQUIPMENT_OPTIONS" :key="equipment.value" type="button"
-            class="min-h-[40px] rounded-xl border px-3 text-xs font-bold transition-colors"
-            :class="availableEquipment?.includes(equipment.value) ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary' : 'border-gray-200 text-gray-500 dark:border-neutral-700 dark:text-neutral-400'"
-            :aria-pressed="availableEquipment?.includes(equipment.value) ?? false" @click="toggleEquipment(equipment.value)">
+          </Button>
+          <Button v-for="equipment in EQUIPMENT_OPTIONS" :key="equipment.value" type="button" size="sm"
+            :variant="availableEquipment?.includes(equipment.value) ? 'soft' : 'outline'"
+            :pressed="availableEquipment?.includes(equipment.value) ?? false"
+            @click="toggleEquipment(equipment.value)">
             {{ equipment.label }}
-          </button>
+          </Button>
         </div>
       </div>
 
       <div>
-        <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">No incluir</p>
-        <p class="text-xs text-gray-500 dark:text-neutral-400">
+        <p class="text-sm font-bold text-ink">No incluir</p>
+        <p class="text-xs text-ink-muted">
           Productos o comidas que la sugerencia no debe proponer: alergias, dietas o disgustos.
         </p>
         <div v-if="excludedTerms.length" class="mt-2 flex flex-wrap gap-1.5">
           <span v-for="term in excludedTerms" :key="term"
-            class="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 text-[10px] font-semibold text-gray-600 dark:bg-neutral-700 dark:text-neutral-300">
+            class="inline-flex items-center gap-1 rounded-full bg-surface-hover px-2 py-1 text-2xs font-semibold text-ink-soft">
             {{ term }}
-            <button type="button" class="rounded-full px-1 text-gray-400 hover:text-red-500"
+            <button type="button" class="rounded-full px-1 text-ink-faint hover:text-danger"
               :aria-label="`Quitar ${term}`" @click="removeExclusion(term)">×</button>
           </span>
         </div>
         <div class="mt-2 flex gap-2">
           <input v-model="newExclusion" type="text" placeholder="Ej. pescado, maní, cerdo"
-            class="form-input min-h-[44px] min-w-0 flex-1 rounded-xl text-sm"
+            aria-label="Nuevo término a excluir"
+            class="form-input min-h-11 min-w-0 flex-1 rounded-xl text-sm"
             @keyup.enter.prevent="addExclusion" />
-          <button type="button" class="btn-outline min-h-[44px] shrink-0 px-3 text-xs" @click="addExclusion">
+          <Button variant="outline" type="button" class="shrink-0 px-3 text-xs" @click="addExclusion">
             Agregar
-          </button>
+          </Button>
         </div>
       </div>
 
-      <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
-        Tiempo máximo general (opcional)
-        <select v-model.number="maxPrepMinutes" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
-          <option :value="0">Sin límite</option>
-          <option :value="20">20 minutos</option>
-          <option :value="30">30 minutos</option>
-          <option :value="45">45 minutos</option>
-          <option :value="60">60 minutos</option>
-        </select>
-      </label>
+      <Field label="Tiempo máximo general (opcional)" input-id="max-prep-minutes">
+        <template #default="{ id }">
+          <select :id="id" v-model.number="maxPrepMinutes" class="form-input mt-2 min-h-11 w-full rounded-xl text-sm">
+            <option :value="0">Sin límite</option>
+            <option :value="20">20 minutos</option>
+            <option :value="30">30 minutos</option>
+            <option :value="45">45 minutos</option>
+            <option :value="60">60 minutos</option>
+          </select>
+        </template>
+      </Field>
 
-      <p v-if="error" class="text-xs font-semibold text-red-500">{{ error }}</p>
+      <p v-if="error" class="text-xs font-semibold text-danger">{{ error }}</p>
     </div>
 
     <template #actions>
-      <button type="button" class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:opacity-50"
-        :disabled="saving" @click="confirm">
+      <Button type="button" block :disabled="saving" @click="confirm">
         {{ saving ? 'Guardando…' : 'Guardar configuración' }}
-      </button>
+      </Button>
     </template>
   </BaseBottomSheet>
 </template>
@@ -210,6 +213,9 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
+import Button from "@/components/Button.vue";
+import Field from "@/components/Field.vue";
+import IconButton from "@/components/IconButton.vue";
 import type {
   DietProfile,
   IMealPlanSettings,

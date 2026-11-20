@@ -2,20 +2,18 @@
   <div class="space-y-6" :class="{ 'filter-compact': compact }">
     <div :class="[gridClass, compact ? 'gap-2' : 'gap-6']">
       <div v-for="item in config" :key="item.key" :class="[item.colSpan || 'col-span-1', compact ? 'space-y-0' : 'space-y-2']">
-        <label v-if="item.label && !compact" class="text-[10px] uppercase font-bold tracking-widest text-gray-400 ml-1">
+        <label v-if="item.label && !compact" class="text-2xs uppercase font-bold tracking-widest text-ink-faint ml-1">
           {{ item.label }}
         </label>
         
-        <!-- Vue Select -->
+        <!-- Select -->
         <template v-if="item.type === 'select' || item.type === 'v-select'">
-          <v-select
+          <BaseSelect
             v-model="model[item.key]"
-            :options="item.options"
-            :label="item.props?.label || 'name'"
-            :reduce="item.props?.reduce || ((option: any) => option.id)"
+            :options="toOptions(item)"
             :aria-label="item.label"
             class="modern-select"
-            v-bind="item.props"
+            v-bind="selectProps(item)"
           />
         </template>
 
@@ -39,7 +37,7 @@
           <money3 
             v-model="model[item.key]"
             :aria-label="item.label"
-            class="form-input rounded-xl border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900/50 focus:ring-primary focus:border-primary w-full h-[42px] text-sm"
+            class="form-input rounded-xl border-line bg-surface-raised/50 focus:ring-action focus:border-action w-full h-11 text-sm"
             v-bind="item.props"
           />
         </template>
@@ -59,7 +57,7 @@
             v-model="model[item.key]"
             type="text"
             :aria-label="item.label"
-            class="form-input rounded-xl border-gray-200 dark:border-neutral-700 bg-gray-50/50 dark:bg-neutral-900/50 focus:ring-primary focus:border-primary w-full h-[42px] text-sm"
+            class="form-input rounded-xl border-line bg-surface-raised/50 focus:ring-action focus:border-action w-full h-11 text-sm"
             v-bind="item.props"
           />
         </template>
@@ -73,6 +71,7 @@
 
 <script setup lang="ts">
 import { computed, ref, onMounted, onUnmounted } from 'vue';
+import BaseSelect from '@/components/BaseSelect.vue';
 import BaseSwitch from '@/components/BaseSwitch.vue';
 
 export interface FilterItem {
@@ -121,6 +120,26 @@ onMounted(() => {
 });
 
 const gridClass = computed(() => props.gridClass || 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4');
+
+interface FilterOption {
+  id?: string | number | null;
+  value?: string | number | null;
+  name?: string;
+  label?: string;
+}
+
+const toOptions = (item: FilterItem) =>
+  (item.options ?? []).map((option: FilterOption) => ({
+    value: option.value ?? option.id ?? null,
+    label: String(option.label ?? option.name ?? '')
+  }));
+
+const selectProps = (item: FilterItem) => {
+  const select = { ...(item.props ?? {}) };
+  delete select.label;
+  delete select.reduce;
+  return select;
+};
 </script>
 
 <style>

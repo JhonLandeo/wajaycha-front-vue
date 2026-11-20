@@ -1,18 +1,18 @@
 <template>
   <div class="flex flex-col gap-3 h-full">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <h3 class="text-base md:text-lg font-black text-gray-800 dark:text-neutral-100 tracking-tight">
+      <h3 class="text-base md:text-lg font-black text-ink tracking-tight">
         Mayores movimientos
       </h3>
-      <div class="inline-flex p-1 bg-gray-100 dark:bg-neutral-900 rounded-xl" role="group" aria-label="Tipo de movimiento">
+      <div class="inline-flex p-1 bg-surface-hover rounded-xl" role="group" aria-label="Tipo de movimiento">
         <button
           v-for="option in modes"
           :key="option.value"
           type="button"
           :aria-pressed="mode === option.value"
           :class="mode === option.value
-            ? 'bg-white dark:bg-neutral-800 text-primary shadow-sm'
-            : 'text-gray-500 hover:text-gray-700 dark:hover:text-neutral-300'"
+            ? 'bg-surface text-action-strong shadow-sm'
+            : 'text-ink-muted hover:text-ink-soft'"
           class="px-3 py-1.5 text-xs font-bold rounded-lg transition-all duration-300"
           @click="mode = option.value">
           {{ option.label }}
@@ -23,39 +23,39 @@
     <ol v-if="rows.length > 0" class="flex-1 flex flex-col gap-2.5 overflow-y-auto pr-1">
       <li v-for="(row, index) in rows" :key="row.name" class="flex items-center gap-3">
         <span
-          class="w-6 h-6 shrink-0 rounded-lg flex items-center justify-center text-[11px] font-black"
+          class="w-6 h-6 shrink-0 rounded-lg flex items-center justify-center text-2xs font-black"
           :class="rankClass">
           {{ index + 1 }}
         </span>
 
         <div class="flex-1 min-w-0">
           <div class="flex items-baseline justify-between gap-2">
-            <span class="truncate text-sm font-semibold text-gray-700 dark:text-neutral-200" :title="row.name">
+            <span class="truncate text-sm font-semibold text-ink-soft" :title="row.name">
               {{ row.name }}
             </span>
-            <span class="shrink-0 text-sm font-black text-gray-900 dark:text-neutral-50">
+            <span class="shrink-0 text-sm font-black text-ink">
               {{ formatCurrency(row.value) }}
             </span>
           </div>
-          <div class="mt-1 h-1.5 rounded-full bg-gray-100 dark:bg-neutral-800 overflow-hidden">
+          <div class="mt-1 h-1.5 rounded-full bg-surface-hover overflow-hidden">
             <div class="h-full rounded-full transition-all duration-500" :class="barClass" :style="{ width: `${row.width}%` }"></div>
           </div>
         </div>
 
-        <span class="w-11 shrink-0 text-right text-xs font-bold text-gray-400 dark:text-neutral-500">
+        <span class="w-11 shrink-0 text-right text-xs font-bold text-ink-faint">
           {{ row.share.toFixed(1) }}%
         </span>
       </li>
     </ol>
 
     <div v-else class="flex-1 flex flex-col items-center justify-center gap-2 text-center">
-      <v-icon name="hi-search" scale="1.8" class="text-gray-300 dark:text-neutral-600" />
-      <p class="text-sm text-gray-500 dark:text-neutral-400">
+      <v-icon name="hi-search" scale="1.8" class="text-ink-faint" />
+      <p class="text-sm text-ink-muted">
         Sin {{ mode === 'expense' ? 'gastos' : 'ingresos' }} en el periodo.
       </p>
     </div>
 
-    <p class="text-[11px] font-medium text-gray-400 dark:text-neutral-500">
+    <p class="text-2xs font-medium text-ink-faint">
       Porcentaje sobre el total del periodo.
     </p>
   </div>
@@ -101,10 +101,10 @@ const rows = computed(() => {
 });
 
 const barClass = computed(() => mode.value === "expense"
-  ? "bg-gradient-to-r from-rose-400 to-red-500"
-  : "bg-gradient-to-r from-emerald-400 to-teal-500");
+  ? "bg-danger"
+  : "bg-success");
 
 const rankClass = computed(() => mode.value === "expense"
-  ? "bg-rose-50 text-rose-500 dark:bg-rose-500/10 dark:text-rose-300"
-  : "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300");
+  ? "bg-danger/10 text-danger"
+  : "bg-success/10 text-success");
 </script>

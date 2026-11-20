@@ -1,9 +1,9 @@
 <template>
-  <span v-if="showImage" :class="[sizeClass, toneClass]" class="inline-flex shrink-0 overflow-hidden border border-white/60 ring-1 ring-black/5 dark:border-neutral-700/60 dark:ring-white/5">
+  <span v-if="showImage" :class="[sizeClass, toneClass]" class="inline-flex shrink-0 overflow-hidden border border-white/60 ring-1 ring-black/5 border-line ring-line/30">
     <img :src="imageUrl!" :alt="alt" loading="lazy" class="h-full w-full object-cover" @error="imageFailed = true" />
   </span>
   <span v-else role="img" :aria-label="alt" :class="[sizeClass, toneClass, muted ? 'opacity-50 grayscale' : '']"
-    class="inline-flex shrink-0 items-center justify-center border border-white/60 ring-1 ring-black/5 dark:border-neutral-700/60 dark:ring-white/5">
+    class="inline-flex shrink-0 items-center justify-center border border-white/60 ring-1 ring-black/5 border-line ring-line/30">
     <span aria-hidden="true">{{ emoji }}</span>
   </span>
 </template>
@@ -67,9 +67,9 @@ const SIZES = {
 };
 
 const TONES: Record<MealType, string> = {
-  breakfast: 'bg-gradient-to-br from-amber-100 to-orange-50 dark:from-amber-900/40 dark:to-orange-900/20',
-  lunch: 'bg-gradient-to-br from-emerald-100 to-lime-50 dark:from-emerald-900/40 dark:to-lime-900/20',
-  dinner: 'bg-gradient-to-br from-indigo-100 to-sky-50 dark:from-indigo-900/40 dark:to-sky-900/20'
+  breakfast: 'bg-gradient-to-br from-warning/20 to-warning/10 from-warning/20 to-warning/10',
+  lunch: 'bg-gradient-to-br from-success/20 to-success/10 from-success/20 to-success/10',
+  dinner: 'bg-gradient-to-br from-info/20 to-info/10 from-info/20 to-info/10'
 };
 
 const imageFailed = ref(false);

@@ -14,49 +14,42 @@
                 :create-product="createProduct" @pick="onPick" @cancel="picking = false" @retry="emit('retry')" />
 
             <div v-else class="space-y-4">
-                <div>
-                    <p class="mb-1.5 text-sm font-semibold text-gray-700 dark:text-neutral-300">Producto</p>
-                    <button type="button" :aria-label="product ? `Cambiar producto: ${product.name}` : 'Elegir producto'"
-                        class="form-input flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl text-left text-sm"
-                        :class="{ 'border-red-500': productError }" @click="picking = true">
-                        <span class="min-w-0 truncate" :class="product ? 'font-semibold' : 'text-gray-400'">
-                            {{ product ? product.name : 'Elegir producto' }}
-                        </span>
-                        <v-icon name="hi-chevron-right" scale="0.8" aria-hidden="true" />
-                    </button>
-                    <p v-if="productError" class="mt-1 text-xs text-red-500">{{ productError }}</p>
-                </div>
+                <Field label="Producto" :error="productError">
+                    <template #default>
+                        <button type="button" :aria-label="product ? `Cambiar producto: ${product.name}` : 'Elegir producto'"
+                            class="form-input flex min-h-11 w-full items-center justify-between gap-3 rounded-xl text-left text-sm"
+                            :class="{ 'border-danger': productError }" @click="picking = true">
+                            <span class="min-w-0 truncate" :class="product ? 'font-semibold' : 'text-ink-faint'">
+                                {{ product ? product.name : 'Elegir producto' }}
+                            </span>
+                            <v-icon name="hi-chevron-right" scale="0.8" aria-hidden="true" />
+                        </button>
+                    </template>
+                </Field>
 
-                <div>
-                    <label :for="quantityId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-                        {{ product ? `Cantidad (${product.unit})` : 'Cantidad' }}
-                    </label>
-                    <input :id="quantityId" v-model="quantity" type="number" inputmode="decimal" step="any"
-                        class="form-input min-h-[44px] w-full rounded-xl text-sm"
-                        :class="{ 'border-red-500': quantityError }" />
-                    <p v-if="product" class="mt-1 text-xs text-gray-500 dark:text-neutral-400">Unidad: {{ product.unit }}</p>
-                    <p v-if="quantityError" class="mt-1 text-xs text-red-500">{{ quantityError }}</p>
-                    <p v-if="serverErrors.unit" class="mt-1 text-xs text-red-500">{{ serverErrors.unit }}</p>
-                </div>
+                <Field :label="product ? `Cantidad (${product.unit})` : 'Cantidad'" :input-id="quantityId"
+                    :error="quantityError" :hint="product ? `Unidad: ${product.unit}` : ''">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            v-model="quantity" type="number" inputmode="decimal" step="any"
+                            class="form-input min-h-11 w-full rounded-xl text-sm" />
+                    </template>
+                </Field>
+                <p v-if="serverErrors.unit" role="alert" class="text-xs text-danger">{{ serverErrors.unit }}</p>
 
-                <div>
-                    <label :for="sourceId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-                        Cómo lo conseguiste
-                    </label>
-                    <BaseSelect v-model="source" :options="ACQUISITION_SOURCES" :input-id="sourceId"
-                        class="w-full" aria-label="Cómo lo conseguiste" />
-                    <p v-if="serverErrors.acquisition_source" class="mt-1 text-xs text-red-500">
-                        {{ serverErrors.acquisition_source }}
-                    </p>
-                </div>
+                <Field label="Cómo lo conseguiste" :input-id="sourceId" :error="serverErrors.acquisition_source">
+                    <template #default="{ id, invalid }">
+                        <BaseSelect v-model="source" :options="ACQUISITION_SOURCES" :input-id="id"
+                            class="w-full" :invalid="invalid" aria-label="Cómo lo conseguiste" />
+                    </template>
+                </Field>
 
-                <div>
-                    <label :for="expiryId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-                        Vence (opcional)
-                    </label>
-                    <input :id="expiryId" v-model="expiresOn" type="date" class="form-input min-h-[44px] w-full rounded-xl text-sm" />
-                    <p v-if="serverErrors.expires_on" class="mt-1 text-xs text-red-500">{{ serverErrors.expires_on }}</p>
-                </div>
+                <Field label="Vence (opcional)" :input-id="expiryId" :error="serverErrors.expires_on">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            v-model="expiresOn" type="date" class="form-input min-h-11 w-full rounded-xl text-sm" />
+                    </template>
+                </Field>
             </div>
         </template>
     </ModalDialog>
@@ -66,6 +59,7 @@
 import { computed, ref, useId } from "vue";
 import ModalDialog from "@/components/ModalDialog.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
+import Field from "@/components/Field.vue";
 import ProductPicker from "@/views/shopping/components/ProductPicker.vue";
 import type {
     AcquisitionSource,

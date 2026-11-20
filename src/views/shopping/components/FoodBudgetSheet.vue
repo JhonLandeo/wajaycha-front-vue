@@ -1,29 +1,31 @@
 <template>
     <BaseBottomSheet title="Presupuesto de comida"
         description="Monto mensual y categorías que cuentan como comida para casa." @close="emit('close')">
-        <p v-if="loading" role="status" class="py-4 text-sm text-gray-500 dark:text-neutral-400">
+        <p v-if="loading" role="status" class="py-4 text-sm text-ink-muted">
             Cargando categorías…
         </p>
 
         <div v-else-if="error" class="py-4">
-            <p role="alert" class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-            <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="emit('retry')">Reintentar</button>
+            <p role="alert" class="text-sm text-danger">{{ error }}</p>
+            <Button variant="outline" type="button" class="mt-3 min-h-11" @click="emit('retry')">Reintentar</Button>
         </div>
 
-        <p v-else-if="topLevel.length === 0" class="py-4 text-sm text-gray-500 dark:text-neutral-400">
+        <p v-else-if="topLevel.length === 0" class="py-4 text-sm text-ink-muted">
             No tienes categorías de gasto todavía.
         </p>
 
         <div v-else class="space-y-5 pb-2">
             <div>
-                <label :for="amountId" class="mb-1.5 block text-sm font-bold text-gray-900 dark:text-neutral-100">
-                    Presupuesto mensual
-                </label>
-                <input :id="amountId" v-model.number="amount" type="number" inputmode="decimal" min="0" step="0.01"
-                    class="form-input min-h-[48px] w-full rounded-xl text-lg font-bold tabular-nums" />
-                <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500 dark:text-neutral-400">
+                <Field label="Presupuesto mensual" :input-id="amountId">
+                    <template #default="{ id, describedBy }">
+                        <input :id="id" :aria-describedby="describedBy" v-model.number="amount" type="number"
+                            inputmode="decimal" min="0" step="0.01"
+                            class="form-input min-h-12 w-full rounded-xl text-lg font-bold tabular-nums" />
+                    </template>
+                </Field>
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
                     <span>Sugerido según tus categorías: <strong class="tabular-nums">{{ formatMoney(suggested) }}</strong></span>
-                    <button v-if="suggested > 0" type="button" class="font-bold text-primaryDeep hover:underline dark:text-primary"
+                    <button v-if="suggested > 0" type="button" class="font-bold text-action-strong hover:underline"
                         @click="amount = suggested">
                         Usar sugerido
                     </button>
@@ -31,24 +33,24 @@
             </div>
 
             <div>
-                <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Categorías que cuentan</p>
-                <p class="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
+                <p class="text-sm font-bold text-ink">Categorías que cuentan</p>
+                <p class="mt-0.5 text-xs text-ink-muted">
                     Si eliges una categoría padre, sus subcategorías entran automáticamente.
                 </p>
 
                 <ul class="mt-3 space-y-2">
                     <li v-for="category in topLevel" :key="category.id">
                         <label
-                            class="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm transition-colors"
+                            class="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm transition-colors"
                             :class="selectedIds.includes(category.id)
-                                ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary'
-                                : 'border-gray-200 text-gray-700 dark:border-neutral-700 dark:text-neutral-300'">
+                                ? 'border-action bg-action/10 text-action-strong '
+                                : 'border-line text-ink-soft border-line text-ink-soft'">
                             <input type="checkbox" :checked="selectedIds.includes(category.id)" :disabled="saving"
-                                class="h-4 w-4 shrink-0 accent-primary"
+                                class="h-4 w-4 shrink-0 accent-action"
                                 @change="toggleCategory(category)" />
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate font-semibold">{{ category.name }}</span>
-                                <span v-if="childrenCount(category.id) > 0" class="block text-[11px] text-gray-400">
+                                <span v-if="childrenCount(category.id) > 0" class="block text-2xs text-ink-faint">
                                     Incluye {{ childrenCount(category.id) }} {{ childrenCount(category.id) === 1 ? 'subcategoría' : 'subcategorías' }}
                                 </span>
                             </span>
@@ -57,26 +59,23 @@
                 </ul>
             </div>
 
-            <label class="block text-sm font-bold text-gray-900 dark:text-neutral-100">
-                Día de compra
-                <select v-model.number="shoppingDay" class="form-input mt-2 min-h-[44px] w-full rounded-xl text-sm">
-                    <option v-for="day in SHOPPING_DAYS" :key="day.value" :value="day.value">{{ day.label }}</option>
-                </select>
-            </label>
+            <Field label="Día de compra">
+                <template #default="{ id, invalid }">
+                    <BaseSelect v-model="shoppingDay" :options="SHOPPING_DAYS" :input-id="id" class="w-full"
+                        :invalid="invalid" aria-label="Día de compra" />
+                </template>
+            </Field>
 
-            <p class="rounded-xl bg-gray-50 p-3 text-xs leading-relaxed text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+            <p class="rounded-xl bg-surface-raised p-3 text-xs leading-relaxed text-ink-muted bg-surface-raised text-ink-muted">
                 Solo incluye comida para casa: mercado, verdulería, carnicería y alimentos del supermercado.
                 No incluye restaurantes, delivery, limpieza ni cuidado personal.
             </p>
         </div>
 
         <template #actions>
-            <button type="button"
-                class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
-                :disabled="saving || topLevel.length === 0 || selectedIds.length === 0 || amount === '' || Number(amount) < 0"
-                @click="confirm">
+            <Button type="button" class="min-h-11 w-full rounded-xl text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50" :disabled="saving || topLevel.length === 0 || selectedIds.length === 0 || amount === '' || Number(amount) < 0" @click="confirm">
                 {{ saving ? 'Guardando…' : 'Guardar presupuesto' }}
-            </button>
+            </Button>
         </template>
     </BaseBottomSheet>
 </template>
@@ -84,9 +83,12 @@
 <script lang="ts" setup>
 import { computed, ref, useId, watch } from "vue";
 import BaseBottomSheet from "@/components/BaseBottomSheet.vue";
+import BaseSelect from "@/components/BaseSelect.vue";
+import Field from "@/components/Field.vue";
 import type { ICategory } from "@/interfaces/ICategory";
 import type { IFoodBudget, IFoodBudgetPayload } from "@/interfaces/IShopping";
 import { formatMoney } from "@/utils/shoppingFormat";
+import Button from "@/components/Button.vue";
 
 const props = defineProps<{
     budget: IFoodBudget | null;

@@ -28,12 +28,45 @@ export default {
         // pasar el umbral — 4.7:1 y 6.1:1 — y existen para fondos con texto encima.
         primaryDeep: '#1E8449',
         primaryDarker: '#17703C',
+        // Nivel 2: el papel del color, no el color. Resuelven claro y oscuro a la
+        // vez, así que una plantilla deja de escribir `bg-white dark:bg-neutral-800`.
+        // Los valores viven en `src/assets/tokens.css`; un hex en un `.vue` es un
+        // defecto (`npm run lint:ui`).
+        surface: 'rgb(var(--wj-surface) / <alpha-value>)',
+        'surface-raised': 'rgb(var(--wj-surface-raised) / <alpha-value>)',
+        'surface-hover': 'rgb(var(--wj-surface-hover) / <alpha-value>)',
+        ink: {
+          DEFAULT: 'rgb(var(--wj-ink) / <alpha-value>)',
+          soft: 'rgb(var(--wj-ink-soft) / <alpha-value>)',
+          muted: 'rgb(var(--wj-ink-muted) / <alpha-value>)',
+          faint: 'rgb(var(--wj-ink-faint) / <alpha-value>)',
+        },
+        line: 'rgb(var(--wj-line) / <alpha-value>)',
+        'line-soft': 'rgb(var(--wj-line-soft) / <alpha-value>)',
+        'line-strong': 'rgb(var(--wj-line-strong) / <alpha-value>)',
+        action: {
+          DEFAULT: 'rgb(var(--wj-action) / <alpha-value>)',
+          strong: 'rgb(var(--wj-action-strong) / <alpha-value>)',
+          solid: 'rgb(var(--wj-action-solid) / <alpha-value>)',
+        },
+        danger: 'rgb(var(--wj-danger) / <alpha-value>)',
+        success: 'rgb(var(--wj-success) / <alpha-value>)',
+        warning: 'rgb(var(--wj-warning) / <alpha-value>)',
+        info: 'rgb(var(--wj-info) / <alpha-value>)',
+        ai: 'rgb(var(--wj-ai) / <alpha-value>)',
+      },
+      spacing: {
+        18: '4.5rem',
       },
       fontFamily: {
         sans: ['Poppins', 'Inter', 'sans-serif'],
         mono: ['Fira Code', 'monospace'],
       },
       fontSize: {
+        // El extremo inferior de la escala. Existe para que `text-[9px]`,
+        // `text-[10px]` y `text-[11px]` dejen de ser la forma de escribir
+        // metadatos densos. 11px es el mínimo legible que el proyecto acepta.
+        '2xs': ['0.6875rem', { lineHeight: '1rem' }],
         'xs': ['0.75rem', { lineHeight: '1rem' }],
         'sm': ['clamp(0.875rem, 0.85rem + 0.125vw, 0.9375rem)', { lineHeight: '1.5' }],
         'base': ['clamp(1rem, 0.95rem + 0.25vw, 1.125rem)', { lineHeight: '1.6' }],
@@ -43,6 +76,18 @@ export default {
         '3xl': ['clamp(1.875rem, 1.5rem + 1.875vw, 2.75rem)', { lineHeight: '1.2' }],
         '4xl': ['clamp(2.25rem, 1.75rem + 2.5vw, 3.5rem)', { lineHeight: '1.1' }],
         '5xl': ['clamp(3rem, 2.25rem + 3.75vw, 4.5rem)', { lineHeight: '1.1' }],
+      },
+      // Escala de apilado. Una plantilla no escribe `z-50`: nombra la capa.
+      // Así una hoja puede abrir otra hoja sin que ambas queden en el mismo plano.
+      zIndex: {
+        base: '0',
+        raised: '10',
+        sticky: '30',
+        dropdown: '40',
+        overlay: '50',
+        sheet: '60',
+        'sheet-nested': '70',
+        toast: '9999',
       },
     },
   },

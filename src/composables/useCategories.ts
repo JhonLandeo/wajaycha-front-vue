@@ -1,6 +1,5 @@
 import { ref, watch } from "vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
-import Swal from 'sweetalert2';
 import { useToast } from "vue-toastification";
 
 export enum ActionType {
@@ -39,25 +38,12 @@ export function useCategories(onRefreshTable: () => void) {
   };
 
   const deleteCategory = async (idToDelete: number) => {
-    const result = await Swal.fire({
-      title: "¿Estás seguro?",
-      text: "Esta acción eliminará la categoría permanentemente.",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar'
-    });
-
-    if (result.isConfirmed) {
-      try {
-        await CategoryRepository.delete(idToDelete);
-        toast.success("Categoría eliminada correctamente");
-        onRefreshTable();
-      } catch (e) {
-        console.error("Error deleting category:", e);
-      }
+    try {
+      await CategoryRepository.delete(idToDelete);
+      toast.success("Categoría eliminada correctamente");
+      onRefreshTable();
+    } catch (e) {
+      console.error("Error deleting category:", e);
     }
   };
 

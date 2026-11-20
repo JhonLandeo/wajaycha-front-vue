@@ -28,14 +28,33 @@ export default defineConfig({
     video: 'retain-on-failure'
   },
 
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // La suite funcional y la red visual no comparten proyecto: una corrida
+  // normal no paga el costo ni la fragilidad de las capturas, y actualizar
+  // snapshots exige un comando explícito (`npm run test:visual:update`).
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: /visual\.spec\.ts/
+    },
+    {
+      name: 'visual',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /visual\.spec\.ts/
+    }
+  ],
 
   webServer: {
     // The suite runs against a production build, not the dev server: that is what
     // ships, and it is where a broken build or a bad env substitution shows up.
     command: `npm run build-only && npm run preview -- --port ${PORT} --strictPort`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    // `false` a propósito: con `reuseExistingServer` un `vite preview` viejo
+    // sobrevive a una corrida y la siguiente mide un build anterior. Las
+    // capturas visuales pasaban verdes contra código que ya no existía. El
+    // costo es recompilar en cada corrida; el precio de lo contrario es una
+    // red que miente.
+    reuseExistingServer: false,
     timeout: 180_000,
     // Points the built bundle at this same origin, so `page.route` can intercept
     // every call and no test can ever reach a real environment. Verified to win

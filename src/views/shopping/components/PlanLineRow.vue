@@ -6,10 +6,10 @@
 <template>
     <li class="flex items-start justify-between gap-3 py-3">
         <div class="min-w-0 flex-1">
-            <p class="break-words text-sm font-bold text-gray-900 dark:text-neutral-100">
+            <p class="break-words text-sm font-bold text-ink">
                 {{ line.product_name }}
             </p>
-            <p class="text-sm text-gray-600 dark:text-neutral-300">
+            <p class="text-sm text-ink-soft">
                 Comprar {{ quantity }}
             </p>
             <TrendChip v-if="line.wholesale_trend" :trend="line.wholesale_trend" class="mt-1" />

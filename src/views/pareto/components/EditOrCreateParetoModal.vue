@@ -3,16 +3,20 @@
         :title="typeAction == 'edit' ? 'Editar clasificacion de pareto' : 'Crear clasificacion de pareto'"
         @ok="handleSave" :loading="loadingData">
         <template #body>
-            <form class="mx-auto">
-                <label for="name" class="block mb-2 text-sm font-medium text-gray-900 ">Nombre</label>
-                <input v-model="name" id="name" type="text" class="form-input"
-                    :class="{ 'border-red-500': errors.name }" placeholder="Fijo" />
-                <span class="text-xs text-red-500 mt-1" v-if="errors.name">{{ errors.name }}</span>
+            <form class="mx-auto space-y-4">
+                <Field label="Nombre" :error="errors.name">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            v-model="name" type="text" class="form-input" placeholder="Fijo" />
+                    </template>
+                </Field>
 
-                <label for="percentage" class="block mb-2 text-sm font-medium text-gray-900 mt-4">Porcentaje</label>
-                <input v-model="percentage" id="percentage" type="number" class="form-input"
-                    :class="{ 'border-red-500': errors.percentage }" placeholder="20" />
-                <span class="text-xs text-red-500 mt-1" v-if="errors.percentage">{{ errors.percentage }}</span>
+                <Field label="Porcentaje" :error="errors.percentage">
+                    <template #default="{ id, describedBy, invalid }">
+                        <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
+                            v-model="percentage" type="number" class="form-input" placeholder="20" />
+                    </template>
+                </Field>
             </form>
         </template>
     </Modal>
@@ -20,6 +24,7 @@
 <script lang="ts" setup>
 import axios from "axios";
 import Modal from "@/components/ModalDialog.vue";
+import Field from "@/components/Field.vue";
 import { onMounted, ref } from "vue";
 import ParetoClassificationRepository from "@/repositories/ParetoClassificationRepository";
 import { useToast } from "vue-toastification";

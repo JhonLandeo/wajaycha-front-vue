@@ -6,6 +6,8 @@
  * principal; esta imagen es para imprimir o pegar en el grupo familiar.
  */
 
+import { color } from "@/design/tokens";
+
 export interface MenuImageMeal {
     label: string;
     text: string;
@@ -31,13 +33,13 @@ const CONTENT_WIDTH = MENU_IMAGE_WIDTH - PADDING * 2;
 const GUTTER = 24;
 
 const COLORS = {
-    accent: '#1E8449',
-    title: '#34495E',
-    day: '#1E8449',
-    meal: '#34495E',
-    muted: '#6B7280',
-    rule: '#E5E7EB',
-    paper: '#FFFFFF'
+    accent: color.actionStrong,
+    title: color.brandInk,
+    day: color.actionStrong,
+    meal: color.brandInk,
+    muted: color.inkMuted,
+    rule: color.line,
+    paper: color.surface
 };
 
 const FONTS = {

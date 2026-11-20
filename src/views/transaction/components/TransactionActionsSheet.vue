@@ -1,7 +1,7 @@
 <template>
   <BaseBottomSheet :title="transaction.detail_name" :description="subtitle" @close="emit('close')">
     <div class="pb-2">
-      <label :for="selectId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">
+      <label :for="selectId" class="mb-1.5 block text-sm font-semibold text-ink-soft">
         Categoría
       </label>
       <!--
@@ -10,38 +10,30 @@
         etiqueta; embutido en una fila de 56 px sería un combo de 90 px al lado
         del monto, y elegir entre 59 categorías ahí es una lotería.
       -->
-      <v-select
+      <BaseSelect
         :input-id="selectId"
         class="w-full"
-        :options="categories"
-        label="name"
-        :reduce="(option: ICategory) => option.id"
+        :options="categoryOptions"
         :filter-by="filterOptionByName"
         :model-value="transaction.category_id"
-        @update:modelValue="onCategoryChange" />
+        @update:model-value="onCategoryChange" />
     </div>
 
     <template #actions>
       <template v-if="transaction.is_manual">
-        <button
-          type="button"
-          class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold"
-          @click="emit('edit')">
+        <Button block @click="emit('edit')">
           Editar movimiento
-        </button>
-        <button
-          type="button"
-          class="min-h-[44px] w-full rounded-xl border border-red-200 text-sm font-bold text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-500 dark:hover:bg-red-900/20"
-          @click="emit('delete')">
+        </Button>
+        <Button block variant="danger-outline" @click="emit('delete')">
           Eliminar movimiento
-        </button>
+        </Button>
       </template>
       <!--
         Un movimiento importado del banco no se edita ni se borra: es un hecho,
         no una anotación. Decirlo vale más que mostrar dos botones apagados que
         no explican por qué no responden.
       -->
-      <p v-else class="text-center text-xs text-gray-500 dark:text-neutral-400">
+      <p v-else class="text-center text-xs text-ink-muted">
         Este movimiento vino de tu banco. Solo se puede cambiar su categoría.
       </p>
     </template>
@@ -51,6 +43,9 @@
 <script lang="ts" setup>
 import { computed, useId } from "vue";
 import BaseBottomSheet from "@/components/BaseBottomSheet.vue";
+import BaseSelect from "@/components/BaseSelect.vue";
+import type { SelectOption } from "@/components/BaseSelect.vue";
+import Button from "@/components/Button.vue";
 import type { ICategory } from "@/interfaces/ICategory";
 import type { ITransaction } from "@/interfaces/ITransaction";
 import { formatCurrency, formatShortDate } from "@/utils/formatters";
@@ -69,6 +64,10 @@ const emit = defineEmits<{
 }>();
 
 const selectId = useId();
+
+const categoryOptions = computed<SelectOption<number | null>[]>(() =>
+  props.categories.map((category) => ({ value: category.id, label: category.name }))
+);
 
 const subtitle = computed(() => {
   const isIncome = props.transaction.type_transaction === "income";

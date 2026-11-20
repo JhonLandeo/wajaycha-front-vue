@@ -1,109 +1,114 @@
 <template>
     <div class="p-5 max-w-2xl">
         <header class="mb-6">
-            <h1 class="text-2xl font-black tracking-tight text-gray-900 dark:text-neutral-100">
+            <h1 class="text-2xl font-black tracking-tight text-ink">
                 Vincular Telegram
             </h1>
-            <p class="mt-2 text-sm text-gray-500 dark:text-neutral-400">
+            <p class="mt-2 text-sm text-ink-muted">
                 Envía tus comprobantes al bot y se registran solos. Solo necesitas vincular tu cuenta una vez.
             </p>
         </header>
 
-        <p v-if="checking" class="mb-6 text-sm text-gray-500 dark:text-neutral-400" role="status">
+        <p v-if="checking" class="mb-6 text-sm text-ink-muted" role="status">
             Comprobando si tu cuenta ya está vinculada…
         </p>
 
         <section v-else-if="isLinked"
-            class="mb-6 rounded-2xl border border-primary/30 bg-primary/5 p-4"
+            class="mb-6 rounded-2xl border border-action/30 bg-action/5 p-4"
             aria-live="polite">
             <div class="flex items-start gap-3">
-                <v-icon name="ri-checkbox-circle-line" scale="1.2" class="text-primary shrink-0 mt-0.5" />
+                <v-icon name="ri-checkbox-circle-line" scale="1.2" class="text-action-strong shrink-0 mt-0.5" />
                 <div>
-                    <h2 class="text-sm font-bold text-gray-900 dark:text-neutral-100">
+                    <h2 class="text-sm font-bold text-ink">
                         Tu cuenta ya está vinculada
                     </h2>
-                    <ul class="mt-1 space-y-0.5 text-sm text-gray-600 dark:text-neutral-300">
+                    <ul class="mt-1 space-y-0.5 text-sm text-ink-soft">
                         <li v-for="identity in telegramIdentities" :key="identity.linked_at">
                             Vinculada el {{ formatLinkedAt(identity.linked_at) }}
                         </li>
                     </ul>
-                    <p class="mt-2 text-sm text-gray-600 dark:text-neutral-300">
+                    <p class="mt-2 text-sm text-ink-soft">
                         Mándale al bot la foto de tu comprobante, o escríbele cuánto gastaste.
                     </p>
                 </div>
             </div>
         </section>
 
-        <p v-if="identitiesError" role="alert" class="mb-6 text-sm text-amber-600 dark:text-amber-500">
+        <p v-if="identitiesError" role="alert" class="mb-6 text-sm text-warning">
             {{ identitiesError }} Puedes generar un enlace igual.
         </p>
 
         <ol v-if="!isLinked"
-            class="mb-6 space-y-2 list-decimal list-inside text-sm text-gray-600 dark:text-neutral-300">
+            class="mb-6 space-y-2 list-decimal list-inside text-sm text-ink-soft">
             <li>Genera tu enlace de vinculación.</li>
             <li>Ábrelo en Telegram y pulsa <span class="font-bold">Iniciar</span>.</li>
             <li>Mándale la foto de tu comprobante, o escríbele cuánto gastaste.</li>
         </ol>
 
-        <button type="button" class="btn-primary w-full sm:w-auto" :disabled="loading" @click="generate">
-            <v-icon name="ri-telegram-fill" scale="1.1" />
+        <Button :loading="loading" @click="generate">
+            <template #leading>
+                <v-icon name="ri-telegram-fill" scale="1.1" />
+            </template>
             {{ buttonLabel }}
-        </button>
+        </Button>
 
-        <p v-if="error" role="alert" class="mt-4 text-sm text-red-500">
+        <p v-if="error" role="alert" class="mt-4 text-sm text-danger">
             {{ error }}
         </p>
 
-        <section v-if="link"
-            class="card mt-6 p-4">
+        <Card v-if="link" padding="none" class="mt-6 p-4">
             <div class="flex items-center justify-between gap-3">
-                <h2 class="text-sm font-bold text-gray-900 dark:text-neutral-100">Tu enlace</h2>
+                <h2 class="text-sm font-bold text-ink">Tu enlace</h2>
                 <span v-if="!isExpired"
-                    class="rounded-xl bg-primary/10 px-3 py-1 text-xs font-bold text-primary tabular-nums"
+                    class="rounded-xl bg-action/10 px-3 py-1 text-xs font-bold text-action-strong tabular-nums"
                     aria-live="polite">
                     Vence en {{ countdown }}
                 </span>
-                <span v-else class="rounded-xl bg-red-50 dark:bg-red-900/10 px-3 py-1 text-xs font-bold text-red-500"
+                <span v-else class="rounded-xl bg-danger/10 px-3 py-1 text-xs font-bold text-danger"
                     role="status">
                     Vencido
                 </span>
             </div>
 
             <p v-if="!isExpired"
-                class="mt-3 break-all rounded-xl bg-gray-50 dark:bg-neutral-900 p-3 font-mono text-xs text-gray-700 dark:text-neutral-300">
+                class="mt-3 break-all rounded-xl bg-surface-raised p-3 font-mono text-xs text-ink-soft">
                 {{ link.deep_link }}
             </p>
-            <p v-else class="mt-3 text-sm text-gray-500 dark:text-neutral-400">
+            <p v-else class="mt-3 text-sm text-ink-muted">
                 Este enlace ya no sirve. Genera uno nuevo y ábrelo en los próximos 15 minutos.
             </p>
 
             <div v-if="!isExpired" class="mt-4 flex flex-col sm:flex-row gap-3">
-                <a :href="link.deep_link" target="_blank" rel="noopener noreferrer" class="btn-primary">
+                <a :href="link.deep_link" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-action-solid px-6 text-sm font-bold text-white shadow-lg shadow-action/20 hover:shadow-action/40">
                     <v-icon name="ri-telegram-fill" scale="1.1" />
                     Abrir en Telegram
                 </a>
-                <button type="button" @click="copy" class="btn-outline">
-                    <v-icon name="hi-clipboard-copy" scale="1.1" />
+                <Button variant="outline" @click="copy">
+                    <template #leading>
+                        <v-icon name="hi-clipboard-copy" scale="1.1" />
+                    </template>
                     Copiar enlace
-                </button>
+                </Button>
             </div>
 
-            <p v-if="!isExpired" class="mt-4 text-xs text-gray-500 dark:text-neutral-400">
+            <p v-if="!isExpired" class="mt-4 text-xs text-ink-muted">
                 No compartas este enlace. Quien lo abra vincula <span class="font-bold">su</span> Telegram a tu cuenta.
             </p>
 
             <!-- Telegram never tells this app that the user finished. Without this
                  the screen would keep claiming "no vinculado" until a reload. -->
-            <button type="button" :disabled="checking" @click="loadIdentities"
-                class="mt-4 text-sm font-bold text-primary hover:underline disabled:opacity-50">
+            <Button variant="ghost" size="sm" :disabled="checking" class="mt-4" @click="loadIdentities">
                 Ya lo hice, comprobar
-            </button>
-        </section>
+            </Button>
+        </Card>
     </div>
 </template>
 
 <script lang="ts" setup>
 import { computed } from "vue";
+import Button from "@/components/Button.vue";
+import Card from "@/components/Card.vue";
 import { useChannelLink } from "@/composables/useChannelLink";
 
 const {

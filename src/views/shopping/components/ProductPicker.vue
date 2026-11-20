@@ -14,72 +14,71 @@
 <template>
     <div class="space-y-4">
         <template v-if="mode === 'search'">
-            <div>
-                <label :for="searchId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">
-                    Buscar producto
-                </label>
-                <input :id="searchId" v-model="query" type="search" autocomplete="off" placeholder="Arroz, pollo, leche…"
-                    class="form-input min-h-[44px] w-full rounded-xl text-sm" @keydown.enter.prevent />
-            </div>
+            <Field label="Buscar producto" :input-id="searchId">
+                <template #default="{ id }">
+                    <input :id="id" v-model="query" type="search" autocomplete="off" placeholder="Arroz, pollo, leche…"
+                        class="form-input min-h-11 w-full rounded-xl text-sm" @keydown.enter.prevent />
+                </template>
+            </Field>
 
-            <p v-if="loading" role="status" class="text-sm text-gray-500 dark:text-neutral-400">Cargando productos…</p>
+            <p v-if="loading" role="status" class="text-sm text-ink-muted">Cargando productos…</p>
 
             <div v-else-if="error">
-                <p role="alert" class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-                <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="emit('retry')">Reintentar</button>
+                <p role="alert" class="text-sm text-danger">{{ error }}</p>
+                <Button variant="outline" type="button" class="mt-3 min-h-11" @click="emit('retry')">Reintentar</Button>
             </div>
 
             <template v-else>
-                <ul v-if="products.length > 0" class="max-h-[50dvh] divide-y divide-gray-100 overflow-y-auto dark:divide-neutral-700">
+                <ul v-if="products.length > 0" class="max-h-[50dvh] divide-y divide-line-soft overflow-y-auto divide-line-soft">
                     <li v-for="item in products" :key="item.id">
                         <button type="button"
-                            class="flex min-h-[48px] w-full items-center justify-between gap-3 px-1 text-left text-sm hover:bg-gray-50 dark:hover:bg-neutral-700/50"
+                            class="flex min-h-12 w-full items-center justify-between gap-3 px-1 text-left text-sm hover:bg-surface-hover"
                             @click="emit('pick', item)">
-                            <span class="min-w-0 break-words font-semibold text-gray-900 dark:text-neutral-100">{{ item.name }}</span>
-                            <span class="shrink-0 text-gray-500 dark:text-neutral-400">{{ item.unit }}</span>
+                            <span class="min-w-0 break-words font-semibold text-ink">{{ item.name }}</span>
+                            <span class="shrink-0 text-ink-muted">{{ item.unit }}</span>
                         </button>
                     </li>
                 </ul>
-                <p v-else class="text-sm text-gray-500 dark:text-neutral-400">
+                <p v-else class="text-sm text-ink-muted">
                     No encontramos «{{ query }}» en el catálogo.
                 </p>
 
-                <button type="button" class="btn-outline min-h-[44px] w-full" @click="startCreate">Crear mío</button>
+                <Button variant="outline" type="button" class="min-h-11 w-full" @click="startCreate">Crear mío</Button>
             </template>
 
-            <button type="button" class="min-h-[44px] text-sm font-bold text-primaryDeep hover:underline dark:text-primary"
+            <button type="button" class="min-h-11 text-sm font-bold text-action-strong hover:underline "
                 @click="emit('cancel')">
                 Volver
             </button>
         </template>
 
         <template v-else>
-            <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Crear un producto propio</p>
+            <p class="text-sm font-bold text-ink">Crear un producto propio</p>
 
             <div>
-                <label :for="nameId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">Nombre</label>
+                <label :for="nameId" class="mb-1.5 block text-sm font-semibold text-ink-soft">Nombre</label>
                 <input :id="nameId" v-model="draftName" type="text" maxlength="255"
-                    class="form-input min-h-[44px] w-full rounded-xl text-sm" :class="{ 'border-red-500': createErrors.name }"
+                    class="form-input min-h-11 w-full rounded-xl text-sm" :class="{ 'border-danger': createErrors.name }"
                     :aria-invalid="createErrors.name ? 'true' : undefined" @keydown.enter.prevent="submit" />
-                <p v-if="createErrors.name" class="mt-1 text-xs text-red-500">{{ createErrors.name }}</p>
+                <p v-if="createErrors.name" class="mt-1 text-xs text-danger">{{ createErrors.name }}</p>
             </div>
 
             <div>
-                <label :for="unitId" class="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-neutral-300">Unidad</label>
+                <label :for="unitId" class="mb-1.5 block text-sm font-semibold text-ink-soft">Unidad</label>
                 <BaseSelect v-model="draftUnit" :options="unitOptions" :input-id="unitId" class="w-full"
                     :invalid="Boolean(createErrors.unit)" aria-label="Unidad" />
-                <p v-if="createErrors.unit" class="mt-1 text-xs text-red-500">{{ createErrors.unit }}</p>
+                <p v-if="createErrors.unit" class="mt-1 text-xs text-danger">{{ createErrors.unit }}</p>
             </div>
 
-            <p v-if="createErrors._" role="alert" class="text-sm text-red-600 dark:text-red-400">{{ createErrors._ }}</p>
+            <p v-if="createErrors._" role="alert" class="text-sm text-danger">{{ createErrors._ }}</p>
 
             <div class="flex flex-col gap-2 sm:flex-row">
-                <button type="button" class="btn-primary min-h-[44px] flex-1 disabled:opacity-50" :disabled="creating" @click="submit">
+                <Button type="button" class="min-h-11 flex-1 disabled:opacity-50" :disabled="creating" @click="submit">
                     {{ creating ? 'Creando…' : 'Crear' }}
-                </button>
-                <button type="button" class="btn-outline min-h-[44px] flex-1" @click="mode = 'search'">
+                </Button>
+                <Button variant="outline" type="button" class="min-h-11 flex-1" @click="mode = 'search'">
                     Volver a la búsqueda
-                </button>
+                </Button>
             </div>
         </template>
     </div>
@@ -89,7 +88,9 @@
 import { ref, useId } from "vue";
 import type { IProduct, IProductPayload, ShoppingUnit } from "@/interfaces/IShopping";
 import BaseSelect from "@/components/BaseSelect.vue";
+import Field from "@/components/Field.vue";
 import { SHOPPING_UNITS } from "@/utils/shoppingFormat";
+import Button from "@/components/Button.vue";
 
 const props = defineProps<{
     /** Already narrowed by the owner to what matches `query`. */

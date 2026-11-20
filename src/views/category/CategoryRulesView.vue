@@ -1,7 +1,7 @@
 <template>
-  <div class="flex h-screen flex-col overflow-hidden bg-gray-50/50 p-4 dark:bg-neutral-900/50 md:p-6">
+  <div class="flex h-screen flex-col overflow-hidden bg-surface-raised/50 p-4 md:p-6">
     <div class="mb-4 flex-shrink-0">
-      <div class="card-lg flex flex-col gap-3 p-4">
+      <Card size="lg" padding="md" class="flex flex-col gap-3">
         <!--
           Un modal no tiene dónde poner esto. Una pantalla sí, y en móvil es la
           salida que el usuario busca primero — antes que el «atrás» del
@@ -9,23 +9,23 @@
         -->
         <router-link
           :to="{ name: 'category' }"
-          class="inline-flex w-fit items-center gap-2 py-2.5 text-sm font-medium text-gray-600 hover:text-primaryDeep dark:text-neutral-300 dark:hover:text-primary">
+          class="inline-flex w-fit items-center gap-2 py-2.5 text-sm font-medium text-ink-soft hover:text-action-strong">
           <v-icon name="hi-chevron-left" scale="0.9" />
           Volver a categorías
         </router-link>
 
         <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-neutral-50">Reglas</h1>
-          <p class="mt-1 text-sm text-gray-500 dark:text-neutral-400">
+          <h1 class="text-2xl font-extrabold tracking-tight text-ink">Reglas</h1>
+          <p class="mt-1 text-sm text-ink-muted">
             <span v-if="loadingCategory">Cargando la categoría…</span>
             <span v-else-if="categoryName">Lo que se archiva automáticamente en «{{ categoryName }}».</span>
             <span v-else>Lo que se archiva automáticamente en esta categoría.</span>
           </p>
         </div>
-      </div>
+      </Card>
     </div>
 
-    <div class="card-lg flex min-h-0 flex-1 flex-col overflow-hidden p-4">
+    <Card size="lg" padding="md" class="flex min-h-0 flex-1 flex-col overflow-hidden">
       <!--
         `tablist` de verdad y no botones con `aria-current="page"`: eso último
         le dice a un lector de pantalla «este es el enlace de la página
@@ -40,9 +40,9 @@
           type="button"
           :aria-selected="currentTab === tab.key"
           :class="currentTab === tab.key
-            ? 'border-primaryDeep bg-primaryDeep text-white'
-            : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-700/50'"
-          class="min-h-[44px] flex-1 rounded-xl border px-3 text-sm font-medium transition-colors sm:flex-none"
+            ? 'border-action-solid bg-action-solid text-white'
+            : 'border-line text-ink-soft hover:bg-surface-hover'"
+          class="min-h-11 flex-1 rounded-xl border px-3 text-sm font-medium transition-colors sm:flex-none"
           @click="currentTab = tab.key">
           {{ tab.label }}
         </button>
@@ -52,27 +52,23 @@
         <Table :key="currentTab" ref="tableRef" :fields="FIELDS" :fetch-data="fetchRows">
           <template #cell(actions)="{ row }">
             <div class="flex gap-4">
-              <button
+              <IconButton
                 v-if="currentTab === 'suggestion'"
-                type="button"
-                class="p-2 -m-2"
-                :aria-label="`Agregar la regla ${row.description}`"
-                @click.prevent="syncRule(row)">
-                <v-icon fill="green" name="ri-checkbox-circle-line" />
-              </button>
-              <button
+                icon="ri-checkbox-circle-line"
+                :label="`Agregar la regla ${row.description}`"
+                tone="info"
+                @click="syncRule(row)" />
+              <IconButton
                 v-else
-                type="button"
-                class="p-2 -m-2"
-                :aria-label="`Eliminar la regla ${row.description}`"
-                @click.prevent="toast.info('Funcionalidad en desarrollo')">
-                <v-icon fill="red" name="fa-trash-alt" />
-              </button>
+                icon="fa-trash-alt"
+                :label="`Eliminar la regla ${row.description}`"
+                variant="danger"
+                @click="toast.info('Funcionalidad en desarrollo')" />
             </div>
           </template>
         </Table>
       </div>
-    </div>
+    </Card>
   </div>
 </template>
 
@@ -82,6 +78,8 @@ import { useRoute } from "vue-router";
 import { useToast } from "vue-toastification";
 import Table from "@/components/TablePaginate.vue";
 import type TablePaginate from "@/components/TablePaginate.vue";
+import Card from "@/components/Card.vue";
+import IconButton from "@/components/IconButton.vue";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import type { ICategory } from "@/interfaces/ICategory";
 

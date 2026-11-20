@@ -9,16 +9,16 @@
   -->
   <button
     type="button"
-    class="flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-gray-100 dark:active:bg-neutral-700/40 can-hover:hover:bg-gray-50 can-hover:dark:hover:bg-neutral-700/30"
+    class="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-surface-hover can-hover:hover:bg-surface-hover"
     :aria-label="`Descargar ${item.name}`"
     @click="emit('download')">
-    <v-icon :name="icon" class="shrink-0 text-gray-400" aria-hidden="true" />
+    <v-icon :name="icon" class="shrink-0 text-ink-faint" aria-hidden="true" />
 
     <div class="min-w-0 flex-1">
-      <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
+      <p class="truncate text-sm font-semibold text-ink">
         {{ item.name }}
       </p>
-      <p class="mt-0.5 truncate text-xs text-gray-500 dark:text-neutral-400">
+      <p class="mt-0.5 truncate text-xs text-ink-muted">
         {{ origin }}
       </p>
     </div>

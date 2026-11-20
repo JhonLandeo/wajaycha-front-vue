@@ -389,7 +389,7 @@ describe('ModalDialog', () => {
 
       // El contrato visual del paso: sin esto el formulario queda aplastado
       // entre la cortina y el teclado virtual.
-      expect(dialog()).toHaveClass('h-[100dvh]', 'sm:h-auto', 'sm:rounded-2xl');
+      expect(dialog()).toHaveClass('h-dvh', 'sm:h-auto', 'sm:rounded-2xl');
     });
   });
 });

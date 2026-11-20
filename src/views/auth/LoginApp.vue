@@ -1,5 +1,5 @@
 <template>
-  <main class="bg-white dark:bg-neutral-900 min-h-dvh flex w-full">
+  <main class="bg-surface min-h-dvh flex w-full">
     <!--
       Panel decorativo. Va con `aria-hidden` porque no aporta información que no
       esté en el formulario: es una foto con una frase de marketing que sólo
@@ -16,9 +16,9 @@
         <p class="text-3xl xl:text-4xl font-medium">
           Sus preocupaciones financieras nos importan
         </p>
-        <span class="w-full h-[3px] my-5 bg-white flex"></span>
+        <span class="w-full h-0.5 my-5 bg-surface flex"></span>
         <div class="flex items-center gap-4">
-          <strong class="px-3 py-2 rounded-lg bg-secondary text-primaryDeep uppercase text-2xl shadow-lg">W</strong>
+          <strong class="px-3 py-2 rounded-lg bg-surface-raised text-action-strong uppercase text-2xl shadow-lg">W</strong>
           <span class="flex flex-col">
             <span class="text-xl font-bold uppercase">wajaycha</span>
             <span class="text-base">Su rastreador financiero de <b>confianza</b></span>
@@ -31,8 +31,8 @@
       <div class="w-full max-w-md">
         <div class="mb-8 sm:mb-12 flex items-center gap-3">
           <strong aria-hidden="true"
-            class="px-3 py-2 rounded-lg bg-secondary text-primaryDeep uppercase text-2xl shadow-lg">W</strong>
-          <h1 class="text-xl md:text-2xl font-bold leading-tight tracking-tight text-dark dark:text-neutral-100">
+            class="px-3 py-2 rounded-lg bg-surface-raised text-action-strong uppercase text-2xl shadow-lg">W</strong>
+          <h1 class="text-xl md:text-2xl font-bold leading-tight tracking-tight text-ink">
             Inicia sesión en tu cuenta
           </h1>
         </div>
@@ -44,41 +44,31 @@
           entraba: recargaba. Quien no usa mouse no podía iniciar sesión.
         -->
         <form class="space-y-4 md:space-y-6" novalidate :aria-busy="isSubmitting" @submit.prevent="onSubmit">
-          <div>
-            <label for="email" class="block mb-2 text-sm font-medium text-gray-900 dark:text-neutral-200">Email</label>
-            <input type="email" name="email" id="email" class="form-input" :class="{ 'border-red-500': errors.email }"
-              placeholder="name@company.com" autocomplete="username" :aria-invalid="Boolean(errors.email)"
-              :aria-describedby="errors.email ? 'email-error' : undefined" v-model="email" />
-            <!--
-              `role="alert"` y un `aria-describedby` que apunta acá: el error ya
-              no es sólo un texto rojo. Sin esto, quien no ve el color se queda
-              con un formulario que no avanza y ninguna explicación.
-            -->
-            <span id="email-error" role="alert" class="block text-sm text-red-700 dark:text-red-400 mt-1" v-if="errors.email">
-              {{ errors.email }}
-            </span>
-          </div>
+          <Field label="Email" input-id="email" :error="errors.email">
+            <template #default="{ id, describedBy, invalid }">
+              <input type="email" name="email" :id="id" class="form-input"
+                placeholder="name@company.com" autocomplete="username"
+                :aria-invalid="invalid || undefined" :aria-describedby="describedBy" v-model="email" />
+            </template>
+          </Field>
 
-          <div>
-            <label for="password" class="block mb-2 text-sm font-medium text-gray-900 dark:text-neutral-200">Contraseña</label>
-            <div class="flex flex-col relative">
+          <Field label="Contraseña" input-id="password" :error="errors.password">
+            <template #default="{ id, describedBy, invalid }">
               <div class="flex relative">
-                <input :type="showPassword ? 'text' : 'password'" name="password" id="password" placeholder="••••••••"
-                  class="form-input pr-12" :class="{ 'border-red-500': errors.password }"
-                  autocomplete="current-password" :aria-invalid="Boolean(errors.password)"
-                  :aria-describedby="errors.password ? 'password-error' : undefined" v-model="password" />
-                <button type="button"
-                  class="absolute right-0 inset-y-0 w-11 flex items-center justify-center text-gray-600 dark:text-neutral-400 hover:text-gray-900 dark:hover:text-neutral-100 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep"
-                  aria-label="Mostrar u ocultar la contraseña" :aria-pressed="showPassword"
-                  @click="showPassword = !showPassword">
-                  <v-icon :name="showPassword ? 'oi-eye-closed' : 'oi-eye'"></v-icon>
-                </button>
+                <input :type="showPassword ? 'text' : 'password'" name="password" :id="id" placeholder="••••••••"
+                  class="form-input pr-12" autocomplete="current-password"
+                  :aria-invalid="invalid || undefined" :aria-describedby="describedBy" v-model="password" />
+                <IconButton
+                  class="absolute right-0 inset-y-0"
+                  :icon="showPassword ? 'oi-eye-closed' : 'oi-eye'"
+                  label="Mostrar u ocultar la contraseña"
+                  variant="ghost"
+                  :pressed="showPassword"
+                  aria-controls="password"
+                  @click="showPassword = !showPassword" />
               </div>
-              <span id="password-error" role="alert" class="block text-sm text-red-700 dark:text-red-400 mt-1" v-if="errors.password">
-                {{ errors.password }}
-              </span>
-            </div>
-          </div>
+            </template>
+          </Field>
 
           <!--
             Acá vivían un checkbox "Recordarme" y un enlace "¿Has olvidado tu
@@ -91,15 +81,13 @@
           -->
 
           <!--
-            `bg-primaryDeep` y no `bg-primary`: blanco sobre #2ECC71 da 2.1:1 y
+            `bg-action-strong` y no `bg-action`: blanco sobre #2ECC71 da 2.1:1 y
             WCAG AA pide 4.5:1 para texto normal. El verde de marca no puede
             cargar texto blanco; #1E8449 —mismo tono, más oscuro— da 4.7:1.
           -->
-          <button type="submit"
-            class="w-full bg-primaryDeep border border-primaryDeep font-bold rounded-lg py-2.5 text-white transition-colors duration-300 motion-reduce:transition-none hover:bg-primaryDarker focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep disabled:opacity-60"
-            :disabled="isSubmitting">
+          <Button type="submit" block :loading="isSubmitting">
             {{ isSubmitting ? 'Iniciando sesión...' : 'Iniciar sesión' }}
-          </button>
+          </Button>
         </form>
 
         <!--
@@ -111,12 +99,12 @@
         -->
         <div v-if="googleStatus !== 'unconfigured'">
           <div aria-hidden="true"
-            class="my-6 w-full flex justify-center items-center font-bold text-2xl with-line text-gray-500 dark:text-neutral-400 relative">
+            class="my-6 w-full flex justify-center items-center font-bold text-2xl with-line text-ink-muted relative">
             O
           </div>
           <div class="flex flex-col items-center gap-3 mt-5">
             <div ref="googleHost" class="w-full flex justify-center"></div>
-            <p v-if="googleStatus === 'unavailable'" role="status" class="text-sm text-gray-600 dark:text-neutral-400 text-center max-w-xs">
+            <p v-if="googleStatus === 'unavailable'" role="status" class="text-sm text-ink-muted text-center max-w-xs">
               No pudimos cargar el acceso con Google. Revisá tu conexión, o entrá
               con tu email y contraseña.
             </p>
@@ -124,7 +112,7 @@
         </div>
 
         <!-- sign up -->
-        <p class="mt-10 text-sm font-normal text-gray-600 dark:text-neutral-400 inline-flex flex-wrap justify-center items-center gap-x-2 w-full">
+        <p class="mt-10 text-sm font-normal text-ink-muted inline-flex flex-wrap justify-center items-center gap-x-2 w-full">
           ¿Aún no tienes una cuenta?
           <!--
             `min-h-6` y no sólo el texto: a 14px la caja del enlace mide 21px de
@@ -132,7 +120,7 @@
             diferencia es errarle.
           -->
           <router-link :to="{ name: 'register' }"
-            class="inline-flex items-center min-h-6 font-medium text-blue-600 dark:text-blue-400 underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaryDeep">
+            class="inline-flex items-center min-h-6 font-medium text-info underline rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action-strong">
             Regístrate ahora
           </router-link>
         </p>
@@ -142,6 +130,9 @@
 </template>
 <script lang="ts" setup>
 import { onMounted, ref } from "vue";
+import Button from "@/components/Button.vue";
+import Field from "@/components/Field.vue";
+import IconButton from "@/components/IconButton.vue";
 import AuthRepository from "@/repositories/AuthRepository";
 import { useRouter } from "vue-router";
 import { useForm, useField } from 'vee-validate';
@@ -236,6 +227,6 @@ onMounted(() => {
 }
 
 .with-line {
-  @apply before:absolute before:content-[''] before:w-[40%] before:h-[2px] before:bg-gray-300 dark:before:bg-neutral-700 before:left-0 after:absolute after:content-[''] after:w-[40%] after:h-[2px] after:bg-gray-300 dark:after:bg-neutral-700 after:right-0;
+  @apply before:absolute before:content-[''] before:w-2/5 before:h-0.5 before:bg-line before:left-0 after:absolute after:content-[''] after:w-2/5 after:h-0.5 after:bg-line after:right-0;
 }
 </style>

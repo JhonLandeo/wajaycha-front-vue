@@ -67,7 +67,7 @@ test.describe('the imports screen', () => {
   test('lists what has already been imported', async ({ page }) => {
     await openImports(page, [IMPORT_ROW]);
 
-    await expect(page.getByRole('cell', { name: 'estado-agosto.pdf' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'estado-agosto.pdf', exact: true })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'Completado' })).toBeVisible();
     await expect(page.getByRole('cell', { name: 'BCP' })).toBeVisible();
   });

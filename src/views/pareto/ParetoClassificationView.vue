@@ -8,9 +8,12 @@
     -->
     <div class="mb-5">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <button class="btn btn-primary flex min-h-[44px] items-center justify-center gap-2" @click="openModal(ActionTypeEnum.CREATE)">
-          <v-icon name="hi-plus" aria-hidden="true" /> Agregar
-        </button>
+        <Button @click="openModal(ActionTypeEnum.CREATE)">
+          <template #leading>
+            <v-icon name="hi-plus" aria-hidden="true" />
+          </template>
+          Agregar
+        </Button>
         <div class="flex gap-2">
           <BaseSelect v-model="filterMonth" :options="monthOptions" class="min-w-0 flex-1 md:w-40 md:flex-none"
             aria-label="Filtrar por mes" />
@@ -34,10 +37,10 @@
       mismo tiempo que la de origen. Ese gesto no se arregla en movil, no
       corresponde — vive un nivel mas adentro, en la pantalla de la banda.
     -->
-    <div v-if="isMobile && paretoData.length > 0" class="card divide-y divide-gray-100 overflow-hidden dark:divide-neutral-700">
+    <Card v-if="isMobile && paretoData.length > 0" padding="none" class="divide-y divide-line-soft overflow-hidden">
       <ParetoBandRow v-for="item in paretoData" :key="item.id" :to="bandLink(item.id)" :name="item.name"
         :budget="item.monthly_budget" :spent="item.spent" :percentage-spent="item.percentage_spent" />
-    </div>
+    </Card>
 
     <div v-else-if="paretoData.length > 0" class="grid min-w-0 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <ParetoCard v-for="item in paretoData" :key="item.id" :id="item.id" :name="item.name"
@@ -48,9 +51,8 @@
     </div>
 
     <div v-else-if="!loading"
-      class="flex flex-col items-center justify-center py-20 bg-gray-50 dark:bg-neutral-800/50 rounded-2xl border-2 border-dashed border-gray-200 dark:border-neutral-700 w-full">
-      <v-icon name="hi-solid-search" scale="2.5" class="text-gray-300 mb-4" />
-      <p class="text-gray-500">No se encontraron clasificaciones.</p>
+      class="w-full rounded-2xl border-2 border-dashed border-line bg-surface-raised py-12">
+      <EmptyState icon="hi-solid-search" title="No se encontraron clasificaciones" />
     </div>
 
     <EditOrCreateParetoModal v-if="modal" :typeAction="currentAction" :paretoId="currentParetoId" v-model:modal="modal"
@@ -72,6 +74,9 @@ import ParetoBandRow from "@/views/pareto/components/ParetoBandRow.vue";
 import EditOrCreateParetoModal from "@/views/pareto/components/EditOrCreateParetoModal.vue";
 import EditOrCreateCategoryModal from "@/views/category/components/EditOrCreateCategoryModal.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
+import Button from "@/components/Button.vue";
+import Card from "@/components/Card.vue";
+import EmptyState from "@/components/EmptyState.vue";
 import CategoryTransactionsDrawer from "@/views/pareto/components/CategoryTransactionsDrawer.vue";
 import PlannedIncomeSummary from "@/views/pareto/components/PlannedIncomeSummary.vue";
 import type { IParetoCategory } from "@/interfaces/IPareto";

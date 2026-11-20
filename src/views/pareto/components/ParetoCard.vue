@@ -1,42 +1,43 @@
 <template>
-    <div
-        class="card hover:shadow-md transition-shadow duration-300 p-6 group flex flex-col h-full min-w-0">
+    <Card
+        padding="none"
+        class="hover:shadow-md transition-shadow duration-300 p-6 group flex flex-col h-full min-w-0">
         <div class="flex items-center justify-between gap-3 mb-4">
             <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <h3
-                    class="text-lg font-bold text-gray-900 dark:text-neutral-100 group-hover:text-primary transition-colors">
+                    class="text-lg font-bold text-ink group-hover:text-action-strong transition-colors">
                     {{ name }}
                 </h3>
-                <span
-                    class="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-100 dark:border-blue-800"
-                    title="Tu meta establecida">
+                <Badge variant="info" title="Tu meta establecida">
                     Meta: {{ percentage }}%
-                </span>
+                </Badge>
                 <span class="text-xs font-semibold px-2 py-0.5 rounded-md border" :class="percentageDiffClass"
                     :title="`Porcentaje real basado en tus categorías, con los sobres anuales contados a un doceavo: ${actualPercentage}%`">
                     Configurado: {{ actualPercentage }}%
                 </span>
             </div>
             <div class="flex shrink-0 gap-2">
-                <button
-                    class="px-3 py-1.5 bg-gray-50 dark:bg-neutral-700/50 hover:bg-primary hover:text-white dark:hover:bg-primary rounded-lg transition-all duration-300 text-gray-500 flex items-center gap-1.5 text-sm font-medium border border-gray-100 dark:border-neutral-600 hover:border-primary shadow-sm"
-                    title="Editar" @click.stop="$emit('edit')">
-                    <v-icon fill="orange" name="fa-edit" />
-                </button>
+                <IconButton
+                    size="sm"
+                    icon="fa-edit"
+                    :label="`Editar ${name}`"
+                    variant="outline"
+                    tone="info"
+                    @click="$emit('edit')" />
             </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4 mb-6">
             <div>
-                <p class="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-wider mb-1 font-semibold"
+                <p class="text-xs text-ink-muted uppercase tracking-wider mb-1 font-semibold"
                     title="Solo las categorías de ritmo mensual. Los sobres anuales se listan aparte.">
                     Presupuesto mensual</p>
-                <p class="text-lg font-bold text-gray-900 dark:text-neutral-100">{{ formatCurrency(budget) }}</p>
+                <p class="text-lg font-bold text-ink">{{ formatCurrency(budget) }}</p>
             </div>
             <div>
-                <p class="text-xs text-gray-500 dark:text-neutral-400 uppercase tracking-wider mb-1 font-semibold">Gastado
+                <p class="text-xs text-ink-muted uppercase tracking-wider mb-1 font-semibold">Gastado
                 </p>
-                <p class="text-lg font-bold" :class="spent > budget ? 'text-red-600' : 'text-green-600'">
+                <p class="text-lg font-bold" :class="spent > budget ? 'text-danger' : 'text-success'">
                     {{ formatCurrency(spent) }}
                 </p>
             </div>
@@ -44,16 +45,16 @@
 
         <div class="mb-5">
             <div class="flex justify-between items-end gap-3 mb-2">
-                <span class="text-sm font-medium text-gray-500 dark:text-neutral-400">Progreso</span>
+                <span class="text-sm font-medium text-ink-muted">Progreso</span>
                 <span class="text-sm font-bold"
-                    :class="spent > budget ? 'text-red-500' : 'text-gray-900 dark:text-neutral-100'">
+                    :class="spent > budget ? 'text-danger' : 'text-ink'">
                     {{ percentageSpent }}%
-                    <span class="font-medium text-gray-500 dark:text-neutral-400">
+                    <span class="font-medium text-ink-muted">
                         ({{ formatCurrency(spent) }})
                     </span>
                 </span>
             </div>
-            <div class="w-full bg-gray-200 dark:bg-neutral-700/80 rounded-full h-2.5 overflow-hidden shadow-inner">
+            <div class="w-full bg-surface-hover rounded-full h-2.5 overflow-hidden shadow-inner">
                 <div class="h-full transition-all duration-700 ease-out" :class="progressColor"
                     :style="{ width: `${Math.min(percentageSpent, 100)}%` }"></div>
             </div>
@@ -61,32 +62,40 @@
 
         <div class="flex-1 flex flex-col">
             <div class="mb-3 flex flex-wrap items-stretch gap-2">
-                <button
-                    class="flex min-w-0 flex-1 items-center gap-2 text-sm text-primary hover:text-primary-hover font-medium py-2 px-3 bg-primary/5 hover:bg-primary/10 rounded-lg transition-all duration-300 border border-transparent hover:border-primary/20"
+                <Button
+                    variant="ghost"
+                    class="flex-1 !justify-start border border-transparent hover:border-action/20"
                     @click="expanded = !expanded">
-                    <v-icon :name="expanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
-                    <span>{{ budgetedRhythmCount }} categorías mensuales</span>
-                </button>
-                <button v-if="unbudgetedRhythmCount > 0" type="button"
-                    class="flex shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold text-primaryDeep bg-primary/5 hover:bg-primary/10 border border-transparent hover:border-primary/20 transition-all"
-                    :aria-pressed="showUnbudgetedRhythm"
+                    <template #leading>
+                        <v-icon :name="expanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
+                    </template>
+                    {{ budgetedRhythmCount }} categorías mensuales
+                </Button>
+                <Button
+                    v-if="unbudgetedRhythmCount > 0"
+                    variant="soft"
+                    size="sm"
+                    class="shrink-0"
+                    :pressed="showUnbudgetedRhythm"
                     :title="showUnbudgetedRhythm ? 'Ocultar categorías sin presupuesto' : 'Mostrar categorías sin presupuesto; su gasto ya está incluido en el total de la banda'"
                     @click="toggleUnbudgetedRhythm">
-                    <v-icon :name="showUnbudgetedRhythm ? 'hi-x' : 'hi-plus'" scale="0.8" />
+                    <template #leading>
+                        <v-icon :name="showUnbudgetedRhythm ? 'hi-x' : 'hi-plus'" scale="0.8" />
+                    </template>
                     {{ showUnbudgetedRhythm ? 'Ocultar' : addLabel(unbudgetedRhythmCount, unbudgetedRhythmSpent) }}
-                </button>
+                </Button>
             </div>
 
-            <div v-show="expanded" class="flex flex-col min-h-[100px]">
+            <div v-show="expanded" class="flex flex-col min-h-24">
                 <draggable v-model="shownRhythmCategories" group="categories" item-key="id"
                     class="flex-1 space-y-2" ghost-class="opacity-50"
                     drag-class="rotate-2" @change="onDragChange">
                     <template #item="{ element }">
                         <div
-                            class="flex min-w-0 items-center justify-between p-3 bg-gray-50 dark:bg-neutral-700/30 rounded-lg border border-gray-100 dark:border-neutral-600 cursor-move hover:bg-white dark:hover:bg-neutral-700 hover:shadow-sm transition-all group/item">
+                            class="flex min-w-0 items-center justify-between p-3 bg-surface-raised rounded-lg border border-line-soft cursor-move hover:bg-surface hover:shadow-sm transition-all group/item">
                             <div class="flex min-w-0 items-center gap-3 flex-1">
                                 <v-icon name="hi-menu" scale="0.8"
-                                    class="shrink-0 text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
+                                    class="shrink-0 text-ink-faint opacity-0 group-hover/item:opacity-100 transition-opacity" />
                                 <div class="min-w-0 flex-1">
                                     <template v-if="editingId === element.id">
                                         <InlineBudgetEditor v-model:name="editingName" v-model:budget="editingBudget"
@@ -95,18 +104,17 @@
                                     </template>
                                     <template v-else>
                                         <div class="flex min-w-0 items-center gap-2">
-                                            <p class="min-w-0 truncate text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
+                                            <p class="min-w-0 truncate text-sm font-semibold text-ink-soft cursor-pointer hover:text-action-strong transition-colors"
                                                 @click="$emit('edit-category', element)">
                                                 {{ element.name }}
                                             </p>
-                                            <button type="button"
-                                                class="shrink-0 text-gray-300 hover:text-primary transition-colors"
-                                                :title="`Ver movimientos de ${element.name}`"
-                                                :aria-label="`Ver movimientos de ${element.name}`"
-                                                @click.stop="emit('view-transactions', element)"
-                                                @mousedown.stop>
-                                                <v-icon name="oi-eye" scale="0.8" />
-                                            </button>
+                                            <IconButton
+                                                size="sm"
+                                                icon="oi-eye"
+                                                :label="`Ver movimientos de ${element.name}`"
+                                                tone="info"
+                                                @mousedown.stop
+                                                @click="emit('view-transactions', element)" />
                                         </div>
                                         <div class="mt-1">
                                             <div class="flex items-center gap-1.5 cursor-pointer group/budget"
@@ -120,27 +128,27 @@
                                                     role="img"
                                                     scale="0.8" />
                                                 <p
-                                                    class="text-[10px] text-gray-500 font-bold group-hover/budget:text-primary transition-colors">
-                                                    <span class="text-gray-700 dark:text-neutral-200">{{ formatCurrency(element.spent) }}</span>
+                                                    class="text-2xs text-ink-muted font-bold group-hover/budget:text-action-strong transition-colors">
+                                                    <span class="text-ink-soft">{{ formatCurrency(element.spent) }}</span>
                                                     <span v-if="hasBudget(element)" class="normal-case font-medium">&nbsp;de {{ formatCurrency(element.budget_in_window) }}</span>
                                                     <span v-else class="normal-case font-medium">&nbsp;Sin presupuesto</span>
                                                 </p>
                                                 <v-icon name="fa-edit" scale="0.6"
-                                                    class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
+                                                    class="text-ink-faint group-hover/item:text-warning transition-colors" />
                                             </div>
                                         </div>
                                     </template>
                                 </div>
                             </div>
                             <div class="text-right" v-if="editingId !== element.id">
-                                <p class="text-xs font-bold text-primary">{{ shareOfBand(element) }}%</p>
-                                <p class="text-[10px] text-gray-400">del grupo</p>
+                                <p class="text-xs font-bold text-action-strong">{{ shareOfBand(element) }}%</p>
+                                <p class="text-2xs text-ink-faint">del grupo</p>
                             </div>
                         </div>
                     </template>
                     <template #footer>
                         <div v-if="shownRhythmCategories.length === 0"
-                            class="text-center py-8 text-gray-400 text-xs border-2 border-dashed border-gray-100 dark:border-neutral-700 rounded-lg bg-gray-50/50 dark:bg-neutral-800/30 mt-2">
+                            class="text-center py-8 text-ink-faint text-xs border-2 border-dashed border-line-soft rounded-lg bg-surface-raised/50 mt-2">
                             Arrastra categorías aquí
                         </div>
                     </template>
@@ -157,20 +165,28 @@
             -->
             <template v-if="envelopeCategories.length > 0">
                 <div class="mt-3 mb-3 flex flex-wrap items-stretch gap-2">
-                    <button
-                        class="flex min-w-0 flex-1 items-center gap-2 text-sm text-amber-600 hover:text-amber-700 font-medium py-2 px-3 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 rounded-lg transition-all duration-300 border border-transparent hover:border-amber-200"
+                    <Button
+                        variant="warning-soft"
+                        class="flex-1 !justify-start"
                         @click="envelopesExpanded = !envelopesExpanded">
-                        <v-icon :name="envelopesExpanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
-                        <span>{{ budgetedEnvelopeCount }} sobres anuales</span>
-                    </button>
-                    <button v-if="unbudgetedEnvelopeCount > 0" type="button"
-                        class="flex shrink-0 items-center gap-1 rounded-lg px-2.5 text-[11px] font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30 border border-transparent hover:border-amber-200 transition-all"
-                        :aria-pressed="showUnbudgetedEnvelope"
+                        <template #leading>
+                            <v-icon :name="envelopesExpanded ? 'hi-chevron-down' : 'hi-chevron-right'" scale="0.95" />
+                        </template>
+                        {{ budgetedEnvelopeCount }} sobres anuales
+                    </Button>
+                    <Button
+                        v-if="unbudgetedEnvelopeCount > 0"
+                        variant="warning-soft"
+                        size="sm"
+                        class="shrink-0"
+                        :pressed="showUnbudgetedEnvelope"
                         :title="showUnbudgetedEnvelope ? 'Ocultar sobres sin presupuesto' : 'Mostrar sobres sin presupuesto'"
                         @click="toggleUnbudgetedEnvelope">
-                        <v-icon :name="showUnbudgetedEnvelope ? 'hi-x' : 'hi-plus'" scale="0.8" />
+                        <template #leading>
+                            <v-icon :name="showUnbudgetedEnvelope ? 'hi-x' : 'hi-plus'" scale="0.8" />
+                        </template>
                         {{ showUnbudgetedEnvelope ? 'Ocultar' : addLabel(unbudgetedEnvelopeCount, unbudgetedEnvelopeSpent) }}
-                    </button>
+                    </Button>
                 </div>
 
                 <div v-show="envelopesExpanded" class="flex flex-col">
@@ -178,10 +194,10 @@
                         class="space-y-2" ghost-class="opacity-50" drag-class="rotate-2" @change="onDragChange">
                         <template #item="{ element }">
                             <div
-                                class="flex min-w-0 items-center justify-between p-3 bg-amber-50/40 dark:bg-amber-900/10 rounded-lg border border-amber-100 dark:border-amber-900/40 cursor-move hover:bg-white dark:hover:bg-neutral-700 hover:shadow-sm transition-all group/item">
+                                class="flex min-w-0 items-center justify-between p-3 bg-warning/5 rounded-lg border border-warning/20 cursor-move hover:bg-surface hover:shadow-sm transition-all group/item">
                                 <div class="flex min-w-0 items-center gap-3 flex-1">
                                     <v-icon name="hi-menu" scale="0.8"
-                                        class="shrink-0 text-gray-400 opacity-0 group-hover/item:opacity-100 transition-opacity" />
+                                        class="shrink-0 text-ink-faint opacity-0 group-hover/item:opacity-100 transition-opacity" />
                                     <div class="min-w-0 flex-1">
                                         <template v-if="editingId === element.id">
                                             <InlineBudgetEditor v-model:name="editingName"
@@ -191,22 +207,20 @@
                                         </template>
                                         <template v-else>
                                             <div class="flex min-w-0 items-center gap-2">
-                                                <p class="min-w-0 truncate text-sm font-semibold text-gray-800 dark:text-neutral-200 cursor-pointer hover:text-primary transition-colors"
+                                                <p class="min-w-0 truncate text-sm font-semibold text-ink-soft cursor-pointer hover:text-action-strong transition-colors"
                                                     @click="$emit('edit-category', element)">
                                                     {{ element.name }}
                                                 </p>
-                                                <span
-                                                    class="shrink-0 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
+                                                <Badge variant="warning">
                                                     Al año
-                                                </span>
-                                                <button type="button"
-                                                    class="shrink-0 text-gray-300 hover:text-primary transition-colors"
-                                                    :title="`Ver movimientos de ${element.name}`"
-                                                    :aria-label="`Ver movimientos de ${element.name}`"
-                                                    @click.stop="emit('view-transactions', element)"
-                                                    @mousedown.stop>
-                                                    <v-icon name="oi-eye" scale="0.8" />
-                                                </button>
+                                                </Badge>
+                                                <IconButton
+                                                    size="sm"
+                                                    icon="oi-eye"
+                                                    :label="`Ver movimientos de ${element.name}`"
+                                                    tone="info"
+                                                    @mousedown.stop
+                                                    @click="emit('view-transactions', element)" />
                                             </div>
                                             <div class="mt-1">
                                                 <div class="flex items-center gap-1.5 cursor-pointer group/budget"
@@ -220,20 +234,20 @@
                                                         role="img"
                                                         scale="0.8" />
                                                     <p
-                                                        class="text-[10px] text-gray-500 font-bold group-hover/budget:text-primary transition-colors">
-                                                        <span class="text-gray-700 dark:text-neutral-200">{{ formatCurrency(element.spent) }}</span>
+                                                        class="text-2xs text-ink-muted font-bold group-hover/budget:text-action-strong transition-colors">
+                                                        <span class="text-ink-soft">{{ formatCurrency(element.spent) }}</span>
                                                         <span v-if="hasBudget(element)" class="normal-case font-medium">&nbsp;de {{ formatCurrency(element.budget_in_window) }}</span>
                                                         <span v-else class="normal-case font-medium">&nbsp;Sin presupuesto</span>
                                                     </p>
                                                     <v-icon name="fa-edit" scale="0.6"
-                                                        class="text-gray-300 group-hover/item:text-orange-400 transition-colors" />
+                                                        class="text-ink-faint group-hover/item:text-warning transition-colors" />
                                                 </div>
                                             </div>
                                         </template>
                                     </div>
                                 </div>
                                 <div class="text-right" v-if="editingId !== element.id">
-                                    <p class="text-[10px] text-gray-400">del sobre</p>
+                                    <p class="text-2xs text-ink-faint">del sobre</p>
                                 </div>
                             </div>
                         </template>
@@ -241,7 +255,7 @@
                 </div>
             </template>
         </div>
-    </div>
+    </Card>
 </template>
 
 <script setup lang="ts">
@@ -250,6 +264,10 @@ import draggable from 'vuedraggable';
 import type { IParetoCategory } from '@/interfaces/IPareto';
 import CategoryRepository from "@/repositories/CategoryRepository";
 import { useToast } from 'vue-toastification';
+import Badge from '@/components/Badge.vue';
+import Button from '@/components/Button.vue';
+import Card from '@/components/Card.vue';
+import IconButton from '@/components/IconButton.vue';
 import InlineBudgetEditor from '@/views/pareto/components/InlineBudgetEditor.vue';
 import { describeBand, usagePercentage } from '@/utils/paretoBand';
 
@@ -410,10 +428,10 @@ const categoryUsage = (category: IParetoCategory) => usagePercentage(category.sp
  * existe.
  */
 const PROGRESS_COLORS = {
-    'on-track': 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.3)]',
-    warning: 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.3)]',
-    over: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]',
-    unbudgeted: 'bg-gray-300 dark:bg-neutral-600'
+    'on-track': 'bg-success',
+    warning: 'bg-warning',
+    over: 'bg-danger',
+    unbudgeted: 'bg-line-strong'
 } as const;
 
 const progressColor = computed(
@@ -439,10 +457,10 @@ const STATUS_ICONS = {
 } as const;
 
 const STATUS_ICON_CLASSES = {
-    'on-track': 'text-green-600',
-    warning: 'text-orange-500',
-    over: 'text-red-500',
-    unbudgeted: 'text-gray-400 dark:text-neutral-500'
+    'on-track': 'text-success',
+    warning: 'text-warning',
+    over: 'text-danger',
+    unbudgeted: 'text-ink-faint'
 } as const;
 
 const STATUS_LABELS = {
@@ -460,8 +478,8 @@ const statusLabel = (status: keyof typeof STATUS_LABELS) => STATUS_LABELS[status
 
 const percentageDiffClass = computed(() => {
     const diff = Math.abs(props.actualPercentage - props.percentage);
-    if (diff <= 2) return 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400 border-green-100 dark:border-green-800';
-    if (diff <= 5) return 'bg-yellow-50 text-yellow-600 dark:bg-yellow-900/20 dark:text-yellow-400 border-yellow-100 dark:border-yellow-800';
-    return 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400 border-red-100 dark:border-red-800';
+    if (diff <= 2) return 'bg-success/10 text-success border-success/30';
+    if (diff <= 5) return 'bg-warning/10 text-warning border-warning/30';
+    return 'bg-danger/10 text-danger border-danger/30';
 });
 </script>

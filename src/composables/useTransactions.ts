@@ -3,7 +3,6 @@ import TransactionRepository from "@/repositories/TransactionRepository";
 import CategoryRepository from "@/repositories/CategoryRepository";
 import TagRepository from "@/repositories/TagRepository";
 import { useToast } from "vue-toastification";
-import Swal from 'sweetalert2';
 import type { ICategory } from "@/interfaces/ICategory";
 import type { ITransaction, IPaginatedResponse, IFilterDashboard, IUpdateCategoryPayload } from "@/interfaces/ITransaction";
 import type { ITag } from "@/interfaces/ITag";
@@ -142,25 +141,12 @@ export function useTransactions(onRefreshTable: () => void) {
   };
 
   const deleteTransaction = async (id: number) => {
-    const result = await Swal.fire({
-      title: '¿Estás seguro?',
-      text: "No podrás revertir esta acción",
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'Cancelar'
-    });
-
-    if (result.isConfirmed) {
-      try {
-        await TransactionRepository.destroy(id);
-        toast.success("Transacción eliminada exitosamente");
-        onRefreshTable();
-      } catch {
-        toast.error("Error al eliminar la transacción");
-      }
+    try {
+      await TransactionRepository.destroy(id);
+      toast.success("Transacción eliminada exitosamente");
+      onRefreshTable();
+    } catch {
+      toast.error("Error al eliminar la transacción");
     }
   };
 

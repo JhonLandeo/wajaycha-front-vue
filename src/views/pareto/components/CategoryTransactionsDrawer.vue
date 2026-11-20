@@ -1,60 +1,59 @@
 <template>
     <BaseDrawer :model-value="show" :title="title" @update:model-value="onUpdate">
         <div class="space-y-3">
-            <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">
+            <p class="text-xs font-semibold uppercase tracking-wider text-ink-faint">
                 {{ periodLabel }}
             </p>
 
             <div v-if="isEnvelope"
-                class="rounded-xl border border-amber-100 bg-amber-50/60 p-3 dark:border-amber-900/40 dark:bg-amber-900/10">
+                class="rounded-xl border border-warning/30 bg-warning/10 p-3">
                 <div class="flex items-center justify-between gap-3">
-                    <p class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                    <p class="text-xs font-bold uppercase tracking-wider text-warning">
                         Año {{ year ?? '—' }}
                     </p>
-                    <span v-if="monthName"
-                        class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-400">
+                    <Badge v-if="monthName" variant="warning">
                         {{ monthName }}
-                    </span>
+                    </Badge>
                 </div>
-                <p class="mt-1 text-sm font-bold text-gray-900 dark:text-neutral-100">
+                <p class="mt-1 text-sm font-bold text-ink">
                     {{ formatCurrency(category?.spent ?? 0) }} de
                     {{ formatCurrency(category?.budget_in_window ?? 0) }} en el año
                 </p>
             </div>
 
-            <div v-if="loading" class="py-10 text-center text-sm text-gray-500 dark:text-neutral-400">
+            <div v-if="loading" class="py-10 text-center text-sm text-ink-muted">
                 Cargando movimientos…
             </div>
 
-            <div v-else-if="error" role="alert" class="py-10 text-center text-sm text-red-600 dark:text-red-400">
+            <div v-else-if="error" role="alert" class="py-10 text-center text-sm text-danger">
                 {{ error }}
             </div>
 
             <template v-else>
-                <p class="text-xs text-gray-500 dark:text-neutral-400">
+                <p class="text-xs text-ink-muted">
                     {{ totalLabel }}
                 </p>
 
-                <ul v-if="transactions.length" class="divide-y divide-gray-100 dark:divide-neutral-700">
+                <ul v-if="transactions.length" class="divide-y divide-line-soft">
                     <li v-for="transaction in transactions" :key="transaction.id"
                         class="flex items-center justify-between gap-3 py-3"
-                        :class="isSelectedMonth(transaction) ? 'bg-amber-50/70 dark:bg-amber-900/10' : ''">
+                        :class="isSelectedMonth(transaction) ? 'bg-warning/10' : ''">
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
+                            <p class="truncate text-sm font-semibold text-ink">
                                 {{ transaction.detail_name }}
                             </p>
-                            <p class="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">
+                            <p class="mt-0.5 text-xs text-ink-muted">
                                 {{ formatShortDate(transaction.date_operation) }}
                             </p>
                         </div>
                         <span class="shrink-0 text-sm font-bold tabular-nums"
-                            :class="isIncome(transaction) ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-500'">
+                            :class="isIncome(transaction) ? 'text-success' : 'text-danger'">
                             {{ signedAmount(transaction) }}
                         </span>
                     </li>
                 </ul>
 
-                <p v-else class="py-10 text-center text-sm text-gray-500 dark:text-neutral-400">
+                <p v-else class="py-10 text-center text-sm text-ink-muted">
                     No hay movimientos en este periodo.
                 </p>
             </template>
@@ -62,7 +61,7 @@
 
         <template #footer>
             <router-link :to="transactionsRoute"
-                class="btn-outline flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl text-sm font-bold">
+                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-line text-sm font-bold text-ink-soft hover:bg-surface-hover">
                 Abrir en Movimientos
                 <v-icon name="hi-chevron-right" scale="0.9" aria-hidden="true" />
             </router-link>
@@ -74,6 +73,7 @@
 import { computed, ref, watch } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import BaseDrawer from '@/components/BaseDrawer.vue';
+import Badge from '@/components/Badge.vue';
 import TransactionRepository from '@/repositories/TransactionRepository';
 import type { IParetoCategory } from '@/interfaces/IPareto';
 import type { ITransaction } from '@/interfaces/ITransaction';

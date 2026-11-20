@@ -3,125 +3,125 @@
     @close="emit('cancel')">
     <div class="space-y-4 pb-2">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider"
-          :class="source === 'ai' ? 'bg-primary/10 text-primaryDeep dark:text-primary' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'">
+        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-2xs font-black uppercase tracking-wider"
+          :class="source === 'ai' ? 'bg-action/10 text-action-strong ' : 'bg-warning/10 text-warning bg-warning/10 text-warning'">
           {{ source === 'ai' ? 'Propuesta IA' : 'Recetario' }}
         </span>
-        <span class="text-xs text-gray-500 dark:text-neutral-400">
+        <span class="text-xs text-ink-muted">
           Valores nutricionales aproximados por persona.
         </span>
       </div>
 
-      <p v-if="source === 'fallback'" class="rounded-xl bg-amber-50 p-3 text-xs font-semibold text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+      <p v-if="source === 'fallback'" class="rounded-xl bg-warning/10 p-3 text-xs font-semibold text-warning bg-warning/10 text-warning">
         La IA no respondió; esta propuesta se armó con tu recetario y tus reglas.
       </p>
 
       <div class="grid gap-2 sm:grid-cols-3">
-        <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-neutral-700 dark:bg-neutral-900/40">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Comidas</p>
-          <p class="mt-1 text-xl font-black tabular-nums text-gray-900 dark:text-neutral-100">{{ plannedMeals }}</p>
-          <p class="text-[11px] text-gray-500 dark:text-neutral-400">{{ daysWithFood }} de {{ days.length }} días con propuesta</p>
+        <div class="rounded-xl border border-line bg-surface-raised p-3 border-line bg-surface-raised">
+          <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Comidas</p>
+          <p class="mt-1 text-xl font-black tabular-nums text-ink">{{ plannedMeals }}</p>
+          <p class="text-2xs text-ink-muted">{{ daysWithFood }} de {{ days.length }} días con propuesta</p>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-neutral-700 dark:bg-neutral-900/40">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Promedio diario</p>
-          <p class="mt-1 text-xl font-black tabular-nums text-gray-900 dark:text-neutral-100">
+        <div class="rounded-xl border border-line bg-surface-raised p-3 border-line bg-surface-raised">
+          <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Promedio diario</p>
+          <p class="mt-1 text-xl font-black tabular-nums text-ink">
             {{ averageKcal === null ? '—' : `${averageKcal} kcal` }}
           </p>
-          <p class="text-[11px] text-gray-500 dark:text-neutral-400">
+          <p class="text-2xs text-ink-muted">
             {{ settings.daily_calorie_target ? `Objetivo ${settings.daily_calorie_target} kcal` : 'Sin objetivo calórico' }}
           </p>
         </div>
-        <div class="rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-neutral-700 dark:bg-neutral-900/40">
-          <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Cena</p>
-          <p class="mt-1 text-xl font-black tabular-nums text-gray-900 dark:text-neutral-100">
+        <div class="rounded-xl border border-line bg-surface-raised p-3 border-line bg-surface-raised">
+          <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Cena</p>
+          <p class="mt-1 text-xl font-black tabular-nums text-ink">
             {{ averageDinnerCarbs === null ? '—' : `${averageDinnerCarbs} g` }}
           </p>
-          <p class="text-[11px] text-gray-500 dark:text-neutral-400">
+          <p class="text-2xs text-ink-muted">
             {{ settings.dinner_carb_limit_g ? `Límite ${settings.dinner_carb_limit_g} g de carbohidratos` : 'Sin límite en la cena' }}
           </p>
         </div>
       </div>
 
-      <div v-if="days.length === 0" class="rounded-xl bg-gray-50 p-3 text-xs text-gray-500 dark:bg-neutral-900/40 dark:text-neutral-400">
+      <div v-if="days.length === 0" class="rounded-xl bg-surface-raised p-3 text-xs text-ink-muted bg-surface-raised text-ink-muted">
         La propuesta quedó vacía. Puedes cancelar y volver a sugerir.
       </div>
 
       <div v-else class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <article v-for="day in days" :key="day.date" class="card overflow-hidden">
-          <header draggable="true" class="cursor-grab border-b border-gray-100 px-3 py-2.5 active:cursor-grabbing dark:border-neutral-700"
+          <header draggable="true" class="cursor-grab border-b border-line-soft px-3 py-2.5 active:cursor-grabbing border-line"
             @dragstart="startDayDrag(day.date, $event)" @dragover.prevent="dragOver = `day:${day.date}`"
             @dragleave="dragOver = null" @drop.prevent="dropDay(day.date)" @dragend="clearDrag"
-            :class="dragOver === `day:${day.date}` ? 'bg-primary/5' : ''">
+            :class="dragOver === `day:${day.date}` ? 'bg-action/5' : ''">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ day.label }}</p>
-                <p class="text-sm font-black text-gray-900 dark:text-neutral-100">{{ day.shortDate }}</p>
+                <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ day.label }}</p>
+                <p class="text-sm font-black text-ink">{{ day.shortDate }}</p>
               </div>
               <div class="text-right">
-                <p class="text-sm font-black tabular-nums text-gray-900 dark:text-neutral-100">
+                <p class="text-sm font-black tabular-nums text-ink">
                   {{ dayCalories(day.date) === null ? '—' : `${dayCalories(day.date)} kcal` }}
                 </p>
-                <p class="text-[10px] font-semibold tabular-nums"
-                  :class="isOverCalories(day.date) ? 'text-red-600 dark:text-red-400' : 'text-gray-400'">
+                <p class="text-2xs font-semibold tabular-nums"
+                  :class="isOverCalories(day.date) ? 'text-danger' : 'text-ink-faint'">
                   {{ dayCarbs(day.date) === null ? '' : `${dayCarbs(day.date)} g carb` }}
                 </p>
               </div>
             </div>
             <div class="mt-2 flex flex-wrap gap-1">
               <span v-if="isOverCalories(day.date)"
-                class="rounded-full bg-red-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-red-700 dark:bg-red-900/30 dark:text-red-300">
+                class="rounded-full bg-danger/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-danger bg-danger/10 text-danger">
                 Sobre el objetivo
               </span>
               <span v-if="isOverDinnerCarbs(day.date)"
-                class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                class="rounded-full bg-warning/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-warning bg-warning/10 text-warning">
                 Cena con carbohidratos
               </span>
               <span v-if="dayIsIncomplete(day.date)"
-                class="rounded-full bg-gray-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+                class="rounded-full bg-surface-hover px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-ink-muted bg-surface-hover text-ink-soft">
                 Estimado parcial
               </span>
             </div>
           </header>
 
-          <div class="divide-y divide-gray-100 dark:divide-neutral-700">
+          <div class="divide-y divide-line-soft">
             <div v-for="meal in activeMeals" :key="`${day.date}|${meal.value}`"
               class="cursor-grab px-3 py-2.5 active:cursor-grabbing" draggable="true"
               @dragstart="startMealDrag(day.date, meal.value, $event)" @dragover.prevent="dragOver = `meal:${day.date}|${meal.value}`"
               @dragleave="dragOver = null" @drop.prevent="dropMeal(day.date, meal.value)" @dragend="clearDrag"
-              :class="dragOver === `meal:${day.date}|${meal.value}` ? 'bg-primary/5' : ''">
+              :class="dragOver === `meal:${day.date}|${meal.value}` ? 'bg-action/5' : ''">
               <div class="flex items-start gap-2">
                 <MealThumb :meal="meal.value" :title="entryFor(day.date, meal.value) ? entryTitle(entryFor(day.date, meal.value)!) : null"
                   :kind="entryFor(day.date, meal.value)?.kind ?? null"
                   :image-url="entryFor(day.date, meal.value)?.recipe?.image_url ?? null" size="sm"
                   :muted="!entryFor(day.date, meal.value)" />
                 <div class="min-w-0 flex-1">
-                  <p class="text-[9px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
+                  <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ meal.label }}</p>
                   <template v-if="entryFor(day.date, meal.value)">
                     <div class="mt-0.5 flex items-center gap-1.5">
-                      <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
+                      <p class="truncate text-sm font-semibold text-ink">
                         {{ entryTitle(entryFor(day.date, meal.value)!) }}
                       </p>
                       <span v-if="entryFor(day.date, meal.value)!.kind === 'leftover'"
-                        class="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        class="shrink-0 rounded-full bg-warning/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-warning bg-warning/10 text-warning">
                         {{ entryFor(day.date, meal.value)!.kind_label }}
                       </span>
                       <span v-if="entryFor(day.date, meal.value)!.recipe?.origin === 'ai'"
                         title="Recomendación de IA"
-                        class="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-100 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">
+                        class="inline-flex shrink-0 items-center gap-1 rounded-full bg-ai/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-ai bg-ai/10 text-ai">
                         <span aria-hidden="true">✦</span> IA
                       </span>
                     </div>
-                    <p v-if="entryDrinkTitle(entryFor(day.date, meal.value)!)" class="mt-0.5 truncate text-[11px] font-semibold text-primaryDeep dark:text-primary">
+                    <p v-if="entryDrinkTitle(entryFor(day.date, meal.value)!)" class="mt-0.5 truncate text-2xs font-semibold text-action-strong ">
                       + {{ entryDrinkTitle(entryFor(day.date, meal.value)!) }}
                     </p>
-                    <p class="mt-0.5 text-[10px] text-gray-400">
+                    <p class="mt-0.5 text-2xs text-ink-faint">
                       {{ entryMeta(entryFor(day.date, meal.value)!) }}
                     </p>
-                    <p v-if="entryNutritionLabel(entryFor(day.date, meal.value)!)" class="mt-1 text-[10px] font-semibold tabular-nums text-gray-500 dark:text-neutral-400">
+                    <p v-if="entryNutritionLabel(entryFor(day.date, meal.value)!)" class="mt-1 text-2xs font-semibold tabular-nums text-ink-muted">
                       {{ entryNutritionLabel(entryFor(day.date, meal.value)!) }}
                     </p>
                   </template>
-                  <p v-else class="mt-1 text-xs text-gray-400">Sin propuesta</p>
+                  <p v-else class="mt-1 text-xs text-ink-faint">Sin propuesta</p>
                 </div>
                 <div class="grid shrink-0 grid-cols-2 gap-1">
                   <IconButton label="Mover" icon="hi-switch-horizontal" size="sm" variant="outline"
@@ -140,8 +140,8 @@
             </div>
           </div>
 
-          <footer class="flex items-center justify-between gap-2 border-t border-gray-100 px-3 py-2 dark:border-neutral-700">
-            <p class="text-[10px] text-gray-400">
+          <footer class="flex items-center justify-between gap-2 border-t border-line-soft px-3 py-2 border-line">
+            <p class="text-2xs text-ink-faint">
               {{ plannedMealsFor(day.date) }} {{ plannedMealsFor(day.date) === 1 ? 'comida' : 'comidas' }}
             </p>
             <div class="flex items-center gap-1">
@@ -154,69 +154,66 @@
         </article>
       </div>
 
-      <section class="rounded-xl border border-gray-200 dark:border-neutral-700">
+      <section class="rounded-xl border border-line">
         <button type="button" class="flex w-full items-center justify-between gap-3 px-3 py-3 text-left"
           :aria-expanded="chatOpen" @click="chatOpen = !chatOpen">
           <div>
-            <p class="text-sm font-bold text-gray-900 dark:text-neutral-100">Ajustar esta propuesta por chat</p>
-            <p class="text-[11px] text-gray-500 dark:text-neutral-400">
+            <p class="text-sm font-bold text-ink">Ajustar esta propuesta por chat</p>
+            <p class="text-2xs text-ink-muted">
               Pide cambios por día o comida. Nada se guarda hasta aplicar.
             </p>
           </div>
           <v-icon name="hi-chevron-down" scale="0.8" aria-hidden="true"
-            class="shrink-0 text-primaryDeep transition-transform dark:text-primary"
+            class="shrink-0 text-action-strong transition-transform "
             :class="chatOpen ? 'rotate-180' : ''" />
         </button>
 
-        <div v-if="chatOpen" class="border-t border-gray-100 px-3 py-3 dark:border-neutral-700">
+        <div v-if="chatOpen" class="border-t border-line-soft px-3 py-3 border-line">
           <div ref="chatLog" class="max-h-56 space-y-2 overflow-y-auto pr-1" aria-live="polite">
-            <p v-if="chatMessages.length === 0" class="text-xs text-gray-500 dark:text-neutral-400">
+            <p v-if="chatMessages.length === 0" class="text-xs text-ink-muted">
               Prueba: “cambia la cena del martes por algo ligero” o “sube la proteína del almuerzo del jueves”.
             </p>
             <div v-for="(message, index) in chatMessages" :key="`${message.role}-${index}`" class="flex"
               :class="message.role === 'user' ? 'justify-end' : 'justify-start'">
               <div class="max-w-[85%] rounded-2xl px-3 py-2 text-xs"
                 :class="message.role === 'user'
-                  ? 'bg-primary text-white'
-                  : 'bg-gray-100 text-gray-800 dark:bg-neutral-700 dark:text-neutral-100'">
+                  ? 'bg-action text-white'
+                  : 'bg-surface-hover text-ink bg-surface-hover text-ink'">
                 <p class="whitespace-pre-line">{{ message.content }}</p>
               </div>
             </div>
-            <p v-if="chatSending" class="text-xs font-semibold text-gray-500 dark:text-neutral-400">Ajustando la propuesta…</p>
+            <p v-if="chatSending" class="text-xs font-semibold text-ink-muted">Ajustando la propuesta…</p>
           </div>
 
-          <p v-if="chatError" role="alert" class="mt-2 text-xs font-semibold text-red-500">{{ chatError }}</p>
+          <p v-if="chatError" role="alert" class="mt-2 text-xs font-semibold text-danger">{{ chatError }}</p>
 
           <form class="mt-3 flex gap-2" @submit.prevent="submitChat">
             <label :for="chatInputId" class="sr-only">Mensaje para ajustar la propuesta</label>
             <input :id="chatInputId" v-model="chatText" type="text"
-              class="form-input min-h-[44px] min-w-0 flex-1 rounded-xl text-sm"
+              class="form-input min-h-11 min-w-0 flex-1 rounded-xl text-sm"
               placeholder="Ej. cambia la cena del martes por algo ligero" :disabled="chatSending" maxlength="500" />
-            <button type="submit" class="btn-primary min-h-[44px] shrink-0 rounded-xl px-4 text-sm font-bold disabled:opacity-50"
-              :disabled="chatSending || chatText.trim() === ''">
+            <Button type="submit" class="min-h-11 shrink-0 rounded-xl px-4 text-sm font-bold disabled:opacity-50" :disabled="chatSending || chatText.trim() === ''">
               {{ chatSending ? 'Enviando…' : 'Enviar' }}
-            </button>
+            </Button>
           </form>
         </div>
       </section>
 
-      <p v-if="error" role="alert" class="text-xs font-semibold text-red-500">{{ error }}</p>
+      <p v-if="error" role="alert" class="text-xs font-semibold text-danger">{{ error }}</p>
     </div>
 
     <template #actions>
-      <button type="button" class="btn-primary min-h-[44px] w-full rounded-xl text-sm font-bold disabled:opacity-50"
-        :disabled="applying" @click="emit('apply')">
+      <Button type="button" class="min-h-11 w-full rounded-xl text-sm font-bold disabled:opacity-50" :disabled="applying" @click="emit('apply')">
         {{ applying ? 'Aplicando…' : `Aplicar semana (${plannedMeals})` }}
-      </button>
+      </Button>
       <div class="grid grid-cols-2 gap-2">
-        <button type="button" class="min-h-[44px] rounded-xl border border-red-200 px-3 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20"
+        <button type="button" class="min-h-11 rounded-xl border border-danger/30 px-3 text-sm font-bold text-danger hover:bg-danger/10 disabled:opacity-50 border-danger/30 text-danger hover:bg-danger/10"
           :disabled="applying" @click="emit('clear-week')">
           Vaciar propuesta
         </button>
-        <button type="button" class="btn-outline min-h-[44px] rounded-xl text-sm font-bold disabled:opacity-50"
-          :disabled="applying" @click="emit('cancel')">
+        <Button variant="outline" type="button" class="min-h-11 rounded-xl text-sm font-bold disabled:opacity-50" :disabled="applying" @click="emit('cancel')">
           Cancelar
-        </button>
+        </Button>
       </div>
     </template>
   </BaseBottomSheet>
@@ -230,6 +227,7 @@ import type { IMealPlan, IMealPlanEntry, MealType } from '@/interfaces/IShopping
 import type { IPreviewChatMessage } from '@/composables/usePreviewChat';
 import MealThumb from '@/views/shopping/components/MealThumb.vue';
 import { formatDayMonth, todayInLima } from '@/utils/shoppingFormat';
+import Button from "@/components/Button.vue";
 
 const props = defineProps<{
   preview: IMealPlan;

@@ -19,7 +19,7 @@
       saber que el horizontal existía.
     -->
     <div
-      class="flex-1 min-h-0 overflow-auto rounded-xl border border-gray-100 dark:border-neutral-700 shadow-sm bg-white dark:bg-neutral-800">
+      class="flex-1 min-h-0 overflow-auto rounded-xl border border-line-soft shadow-sm bg-surface">
 
       <template v-if="$slots['custom-display']">
         <slot name="custom-display" :items="data.data" :loading="loading"></slot>
@@ -35,8 +35,8 @@
         hasta que cada celda tenía más padding que texto. No era ilegible por
         diseño: era ilegible por aritmética.
       -->
-      <table v-else class="w-full min-w-max border-collapse text-sm text-left text-gray-500 dark:text-neutral-400">
-        <thead class="text-xs text-gray-700 dark:text-neutral-300 uppercase bg-gray-50 dark:bg-neutral-900/50"
+      <table v-else class="w-full min-w-max border-collapse text-sm text-left text-ink-muted">
+        <thead class="text-xs text-ink-soft uppercase bg-surface-raised/50"
           style="position: sticky; top: 0; z-index: 10;">
           <tr>
             <th scope="col" class="px-4 py-3 md:px-6 md:py-4 font-bold" :class="field.class" v-for="(field, index) in columns"
@@ -45,13 +45,13 @@
             </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100 dark:divide-neutral-700">
+        <tbody class="divide-y divide-line-soft">
           <template v-if="loading">
             <tr>
               <td :colspan="columns.length" class="text-center p-10 md:p-20">
                 <div class="flex flex-col items-center gap-3">
-                  <div class="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                  <span class="text-gray-400 font-medium">Cargando datos...</span>
+                  <div class="w-8 h-8 border-4 border-action border-t-transparent rounded-full animate-spin"></div>
+                  <span class="text-ink-faint font-medium">Cargando datos...</span>
                 </div>
               </td>
             </tr>
@@ -59,7 +59,7 @@
           <template v-else-if="data.data.length">
             <template v-for="(item, rowIndex) in data.data" :key="rowIndex">
               <tr
-                class="bg-white dark:bg-neutral-800 hover:bg-gray-50/50 dark:hover:bg-neutral-700/30 transition-colors">
+                class="bg-surface hover:bg-surface-raised/50 hover:bg-surface-hover/30 transition-colors">
                 <td class="px-4 py-3 md:px-6 md:py-4" v-for="(field, colIndex) in columns" :key="colIndex"
                   :style="[showDetails && field.key === 'details' ? { width: '10px' } : null]" :class="field.class">
                   <template v-if="$slots[`cell(${field.key})`]">
@@ -78,14 +78,14 @@
                 </td>
               </tr>
               <transition name="fade">
-                <tr v-if="openRow === rowIndex" class="bg-gray-50/30 dark:bg-neutral-900/10">
+                <tr v-if="openRow === rowIndex" class="bg-surface-raised/30">
                   <td class="p-0" :colspan="columns.length">
                     <div class="px-4 py-3 md:px-6 md:py-4">
                       <slot name="accordion-content" :row="item"></slot>
                       <template v-if="!$slots['accordion-content']">
                         <table class="w-full text-xs">
                           <tr v-for="(subItem, index) in item.child_transactions" :key="index"
-                            class="border-t border-gray-100 dark:border-neutral-700">
+                            class="border-t border-line-soft">
                             <td v-for="(field, colIndex) in columns" :key="colIndex" class="px-4 py-2 md:px-6 md:py-3"
                               :class="field.class">
                               <template v-if="$slots[`cell(${field.key})`]">
@@ -105,7 +105,7 @@
           </template>
           <template v-else>
             <tr>
-              <td :colspan="columns.length" class="text-center p-10 md:p-20 text-gray-400">
+              <td :colspan="columns.length" class="text-center p-10 md:p-20 text-ink-faint">
                 <v-icon name="hi-database" scale="2" class="mb-2 opacity-20" />
                 <p>No hay datos disponibles.</p>
               </td>
@@ -127,22 +127,22 @@
       aria-label="Table navigation" v-if="data.total > 0 || loading">
       <div class="flex items-center gap-3 md:gap-4">
         <button
-          class="p-2.5 rounded-xl bg-gray-50 dark:bg-neutral-900 text-gray-500 hover:text-primary hover:bg-primary/10 transition-all border border-gray-100 dark:border-neutral-700"
+          class="p-2.5 rounded-xl bg-surface-raised text-ink-muted hover:text-action-strong hover:bg-action/10 transition-all border border-line-soft"
           @click="refresh()" :disabled="loading" title="Refrescar datos">
           <v-icon :class="{ 'animate-spin': loading }" name="hi-refresh" />
         </button>
-        <span class="text-sm font-medium text-gray-500 dark:text-neutral-400">
-          Mostrando <span class="text-gray-900 dark:text-neutral-100 font-bold">{{ data.from }}-{{ data.to }}</span> de
-          <span class="text-gray-900 dark:text-neutral-100 font-bold">{{ data.total }}</span>
+        <span class="text-sm font-medium text-ink-muted">
+          Mostrando <span class="text-ink font-bold">{{ data.from }}-{{ data.to }}</span> de
+          <span class="text-ink font-bold">{{ data.total }}</span>
         </span>
       </div>
 
       <ul class="inline-flex items-center justify-center gap-1.5 h-10">
-        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
+        <button class="p-2 rounded-lg hover:bg-surface-hover hover:bg-surface-hover disabled:opacity-30 transition-colors"
           @click.prevent="changePage(1)" :disabled="data.current_page === 1">
           <v-icon name="md-skipprevious-sharp" />
         </button>
-        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
+        <button class="p-2 rounded-lg hover:bg-surface-hover hover:bg-surface-hover disabled:opacity-30 transition-colors"
           :disabled="data.current_page === 1" @click.prevent="changePage(data.current_page - 1)">
           <v-icon name="hi-chevron-left" />
         </button>
@@ -156,12 +156,12 @@
         -->
         <li v-for="(item, index) in paginationPages" :key="index" class="hidden md:block">
           <template v-if="item === '...'">
-            <span class="px-3 text-gray-400">...</span>
+            <span class="px-3 text-ink-faint">...</span>
           </template>
           <button v-else @click.prevent="changePage(Number(item))" :class="[
             item === data.current_page
-              ? 'bg-primary text-white shadow-lg shadow-primary/20 scale-105'
-              : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-neutral-700',
+              ? 'bg-action text-white shadow-lg shadow-action/20 scale-105'
+              : 'text-ink-muted hover:bg-surface-hover hover:bg-surface-hover',
             'flex items-center justify-center w-9 h-9 rounded-xl font-bold text-sm transition-all'
           ]">
             {{ item }}
@@ -173,15 +173,15 @@
           salto que no entra. Las cuatro flechas siguen alcanzando cualquier
           página, incluidas la primera y la última.
         -->
-        <li class="md:hidden px-3 text-sm font-bold text-gray-900 dark:text-neutral-100 whitespace-nowrap">
+        <li class="md:hidden px-3 text-sm font-bold text-ink whitespace-nowrap">
           {{ data.current_page }} / {{ data.last_page }}
         </li>
 
-        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
+        <button class="p-2 rounded-lg hover:bg-surface-hover hover:bg-surface-hover disabled:opacity-30 transition-colors"
           :disabled="data.current_page === data.last_page" @click.prevent="changePage(data.current_page + 1)">
           <v-icon name="hi-chevron-right" />
         </button>
-        <button class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-neutral-700 disabled:opacity-30 transition-colors"
+        <button class="p-2 rounded-lg hover:bg-surface-hover hover:bg-surface-hover disabled:opacity-30 transition-colors"
           @click.prevent="changePage(data.last_page)" :disabled="data.current_page === data.last_page">
           <v-icon name="md-skipnext-sharp" />
         </button>

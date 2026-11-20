@@ -8,13 +8,13 @@
 -->
 <template>
     <button type="button"
-        class="flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-gray-100 dark:active:bg-neutral-700/40 can-hover:hover:bg-gray-50 can-hover:dark:hover:bg-neutral-700/30"
+        class="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-surface-hover can-hover:hover:bg-surface-hover"
         :aria-label="accessibleName" @click="emit('select')">
         <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-semibold text-gray-900 dark:text-neutral-100">
+            <p class="truncate text-sm font-semibold text-ink">
                 {{ ranked.category.name }}
             </p>
-            <p class="mt-0.5 text-xs text-gray-500 dark:text-neutral-400">{{ ranked.share }}% del gasto</p>
+            <p class="mt-0.5 text-xs text-ink-muted">{{ ranked.share }}% del gasto</p>
         </div>
 
         <!--
@@ -27,12 +27,12 @@
             <p class="text-sm font-bold tabular-nums" :class="tone">
                 {{ formatCurrency(ranked.category.spent) }}
             </p>
-            <p class="mt-0.5 text-[11px] tabular-nums text-gray-400 dark:text-neutral-500">
+            <p class="mt-0.5 text-2xs tabular-nums text-ink-faint">
                 de {{ formatCurrency(ranked.category.budget_in_window) }}
             </p>
         </div>
 
-        <v-icon name="hi-chevron-right" class="shrink-0 text-gray-300 dark:text-neutral-600" aria-hidden="true" />
+        <v-icon name="hi-chevron-right" class="shrink-0 text-ink-faint" aria-hidden="true" />
     </button>
 </template>
 
@@ -59,10 +59,10 @@ const health = computed(() =>
 );
 
 const TONES = {
-    'on-track': 'text-gray-900 dark:text-neutral-100',
-    warning: 'text-orange-600 dark:text-orange-500',
-    over: 'text-red-600 dark:text-red-500',
-    unbudgeted: 'text-gray-500 dark:text-neutral-400'
+    'on-track': 'text-ink',
+    warning: 'text-warning',
+    over: 'text-danger',
+    unbudgeted: 'text-ink-muted'
 } as const;
 
 const tone = computed(() => TONES[health.value.status]);

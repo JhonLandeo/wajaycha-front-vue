@@ -2,59 +2,59 @@
   <section>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg font-bold text-gray-900 dark:text-neutral-100">Hoy</h2>
-        <p class="text-sm text-gray-500 dark:text-neutral-400">{{ todayLabel }}</p>
+        <h2 class="text-lg font-bold text-ink">Hoy</h2>
+        <p class="text-sm text-ink-muted">{{ todayLabel }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart } }"
-          class="btn-outline min-h-[44px] px-3 text-sm">
+          class="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-3 text-sm font-bold text-ink-soft hover:bg-surface-hover">
           Ver menú
         </router-link>
         <router-link :to="{ name: 'shopping-menu-list', query: { week_start: weekStart } }"
-          class="btn-outline min-h-[44px] px-3 text-sm">
+          class="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-3 text-sm font-bold text-ink-soft hover:bg-surface-hover">
           Ver compra
         </router-link>
       </div>
     </div>
 
-    <div v-if="loading" role="status" class="card p-6 text-sm text-gray-500">Cargando el menú de hoy…</div>
+    <div v-if="loading" role="status" class="card p-6 text-sm text-ink-muted">Cargando el menú de hoy…</div>
     <div v-else-if="error" role="alert" class="card p-4">
-      <p class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
-      <button type="button" class="btn-outline mt-3 min-h-[44px]" @click="load">Reintentar</button>
+      <p class="text-sm text-danger">{{ error }}</p>
+      <Button variant="outline" type="button" class="mt-3 min-h-11" @click="load">Reintentar</Button>
     </div>
-    <div v-else-if="!isPlannedDay" class="card p-6 text-sm text-gray-500 dark:text-neutral-400">
+    <div v-else-if="!isPlannedDay" class="card p-6 text-sm text-ink-muted">
       Hoy no es un día de planificación. Puedes activarlo en Configurar, dentro de Menú.
     </div>
     <div v-else class="space-y-3">
       <article v-for="meal in activeMeals" :key="meal.value" class="card p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">{{ meal.label }}</p>
+            <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ meal.label }}</p>
             <template v-if="entryFor(meal.value)">
               <div class="mt-1 flex flex-wrap items-center gap-2">
-                <h3 class="text-base font-bold text-gray-900 dark:text-neutral-100">
+                <h3 class="text-base font-bold text-ink">
                   {{ entryTitle(entryFor(meal.value)!) }}
                 </h3>
-                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-500 dark:bg-neutral-700 dark:text-neutral-300">
+                <span class="rounded-full bg-surface-hover px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-ink-muted bg-surface-hover text-ink-soft">
                   {{ entryFor(meal.value)!.status_label }}
                 </span>
               </div>
-              <p class="mt-1 text-xs text-gray-500 dark:text-neutral-400">{{ entryMeta(entryFor(meal.value)!) }}</p>
+              <p class="mt-1 text-xs text-ink-muted">{{ entryMeta(entryFor(meal.value)!) }}</p>
             </template>
-            <p v-else class="mt-2 text-sm text-gray-400">No hay una comida planificada para hoy.</p>
+            <p v-else class="mt-2 text-sm text-ink-faint">No hay una comida planificada para hoy.</p>
           </div>
           <router-link v-if="!entryFor(meal.value)" :to="{ name: 'shopping-menu', query: { week_start: weekStart } }"
-            class="inline-flex min-h-[32px] items-center text-xs font-bold text-primaryDeep hover:underline dark:text-primary">
+            class="inline-flex min-h-8 items-center text-xs font-bold text-action-strong hover:underline ">
             Planificar
           </router-link>
         </div>
 
         <div v-if="entryFor(meal.value)" class="mt-3 flex flex-wrap gap-1.5">
           <button v-for="option in STATUS_OPTIONS" :key="option.value" type="button"
-            class="min-h-[40px] rounded-xl border px-2.5 text-[11px] font-bold transition-colors disabled:opacity-50"
+            class="min-h-10 rounded-xl border px-2.5 text-2xs font-bold transition-colors disabled:opacity-50"
             :class="entryFor(meal.value)!.status === option.value
-              ? 'border-primary bg-primary/10 text-primaryDeep dark:text-primary'
-              : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-700/30'"
+              ? 'border-action bg-action/10 text-action-strong '
+              : 'border-line text-ink-muted hover:bg-surface-raised border-line text-ink-muted hover:bg-surface-hover'"
             :disabled="updatingId === entryFor(meal.value)!.id"
             @click="mark(entryFor(meal.value)!, option.value)">
             {{ option.label }}
@@ -71,6 +71,7 @@ import { useToast } from 'vue-toastification';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
 import { todayInLima } from '@/utils/shoppingFormat';
 import type { IMealPlan, IMealPlanEntry, MealType } from '@/interfaces/IShopping';
+import Button from "@/components/Button.vue";
 
 type EntryStatus = 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped';
 
