@@ -15,6 +15,10 @@ export const titleYape = (data: IYapeTransaction): string => {
     minute: '2-digit',
     second: '2-digit',
     hour12: true,
+    // Yape is a Peruvian wallet: this is the operation time in Lima. Pinning it
+    // here keeps the string identical on every machine, and under Stryker's dry
+    // run, which does not inherit vitest.config.ts's TZ.
+    timeZone: 'America/Lima',
   };
   const day = new Date(data.date_operation);
   return new Intl.DateTimeFormat('es-ES', options).format(day);

@@ -20,7 +20,9 @@ import type { IYapeTransaction } from '@/views/transaction/components/interfaces
  */
 const withPlainSpaces = (value: string) => value.replace(/\p{Zs}/gu, ' ');
 
-// The suite pins TZ to America/Lima (see vitest.config.ts), so these are stable.
+// `titleYape` pins America/Lima itself, so these are stable regardless of the
+// machine's timezone — including Stryker's dry run, which does not inherit the
+// TZ that vitest.config.ts sets.
 describe('Formatters Utils', () => {
   describe('titleYape', () => {
     const yapeAt = (date_operation: string) =>
