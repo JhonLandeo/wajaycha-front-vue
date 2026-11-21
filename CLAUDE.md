@@ -71,7 +71,8 @@ truth for tokens, primitives and prohibitions. It is also executable:
 
 ## Testing
 
-Three runners, and they do not overlap:
+Three runners, and they do not overlap (Playwright has three separate
+configurations):
 
 - **Vitest** (`npm run test:unit`, `npm run coverage`) — pure logic: formatters
   such as Soles currency output, validators, composables. Component behaviour
@@ -85,6 +86,11 @@ Three runners, and they do not overlap:
   and dark, 390px) with empty data and a fixed date. It is a separate project
   from the functional suite and runs on a fresh build: `reuseExistingServer` is
   `false` on purpose.
+- **Playwright acceptance** (`npm run test:acceptance`,
+  `playwright.acceptance.config.ts`) — the seam UI → API → PostgreSQL with the
+  **real backend and no `page.route`**. Specs live in `e2e-acceptance/`; it needs
+  the compose stack (`docker compose up -d`) and it writes real rows, so run it
+  against a disposable database. Nightly/manual in CI, never per pull request.
 - **Stryker** (`npm run test:mutation`) — mutation testing. It is the only number
   that says whether the assertions are worth anything; coverage only says a line
   was executed. Runs on a schedule in CI, not per pull request.

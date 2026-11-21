@@ -1,0 +1,67 @@
+# Stack efímero para la suite de aceptación.
+#
+# Vive en el repo del frontend porque es el frontend quien la corre, y construye
+# el backend desde un checkout hermano (`./wajaycha-back-laravel`), que el job de
+# CI clona. No hay volúmenes de datos: `down -v` deja el runner limpio.
+#
+# El backend escucha en 8080 y el frontend (build + preview, en el host) en 5174.
+# `FRONTEND_URL` tiene que ser exactamente ese origen o CORS bloquea al SPA.
+name: wajaycha-acceptance
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: wajaycha
+      POSTGRES_USER: wajaycha
+      POSTGRES_PASSWORD: secret
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wajaycha -d wajaycha"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    build:
+      context: ./wajaycha-back-laravel
+      target: dev
+      args:
+        UID: ${HOST_UID:-1000}
+        GID: ${HOST_GID:-1000}
+    image: wajaycha/backend:acceptance
+    volumes:
+      - ./wajaycha-back-laravel:/app
+      - backend_vendor:/app/vendor
+      - backend_composer_cache:/home/app/.composer
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: wajaycha
+      DB_USERNAME: wajaycha
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_CLIENT: phpredis
+      QUEUE_CONNECTION: redis
+      FRONTEND_URL: http://localhost:5174
+    ports:
+      - "8080:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  backend_vendor:
+  backend_composer_cache:

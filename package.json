@@ -16,6 +16,7 @@
     "test:e2e:debug": "playwright test --project=chromium --debug",
     "test:visual": "playwright test --project=visual",
     "test:visual:update": "playwright test --project=visual --update-snapshots",
+    "test:acceptance": "playwright test --config=playwright.acceptance.config.ts",
     "test:mutation": "stryker run",
     "build-only": "vite build",
     "type-check": "vue-tsc --build --force",

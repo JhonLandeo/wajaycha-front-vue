@@ -190,6 +190,127 @@ jobs:
             test-results/
           retention-days: 7
 
+  acceptance:
+    # Nightly/manual, never per pull request: it builds the backend image and
+    # drives the real stack, so it costs minutes rather than seconds. The stubbed
+    # Playwright suite already gates pull requests; this answers a different
+    # question — that the UI, the API and PostgreSQL agree.
+    name: Acceptance (real stack)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Check out the frontend
+        uses: actions/checkout@v4
+
+      # The backend is a separate, public repository. `git clone` rather than
+      # `actions/checkout` on purpose: the workflow token is scoped to this repo
+      # and cannot read another one, while a public clone needs no credentials.
+      - name: Check out the backend next to the frontend
+        run: git clone --depth 1 --branch main https://github.com/JhonLandeo/wajaycha-back-laravel.git wajaycha-back-laravel
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prepare the backend environment
+        working-directory: wajaycha-back-laravel
+        run: |
+          cp .env.example .env
+          # The shipped Sentry placeholder is rejected at boot (see quality.yaml).
+          sed -i '/^SENTRY_LARAVEL_DSN=/d' .env
+          # The browser's origin for this job. Compose also injects it, but the
+          # file keeps `php artisan serve` correct even if the whitelist changes.
+          sed -i 's#^FRONTEND_URL=.*#FRONTEND_URL=http://localhost:5174#' .env
+
+      - name: Start the acceptance stack
+        # The container user must match the runner's, or the bind-mounted source
+        # tree is owned by a uid the container cannot write logs into.
+        run: HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose -f compose.acceptance.yaml up -d --build
+
+      - name: Wait for PostgreSQL
+        run: |
+          for i in $(seq 1 30); do
+            if docker compose -f compose.acceptance.yaml exec -T postgres pg_isready -U wajaycha -d wajaycha >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "PostgreSQL did not become ready"
+          docker compose -f compose.acceptance.yaml logs postgres
+          exit 1
+
+      # `/up` does not need the database, so it also tells us the entrypoint
+      # finished `composer install` and the HTTP server is up. Only then is it
+      # safe to run another container against the same vendor volume.
+      - name: Wait for the API
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/up || true)
+            if [ "$code" = "200" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The API did not become ready"
+          docker compose -f compose.acceptance.yaml logs backend
+          exit 1
+
+      - name: Migrate the acceptance database
+        run: docker compose -f compose.acceptance.yaml run --rm backend php artisan migrate --force
+
+      - name: Install Chromium
+        run: npx playwright install chromium
+
+      - name: Build the frontend against the real API
+        run: npm run build-only
+        env:
+          VITE_APP_BACKEND_URL: http://localhost:8080/api
+
+      # Serve and test in the same step: the preview server is a background
+      # process, and keeping it in this shell guarantees it is alive while the
+      # suite runs.
+      - name: Serve the build and run the acceptance suite
+        run: |
+          nohup npm run preview -- --port 5174 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5174 || true)
+            if [ "$code" = "200" ]; then
+              break
+            fi
+            sleep 1
+          done
+          npm run test:acceptance
+        env:
+          ACCEPTANCE_BASE_URL: http://localhost:5174
+          ACCEPTANCE_API_URL: http://localhost:8080/api
+
+      - name: Dump the stack logs on failure
+        if: failure()
+        run: docker compose -f compose.acceptance.yaml logs > acceptance-stack.log
+
+      - name: Publish the acceptance report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-report
+          path: |
+            playwright-report-acceptance/
+            test-results/
+            acceptance-stack.log
+            preview.log
+          retention-days: 7
+
+      - name: Tear down the stack
+        if: always()
+        run: docker compose -f compose.acceptance.yaml down -v
+
   lint:
     # Not a gate yet: the codebase still reports 50 ESLint errors, all of them in
     # `src/`. This job keeps the debt visible without blocking merges. Remove
