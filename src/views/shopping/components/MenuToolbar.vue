@@ -36,10 +36,9 @@
       <IconButton label="Semana siguiente" icon="hi-chevron-right" @click="emit('next')" />
     </div>
     <label
-      class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 border-line bg-surface">
-      <v-icon name="hi-calendar" scale="0.75" class="text-ink-faint" aria-hidden="true" />
+      class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 transition-colors focus-within:border-action focus-within:ring-2 focus-within:ring-action/20">
       <span class="sr-only">Elegir semana</span>
-      <input type="date" class="bg-transparent text-xs font-semibold text-ink-soft outline-none text-ink-soft"
+      <input type="date" class="min-w-0 border-0 bg-transparent text-xs font-semibold text-ink-soft outline-none"
         :value="weekStart" @change="emit('selectWeek', $event)" />
     </label>
   </div>
