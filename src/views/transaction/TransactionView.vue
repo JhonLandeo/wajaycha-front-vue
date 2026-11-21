@@ -1,72 +1,6 @@
 <template>
   <div class="flex h-full flex-col gap-4 overflow-hidden bg-surface-raised/50 p-4 md:p-6">
-    <!-- Header Section -->
-    <div class="flex-shrink-0 mb-4">
-      <Card size="lg" padding="md">
-        <div class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-4">
-          <div class="flex flex-1 items-center gap-3 min-w-0">
-            <!-- Search Bar (Always visible) -->
-            <div class="relative flex-1 max-w-md">
-              <span class="absolute inset-y-0 left-0 flex items-center pl-3">
-                <v-icon name="hi-search" class="text-ink-faint" />
-              </span>
-              <input v-model="filterDashboard.search" type="text" placeholder="Buscar transacción..."
-                class="form-input !pl-12 w-full bg-surface-raised border-transparent rounded-2xl h-10 text-sm focus:bg-surface" />
-            </div>
-
-            <!--
-              Este botón se queda siempre: el inline solo muestra periodo,
-              tipo y categoría, pero el drawer todavía guarda monto y switches.
-            -->
-            <IconButton
-              icon="hi-adjustments"
-              :label="showFilters ? 'Ocultar filtros' : 'Mostrar filtros'"
-              variant="outline"
-              :selected="showFilters"
-              :expanded="showFilters"
-              @click="showFilters = !showFilters" />
-          </div>
-
-          <!--
-            Solo lo más relevante va en la fila: periodo, tipo y categoría.
-            Monto y los switches siguen en el drawer, que conserva el set
-            completo. `compact` los deja a la altura de los botones.
-          -->
-          <div v-if="filtersInline" :class="inlineFilterContainerClass" class="shrink-0">
-            <BaseDynamicFilter
-              v-model="filterDashboard"
-              :config="inlineFilterConfig"
-              :grid-class="transactionFilterGridClass"
-              compact />
-          </div>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <Button @click="openCreateModal">
-              <template #leading>
-                <v-icon name="hi-plus" />
-              </template>
-              Nueva
-            </Button>
-          </div>
-        </div>
-      </Card>
-
-      <!-- Sliding Filter Drawer -->
-      <BaseDrawer v-model="showFilters" title="Filtros de transacciones">
-        <BaseDynamicFilter v-model="filterDashboard" :config="drawerFilterConfig">
-          <template #footer>
-            <div class="mt-8 pt-8 border-t border-line-soft flex flex-wrap items-center gap-6">
-              <BaseSwitch v-model="filterDashboard.recurring" label="Recurrentes" />
-              <div class="h-4 w-px bg-line hidden sm:block"></div>
-              <div class="flex items-center gap-6">
-                <BaseSwitch v-model="filterDashboard.weekend" label="Fin de semana" />
-                <BaseSwitch v-model="filterDashboard.workday" label="Días laborables" />
-              </div>
-            </div>
-          </template>
-        </BaseDynamicFilter>
-      </BaseDrawer>
-    </div>
+    <TransactionToolbar :filter="filterDashboard" :categories="optionsCategory" @create="openCreateModal" />
 
     <div class="flex-1 min-h-0">
       <Table class="h-full" :fields="fields" :fetch-data="getTransaction" ref="tableRef"
@@ -157,14 +91,8 @@
 </template>
 <script lang="ts" setup>
 import Table from "@/components/TablePaginate.vue";
-import BaseDrawer from "@/components/BaseDrawer.vue";
-import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
-import type { FilterItem } from "@/components/BaseDynamicFilter.vue";
-import BaseSwitch from "@/components/BaseSwitch.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
 import type { SelectOption } from "@/components/BaseSelect.vue";
-import Button from "@/components/Button.vue";
-import Card from "@/components/Card.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import IconButton from "@/components/IconButton.vue";
 import TransactionModal from "@/views/transaction/components/TransactionModal.vue";
@@ -172,20 +100,19 @@ import TransactionNameCell from "@/views/transaction/components/TransactionNameC
 import TypeTransactionBadge from "@/views/transaction/components/TypeTransactionBadge.vue";
 import UpdateCategoryModal from "@/views/transaction/components/UpdateCategoryModal.vue";
 import TransactionListRow from "@/views/transaction/components/TransactionListRow.vue";
+import TransactionToolbar from "@/views/transaction/components/TransactionToolbar.vue";
 import TransactionActionsSheet from "@/views/transaction/components/TransactionActionsSheet.vue";
-import { ref, computed, watch } from "vue";
+import { ref, computed } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import { useRoute } from "vue-router";
 import type TablePaginate from "@/components/TablePaginate.vue";
 import { useTransactions } from "@/composables/useTransactions";
-import { useInlineFilters } from "@/composables/useInlineFilters";
 import { useIsMobile } from "@/composables/useMediaQuery";
 import { formatCurrency } from "@/utils/formatters";
 import { filterOptionByName } from "@/utils/search";
 import type { ITransaction } from "@/interfaces/ITransaction";
 
 const tableRef = ref<ComponentPublicInstance<typeof TablePaginate> | null>(null);
-const showFilters = ref(false);
 const isMobile = useIsMobile();
 
 /** El movimiento cuya hoja de acciones está abierta. `null` es "ninguna". */
@@ -329,88 +256,6 @@ const onSheetDelete = () => {
   selectedTransaction.value = null;
   if (id) requestDelete(id);
 };
-
-const allFilters = computed<FilterItem[]>(() => [
-  {
-    key: 'filterDate',
-    label: 'Periodo',
-    type: 'month-picker',
-    props: {
-      placeholder: 'Seleccionar mes'
-    }
-  },
-  {
-    key: 'type',
-    label: 'Tipo',
-    type: 'v-select',
-    options: [
-      { id: null, name: 'Todos los tipos' },
-      { id: 'expense', name: 'Gasto' },
-      { id: 'income', name: 'Ingreso' }
-    ],
-    props: {
-      clearable: false,
-      placeholder: 'Todos los tipos'
-    }
-  },
-  {
-    key: 'category',
-    label: 'Categoría',
-    type: 'v-select',
-    options: [
-      { id: null, name: 'Todas las categorías' },
-      { id: 'without_category', name: 'Sin categorías' },
-      ...optionsCategory.value
-    ],
-    props: {
-      clearable: false,
-      placeholder: 'Todas las categorías',
-      filterBy: filterOptionByName
-    }
-  },
-  {
-    key: 'amount',
-    label: 'Monto mínimo',
-    type: 'money',
-    props: {
-      masked: false,
-      thousands: ',',
-      decimal: '.',
-      precision: 2,
-    }
-  }
-]);
-
-/** Los tres filtros que más se usan y por eso se quedan a la vista. */
-const INLINE_FILTER_KEYS = ['filterDate', 'type', 'category'];
-
-const inlineFilterConfig = computed<FilterItem[]>(() =>
-  allFilters.value.filter((item) => INLINE_FILTER_KEYS.includes(item.key))
-);
-
-/** El drawer conserva el set completo, apilado a ancho completo. */
-const drawerFilterConfig = computed<FilterItem[]>(() =>
-  allFilters.value.map((item) => ({ ...item, colSpan: 'col-span-12' }))
-);
-
-// Tres filtros + buscador + botón "Nueva": a 1024 el buscador quedaría
-// demasiado angosto, así que la fila se arma recién desde 1152.
-const { filtersInline, inlineFilterContainerClass } = useInlineFilters(inlineFilterConfig, {
-  two: 1024,
-  three: 1152
-});
-
-// Categoría necesita más ancho que periodo y tipo para que "Todas las
-// categorías" no se parta en dos líneas.
-const transactionFilterGridClass = 'grid grid-cols-[1fr_1fr_1.5fr]';
-
-watch(filtersInline, (isInline) => {
-  // Si la ventana creció mientras el drawer estaba abierto, no dejarlo tapando
-  // filtros que ya se ven en la página.
-  if (isInline) {
-    showFilters.value = false;
-  }
-});
 
 const fields = [
   {
