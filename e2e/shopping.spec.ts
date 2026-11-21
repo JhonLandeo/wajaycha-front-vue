@@ -660,6 +660,9 @@ test.describe('recipes', () => {
     const calls = recordCalls(page, '/shopping/recipes');
     await page.goto('/shopping/recetario');
     await expect(page.getByText('Arroz con verduras')).toBeVisible();
+    await expect(page.getByRole('img', { name: /Arroz con verduras/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Editar' })).toHaveCount(2);
+    await expect(page.getByRole('button', { name: 'Más acciones' })).toHaveCount(2);
     const before = calls.length;
 
     await page.getByRole('searchbox', { name: 'Buscar' }).fill('pollo');

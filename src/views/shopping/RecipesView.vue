@@ -46,49 +46,9 @@
       <Button type="button" class="mt-4 min-h-11" @click="openAdd">Agregar mi primera receta</Button>
     </div>
 
-    <ul v-else-if="filteredRecipes.length > 0" class="space-y-3">
-      <li v-for="recipe in filteredRecipes" :key="recipe.id" class="card p-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <MealThumb :meal="recipe.meal_types[0] ?? 'lunch'" :title="recipe.name" :image-url="recipe.image_url" size="md" />
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base font-bold text-ink">{{ recipe.name }}</h3>
-              <span v-if="recipe.is_global"
-                class="rounded-full bg-surface-hover px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-ink-muted bg-surface-hover text-ink-soft">
-                Catálogo
-              </span>
-              <span v-else-if="recipe.origin === 'ai'"
-                class="rounded-full bg-ai/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-ai bg-ai/10 text-ai">
-                Propuesta IA
-              </span>
-              <span v-else
-                class="rounded-full bg-info/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-info bg-info/10 text-info">
-                Propia
-              </span>
-              <span v-if="!(recipe.is_enabled ?? recipe.is_active)"
-                class="rounded-full bg-warning/10 px-2 py-0.5 text-2xs font-bold uppercase tracking-wider text-warning bg-warning/10 text-warning">
-                Inactiva
-              </span>
-            </div>
-            <p class="mt-1 text-xs text-ink-muted">
-              {{ recipe.meal_types.map(mealLabel).join(' · ') }}
-              <span class="text-ink-faint">|</span>
-              {{ recipe.base_servings }} {{ recipe.base_servings === 1 ? 'porción' : 'porciones' }}
-              <template v-if="recipe.prep_minutes"> · {{ recipe.prep_minutes }} min</template>
-              <span class="text-ink-faint">|</span>
-              {{ recipe.ingredients.length }} {{ recipe.ingredients.length === 1 ? 'ingrediente' : 'ingredientes' }}
-            </p>
-            <p class="mt-1 truncate text-xs text-ink-faint">
-              {{ recipe.ingredients.map((ingredient) => ingredient.product_name).filter(Boolean).join(', ') }}
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="outline" @click="openEdit(recipe)">Editar</Button>
-            <IconButton label="Más acciones" icon="hi-dots-horizontal" variant="ghost"
-              @click="actionsFor = recipe" />
-          </div>
-        </div>
+    <ul v-else-if="filteredRecipes.length > 0" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <li v-for="recipe in filteredRecipes" :key="recipe.id" class="min-w-0">
+        <RecipeCard :recipe="recipe" @edit="openEdit" @actions="actionsFor = $event" />
       </li>
     </ul>
 
@@ -134,8 +94,7 @@ import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
 import BaseSelect from '@/components/BaseSelect.vue';
 import ConfirmDeleteSheet from '@/views/shopping/components/ConfirmDeleteSheet.vue';
 import Field from '@/components/Field.vue';
-import IconButton from '@/components/IconButton.vue';
-import MealThumb from '@/views/shopping/components/MealThumb.vue';
+import RecipeCard from '@/views/shopping/components/RecipeCard.vue';
 import RecipeForm from '@/views/shopping/components/RecipeForm.vue';
 import ShoppingLibraryNav from '@/views/shopping/components/ShoppingLibraryNav.vue';
 import Button from "@/components/Button.vue";
@@ -158,12 +117,6 @@ const formErrors = ref<Record<string, string>>({});
 const aiDraft = ref<IRecipeDraft | null>(null);
 const aiLoading = ref(false);
 const aiError = ref<string | null>(null);
-
-const mealLabel = (meal: MealType) => ({
-  breakfast: 'Desayuno',
-  lunch: 'Almuerzo',
-  dinner: 'Cena'
-})[meal];
 
 const MEAL_OPTIONS: { value: MealType | 'all'; label: string }[] = [
   { value: 'all', label: 'Todas' },

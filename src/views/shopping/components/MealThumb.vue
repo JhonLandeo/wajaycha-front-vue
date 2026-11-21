@@ -1,9 +1,9 @@
 <template>
-  <span v-if="showImage" :class="[sizeClass, toneClass]" class="inline-flex shrink-0 overflow-hidden border border-white/60 ring-1 ring-black/5 border-line ring-line/30">
+  <span v-if="showImage" :class="[sizeClass, toneClass, frameClass]" class="inline-flex shrink-0 overflow-hidden">
     <img :src="imageUrl!" :alt="alt" loading="lazy" class="h-full w-full object-cover" @error="imageFailed = true" />
   </span>
-  <span v-else role="img" :aria-label="alt" :class="[sizeClass, toneClass, muted ? 'opacity-50 grayscale' : '']"
-    class="inline-flex shrink-0 items-center justify-center border border-white/60 ring-1 ring-black/5 border-line ring-line/30">
+  <span v-else role="img" :aria-label="alt" :class="[sizeClass, toneClass, frameClass, muted ? 'opacity-50 grayscale' : '']"
+    class="inline-flex shrink-0 items-center justify-center">
     <span aria-hidden="true">{{ emoji }}</span>
   </span>
 </template>
@@ -19,14 +19,16 @@ const props = withDefaults(defineProps<{
   title?: string | null;
   kind?: MealKind;
   imageUrl?: string | null;
-  size?: 'xs' | 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   muted?: boolean;
+  flat?: boolean;
 }>(), {
   title: null,
   kind: null,
   imageUrl: null,
   size: 'sm',
-  muted: false
+  muted: false,
+  flat: false
 });
 
 const MEAL_LABELS: Record<MealType, string> = {
@@ -63,7 +65,8 @@ const FOOD_HINTS: ReadonlyArray<[RegExp, string]> = [
 const SIZES = {
   xs: 'h-7 w-7 rounded-lg text-sm',
   sm: 'h-9 w-9 rounded-xl text-lg',
-  md: 'h-12 w-12 rounded-2xl text-2xl'
+  md: 'h-12 w-12 rounded-2xl text-2xl',
+  lg: 'h-44 w-full rounded-none text-5xl'
 };
 
 const TONES: Record<MealType, string> = {
@@ -81,6 +84,9 @@ watch(() => props.imageUrl, () => {
 const showImage = computed(() => Boolean(props.imageUrl) && !imageFailed.value);
 const sizeClass = computed(() => SIZES[props.size]);
 const toneClass = computed(() => TONES[props.meal]);
+const frameClass = computed(() =>
+  props.flat ? '' : 'border border-white/60 ring-1 ring-black/5 border-line ring-line/30'
+);
 
 const emoji = computed(() => {
   if (props.kind === 'leftover') return '🍱';
