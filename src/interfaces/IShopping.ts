@@ -464,6 +464,8 @@ export interface IPlanLine {
     soonest_expiry_on: string | null;
     price?: ILinePrice | null;
     wholesale_trend?: IWholesaleTrend | null;
+    /** Persisted per week by the unified list (ADR-0048 D5). */
+    checked?: boolean;
 }
 
 /** A covered product carries no price by contract. */

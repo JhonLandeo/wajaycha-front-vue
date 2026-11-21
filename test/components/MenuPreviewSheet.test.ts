@@ -134,6 +134,33 @@ describe('MenuPreviewSheet', () => {
     expect(screen.getByText('IA')).toBeInTheDocument();
   });
 
+  it('resume cuántas comidas cambian, se mantienen o se quitan', () => {
+    render(MenuPreviewSheet, {
+      props: {
+        preview: preview(),
+        current: {
+          ...preview(),
+          entries: [
+            entry({ id: 1, plan_date: '2027-01-04', meal_type: 'lunch', recipe_id: 7 }),
+            entry({ id: 9, plan_date: '2027-01-04', meal_type: 'breakfast' })
+          ]
+        },
+        source: 'ai',
+        applying: false,
+        error: null,
+        alternativeLoading: null,
+        chatMessages: [],
+        chatSending: false,
+        chatError: null
+      },
+      global: { stubs: { 'v-icon': true } }
+    });
+
+    expect(screen.getByText(/comida cambia/)).toBeInTheDocument();
+    expect(screen.getByText(/se mantiene/)).toBeInTheDocument();
+    expect(screen.getByText(/se quita/)).toBeInTheDocument();
+  });
+
   it('emite la comida para la que se pide otra opción', async () => {
     const { emitted } = renderSheet();
 

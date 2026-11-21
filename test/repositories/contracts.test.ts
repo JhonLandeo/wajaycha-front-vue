@@ -124,6 +124,8 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['ShoppingRepository.groceryBudgetLink', () => ShoppingRepository.groceryBudgetLink(), 'GET', '/shopping/grocery-budget-link'],
   ['ShoppingRepository.updateGroceryBudgetLink', () => ShoppingRepository.updateGroceryBudgetLink(12), 'PUT', '/shopping/grocery-budget-link'],
   ['ShoppingRepository.weeklyPlan', () => ShoppingRepository.weeklyPlan(), 'GET', '/shopping/weekly-plan'],
+  ['ShoppingRepository.shoppingList', () => ShoppingRepository.shoppingList('2026-11-09', 'menu,habits'), 'GET', '/shopping/shopping-list'],
+  ['ShoppingRepository.setShoppingListCheck', () => ShoppingRepository.setShoppingListCheck('2026-11-09', 2, true), 'PATCH', '/shopping/shopping-list/checks'],
   ['RecipeRepository.index', () => RecipeRepository.index(), 'GET', '/shopping/recipes'],
   ['RecipeRepository.store', () => RecipeRepository.store({} as never), 'POST', '/shopping/recipes'],
   ['RecipeRepository.draft', () => RecipeRepository.draft('algo con pollo'), 'POST', '/shopping/recipes/draft'],

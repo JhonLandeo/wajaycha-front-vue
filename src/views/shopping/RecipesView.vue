@@ -1,8 +1,31 @@
 <template>
   <section>
+    <ShoppingLibraryNav />
+
     <div class="mb-3 flex items-center justify-between gap-3">
       <h2 class="text-lg font-bold text-ink">Recetas</h2>
       <Button type="button" class="min-h-11" @click="openAdd">Agregar receta</Button>
+    </div>
+
+    <div v-if="recipes.length > 0" class="mb-3 flex flex-wrap items-end gap-2">
+      <Field label="Buscar" input-id="recipe-search" class="min-w-0 flex-1">
+        <template #default="{ id }">
+          <input :id="id" v-model="query" type="search" class="form-input"
+            placeholder="Nombre o ingrediente" />
+        </template>
+      </Field>
+      <Field label="Comida" input-id="recipe-meal-filter" class="w-full sm:w-48">
+        <template #default="{ id }">
+          <BaseSelect :input-id="id" v-model="mealFilter" :options="MEAL_OPTIONS"
+            aria-label="Filtrar por comida" />
+        </template>
+      </Field>
+      <Field label="Origen" input-id="recipe-origin-filter" class="w-full sm:w-44">
+        <template #default="{ id }">
+          <BaseSelect :input-id="id" v-model="originFilter" :options="ORIGIN_OPTIONS"
+            aria-label="Filtrar por origen" />
+        </template>
+      </Field>
     </div>
 
     <div v-if="loading && recipes.length === 0" role="status" aria-label="Cargando las recetas" class="space-y-3 animate-pulse">
@@ -23,8 +46,8 @@
       <Button type="button" class="mt-4 min-h-11" @click="openAdd">Agregar mi primera receta</Button>
     </div>
 
-    <ul v-else class="space-y-3">
-      <li v-for="recipe in recipes" :key="recipe.id" class="card p-4">
+    <ul v-else-if="filteredRecipes.length > 0" class="space-y-3">
+      <li v-for="recipe in filteredRecipes" :key="recipe.id" class="card p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <MealThumb :meal="recipe.meal_types[0] ?? 'lunch'" :title="recipe.name" :image-url="recipe.image_url" size="md" />
           <div class="min-w-0">
@@ -60,18 +83,20 @@
             </p>
           </div>
 
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-hover" @click="toggleEnabled(recipe)">
-              {{ (recipe.is_enabled ?? recipe.is_active) ? 'Desactivar' : 'Activar' }}
-            </button>
-            <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-xs font-bold text-ink-soft hover:bg-surface-hover" @click="openEdit(recipe)">Editar</button>
-            <button v-if="!recipe.is_global" type="button"
-              class="min-h-10 rounded-xl border border-danger/30 px-3 text-xs font-bold text-danger hover:bg-danger/10 border-danger/30 text-danger hover:bg-danger/10"
-              @click="deleting = recipe">Eliminar</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" @click="openEdit(recipe)">Editar</Button>
+            <IconButton label="Más acciones" icon="hi-dots-horizontal" variant="ghost"
+              @click="actionsFor = recipe" />
           </div>
         </div>
       </li>
     </ul>
+
+    <div v-else class="card p-6 text-center">
+      <p class="text-base font-bold text-ink">No encontramos recetas</p>
+      <p class="mt-1 text-sm text-ink-muted">Prueba con otro nombre o cambia la comida.</p>
+      <Button variant="outline" class="mt-4" @click="clearFilters">Limpiar filtros</Button>
+    </div>
 
     <RecipeForm v-if="formOpen" :recipe="editing" :products="catalogue.products.value"
       :catalogue-loading="catalogue.loading.value" :catalogue-error="catalogue.error.value"
@@ -82,19 +107,37 @@
     <ConfirmDeleteSheet v-if="deleting" :title="`¿Eliminar la receta ${deleting.name}?`"
       description="La receta y sus ingredientes se borran. No se puede deshacer." :busy="saving"
       @close="deleting = null" @confirm="onConfirmDelete" />
+
+    <BaseBottomSheet v-if="actionsFor" :title="`Acciones de ${actionsFor.name}`" @close="actionsFor = null">
+      <div class="flex flex-col gap-2">
+        <Button variant="outline" block @click="runRecipeAction(toggleEnabled)">
+          {{ (actionsFor.is_enabled ?? actionsFor.is_active) ? 'Desactivar' : 'Activar' }}
+        </Button>
+        <Button v-if="!actionsFor.is_global" variant="danger-outline" block
+          @click="runRecipeAction(requestDelete)">
+          Eliminar
+        </Button>
+      </div>
+    </BaseBottomSheet>
   </section>
 </template>
 
 <script lang="ts" setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 import { useProductCatalogue } from '@/composables/useProductCatalogue';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import { validationErrorsOf } from '@/utils/apiErrors';
+import { matchesSearch } from '@/utils/shoppingFormat';
 import type { IRecipe, IRecipeDraft, IRecipePayload, MealType } from '@/interfaces/IShopping';
+import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
+import BaseSelect from '@/components/BaseSelect.vue';
 import ConfirmDeleteSheet from '@/views/shopping/components/ConfirmDeleteSheet.vue';
+import Field from '@/components/Field.vue';
+import IconButton from '@/components/IconButton.vue';
 import MealThumb from '@/views/shopping/components/MealThumb.vue';
 import RecipeForm from '@/views/shopping/components/RecipeForm.vue';
+import ShoppingLibraryNav from '@/views/shopping/components/ShoppingLibraryNav.vue';
 import Button from "@/components/Button.vue";
 
 const toast = useToast();
@@ -106,6 +149,10 @@ const error = ref<string | null>(null);
 const formOpen = ref(false);
 const editing = ref<IRecipe | null>(null);
 const deleting = ref<IRecipe | null>(null);
+const actionsFor = ref<IRecipe | null>(null);
+const query = ref('');
+const mealFilter = ref<MealType | 'all'>('all');
+const originFilter = ref<'all' | 'own' | 'catalog' | 'ai'>('all');
 const saving = ref(false);
 const formErrors = ref<Record<string, string>>({});
 const aiDraft = ref<IRecipeDraft | null>(null);
@@ -117,6 +164,46 @@ const mealLabel = (meal: MealType) => ({
   lunch: 'Almuerzo',
   dinner: 'Cena'
 })[meal];
+
+const MEAL_OPTIONS: { value: MealType | 'all'; label: string }[] = [
+  { value: 'all', label: 'Todas' },
+  { value: 'breakfast', label: 'Desayuno' },
+  { value: 'lunch', label: 'Almuerzo' },
+  { value: 'dinner', label: 'Cena' }
+];
+
+const ORIGIN_OPTIONS: { value: 'all' | 'own' | 'catalog' | 'ai'; label: string }[] = [
+  { value: 'all', label: 'Todas' },
+  { value: 'own', label: 'Propias' },
+  { value: 'catalog', label: 'Catálogo' },
+  { value: 'ai', label: 'IA' }
+];
+
+const filteredRecipes = computed(() => {
+  const meal = mealFilter.value;
+  const origin = originFilter.value;
+
+  return recipes.value.filter((recipe) => {
+    if (meal !== 'all' && !recipe.meal_types.includes(meal)) return false;
+    if (origin === 'own' && (recipe.is_global || recipe.origin === 'ai')) return false;
+    if (origin === 'catalog' && !recipe.is_global) return false;
+    if (origin === 'ai' && (recipe.is_global || recipe.origin !== 'ai')) return false;
+    if (query.value.trim() === '') return true;
+
+    const haystack = [
+      recipe.name,
+      ...recipe.ingredients.map((ingredient) => ingredient.product_name ?? '')
+    ].join(' ');
+
+    return matchesSearch(haystack, query.value);
+  });
+});
+
+const clearFilters = () => {
+  query.value = '';
+  mealFilter.value = 'all';
+  originFilter.value = 'all';
+};
 
 const load = async () => {
   loading.value = true;
@@ -147,6 +234,16 @@ const openEdit = (recipe: IRecipe) => {
   aiDraft.value = null;
   aiError.value = null;
   formOpen.value = true;
+};
+
+const runRecipeAction = (action: (recipe: IRecipe) => void) => {
+  const recipe = actionsFor.value;
+  actionsFor.value = null;
+  if (recipe) action(recipe);
+};
+
+const requestDelete = (recipe: IRecipe) => {
+  deleting.value = recipe;
 };
 
 const toggleEnabled = async (recipe: IRecipe) => {

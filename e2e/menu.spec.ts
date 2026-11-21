@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { refuseUndeclaredCalls, signIn } from './support/api';
-import { mealPlan, recipe, stubShopping } from './support/shopping';
+import { fulfil, mealPlan, recipe, stubShopping } from './support/shopping';
 
 test.beforeEach(async ({ page }) => {
   await refuseUndeclaredCalls(page);
@@ -35,4 +35,54 @@ test('cambia el plato de un menú guardado y la hoja sigue abierta', async ({ pa
   await expect(sheet.getByRole('button', { name: /Sopa ligera/ })).toBeVisible();
   await sheet.getByRole('button', { name: 'Guardar comida' }).click();
   await expect(page.getByRole('button', { name: /Sopa ligera/ }).first()).toBeVisible();
+});
+
+test('keeps the primary actions visible and the rest behind Más acciones', async ({ page }) => {
+  await stubShopping(page);
+  await page.goto('/shopping/menu');
+
+  await expect(page.getByRole('button', { name: 'Sugerir semana' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ver compra' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Más acciones' }).click();
+
+  const sheet = page.getByRole('dialog', { name: 'Más acciones' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Presupuesto de comida' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Compra por hábitos' })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Vaciar semana' })).toBeVisible();
+});
+
+test('sugiere y previsualiza sin guardar', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
+  await stubShopping(page);
+  await page.route('**/api/shopping/menu/suggest/preview*', (route) =>
+    fulfil(route, { data: mealPlan(), source: 'ai' })
+  );
+
+  await page.goto('/shopping/menu');
+  await page.getByRole('button', { name: 'Sugerir semana' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Previsualizar semana' })).toBeVisible();
+  await expect(page.getByText(/comidas cambian/)).toBeVisible();
+});
+
+test('abre el presupuesto desde Más acciones', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
+  await stubShopping(page);
+  await page.goto('/shopping/menu');
+
+  await page.getByRole('button', { name: 'Más acciones' }).click();
+  await page.getByRole('button', { name: 'Presupuesto de comida' }).click();
+  await expect(page.getByRole('dialog', { name: 'Presupuesto de comida' })).toBeVisible();
+});
+
+test('vacía la semana desde Más acciones', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
+  await stubShopping(page);
+  await page.goto('/shopping/menu');
+
+  await page.getByRole('button', { name: 'Más acciones' }).click();
+  await page.getByRole('button', { name: 'Vaciar semana' }).click();
+  await expect(page.getByRole('dialog', { name: /Vaciar la semana/ })).toBeVisible();
 });

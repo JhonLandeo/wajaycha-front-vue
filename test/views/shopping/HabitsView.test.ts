@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/vue';
 import { flushPromises } from '@vue/test-utils';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { createMemoryHistory, createRouter } from 'vue-router';
 import { server, API } from '../../msw/server';
 import HabitsView from '@/views/shopping/HabitsView.vue';
 import type { IConsumptionHabit, IProduct } from '@/interfaces/IShopping';
@@ -37,7 +38,17 @@ const serve = (rows: IConsumptionHabit[]) => {
 };
 
 const mountView = async () => {
-  render(HabitsView, { global: { stubs: { 'v-icon': true } } });
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/shopping/habitos', name: 'shopping-habits', component: { template: '<div />' } },
+      { path: '/shopping/recetario', name: 'shopping-recipes', component: { template: '<div />' } },
+      { path: '/shopping/despensa', name: 'shopping-pantry', component: { template: '<div />' } },
+      { path: '/shopping/compra', name: 'shopping-compra', component: { template: '<div />' } }
+    ]
+  });
+  await router.push('/shopping/habitos');
+  render(HabitsView, { global: { plugins: [router], stubs: { 'v-icon': true } } });
   await flushPromises();
 };
 

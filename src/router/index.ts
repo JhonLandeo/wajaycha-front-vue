@@ -133,15 +133,19 @@ const router = createRouter({
         },
         {
           path: 'plan',
-          name: 'shopping-plan',
-          component: () => import('@/views/shopping/ShoppingPlanView.vue'),
-          meta: { breadcrumb: 'Lista por hábitos' }
+          redirect: (to) => ({ name: 'shopping-compra', query: { ...to.query, sources: 'habits' } })
         },
         {
           path: 'today',
           name: 'shopping-today',
           component: () => import('@/views/shopping/TodayView.vue'),
           meta: { breadcrumb: 'Hoy' }
+        },
+        {
+          path: 'compra',
+          name: 'shopping-compra',
+          component: () => import('@/views/shopping/ShoppingCompraView.vue'),
+          meta: { breadcrumb: 'Compra' }
         },
         {
           path: 'menu',
@@ -155,9 +159,7 @@ const router = createRouter({
             },
             {
               path: 'list',
-              name: 'shopping-menu-list',
-              component: () => import('@/views/shopping/MenuShoppingView.vue'),
-              meta: { breadcrumb: 'Compra' }
+              redirect: (to) => ({ name: 'shopping-compra', query: { ...to.query, sources: 'menu' } })
             }
           ]
         },
@@ -171,13 +173,14 @@ const router = createRouter({
               name: 'shopping-pantry',
               component: () => import('@/views/shopping/PantryView.vue')
             },
-            {
-              path: 'habitos',
-              name: 'shopping-habits',
-              component: () => import('@/views/shopping/HabitsView.vue'),
-              meta: { breadcrumb: 'Hábitos' }
-            }
+            { path: 'habitos', redirect: { name: 'shopping-habits' } }
           ]
+        },
+        {
+          path: 'habitos',
+          name: 'shopping-habits',
+          component: () => import('@/views/shopping/HabitsView.vue'),
+          meta: { breadcrumb: 'Hábitos' }
         },
         {
           path: 'recetario',

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { refuseUndeclaredCalls, signIn } from './support/api';
+import { recordCalls, refuseUndeclaredCalls, signIn } from './support/api';
 import {
   CATEGORIES,
   PRODUCTS,
@@ -10,8 +10,10 @@ import {
   habit,
   line,
   foodBudget,
+  mealPlan,
   pantryItem,
   plan,
+  recipe,
   stubShopping,
   unknownPrice
 } from './support/shopping';
@@ -133,18 +135,18 @@ test.describe('plan: price presentation', () => {
 
     await page.getByRole('link', { name: 'Declarar hábitos' }).click();
 
-    await expect(page).toHaveURL(/\/shopping\/despensa\/habitos$/);
+    await expect(page).toHaveURL(/\/shopping\/habitos$/);
   });
 
   test('offers a retry when the plan cannot load', async ({ page }) => {
     await stubShopping(page);
     let fail = true;
-    await page.route('**/api/shopping/weekly-plan*', (route) =>
+    await page.route('**/api/shopping/shopping-list*', (route) =>
       fail ? fulfil(route, { message: 'Server Error' }, 500) : fulfil(route, { data: plan() })
     );
     await page.goto('/shopping/plan');
 
-    await expect(page.getByText('No pudimos cargar tu plan de compras.')).toBeVisible();
+    await expect(page.getByText('No pudimos calcular la compra.')).toBeVisible();
     fail = false;
     await page.getByRole('button', { name: 'Reintentar' }).click();
 
@@ -157,7 +159,7 @@ test.describe('plan: ceiling states', () => {
     await stubShopping(page);
     let putBody: unknown = null;
     let linked = false;
-    await page.route('**/api/shopping/weekly-plan*', (route) =>
+    await page.route('**/api/shopping/shopping-list*', (route) =>
       fulfil(route, {
         data: linked
           ? plan({
@@ -272,19 +274,220 @@ test.describe('plan: ceiling states', () => {
   });
 });
 
-test.describe('navigation', () => {
-  test('the sidebar entry leads to the plan and the tabs switch screens', async ({ page }) => {
-    await stubShopping(page);
-    await page.goto('/dashboard');
+test.describe('home: hoy', () => {
+  const menuDate = '2026-11-09';
+
+  const plannedEntry = (over: Record<string, unknown>) => ({
+    id: 1,
+    plan_date: menuDate,
+    meal_type: 'breakfast',
+    meal_type_label: 'Desayuno',
+    kind: 'recipe',
+    kind_label: 'Receta',
+    status: 'planned',
+    status_label: 'Pendiente',
+    recipe_id: 1,
+    recipe: { id: 1, name: 'Pan con palta' },
+    drink_recipe_id: null,
+    drink_recipe: null,
+    servings: 2,
+    cook_servings: 2,
+    leftover_of_entry_id: null,
+    leftover_from: null,
+    notes: null,
+    ...over
+  });
+
+  test('shows the three meals, the next one as the primary action, and marks it cooked', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-09T12:00:00-05:00'));
+
+    const breakfast = plannedEntry({ id: 1, meal_type: 'breakfast', meal_type_label: 'Desayuno' });
+    const lunch = plannedEntry({
+      id: 2,
+      meal_type: 'lunch',
+      meal_type_label: 'Almuerzo',
+      recipe: { id: 2, name: 'Arroz con pollo' }
+    });
+    const changes: { status: string }[] = [];
+
+    await stubShopping(page, {
+      menu: mealPlan({
+        week: { starts_on: menuDate, ends_on: '2026-11-15' },
+        entries: [breakfast, lunch]
+      })
+    });
+    await page.route('**/api/shopping/menu/entries/*/status', (route) => {
+      const body = route.request().postDataJSON() as { status: string };
+      changes.push(body);
+      const labels: Record<string, string> = {
+        planned: 'Pendiente',
+        cooked: 'Cociné',
+        leftover: 'Comí sobras',
+        ate_out: 'Comí fuera',
+        skipped: 'No cociné'
+      };
+      return fulfil(route, {
+        data: { ...lunch, status: body.status, status_label: labels[body.status] ?? 'Pendiente' }
+      });
+    });
 
     await page.goto('/shopping');
-    await expect(page.getByRole('heading', { name: 'Menú, compras y despensa' })).toBeVisible();
 
-    await page.locator('a[href="/shopping/despensa"]').click();
+    await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
+    await expect(page.getByText(/Desayuno/)).toBeVisible();
+    await expect(page.getByText(/Almuerzo/)).toBeVisible();
+    await expect(page.getByText(/Cena/)).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Arroz con pollo' })).toBeVisible();
+    await expect(page.getByText('Compra del menú')).toBeVisible();
+    await expect(page.getByText('Compra por hábitos')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Cociné' }).first().click();
+
+    await expect(page.getByRole('heading', { name: 'Sin planificar' })).toBeVisible();
+    await expect(page.getByText('Arroz con pollo actualizado.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Deshacer' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Arroz con pollo' })).toBeVisible();
+    expect(changes).toEqual([{ status: 'cooked' }, { status: 'planned' }]);
+  });
+
+  test('the overflow changes a meal to an exception', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-09T12:00:00-05:00'));
+    const lunch = plannedEntry({
+      id: 2,
+      meal_type: 'lunch',
+      meal_type_label: 'Almuerzo',
+      recipe: { id: 2, name: 'Arroz con pollo' }
+    });
+    const changes: { status: string }[] = [];
+
+    await stubShopping(page, {
+      menu: mealPlan({
+        week: { starts_on: menuDate, ends_on: '2026-11-15' },
+        entries: [lunch]
+      })
+    });
+    await page.route('**/api/shopping/menu/entries/*/status', (route) => {
+      const body = route.request().postDataJSON() as { status: string };
+      changes.push(body);
+      return fulfil(route, { data: { ...lunch, status: body.status, status_label: 'Comí fuera' } });
+    });
+
+    await page.goto('/shopping');
+    await page.getByRole('button', { name: 'Más estados' }).first().click();
+
+    const sheet = page.getByRole('dialog', { name: /Estado de Arroz con pollo/ });
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole('button', { name: 'Comí fuera' }).click();
+
+    await expect(page.getByText('Comí fuera')).toBeVisible();
+    expect(changes).toEqual([{ status: 'ate_out' }]);
+  });
+
+  test('the week strip jumps to another day of the same week', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-09T12:00:00-05:00'));
+    const lunch = plannedEntry({
+      id: 1,
+      plan_date: '2026-11-10',
+      meal_type: 'lunch',
+      meal_type_label: 'Almuerzo',
+      recipe: { id: 2, name: 'Sopa ligera' }
+    });
+
+    await stubShopping(page, {
+      menu: mealPlan({
+        week: { starts_on: menuDate, ends_on: '2026-11-15' },
+        entries: [lunch]
+      })
+    });
+
+    await page.goto('/shopping');
+    await expect(page.getByText('Esta semana')).toBeVisible();
+
+    await page.getByRole('link', { name: /M 10/ }).click();
+
+    await expect(page).toHaveURL(/\/shopping\/today\?date=2026-11-10/);
+    await expect(page.getByRole('heading', { name: 'Martes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sopa ligera' })).toBeVisible();
+  });
+
+  test('the primary Agregar opens the menu with that meal ready to edit', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-09T12:00:00-05:00'));
+    await stubShopping(page, {
+      menu: mealPlan({ week: { starts_on: menuDate, ends_on: '2026-11-15' } }),
+      recipes: []
+    });
+
+    await page.goto('/shopping');
+    await page.getByRole('button', { name: 'Agregar' }).first().click();
+
+    await expect(page).toHaveURL(/\/shopping\/menu\?/);
+    await expect(page.getByRole('dialog', { name: /Almuerzo/ })).toBeVisible();
+  });
+
+  test('shows an error for the day and keeps the shopping card when the menu fails', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-09T12:00:00-05:00'));
+    await stubShopping(page);
+
+    let fail = true;
+    await page.route(/\/api\/shopping\/menu\?/, (route) =>
+      fail
+        ? fulfil(route, { message: 'Server Error' }, 500)
+        : fulfil(route, { data: mealPlan({ week: { starts_on: menuDate, ends_on: '2026-11-15' } }) })
+    );
+
+    await page.goto('/shopping');
+
+    await expect(page.getByText('No pudimos cargar tu día.')).toBeVisible();
+    await expect(page.getByText('Compra del menú')).toBeVisible();
+
+    fail = false;
+    await page.getByRole('button', { name: 'Reintentar' }).click();
+
+    await expect(page.getByText('Sin planificar').first()).toBeVisible();
+  });
+});
+
+test.describe('navigation', () => {
+  test('the home links to the food sections and habits leaves the pantry', async ({ page }) => {
+    await stubShopping(page);
+    await page.goto('/shopping');
+
+    await expect(page.getByRole('heading', { name: 'Hoy' })).toBeVisible();
+
+    await page.getByRole('link', { name: 'Cocina', exact: true }).click();
+    await expect(page).toHaveURL(/\/shopping\/recetario$/);
+
+    await page.getByRole('link', { name: 'Despensa', exact: true }).click();
     await expect(page).toHaveURL(/\/shopping\/despensa$/);
 
     await page.getByRole('link', { name: 'Hábitos', exact: true }).click();
-    await expect(page).toHaveURL(/\/shopping\/despensa\/habitos$/);
+    await expect(page).toHaveURL(/\/shopping\/habitos$/);
+  });
+});
+
+test.describe('compra', () => {
+  test('checks a product, persists the mark and updates the cart', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-10-05T12:00:00-05:00'));
+    let patched: unknown = null;
+
+    await stubShopping(page);
+    await page.route('**/api/shopping/shopping-list/checks', (route) => {
+      patched = route.request().postDataJSON();
+      return fulfil(route, { data: { product_id: 2, checked: true } });
+    });
+
+    await page.goto('/shopping/compra');
+
+    const check = page.getByRole('checkbox', { name: 'Marcar Pollo' });
+    await expect(check).not.toBeChecked();
+
+    await check.check();
+
+    await expect(check).toBeChecked();
+    await expect(page.getByText('Llevas 1 de 1 productos')).toBeVisible();
+    expect(patched).toEqual({ week_start: '2026-10-05', product_id: 2, checked: true });
   });
 });
 
@@ -301,6 +504,25 @@ test.describe('pantry', () => {
     await expect(page.getByText('2.5 kg · Comprado')).toBeVisible();
     await expect(page.getByText('vencido')).toBeVisible();
     await expect(page.getByText('Venció el 01/01')).toBeVisible();
+  });
+
+  test('filters by name without asking the API again', async ({ page }) => {
+    await stubShopping(page, {
+      pantry: [
+        pantryItem(),
+        pantryItem({ id: 2, product_id: 3, product: PRODUCTS[2], unit: 'l', quantity: '1.000' })
+      ]
+    });
+    const calls = recordCalls(page, '/shopping/pantry-items');
+    await page.goto('/shopping/despensa');
+    await expect(page.getByText('2.5 kg · Comprado')).toBeVisible();
+    const before = calls.length;
+
+    await page.getByRole('searchbox', { name: 'Buscar en tu despensa' }).fill('aceite');
+
+    await expect(page.getByText('Arroz')).toHaveCount(0);
+    await expect(page.getByText('1 l · Comprado')).toBeVisible();
+    expect(calls.length).toBe(before);
   });
 
   test('adds an item: picks a product, saves, and the list refreshes', async ({ page }) => {
@@ -421,6 +643,33 @@ test.describe('pantry', () => {
   });
 });
 
+test.describe('recipes', () => {
+  test('searches by name or ingredient without asking the API again', async ({ page }) => {
+    await stubShopping(page, {
+      recipes: [
+        recipe({ id: 1, name: 'Arroz con verduras' }),
+        recipe({
+          id: 2,
+          name: 'Sopa ligera',
+          ingredients: [
+            { id: 2, product_id: 2, product_name: 'Pollo', quantity: 0.5, unit: 'kg', is_optional: false }
+          ]
+        })
+      ]
+    });
+    const calls = recordCalls(page, '/shopping/recipes');
+    await page.goto('/shopping/recetario');
+    await expect(page.getByText('Arroz con verduras')).toBeVisible();
+    const before = calls.length;
+
+    await page.getByRole('searchbox', { name: 'Buscar' }).fill('pollo');
+
+    await expect(page.getByText('Arroz con verduras')).toHaveCount(0);
+    await expect(page.getByText('Sopa ligera')).toBeVisible();
+    expect(calls.length).toBe(before);
+  });
+});
+
 test.describe('habits', () => {
   test('adds a habit whose unit is the product unit and cannot be edited', async ({ page }) => {
     let habits: unknown[] = [];
@@ -434,7 +683,7 @@ test.describe('habits', () => {
       }
       return fulfil(route, { data: habits });
     });
-    await page.goto('/shopping/despensa/habitos');
+    await page.goto('/shopping/habitos');
 
     await page.getByRole('button', { name: 'Declarar mi primer hábito' }).click();
     const dialog = page.getByRole('dialog');
@@ -458,7 +707,7 @@ test.describe('habits', () => {
       if (route.request().method() === 'POST') posts += 1;
       return fulfil(route, { data: [] });
     });
-    await page.goto('/shopping/despensa/habitos');
+    await page.goto('/shopping/habitos');
 
     await page.getByRole('button', { name: 'Declarar mi primer hábito' }).click();
     const dialog = page.getByRole('dialog');
@@ -479,7 +728,7 @@ test.describe('habits', () => {
       habits = [];
       return fulfil(route, { status: 'deleted' });
     });
-    await page.goto('/shopping/despensa/habitos');
+    await page.goto('/shopping/habitos');
 
     await page.getByRole('button', { name: 'Eliminar Pollo' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
@@ -561,7 +810,7 @@ test.describe('at 360px', () => {
       habits: [habit({ product: { ...PRODUCTS[1], name: LONG } })]
     });
 
-    for (const path of ['/shopping/despensa', '/shopping/despensa/habitos']) {
+    for (const path of ['/shopping/despensa', '/shopping/habitos']) {
       await page.goto(path);
       await expect(page.getByText(LONG)).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

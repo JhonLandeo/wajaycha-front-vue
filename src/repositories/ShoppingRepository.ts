@@ -72,4 +72,19 @@ export default class ShoppingRepository {
     static async weeklyPlan() {
         return await apiClient.get("/shopping/weekly-plan");
     }
+
+    /** One Compra: menu + habits − pantry, with the persisted check-off. */
+    static async shoppingList(weekStart: string, sources: string) {
+        return await apiClient.get("/shopping/shopping-list", {
+            params: { week_start: weekStart, sources }
+        });
+    }
+
+    static async setShoppingListCheck(weekStart: string, productId: number, checked: boolean) {
+        return await apiClient.patch("/shopping/shopping-list/checks", {
+            week_start: weekStart,
+            product_id: productId,
+            checked
+        });
+    }
 }

@@ -1,11 +1,17 @@
 <!--
-    Una linea de la lista de compras: fila, no tabla. El nombre y la cantidad a
-    la izquierda, el bloque de precio a la derecha; `min-w-0` + `break-words`
+    Una linea de la lista de compras: fila, no tabla. La marca vive a la
+    izquierda con un objetivo tactil de 44 px; el nombre y la cantidad siguen a
+    la derecha, y el bloque de precio queda al final. `min-w-0` + `break-words`
     para que un nombre largo no empuje la fila mas ancho que 360 px.
 -->
 <template>
-    <li class="flex items-start justify-between gap-3 py-3">
-        <div class="min-w-0 flex-1">
+    <li class="flex items-start gap-3 py-3">
+        <label class="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
+            <input type="checkbox" class="h-5 w-5 accent-action" :checked="line.checked ?? false"
+                :aria-label="`Marcar ${line.product_name}`" @change="emit('toggle', line)" />
+        </label>
+
+        <div class="min-w-0 flex-1" :class="line.checked ? 'opacity-60 line-through' : ''">
             <p class="break-words text-sm font-bold text-ink">
                 {{ line.product_name }}
             </p>
@@ -26,6 +32,10 @@ import LinePrice from "@/views/shopping/components/LinePrice.vue";
 import TrendChip from "@/views/shopping/components/TrendChip.vue";
 
 const props = defineProps<{ line: IPlanLine }>();
+
+const emit = defineEmits<{
+    (e: 'toggle', line: IPlanLine): void;
+}>();
 
 const quantity = computed(() => formatQuantity(props.line.to_buy_quantity, props.line.unit));
 </script>

@@ -2,7 +2,7 @@
   <section>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg font-bold text-ink">Hoy</h2>
+        <h2 class="text-lg font-bold text-ink">{{ dayTitle }}</h2>
         <p class="text-sm text-ink-muted">{{ todayLabel }}</p>
       </div>
       <div class="flex flex-wrap gap-2">
@@ -10,9 +10,9 @@
           class="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-3 text-sm font-bold text-ink-soft hover:bg-surface-hover">
           Ver menú
         </router-link>
-        <router-link :to="{ name: 'shopping-menu-list', query: { week_start: weekStart } }"
+        <router-link :to="{ name: 'shopping-compra', query: { week_start: weekStart, sources: 'menu' } }"
           class="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-3 text-sm font-bold text-ink-soft hover:bg-surface-hover">
-          Ver compra
+          Compra del menú
         </router-link>
       </div>
     </div>
@@ -50,7 +50,7 @@
         </div>
 
         <div v-if="entryFor(meal.value)" class="mt-3 flex flex-wrap gap-1.5">
-          <button v-for="option in STATUS_OPTIONS" :key="option.value" type="button"
+          <button v-for="option in MEAL_STATUS_OPTIONS" :key="option.value" type="button"
             class="min-h-10 rounded-xl border px-2.5 text-2xs font-bold transition-colors disabled:opacity-50"
             :class="entryFor(meal.value)!.status === option.value
               ? 'border-action bg-action/10 text-action-strong '
@@ -66,14 +66,14 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { useToast } from 'vue-toastification';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
 import { todayInLima } from '@/utils/shoppingFormat';
+import { MEAL_STATUS_OPTIONS, type MealEntryStatus } from '@/utils/mealStatus';
 import type { IMealPlan, IMealPlanEntry, MealType } from '@/interfaces/IShopping';
 import Button from "@/components/Button.vue";
-
-type EntryStatus = 'planned' | 'cooked' | 'leftover' | 'ate_out' | 'skipped';
 
 const MEALS: { value: MealType; label: string }[] = [
   { value: 'breakfast', label: 'Desayuno' },
@@ -81,17 +81,13 @@ const MEALS: { value: MealType; label: string }[] = [
   { value: 'dinner', label: 'Cena' }
 ];
 
-const STATUS_OPTIONS: { value: EntryStatus; label: string }[] = [
-  { value: 'planned', label: 'Pendiente' },
-  { value: 'cooked', label: 'Cociné' },
-  { value: 'leftover', label: 'Comí sobras' },
-  { value: 'ate_out', label: 'Comí fuera' },
-  { value: 'skipped', label: 'No cociné' }
-];
-
+const route = useRoute();
 const toast = useToast();
-const today = todayInLima();
-const weekStart = mondayOf(today);
+const selectedDate = computed(() => {
+  const value = route.query.date;
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : todayInLima();
+});
+const weekStart = computed(() => mondayOf(selectedDate.value));
 const menu = ref<IMealPlan | null>(null);
 const loading = ref(false);
 const error = ref<string | null>(null);
@@ -102,12 +98,12 @@ const activeMeals = computed(() =>
 );
 
 const isPlannedDay = computed(() => {
-  const weekday = isoWeekday(today);
+  const weekday = isoWeekday(selectedDate.value);
   return menu.value?.settings.plan_weekdays.includes(weekday) ?? false;
 });
 
 const todayLabel = computed(() => {
-  const date = parseIso(today);
+  const date = parseIso(selectedDate.value);
   return new Intl.DateTimeFormat('es-PE', {
     weekday: 'long',
     day: 'numeric',
@@ -116,8 +112,19 @@ const todayLabel = computed(() => {
   }).format(date);
 });
 
+const dayTitle = computed(() => {
+  if (selectedDate.value === todayInLima()) return 'Hoy';
+
+  const label = new Intl.DateTimeFormat('es-PE', {
+    weekday: 'long',
+    timeZone: 'America/Lima'
+  }).format(parseIso(selectedDate.value));
+
+  return label.charAt(0).toUpperCase() + label.slice(1);
+});
+
 const entryFor = (meal: MealType): IMealPlanEntry | null =>
-  menu.value?.entries.find((entry) => entry.plan_date === today && entry.meal_type === meal) ?? null;
+  menu.value?.entries.find((entry) => entry.plan_date === selectedDate.value && entry.meal_type === meal) ?? null;
 
 const entryTitle = (entry: IMealPlanEntry): string => {
   if (entry.kind === 'eat_out') return 'Comer fuera';
@@ -138,7 +145,7 @@ const load = async () => {
   error.value = null;
 
   try {
-    const { data } = await MealPlanRepository.show(weekStart);
+    const { data } = await MealPlanRepository.show(weekStart.value);
     menu.value = data.data;
   } catch {
     error.value = 'No pudimos cargar el menú de hoy.';
@@ -147,7 +154,7 @@ const load = async () => {
   }
 };
 
-const mark = async (entry: IMealPlanEntry, status: EntryStatus) => {
+const mark = async (entry: IMealPlanEntry, status: MealEntryStatus) => {
   if (updatingId.value !== null) return;
 
   updatingId.value = entry.id;
@@ -185,6 +192,10 @@ function mondayOf(value: string): string {
   date.setDate(date.getDate() - offset);
   return isoDate(date);
 }
+
+watch(selectedDate, () => {
+  void load();
+});
 
 onMounted(load);
 </script>

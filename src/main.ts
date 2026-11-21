@@ -114,7 +114,8 @@ import {
   HiSparkles,
   HiPencil,
   HiArrowRight,
-  HiTrash
+  HiTrash,
+  HiDotsHorizontal
 } from "oh-vue-icons/icons";
 
 addIcons(
@@ -184,7 +185,8 @@ addIcons(
   HiSparkles,
   HiPencil,
   HiArrowRight,
-  HiTrash
+  HiTrash,
+  HiDotsHorizontal
 );
 
 const app = createApp(App);

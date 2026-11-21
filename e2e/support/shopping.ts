@@ -216,6 +216,7 @@ export async function stubShopping(
   await page.route('**/api/shopping/products*', (route) => fulfil(route, { data: PRODUCTS }));
   await page.route('**/api/all-categories*', (route) => fulfil(route, CATEGORIES));
   await page.route('**/api/shopping/weekly-plan*', (route) => fulfil(route, { data: answers.plan ?? plan() }));
+  await page.route('**/api/shopping/shopping-list*', (route) => fulfil(route, { data: answers.plan ?? plan() }));
   await page.route('**/api/shopping/grocery-budget-link*', (route) => fulfil(route, { data: answers.link ?? link() }));
   await page.route('**/api/shopping/food-budget*', (route) => fulfil(route, { data: answers.foodBudget ?? foodBudget() }));
   await page.route('**/api/shopping/recipes*', (route) => fulfil(route, { data: answers.recipes ?? [] }));

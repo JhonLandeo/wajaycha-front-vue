@@ -12,6 +12,7 @@ import {
   formatMoney,
   formatQuantity,
   isExpired,
+  isExpiringSoon,
   matchesSearch,
   partialNote,
   toDateInput,
@@ -136,6 +137,26 @@ describe('isExpired', () => {
 
   it('never expires an item that has no expiry', () => {
     expect(isExpired(null, '2026-10-08')).toBe(false);
+  });
+});
+
+describe('isExpiringSoon', () => {
+  it('is soon from today through the inclusive limit', () => {
+    expect(isExpiringSoon('2026-10-08', '2026-10-08')).toBe(true);
+    expect(isExpiringSoon('2026-10-15', '2026-10-08')).toBe(true);
+    expect(isExpiringSoon('2026-10-16', '2026-10-08')).toBe(false);
+  });
+
+  it('does not treat an expired item as soon', () => {
+    expect(isExpiringSoon('2026-10-07', '2026-10-08')).toBe(false);
+  });
+
+  it('reads the ISO datetime the API sends', () => {
+    expect(isExpiringSoon('2026-10-10T00:00:00.000000Z', '2026-10-08')).toBe(true);
+  });
+
+  it('never marks an item with no expiry', () => {
+    expect(isExpiringSoon(null, '2026-10-08')).toBe(false);
   });
 });
 

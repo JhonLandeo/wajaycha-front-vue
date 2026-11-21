@@ -82,6 +82,22 @@ export const isExpired = (expiresOn: string | null | undefined, today: string): 
     return date !== '' && date < today;
 };
 
+/** Between today and `days` days from today, inclusive. Expired is not "soon". */
+export const isExpiringSoon = (
+    expiresOn: string | null | undefined,
+    today: string,
+    days = 7
+): boolean => {
+    const date = toDateInput(expiresOn);
+
+    if (date === '' || date < today) return false;
+
+    const limit = new Date(`${today}T00:00:00Z`);
+    limit.setUTCDate(limit.getUTCDate() + days);
+
+    return date <= limit.toISOString().slice(0, 10);
+};
+
 const fold = (text: string): string =>
     text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 

@@ -1,13 +1,10 @@
 <template>
     <section>
+        <ShoppingLibraryNav />
+
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-lg font-bold text-ink">Despensa</h2>
-            <div class="flex items-center gap-2">
-                <router-link :to="{ name: 'shopping-habits' }" class="inline-flex min-h-11 items-center justify-center rounded-2xl border border-line px-3 text-sm font-bold text-ink-soft hover:bg-surface-hover">
-                    Hábitos
-                </router-link>
-                <Button type="button" class="min-h-11" @click="openAdd">Agregar</Button>
-            </div>
+            <Button type="button" class="min-h-11" @click="openAdd">Agregar</Button>
         </div>
 
         <div v-if="loading && items.length === 0" role="status" aria-label="Cargando la despensa" class="space-y-3 animate-pulse">
@@ -31,10 +28,33 @@
             </Button>
         </div>
 
-        <ul v-else class="divide-y divide-line-soft">
-            <PantryItemRow v-for="item in items" :key="item.id" :item="item" :today="today"
-                @edit="openEdit(item)" @remove="deleting = item" />
-        </ul>
+        <template v-else>
+            <div class="mb-3 flex flex-wrap items-end gap-2">
+                <Field label="Buscar en tu despensa" input-id="pantry-search" class="min-w-0 flex-1">
+                    <template #default="{ id }">
+                        <input :id="id" v-model="query" type="search" class="form-input"
+                            placeholder="Nombre del producto" />
+                    </template>
+                </Field>
+                <Field label="Vencimiento" input-id="pantry-expiry-filter" class="w-full sm:w-48">
+                    <template #default="{ id }">
+                        <BaseSelect :input-id="id" v-model="expiryFilter" :options="EXPIRY_OPTIONS"
+                            aria-label="Filtrar por vencimiento" />
+                    </template>
+                </Field>
+            </div>
+
+            <ul v-if="filteredItems.length > 0" class="divide-y divide-line-soft">
+                <PantryItemRow v-for="item in filteredItems" :key="item.id" :item="item" :today="today"
+                    @edit="openEdit(item)" @remove="deleting = item" />
+            </ul>
+
+            <div v-else class="card p-6 text-center">
+                <p class="text-base font-bold text-ink">No encontramos productos</p>
+                <p class="mt-1 text-sm text-ink-muted">Prueba con otro nombre.</p>
+                <Button variant="outline" class="mt-4" @click="clearFilters">Limpiar filtros</Button>
+            </div>
+        </template>
 
         <PantryItemForm v-if="formOpen" v-model:query="catalogue.query.value" :item="editing"
             :products="catalogue.filtered.value" :catalogue-loading="catalogue.loading.value"
@@ -49,20 +69,58 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { usePantry } from "@/composables/usePantry";
 import { useProductCatalogue } from "@/composables/useProductCatalogue";
 import type { IPantryItem, IPantryItemPayload } from "@/interfaces/IShopping";
-import { todayInLima } from "@/utils/shoppingFormat";
+import { isExpired, isExpiringSoon, matchesSearch, todayInLima } from "@/utils/shoppingFormat";
+import BaseSelect from "@/components/BaseSelect.vue";
 import ConfirmDeleteSheet from "@/views/shopping/components/ConfirmDeleteSheet.vue";
+import Field from "@/components/Field.vue";
 import PantryItemForm from "@/views/shopping/components/PantryItemForm.vue";
 import PantryItemRow from "@/views/shopping/components/PantryItemRow.vue";
+import ShoppingLibraryNav from "@/views/shopping/components/ShoppingLibraryNav.vue";
 import Button from "@/components/Button.vue";
 
 const { items, loading, error, saving, formErrors, load, save, remove, clearFormErrors } = usePantry();
 const catalogue = useProductCatalogue();
 
 const today = todayInLima();
+const query = ref("");
+const expiryFilter = ref<"all" | "soon" | "expired">("all");
+
+const EXPIRY_OPTIONS: { value: "all" | "soon" | "expired"; label: string }[] = [
+    { value: "all", label: "Todas" },
+    { value: "soon", label: "Vencen pronto" },
+    { value: "expired", label: "Vencidos" }
+];
+
+const expiryRank = (item: IPantryItem): number => {
+    if (!item.expires_on) return 2;
+    if (isExpired(item.expires_on, today)) return 0;
+    if (isExpiringSoon(item.expires_on, today)) return 1;
+    return 2;
+};
+
+const filteredItems = computed(() =>
+    items.value
+        .filter((item) => matchesSearch(item.product?.name ?? "", query.value))
+        .filter((item) => {
+            if (expiryFilter.value === "all") return true;
+            if (!item.expires_on) return false;
+            if (expiryFilter.value === "expired") return isExpired(item.expires_on, today);
+            return isExpiringSoon(item.expires_on, today);
+        })
+        .sort((a, b) =>
+            expiryRank(a) - expiryRank(b)
+            || (a.product?.name ?? "").localeCompare(b.product?.name ?? "")
+        )
+);
+
+const clearFilters = () => {
+    query.value = "";
+    expiryFilter.value = "all";
+};
 
 const formOpen = ref(false);
 const editing = ref<IPantryItem | null>(null);

@@ -3,165 +3,129 @@
     <header class="flex flex-wrap items-end justify-between gap-2">
       <div>
         <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Alimentación</p>
-        <h1 class="mt-0.5 text-2xl font-black tracking-tight text-ink">Menú, compras y despensa</h1>
+        <h1 class="mt-0.5 text-2xl font-black tracking-tight text-ink">Hoy</h1>
       </div>
       <p class="text-xs text-ink-muted">{{ todayLabel }}</p>
     </header>
 
-    <div v-if="loading" role="status" class="card p-5 text-sm text-ink-muted">Cargando tu alimentación…</div>
-
-    <div v-else class="grid gap-3 lg:grid-cols-2">
-      <div class="space-y-3">
-        <section class="card p-3" aria-labelledby="today-heading">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="today-heading" class="text-sm font-bold text-ink">Hoy</h2>
-            <router-link :to="{ name: 'shopping-today' }"
-              class="inline-flex min-h-8 items-center text-xs font-bold text-action-strong hover:underline ">
-              Ver hoy
-            </router-link>
-          </div>
-
-          <ul v-if="todayMeals.length > 0" class="mt-2 divide-y divide-line-soft">
-            <li v-for="meal in todayMeals" :key="meal.value" class="flex flex-wrap items-center gap-2 py-2">
-              <div class="w-16 shrink-0 text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ meal.label }}</div>
-              <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-semibold text-ink">{{ meal.recipe }}</p>
-                <p class="truncate text-2xs text-ink-faint">{{ meal.meta }}</p>
-              </div>
-              <span class="rounded-full bg-surface-hover px-2 py-0.5 text-2xs font-bold uppercase tracking-wide text-ink-muted bg-surface-hover text-ink-soft">
-                {{ meal.statusLabel }}
-              </span>
-            </li>
-          </ul>
-          <p v-else class="mt-2 text-sm text-ink-muted">
-            No hay comidas planificadas.
-            <router-link :to="{ name: 'shopping-menu' }"
-              class="inline-flex min-h-8 items-center font-bold text-action-strong hover:underline ">
-              Planificar
-            </router-link>
-          </p>
-        </section>
-
-        <section class="card p-3" aria-labelledby="shopping-heading">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 id="shopping-heading" class="text-sm font-bold text-ink">Compra de la semana</h2>
-              <p class="text-2xs text-ink-faint">{{ weekLabel }}</p>
-            </div>
-            <router-link :to="{ name: 'shopping-menu-list', query: { week_start: weekStart } }"
-              class="inline-flex min-h-8 items-center rounded-lg bg-action px-2.5 text-2xs font-bold text-white hover:bg-action-strong">
-              Ver compra
-            </router-link>
-          </div>
-          <div class="mt-2 grid grid-cols-3 gap-2 text-sm">
-            <div>
-              <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Estimado</p>
-              <p class="mt-0.5 text-base font-black tabular-nums text-ink">
-                {{ spending?.planned_cost !== null && spending?.planned_cost !== undefined ? formatMoney(spending.planned_cost) : 'Sin estimar' }}
-              </p>
-            </div>
-            <div>
-              <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Gasto real</p>
-              <p class="mt-0.5 text-base font-black tabular-nums text-ink">
-                {{ spending?.actual_spent !== null && spending?.actual_spent !== undefined ? formatMoney(spending.actual_spent) : 'Sin presupuesto' }}
-              </p>
-            </div>
-            <div>
-              <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Diferencia</p>
-              <p class="mt-0.5 text-base font-black tabular-nums"
-                :class="(spending?.difference ?? 0) > 0 ? 'text-danger' : 'text-action-strong '">
-                {{ spending?.difference !== null && spending?.difference !== undefined
-                  ? `${spending.difference > 0 ? '+' : ''}${formatMoney(spending.difference)}`
-                  : '—' }}
-              </p>
-            </div>
-          </div>
-          <div class="mt-2 flex flex-wrap gap-3 border-t border-line-soft pt-2 text-xs font-bold text-action-strong border-line ">
-            <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart, budget: '1' } }"
-              class="inline-flex min-h-8 items-center hover:underline">
-              Presupuesto
-            </router-link>
-            <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart } }"
-              class="inline-flex min-h-8 items-center hover:underline">
-              Revisar menú
-            </router-link>
-          </div>
-        </section>
-      </div>
-
-      <section class="card p-3" aria-labelledby="actions-heading">
-        <div class="flex items-center justify-between gap-2">
-          <h2 id="actions-heading" class="text-sm font-bold text-ink">Ir a</h2>
-          <p class="text-2xs text-ink-faint">Accesos directos</p>
-        </div>
-
-        <div class="mt-2 grid grid-cols-2 gap-2">
-          <router-link :to="{ name: 'shopping-menu' }"
-            class="flex min-h-18 items-center gap-2 rounded-xl border border-line-soft p-2.5 transition-colors hover:border-action/40 hover:bg-action/5 border-line hover:bg-surface-hover">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-action/10 text-action-strong ">
-              <v-icon name="hi-shopping-cart" scale="0.7" aria-hidden="true" />
-            </span>
-            <span class="min-w-0">
-              <span class="block text-xs font-bold text-ink">Menú</span>
-              <span class="block truncate text-2xs text-ink-faint">{{ menuSummary }}</span>
-            </span>
-          </router-link>
-
-          <router-link :to="{ name: 'shopping-pantry' }"
-            class="flex min-h-18 items-center gap-2 rounded-xl border border-line-soft p-2.5 transition-colors hover:border-action/40 hover:bg-action/5 border-line hover:bg-surface-hover">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-success/10 text-success bg-success/10 text-success">
-              <v-icon name="fa-boxes" scale="0.7" aria-hidden="true" />
-            </span>
-            <span class="min-w-0">
-              <span class="block text-xs font-bold text-ink">Despensa</span>
-              <span class="block truncate text-2xs text-ink-faint">{{ pantrySummary }}</span>
-            </span>
-          </router-link>
-
-          <router-link :to="{ name: 'shopping-recipes' }"
-            class="flex min-h-18 items-center gap-2 rounded-xl border border-line-soft p-2.5 transition-colors hover:border-action/40 hover:bg-action/5 border-line hover:bg-surface-hover">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info/10 text-info bg-info/10 text-info">
-              <v-icon name="fa-edit" scale="0.7" aria-hidden="true" />
-            </span>
-            <span class="min-w-0">
-              <span class="block text-xs font-bold text-ink">Recetario</span>
-              <span class="block truncate text-2xs text-ink-faint">{{ recipesSummary }}</span>
-            </span>
-          </router-link>
-
-          <router-link :to="{ name: 'shopping-habits' }"
-            class="flex min-h-18 items-center gap-2 rounded-xl border border-line-soft p-2.5 transition-colors hover:border-action/40 hover:bg-action/5 border-line hover:bg-surface-hover">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning bg-warning/10 text-warning">
-              <v-icon name="hi-refresh" scale="0.7" aria-hidden="true" />
-            </span>
-            <span class="min-w-0">
-              <span class="block text-xs font-bold text-ink">Hábitos</span>
-              <span class="block truncate text-2xs text-ink-faint">{{ habitsSummary }}</span>
-            </span>
-          </router-link>
-        </div>
-
-        <div class="mt-2 flex flex-wrap gap-3 border-t border-line-soft pt-2 text-xs font-bold text-action-strong border-line ">
-          <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart, budget: '1' } }"
-            class="inline-flex min-h-8 items-center hover:underline">
-            Presupuesto de comida
-          </router-link>
-          <router-link :to="{ name: 'shopping-plan' }" class="inline-flex min-h-8 items-center hover:underline">
-            Lista por hábitos
-          </router-link>
-        </div>
-      </section>
+    <div v-if="lastChange" role="status" class="card flex flex-wrap items-center justify-between gap-2 p-3">
+      <p class="text-sm text-ink-soft">{{ lastChange.label }} actualizado.</p>
+      <Button variant="ghost" size="sm" @click="undoLastChange">Deshacer</Button>
     </div>
+
+    <Card v-if="loading" as="div" padding="md" role="status" class="text-sm text-ink-muted">
+      Cargando tu día…
+    </Card>
+
+    <template v-else>
+      <Card v-if="menuError" as="section" padding="md">
+        <p role="alert" class="text-sm text-danger">{{ menuError }}</p>
+        <Button variant="outline" class="mt-3" @click="load">Reintentar</Button>
+      </Card>
+
+      <template v-else>
+        <HomeMealHero v-if="nextMeal" :meal="nextMeal" :eyebrow="heroEyebrow" :updating-id="updatingId"
+          @complete="completeMeal" @open-status="openStatusSheet" @plan="planMeal" @open-today="openToday" />
+
+        <Card v-else as="section" padding="md">
+          <p class="text-sm font-bold text-ink">
+            {{ todayMeals.length === 0 ? 'No hay comidas configuradas' : 'Todo listo por hoy' }}
+          </p>
+          <p class="mt-1 text-sm text-ink-muted">
+            {{ todayMeals.length === 0
+              ? 'Elige qué comidas planificas en el menú.'
+              : 'No quedan comidas pendientes.' }}
+          </p>
+          <Button variant="outline" class="mt-3" @click="openMenu">Ver menú</Button>
+        </Card>
+
+        <HomeMealList v-if="otherMeals.length > 0" :meals="otherMeals"
+          :title="nextMeal ? 'Resto del día' : 'Comidas de hoy'" :updating-id="updatingId"
+          @complete="completeMeal" @open-status="openStatusSheet" @plan="planMeal" />
+
+        <HomeWeekStrip v-if="weekDays.length > 0" :days="weekDays" />
+      </template>
+
+      <Card as="section" padding="md" aria-labelledby="shopping-heading">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 id="shopping-heading" class="text-sm font-bold text-ink">Compra del menú</h2>
+            <p class="text-2xs text-ink-faint">{{ weekLabel }}</p>
+          </div>
+          <Button variant="soft" size="sm" @click="openMenuShopping">Ver compra</Button>
+        </div>
+
+        <div v-if="spendingError" role="alert" class="mt-3">
+          <p class="text-sm text-danger">{{ spendingError }}</p>
+          <Button variant="outline" size="sm" class="mt-2" @click="load">Reintentar</Button>
+        </div>
+
+        <div v-else class="mt-2 grid grid-cols-3 gap-2 text-sm">
+          <div>
+            <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Estimado</p>
+            <p class="mt-0.5 text-base font-black tabular-nums text-ink">
+              {{ spending?.planned_cost !== null && spending?.planned_cost !== undefined
+                ? formatMoney(spending.planned_cost)
+                : 'Sin estimar' }}
+            </p>
+          </div>
+          <div>
+            <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Gasto real</p>
+            <p class="mt-0.5 text-base font-black tabular-nums text-ink">
+              {{ spending?.actual_spent !== null && spending?.actual_spent !== undefined
+                ? formatMoney(spending.actual_spent)
+                : 'Sin presupuesto' }}
+            </p>
+          </div>
+          <div>
+            <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Diferencia</p>
+            <p class="mt-0.5 text-base font-black tabular-nums"
+              :class="(spending?.difference ?? 0) > 0 ? 'text-danger' : 'text-action-strong'">
+              {{ spending?.difference !== null && spending?.difference !== undefined
+                ? `${spending.difference > 0 ? '+' : ''}${formatMoney(spending.difference)}`
+                : '—' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-2 flex flex-wrap gap-x-4 border-t border-line-soft pt-1">
+          <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart, budget: '1' } }"
+            class="inline-flex min-h-11 items-center text-xs font-bold text-action-strong hover:underline">
+            Presupuesto
+          </router-link>
+          <router-link :to="{ name: 'shopping-menu', query: { week_start: weekStart } }"
+            class="inline-flex min-h-11 items-center text-xs font-bold text-action-strong hover:underline">
+            Revisar menú
+          </router-link>
+          <router-link :to="{ name: 'shopping-compra', query: { week_start: weekStart, sources: 'habits' } }"
+            class="inline-flex min-h-11 items-center text-xs font-bold text-action-strong hover:underline">
+            Compra por hábitos
+          </router-link>
+        </div>
+      </Card>
+
+    </template>
   </div>
+
+  <HomeStatusSheet v-if="statusEntry" :title="entryTitle(statusEntry)" :selected-status="statusEntry.status"
+    @select="setStatusFromSheet" @close="statusEntry = null" />
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useToast } from 'vue-toastification';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
-import RecipeRepository from '@/repositories/RecipeRepository';
-import ShoppingRepository from '@/repositories/ShoppingRepository';
 import { formatDayMonth, formatMoney, todayInLima } from '@/utils/shoppingFormat';
+import { completeStatusFor, type MealEntryStatus } from '@/utils/mealStatus';
 import type { IMealPlan, IMealPlanEntry, IMenuSpending, MealType } from '@/interfaces/IShopping';
+import type { HomeMeal } from '@/views/shopping/homeMeal';
+import Button from '@/components/Button.vue';
+import Card from '@/components/Card.vue';
+import HomeMealHero from '@/views/shopping/components/HomeMealHero.vue';
+import HomeMealList from '@/views/shopping/components/HomeMealList.vue';
+import HomeStatusSheet from '@/views/shopping/components/HomeStatusSheet.vue';
+import HomeWeekStrip from '@/views/shopping/components/HomeWeekStrip.vue';
 
 const MEALS: { value: MealType; label: string }[] = [
   { value: 'breakfast', label: 'Desayuno' },
@@ -169,81 +133,229 @@ const MEALS: { value: MealType; label: string }[] = [
   { value: 'dinner', label: 'Cena' }
 ];
 
+const router = useRouter();
+const toast = useToast();
 const today = todayInLima();
 const weekStart = mondayOf(today);
 const menu = ref<IMealPlan | null>(null);
 const spending = ref<IMenuSpending | null>(null);
-const pantryCount = ref(0);
-const recipeCount = ref(0);
-const habitCount = ref(0);
 const loading = ref(true);
+const menuError = ref<string | null>(null);
+const spendingError = ref<string | null>(null);
+const updatingId = ref<number | null>(null);
+const statusEntry = ref<IMealPlanEntry | null>(null);
+const lastChange = ref<{ entryId: number; previousStatus: MealEntryStatus; label: string } | null>(null);
+let undoTimer: ReturnType<typeof setTimeout> | null = null;
 
-const todayMeals = computed(() => {
+const WEEKDAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+const todayMeals = computed<HomeMeal[]>(() => {
   if (!menu.value) return [];
+
   return MEALS
     .filter((meal) => menu.value!.settings.meal_types.includes(meal.value))
     .map((meal) => {
-      const entry = menu.value!.entries.find((candidate) => candidate.plan_date === today && candidate.meal_type === meal.value) ?? null;
-      return entry ? { ...meal, ...present(entry) } : null;
-    })
-    .filter((meal): meal is NonNullable<typeof meal> => meal !== null);
+      const entry = menu.value!.entries.find(
+        (candidate) => candidate.plan_date === today && candidate.meal_type === meal.value
+      ) ?? null;
+
+      return {
+        ...meal,
+        entry,
+        title: entry ? entryTitle(entry) : 'Sin planificar',
+        meta: entry ? entryMeta(entry) : 'Agrega una comida para hoy.'
+      };
+    });
 });
 
-const menuSummary = computed(() => {
-  const count = menu.value?.entries.length ?? 0;
-  return count > 0 ? `${count} ${count === 1 ? 'comida' : 'comidas'}` : 'Sin comidas';
+const currentMealType = computed<MealType>(() => {
+  const hour = Number(
+    new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Lima' })
+      .format(new Date())
+  );
+
+  if (hour < 11) return 'breakfast';
+  if (hour < 16) return 'lunch';
+  return 'dinner';
 });
 
-const pantrySummary = computed(() =>
-  pantryCount.value > 0 ? `${pantryCount.value} ${pantryCount.value === 1 ? 'producto' : 'productos'}` : 'Sin productos'
-);
+const nextMeal = computed<HomeMeal | null>(() => {
+  const meals = todayMeals.value;
+  if (meals.length === 0) return null;
 
-const recipesSummary = computed(() =>
-  recipeCount.value > 0 ? `${recipeCount.value} ${recipeCount.value === 1 ? 'receta' : 'recetas'}` : 'Sin recetas'
-);
+  const start = meals.findIndex((meal) => meal.value === currentMealType.value);
+  const ahead = start >= 0 ? meals.slice(start) : meals;
+  const needsAction = (meal: HomeMeal) => !meal.entry || meal.entry.status === 'planned';
 
-const habitsSummary = computed(() =>
-  habitCount.value > 0 ? `${habitCount.value} ${habitCount.value === 1 ? 'básico' : 'básicos'}` : 'Sin hábitos'
+  return ahead.find(needsAction) ?? meals.find(needsAction) ?? null;
+});
+
+const otherMeals = computed(() => {
+  const current = nextMeal.value;
+  return current ? todayMeals.value.filter((meal) => meal.value !== current.value) : todayMeals.value;
+});
+
+const heroEyebrow = computed(() =>
+  nextMeal.value?.value === currentMealType.value ? 'Ahora' : 'Siguiente'
 );
 
 const weekLabel = computed(() =>
-  menu.value ? `Semana del ${formatDayMonth(menu.value.week.starts_on)} al ${formatDayMonth(menu.value.week.ends_on)}` : 'Semana actual'
+  menu.value
+    ? `Semana del ${formatDayMonth(menu.value.week.starts_on)} al ${formatDayMonth(menu.value.week.ends_on)}`
+    : 'Semana actual'
 );
 
 const todayLabel = computed(() => {
   const date = parseIso(today);
-  return `${new Intl.DateTimeFormat('es-PE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Lima' }).format(date)} · ${menu.value?.settings.household_size ?? 2} personas`;
+  return `${new Intl.DateTimeFormat('es-PE', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'America/Lima'
+  }).format(date)} · ${menu.value?.settings.household_size ?? 2} personas`;
 });
 
-const present = (entry: IMealPlanEntry) => ({
-  recipe: entry.kind === 'eat_out' ? 'Comer fuera' : entry.kind === 'free' ? 'Comida libre' : (entry.recipe?.name ?? entry.leftover_from?.recipe_name ?? 'Receta'),
-  meta: entry.kind === 'leftover'
-    ? `${entry.servings} porc. · sobras`
-    : entry.kind === 'eat_out' || entry.kind === 'free'
-      ? entry.kind_label
-      : `${entry.servings} porc. · cocina ${entry.cook_servings}`,
-  statusLabel: entry.status_label
+const weekDays = computed(() => {
+  if (!menu.value) return [];
+
+  const start = parseIso(menu.value.week.starts_on);
+
+  return WEEKDAY_SHORT.map((label, index) => {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const iso = isoDate(date);
+    const planned = menu.value!.entries.filter((entry) => entry.plan_date === iso).length;
+
+    return {
+      iso,
+      label,
+      planned,
+      isToday: iso === today,
+      ariaLabel: `${label} ${date.getDate()}, ${planned} comidas`
+    };
+  });
 });
+
+const entryTitle = (entry: IMealPlanEntry): string => {
+  if (entry.kind === 'eat_out') return 'Comer fuera';
+  if (entry.kind === 'free') return 'Comida libre';
+  return entry.recipe?.name ?? entry.leftover_from?.recipe_name ?? 'Receta';
+};
+
+const entryMeta = (entry: IMealPlanEntry): string => {
+  if (entry.kind === 'eat_out' || entry.kind === 'free') return entry.kind_label;
+  if (entry.kind === 'leftover') {
+    return `${entry.servings} porc. · sobras de ${entry.leftover_from ? entry.leftover_from.recipe_name : 'otra comida'}`;
+  }
+  return `${entry.servings} porc. · cocina ${entry.cook_servings}`;
+};
 
 const load = async () => {
   loading.value = true;
+  menuError.value = null;
+  spendingError.value = null;
 
-  const [menuResult, spendingResult, pantryResult, recipesResult, habitsResult] = await Promise.allSettled([
+  const [menuResult, spendingResult] = await Promise.allSettled([
     MealPlanRepository.show(weekStart),
-    MealPlanRepository.spending(weekStart),
-    ShoppingRepository.pantryItems(),
-    RecipeRepository.index(),
-    ShoppingRepository.habits()
+    MealPlanRepository.spending(weekStart)
   ]);
 
-  if (menuResult.status === 'fulfilled') menu.value = menuResult.value.data.data;
-  if (spendingResult.status === 'fulfilled') spending.value = spendingResult.value.data.data;
-  if (pantryResult.status === 'fulfilled') pantryCount.value = (pantryResult.value.data as { data: unknown[] }).data.length;
-  if (recipesResult.status === 'fulfilled') recipeCount.value = recipesResult.value.data.data.length;
-  if (habitsResult.status === 'fulfilled') habitCount.value = (habitsResult.value.data as { data: unknown[] }).data.length;
+  if (menuResult.status === 'fulfilled') {
+    menu.value = menuResult.value.data.data;
+  } else {
+    menu.value = null;
+    menuError.value = 'No pudimos cargar tu día.';
+  }
+
+  if (spendingResult.status === 'fulfilled') {
+    spending.value = spendingResult.value.data.data;
+  } else {
+    spending.value = null;
+    spendingError.value = 'No pudimos cargar la compra.';
+  }
 
   loading.value = false;
 };
+
+const STATUS_MESSAGES: Record<MealEntryStatus, string> = {
+  planned: 'Volviste a pendiente',
+  cooked: 'Marcaste la comida como cocinada',
+  leftover: 'Marcaste que comiste sobras',
+  ate_out: 'Marcaste que comiste fuera',
+  skipped: 'Marcaste que no cocinaste'
+};
+
+const updateStatus = async (entry: IMealPlanEntry | null, status: MealEntryStatus, undoable = true) => {
+  if (!entry || updatingId.value !== null) return;
+
+  const previous = entry.status;
+  updatingId.value = entry.id;
+
+  try {
+    const { data } = await MealPlanRepository.updateStatus(entry.id, status);
+    const index = menu.value?.entries.findIndex((candidate) => candidate.id === entry.id) ?? -1;
+
+    if (menu.value && index >= 0) {
+      menu.value.entries[index] = data.data;
+    }
+
+    if (undoable) {
+      lastChange.value = { entryId: entry.id, previousStatus: previous, label: entryTitle(entry) };
+
+      if (undoTimer) clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        lastChange.value = null;
+        undoTimer = null;
+      }, 6000);
+    }
+
+    toast.success(STATUS_MESSAGES[status]);
+  } catch {
+    toast.error('No pudimos actualizar el estado');
+  } finally {
+    updatingId.value = null;
+  }
+};
+
+const completeMeal = (entry: IMealPlanEntry | null) => {
+  if (!entry) return;
+  void updateStatus(entry, completeStatusFor(entry.kind));
+};
+
+const openStatusSheet = (entry: IMealPlanEntry) => {
+  statusEntry.value = entry;
+};
+
+const setStatusFromSheet = (status: MealEntryStatus) => {
+  const entry = statusEntry.value;
+  statusEntry.value = null;
+
+  if (entry) void updateStatus(entry, status);
+};
+
+const undoLastChange = async () => {
+  const change = lastChange.value;
+  if (!change) return;
+
+  lastChange.value = null;
+
+  if (undoTimer) {
+    clearTimeout(undoTimer);
+    undoTimer = null;
+  }
+
+  const entry = menu.value?.entries.find((candidate) => candidate.id === change.entryId) ?? null;
+  if (entry) await updateStatus(entry, change.previousStatus, false);
+};
+
+const planMeal = (meal: MealType) => {
+  router.push({ name: 'shopping-menu', query: { week_start: weekStart, date: today, meal } });
+};
+
+const openToday = () => router.push({ name: 'shopping-today' });
+const openMenu = () => router.push({ name: 'shopping-menu', query: { week_start: weekStart } });
+const openMenuShopping = () =>
+  router.push({ name: 'shopping-compra', query: { week_start: weekStart, sources: 'menu' } });
 
 function parseIso(value: string): Date {
   const [year, month, day] = value.slice(0, 10).split('-').map(Number);
@@ -260,6 +372,10 @@ function mondayOf(value: string): string {
   date.setDate(date.getDate() - offset);
   return isoDate(date);
 }
+
+onBeforeUnmount(() => {
+  if (undoTimer) clearTimeout(undoTimer);
+});
 
 onMounted(load);
 </script>

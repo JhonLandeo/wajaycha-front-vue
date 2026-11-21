@@ -16,6 +16,17 @@
         La IA no respondió; esta propuesta se armó con tu recetario y tus reglas.
       </p>
 
+      <div class="rounded-xl border border-line bg-surface-raised p-3">
+        <p class="text-sm font-bold text-ink">
+          {{ diff.changed }} {{ diff.changed === 1 ? 'comida cambia' : 'comidas cambian' }} ·
+          {{ diff.kept }} se {{ diff.kept === 1 ? 'mantiene' : 'mantienen' }}
+          <template v-if="diff.removed > 0">
+            · {{ diff.removed }} se {{ diff.removed === 1 ? 'quita' : 'quitan' }}
+          </template>
+        </p>
+        <p class="mt-1 text-xs text-ink-muted">Comparado con el menú guardado de esta semana.</p>
+      </div>
+
       <div class="grid gap-2 sm:grid-cols-3">
         <div class="rounded-xl border border-line bg-surface-raised p-3 border-line bg-surface-raised">
           <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Comidas</p>
@@ -163,6 +174,8 @@ import Button from "@/components/Button.vue";
 
 const props = defineProps<{
   preview: IMealPlan;
+  /** The saved menu of the same week, for the change summary. */
+  current?: IMealPlan | null;
   source: 'ai' | 'fallback';
   applying: boolean;
   error: string | null;
@@ -270,6 +283,28 @@ const plannedMealsFor = (date: string): number =>
 
 const plannedMeals = computed(() => props.preview.entries.length);
 const daysWithFood = computed(() => new Set(props.preview.entries.map((entry) => entry.plan_date)).size);
+
+const diff = computed(() => {
+  const current = props.current?.entries ?? [];
+  const key = (entry: IMealPlanEntry): string => `${entry.plan_date}|${entry.meal_type}`;
+  const currentByKey = new Map(current.map((entry) => [key(entry), entry]));
+  const previewKeys = new Set(props.preview.entries.map(key));
+  let changed = 0;
+  let kept = 0;
+
+  for (const entry of props.preview.entries) {
+    const previous = currentByKey.get(key(entry));
+    if (previous && previous.kind === entry.kind && previous.recipe_id === entry.recipe_id) {
+      kept++;
+    } else {
+      changed++;
+    }
+  }
+
+  const removed = current.filter((entry) => !previewKeys.has(key(entry))).length;
+
+  return { changed, kept, removed };
+});
 
 const entryTitle = (entry: IMealPlanEntry): string => {
   if (entry.kind === 'eat_out') return 'Comer fuera';

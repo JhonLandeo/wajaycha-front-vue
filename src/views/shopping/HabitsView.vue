@@ -1,9 +1,19 @@
 <template>
     <section>
+        <ShoppingLibraryNav />
+
         <div class="mb-3 flex items-center justify-between gap-3">
             <h2 class="text-lg font-bold text-ink">Hábitos</h2>
             <Button type="button" class="min-h-11" @click="openAdd">Declarar</Button>
         </div>
+
+        <p class="mb-3 text-sm text-ink-muted">
+            Lo que declares aquí alimenta tu
+            <router-link :to="{ name: 'shopping-compra', query: { sources: 'habits' } }"
+                class="inline-flex min-h-11 items-center font-bold text-action-strong hover:underline">
+                Compra
+            </router-link>.
+        </p>
 
         <div v-if="loading && habits.length === 0" role="status" aria-label="Cargando los hábitos" class="space-y-3 animate-pulse">
             <div class="h-14 rounded-xl bg-surface-hover"></div>
@@ -53,6 +63,7 @@ import type { IConsumptionHabit, IConsumptionHabitPayload } from "@/interfaces/I
 import ConfirmDeleteSheet from "@/views/shopping/components/ConfirmDeleteSheet.vue";
 import HabitForm from "@/views/shopping/components/HabitForm.vue";
 import HabitRow from "@/views/shopping/components/HabitRow.vue";
+import ShoppingLibraryNav from "@/views/shopping/components/ShoppingLibraryNav.vue";
 import Button from "@/components/Button.vue";
 
 const { habits, loading, error, saving, formErrors, load, save, remove, clearFormErrors } = useHabits();
