@@ -40,37 +40,35 @@
         </div>
 
         <div v-else-if="plan" class="space-y-4">
-            <div class="grid gap-3 md:grid-cols-2">
-                <BudgetStrip :ceiling-state="plan.ceiling_state" :ceiling="plan.ceiling" :estimate="plan.estimate"
-                    :category-name="plan.ceiling?.category_name ?? budget?.category_name ?? null"
-                    @choose="openSheet" />
-                <EstimateSummary :estimate="plan.estimate" />
-            </div>
-
-            <section class="card p-4" aria-label="Carrito">
-                <p class="text-sm font-bold text-ink">
-                    Llevas {{ checkedCount }} de {{ totalCount }} productos
+            <section v-if="plan.lines.length > 0" class="card p-3" aria-label="Carrito">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-sm font-bold text-ink">Llevas {{ checkedCount }} de {{ totalCount }} productos</p>
+                    <p v-if="checkedCount === 0" class="text-sm italic text-ink-muted">Nada marcado todavía</p>
+                    <p v-else-if="checkedPricedCount === 0" class="text-sm italic text-ink-muted">Sin precio marcado</p>
+                    <p v-else class="text-lg font-black tabular-nums text-ink">{{ formatMoney(checkedTotal) }}</p>
+                </div>
+                <p v-if="checkedCount > 0 && checkedPricedCount > 0 && estimateTotal !== null"
+                    class="mt-0.5 text-xs text-ink-muted">
+                    de {{ formatMoney(estimateTotal) }} estimados
                 </p>
-                <p v-if="checkedCount === 0" class="mt-1 text-base font-bold italic text-ink-muted">
-                    Nada marcado todavía
-                </p>
-                <p v-else-if="checkedPricedCount === 0" class="mt-1 text-base font-bold italic text-ink-muted">
-                    Sin precio marcado
-                </p>
-                <template v-else>
-                    <p class="mt-1 text-2xl font-black tabular-nums text-ink">{{ formatMoney(checkedTotal) }}</p>
-                    <p class="text-xs text-ink-muted">
-                        {{ estimateTotal !== null
-                            ? `de ${formatMoney(estimateTotal)} estimados`
-                            : 'sin un total estimado' }}
-                    </p>
-                </template>
+                <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-hover" role="progressbar"
+                    aria-label="Productos marcados" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="checkedPercent">
+                    <div class="h-full rounded-full bg-action" :style="{ width: `${checkedPercent}%` }"></div>
+                </div>
             </section>
 
-            <ul v-if="plan.lines.length > 0" class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                <PlanLineCard v-for="item in linesWithAisle" :key="item.line.product_id" :line="item.line"
-                    :aisle="item.aisle" @toggle="toggleLine" />
-            </ul>
+            <template v-if="plan.lines.length > 0">
+                <section v-for="group in groupedLines" :key="group.aisle" class="space-y-1">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <h3 class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ group.aisle }}</h3>
+                        <span class="text-2xs text-ink-faint">{{ group.lines.length }}</span>
+                    </div>
+                    <ul class="divide-y divide-line-soft">
+                        <PlanLineRow v-for="line in group.lines" :key="line.product_id" :line="line"
+                            @toggle="toggleLine" />
+                    </ul>
+                </section>
+            </template>
 
             <div v-else-if="plan.covered.length > 0" class="card p-4 text-sm text-ink-soft">
                 Tu despensa cubre todo lo de esta semana.
@@ -99,6 +97,16 @@
             </div>
 
             <CoveredSection :items="plan.covered" />
+
+            <section class="space-y-2" aria-labelledby="budget-heading">
+                <h3 id="budget-heading" class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Presupuesto</h3>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <BudgetStrip :ceiling-state="plan.ceiling_state" :ceiling="plan.ceiling" :estimate="plan.estimate"
+                        :category-name="plan.ceiling?.category_name ?? budget?.category_name ?? null"
+                        @choose="openSheet" />
+                    <EstimateSummary :estimate="plan.estimate" />
+                </div>
+            </section>
         </div>
 
         <FoodBudgetSheet v-if="sheetOpen" :budget="budget" :categories="categories" :loading="categoriesLoading"
@@ -124,7 +132,7 @@ import BudgetStrip from "@/views/shopping/components/BudgetStrip.vue";
 import CoveredSection from "@/views/shopping/components/CoveredSection.vue";
 import EstimateSummary from "@/views/shopping/components/EstimateSummary.vue";
 import FoodBudgetSheet from "@/views/shopping/components/FoodBudgetSheet.vue";
-import PlanLineCard from "@/views/shopping/components/PlanLineCard.vue";
+import PlanLineRow from "@/views/shopping/components/PlanLineRow.vue";
 
 type Source = "all" | "menu" | "habits";
 
@@ -162,10 +170,6 @@ const groupedLines = computed(() => {
     });
 });
 
-const linesWithAisle = computed(() =>
-    groupedLines.value.flatMap((group) => group.lines.map((line) => ({ line, aisle: group.aisle })))
-);
-
 const checkedCount = computed(() => (plan.value?.lines ?? []).filter((line) => line.checked).length);
 const checkedPricedCount = computed(() =>
     (plan.value?.lines ?? []).filter((line) => line.checked && line.price?.estimated_cost != null).length
@@ -178,6 +182,9 @@ const checkedTotal = computed(() =>
     )
 );
 const estimateTotal = computed(() => plan.value?.estimate?.total ?? null);
+const checkedPercent = computed(() =>
+    totalCount.value === 0 ? 0 : Math.round((checkedCount.value / totalCount.value) * 100)
+);
 
 const load = async () => {
     loading.value = true;
