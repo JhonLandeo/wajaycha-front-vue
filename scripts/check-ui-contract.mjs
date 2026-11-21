@@ -115,6 +115,60 @@ const LEGACY = [
 
 const HEX = /#[0-9a-fA-F]{3,8}\b/;
 
+/**
+ * Controles nativos tolerados: filas, pestañas, opciones, drag handles y los
+ * propios primitivos. La lista solo puede encoger; un archivo nuevo que escriba
+ * `<button>` falla.
+ */
+const RAW_BUTTON_ALLOW = new Set([
+  "src/components/BaseBottomSheet.vue",
+  "src/components/BaseDrawer.vue",
+  "src/components/Button.vue",
+  "src/components/IconButton.vue",
+  "src/components/ModalDialog.vue",
+  "src/components/SideBar.vue",
+  "src/components/TablePaginate.vue",
+  "src/components/ThemeToggle.vue",
+  "src/layouts/MainLayout.vue",
+  "src/views/category/CategoryRulesView.vue",
+  "src/views/category/CategoryView.vue",
+  "src/views/category/components/CategoryCard.vue",
+  "src/views/dashboard/components/TopMovements.vue",
+  "src/views/import/components/ImportListRow.vue",
+  "src/views/pareto/ParetoBandView.vue",
+  "src/views/pareto/components/ParetoCategoryRow.vue",
+  "src/views/pareto/components/ParetoCategorySheet.vue",
+  "src/views/pareto/components/ParetoEnvelopeRow.vue",
+  "src/views/reconciliation/ReconciliationView.vue",
+  "src/views/reconciliation/components/AutoMergedReceipt.vue",
+  "src/views/shopping/MenuView.vue",
+  "src/views/shopping/RecipesView.vue",
+  "src/views/shopping/TodayView.vue",
+  "src/views/shopping/components/BudgetCategorySheet.vue",
+  "src/views/shopping/components/BudgetStrip.vue",
+  "src/views/shopping/components/CoveredSection.vue",
+  "src/views/shopping/components/FoodBudgetSheet.vue",
+  "src/views/shopping/components/HabitForm.vue",
+  "src/views/shopping/components/HabitRow.vue",
+  "src/views/shopping/components/MenuEntrySheet.vue",
+  "src/views/shopping/components/MenuPreviewSheet.vue",
+  "src/views/shopping/components/MenuRecipePickerSheet.vue",
+  "src/views/shopping/components/MenuSettingsSheet.vue",
+  "src/views/shopping/components/PantryItemForm.vue",
+  "src/views/shopping/components/PantryItemRow.vue",
+  "src/views/shopping/components/ProductPicker.vue",
+  "src/views/shopping/components/RecipeForm.vue",
+  "src/views/transaction/components/TransactionListRow.vue",
+]);
+
+/**
+ * Medidas de contenido que no tienen equivalente en la escala. `max-*` y `dvh`
+ * quedan fuera de la regla; un `min-h-[…]`/`h-[…]`/`w-[…]` nuevo falla.
+ */
+const ARBITRARY_SIZE_ALLOW = new Set(["h-[72dvh]", "w-[860px]"]);
+const ARBITRARY_SIZE = /(?<!max-)(?<!min-)(?:min-h|h|w)-\[[^\]]+\]/g;
+
+
 const files = walk(SRC).filter((file) => /\.(vue|ts|js)$/.test(file));
 
 for (const file of files) {
@@ -129,6 +183,22 @@ for (const file of files) {
       scanLines(source, rule.pattern, (line, text) =>
         errors.push(`${relative}:${line}  ${rule.message}\n    ${text}`),
       );
+    }
+
+    if (/<button\b/.test(source) && !RAW_BUTTON_ALLOW.has(relative)) {
+      errors.push(
+        `${relative}  <button> crudo fuera del catálogo de controles nativos: usa \`Button\`/\`IconButton\` o agrega el archivo a la allowlist con un motivo.`,
+      );
+    }
+
+    for (const [index, line] of source.split("\n").entries()) {
+      for (const match of line.matchAll(ARBITRARY_SIZE)) {
+        if (!ARBITRARY_SIZE_ALLOW.has(match[0])) {
+          errors.push(
+            `${relative}:${index + 1}  tamaño arbitrario \`${match[0]}\`: usa la escala; si es una medida de contenido, agrégalo a ARBITRARY_SIZE_ALLOW.`,
+          );
+        }
+      }
     }
   }
 
