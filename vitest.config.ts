@@ -11,7 +11,7 @@ export default mergeConfig(
       // `.stryker-tmp` holds a full copy of the project while mutation testing
       // runs, and a crashed run leaves it behind. Without this, Vitest picks up
       // those stale duplicates and reports failures that no longer exist.
-      exclude: [...configDefaults.exclude, 'e2e/**', '.stryker-tmp/**'],
+      exclude: [...configDefaults.exclude, 'e2e/**', 'e2e-acceptance/**', '.stryker-tmp/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),
 
       // Date and Intl output depends on the machine's timezone. Pinning it to the
