@@ -9,7 +9,7 @@
     - cotizacion: precio por unidad, costo, y SIEMPRE de donde salio.
 -->
 <template>
-    <div v-if="view.kind !== 'absent'" class="text-right">
+    <div v-if="view.kind !== 'absent'" :class="align === 'left' ? 'text-left' : 'text-right'">
         <p v-if="view.kind === 'unknown'" class="text-sm italic text-ink-muted">
             {{ view.label }}
         </p>
@@ -48,10 +48,13 @@ import { computed } from "vue";
 import type { ILinePrice, ShoppingUnit } from "@/interfaces/IShopping";
 import { describePrice } from "@/utils/shoppingFormat";
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
     price?: ILinePrice | null;
     unit: ShoppingUnit;
-}>();
+    align?: "left" | "right";
+}>(), {
+    align: "right"
+});
 
 const view = computed(() => describePrice(props.price));
 </script>

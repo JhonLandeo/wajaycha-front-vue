@@ -67,16 +67,10 @@
                 </template>
             </section>
 
-            <template v-if="plan.lines.length > 0">
-                <section v-for="group in groupedLines" :key="group.aisle" class="card p-4"
-                    :aria-labelledby="`aisle-${group.aisle}`">
-                    <h3 :id="`aisle-${group.aisle}`" class="text-sm font-bold text-ink">{{ group.aisle }}</h3>
-                    <ul class="mt-2 divide-y divide-line-soft">
-                        <PlanLineRow v-for="line in group.lines" :key="line.product_id" :line="line"
-                            @toggle="toggleLine" />
-                    </ul>
-                </section>
-            </template>
+            <ul v-if="plan.lines.length > 0" class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                <PlanLineCard v-for="item in linesWithAisle" :key="item.line.product_id" :line="item.line"
+                    :aisle="item.aisle" @toggle="toggleLine" />
+            </ul>
 
             <div v-else-if="plan.covered.length > 0" class="card p-4 text-sm text-ink-soft">
                 Tu despensa cubre todo lo de esta semana.
@@ -130,7 +124,7 @@ import BudgetStrip from "@/views/shopping/components/BudgetStrip.vue";
 import CoveredSection from "@/views/shopping/components/CoveredSection.vue";
 import EstimateSummary from "@/views/shopping/components/EstimateSummary.vue";
 import FoodBudgetSheet from "@/views/shopping/components/FoodBudgetSheet.vue";
-import PlanLineRow from "@/views/shopping/components/PlanLineRow.vue";
+import PlanLineCard from "@/views/shopping/components/PlanLineCard.vue";
 
 type Source = "all" | "menu" | "habits";
 
@@ -167,6 +161,10 @@ const groupedLines = computed(() => {
         return lines ? [{ aisle, lines }] : [];
     });
 });
+
+const linesWithAisle = computed(() =>
+    groupedLines.value.flatMap((group) => group.lines.map((line) => ({ line, aisle: group.aisle })))
+);
 
 const checkedCount = computed(() => (plan.value?.lines ?? []).filter((line) => line.checked).length);
 const checkedPricedCount = computed(() =>
