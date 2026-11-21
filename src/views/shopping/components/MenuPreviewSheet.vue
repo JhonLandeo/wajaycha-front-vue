@@ -84,60 +84,31 @@
           </header>
 
           <div class="divide-y divide-line-soft">
-            <div v-for="meal in activeMeals" :key="`${day.date}|${meal.value}`"
-              class="cursor-grab px-3 py-2.5 active:cursor-grabbing" draggable="true"
-              @dragstart="startMealDrag(day.date, meal.value, $event)" @dragover.prevent="dragOver = `meal:${day.date}|${meal.value}`"
-              @dragleave="dragOver = null" @drop.prevent="dropMeal(day.date, meal.value)" @dragend="clearDrag"
-              :class="dragOver === `meal:${day.date}|${meal.value}` ? 'bg-action/5' : ''">
-              <div class="flex items-start gap-2">
-                <MealThumb :meal="meal.value" :title="entryFor(day.date, meal.value) ? entryTitle(entryFor(day.date, meal.value)!) : null"
-                  :kind="entryFor(day.date, meal.value)?.kind ?? null"
-                  :image-url="entryFor(day.date, meal.value)?.recipe?.image_url ?? null" size="sm"
-                  :muted="!entryFor(day.date, meal.value)" />
-                <div class="min-w-0 flex-1">
-                  <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ meal.label }}</p>
-                  <template v-if="entryFor(day.date, meal.value)">
-                    <div class="mt-0.5 flex items-center gap-1.5">
-                      <p class="truncate text-sm font-semibold text-ink">
-                        {{ entryTitle(entryFor(day.date, meal.value)!) }}
-                      </p>
-                      <span v-if="entryFor(day.date, meal.value)!.kind === 'leftover'"
-                        class="shrink-0 rounded-full bg-warning/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-warning bg-warning/10 text-warning">
-                        {{ entryFor(day.date, meal.value)!.kind_label }}
-                      </span>
-                      <span v-if="entryFor(day.date, meal.value)!.recipe?.origin === 'ai'"
-                        title="Recomendación de IA"
-                        class="inline-flex shrink-0 items-center gap-1 rounded-full bg-ai/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-ai bg-ai/10 text-ai">
-                        <span aria-hidden="true">✦</span> IA
-                      </span>
-                    </div>
-                    <p v-if="entryDrinkTitle(entryFor(day.date, meal.value)!)" class="mt-0.5 truncate text-2xs font-semibold text-action-strong ">
-                      + {{ entryDrinkTitle(entryFor(day.date, meal.value)!) }}
-                    </p>
-                    <p class="mt-0.5 text-2xs text-ink-faint">
-                      {{ entryMeta(entryFor(day.date, meal.value)!) }}
-                    </p>
-                    <p v-if="entryNutritionLabel(entryFor(day.date, meal.value)!)" class="mt-1 text-2xs font-semibold tabular-nums text-ink-muted">
-                      {{ entryNutritionLabel(entryFor(day.date, meal.value)!) }}
-                    </p>
-                  </template>
-                  <p v-else class="mt-1 text-xs text-ink-faint">Sin propuesta</p>
-                </div>
-                <div class="grid shrink-0 grid-cols-2 gap-1">
-                  <IconButton label="Mover" icon="hi-switch-horizontal" size="sm" variant="outline"
-                    :disabled="applying" @click="emit('move-request', day.date, meal.value)" />
-                  <IconButton :label="entryFor(day.date, meal.value) ? 'Cambiar' : 'Elegir'" icon="hi-pencil" size="sm"
-                    variant="outline" :disabled="applying" @click="emit('choose', day.date, meal.value)" />
-                  <IconButton label="Otra opción" icon="hi-sparkles" size="sm" variant="soft"
-                    :loading="isAlternativeLoading(day.date, meal.value)"
-                    :disabled="applying || isAlternativeLoading(day.date, meal.value)"
-                    @click="emit('alternative', day.date, meal.value)" />
-                  <IconButton v-if="entryFor(day.date, meal.value)" label="Quitar" icon="hi-trash" size="sm"
-                    variant="danger" :disabled="applying"
-                    @click="emit('remove-entry', entryFor(day.date, meal.value)!.id)" />
-                </div>
-              </div>
-            </div>
+            <MenuPreviewMeal
+              v-for="meal in activeMeals" :key="`${day.date}|${meal.value}`"
+              :meal-value="meal.value" :meal-label="meal.label"
+              :entry-id="entryFor(day.date, meal.value)?.id ?? null"
+              :title="entryFor(day.date, meal.value) ? entryTitle(entryFor(day.date, meal.value)!) : null"
+              :drink-title="entryFor(day.date, meal.value) ? entryDrinkTitle(entryFor(day.date, meal.value)!) : null"
+              :meta="entryFor(day.date, meal.value) ? entryMeta(entryFor(day.date, meal.value)!) : ''"
+              :nutrition="entryFor(day.date, meal.value) ? entryNutritionLabel(entryFor(day.date, meal.value)!) : null"
+              :kind="entryFor(day.date, meal.value)?.kind ?? null"
+              :kind-label="entryFor(day.date, meal.value)?.kind_label ?? null"
+              :is-ai="entryFor(day.date, meal.value)?.recipe?.origin === 'ai'"
+              :image-url="entryFor(day.date, meal.value)?.recipe?.image_url ?? null"
+              :has-entry="Boolean(entryFor(day.date, meal.value))"
+              :applying="applying"
+              :alternative-loading="isAlternativeLoading(day.date, meal.value)"
+              :drag-active="dragOver === `meal:${day.date}|${meal.value}`"
+              @move="emit('move-request', day.date, meal.value)"
+              @choose="emit('choose', day.date, meal.value)"
+              @alternative="emit('alternative', day.date, meal.value)"
+              @remove="emit('remove-entry', $event)"
+              @drag-start="startMealDrag(day.date, meal.value, $event)"
+              @drag-over="dragOver = `meal:${day.date}|${meal.value}`"
+              @drag-leave="dragOver = null"
+              @drop="dropMeal(day.date, meal.value)"
+              @drag-end="clearDrag" />
           </div>
 
           <footer class="flex items-center justify-between gap-2 border-t border-line-soft px-3 py-2 border-line">
@@ -154,51 +125,11 @@
         </article>
       </div>
 
-      <section class="rounded-xl border border-line">
-        <button type="button" class="flex w-full items-center justify-between gap-3 px-3 py-3 text-left"
-          :aria-expanded="chatOpen" @click="chatOpen = !chatOpen">
-          <div>
-            <p class="text-sm font-bold text-ink">Ajustar esta propuesta por chat</p>
-            <p class="text-2xs text-ink-muted">
-              Pide cambios por día o comida. Nada se guarda hasta aplicar.
-            </p>
-          </div>
-          <v-icon name="hi-chevron-down" scale="0.8" aria-hidden="true"
-            class="shrink-0 text-action-strong transition-transform "
-            :class="chatOpen ? 'rotate-180' : ''" />
-        </button>
-
-        <div v-if="chatOpen" class="border-t border-line-soft px-3 py-3 border-line">
-          <div ref="chatLog" class="max-h-56 space-y-2 overflow-y-auto pr-1" aria-live="polite">
-            <p v-if="chatMessages.length === 0" class="text-xs text-ink-muted">
-              Prueba: “cambia la cena del martes por algo ligero” o “sube la proteína del almuerzo del jueves”.
-            </p>
-            <div v-for="(message, index) in chatMessages" :key="`${message.role}-${index}`" class="flex"
-              :class="message.role === 'user' ? 'justify-end' : 'justify-start'">
-              <div class="max-w-[85%] rounded-2xl px-3 py-2 text-xs"
-                :class="message.role === 'user'
-                  ? 'bg-action text-white'
-                  : 'bg-surface-hover text-ink bg-surface-hover text-ink'">
-                <p class="whitespace-pre-line">{{ message.content }}</p>
-              </div>
-            </div>
-            <p v-if="chatSending" class="text-xs font-semibold text-ink-muted">Ajustando la propuesta…</p>
-          </div>
-
-          <p v-if="chatError" role="alert" class="mt-2 text-xs font-semibold text-danger">{{ chatError }}</p>
-
-          <form class="mt-3 flex gap-2" @submit.prevent="submitChat">
-            <label :for="chatInputId" class="sr-only">Mensaje para ajustar la propuesta</label>
-            <input :id="chatInputId" v-model="chatText" type="text"
-              class="form-input min-h-11 min-w-0 flex-1 rounded-xl text-sm"
-              placeholder="Ej. cambia la cena del martes por algo ligero" :disabled="chatSending" maxlength="500" />
-            <Button type="submit" class="min-h-11 shrink-0 rounded-xl px-4 text-sm font-bold disabled:opacity-50" :disabled="chatSending || chatText.trim() === ''">
-              {{ chatSending ? 'Enviando…' : 'Enviar' }}
-            </Button>
-          </form>
-        </div>
-      </section>
-
+      <PreviewChat
+        :messages="chatMessages"
+        :sending="chatSending"
+        :error="chatError"
+        @send="emit('send-chat', $event)" />
       <p v-if="error" role="alert" class="text-xs font-semibold text-danger">{{ error }}</p>
     </div>
 
@@ -220,12 +151,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
 import IconButton from '@/components/IconButton.vue';
+import MenuPreviewMeal from '@/views/shopping/components/MenuPreviewMeal.vue';
+import PreviewChat from '@/views/shopping/components/PreviewChat.vue';
 import type { IMealPlan, IMealPlanEntry, MealType } from '@/interfaces/IShopping';
 import type { IPreviewChatMessage } from '@/composables/usePreviewChat';
-import MealThumb from '@/views/shopping/components/MealThumb.vue';
 import { formatDayMonth, todayInLima } from '@/utils/shoppingFormat';
 import Button from "@/components/Button.vue";
 
@@ -265,23 +197,9 @@ const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado
 const settings = computed(() => props.preview.settings);
 const activeMeals = computed(() => MEALS.filter((meal) => settings.value.meal_types.includes(meal.value)));
 
-const chatInputId = useId();
-const chatOpen = ref(false);
-const chatText = ref('');
-const chatLog = ref<HTMLElement | null>(null);
 const draggingMeal = ref<{ date: string; meal: MealType } | null>(null);
 const draggingDay = ref<string | null>(null);
 const dragOver = ref<string | null>(null);
-
-watch(
-  () => props.chatMessages.length,
-  async () => {
-    await nextTick();
-    if (chatLog.value) {
-      chatLog.value.scrollTop = chatLog.value.scrollHeight;
-    }
-  }
-);
 
 const startMealDrag = (date: string, meal: MealType, event: DragEvent) => {
   event.stopPropagation();
@@ -318,17 +236,6 @@ const clearDrag = () => {
   draggingMeal.value = null;
   draggingDay.value = null;
   dragOver.value = null;
-};
-
-const submitChat = () => {
-  const message = chatText.value.trim();
-
-  if (message === '' || props.chatSending) {
-    return;
-  }
-
-  emit('send-chat', message);
-  chatText.value = '';
 };
 
 const isCurrentWeek = computed(() => {

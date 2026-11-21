@@ -154,6 +154,7 @@ const RAW_BUTTON_ALLOW = new Set([
   "src/views/shopping/components/MenuPreviewSheet.vue",
   "src/views/shopping/components/MenuRecipePickerSheet.vue",
   "src/views/shopping/components/MenuSettingsSheet.vue",
+  "src/views/shopping/components/PreviewChat.vue",
   "src/views/shopping/components/PantryItemForm.vue",
   "src/views/shopping/components/PantryItemRow.vue",
   "src/views/shopping/components/ProductPicker.vue",
