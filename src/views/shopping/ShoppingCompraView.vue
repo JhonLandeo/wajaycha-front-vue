@@ -59,7 +59,8 @@
 
             <template v-if="plan.lines.length > 0">
                 <div class="columns-1 gap-x-8 lg:columns-2">
-                    <section v-for="group in groupedLines" :key="group.aisle" class="mb-4 min-w-0 break-inside-avoid space-y-1">
+                    <section v-for="group in groupedLines" :key="group.aisle"
+                        class="mb-4 min-w-0 break-inside-avoid space-y-1 rounded-2xl border border-line-soft bg-surface p-3">
                         <div class="flex items-baseline justify-between gap-2">
                             <h3 class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ group.aisle }}</h3>
                             <span class="text-2xs text-ink-faint">{{ group.lines.length }}</span>
