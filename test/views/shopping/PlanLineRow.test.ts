@@ -12,15 +12,15 @@ describe('PlanLineRow', () => {
     mountRow();
 
     expect(screen.getByText('Pollo')).toBeInTheDocument();
-    expect(screen.getByText('Comprar 1.5 kg')).toBeInTheDocument();
+    expect(screen.getByText('1.5 kg')).toBeInTheDocument();
     expect(screen.getByText('S/ 13.35')).toBeInTheDocument();
-    expect(screen.getByText('Precio online de Plaza Vea al 05/10')).toBeInTheDocument();
+    expect(screen.getByText(/Precio online de Plaza Vea al 05\/10/)).toBeInTheDocument();
   });
 
   it('pluralises a countable unit in the quantity', () => {
     mountRow(planLine({ product_name: 'Huevos', unit: 'unidad', to_buy_quantity: 12, price: null }));
 
-    expect(screen.getByText('Comprar 12 unidades')).toBeInTheDocument();
+    expect(screen.getByText('12 unidades')).toBeInTheDocument();
   });
 
   it('says "sin precio" and no amount when the price is unknown', () => {
@@ -33,7 +33,7 @@ describe('PlanLineRow', () => {
   it('renders like phase 1 when the backend sent no price at all', () => {
     const { container } = mountRow(planLine({ price: null, wholesale_trend: null }));
 
-    expect(screen.getByText('Comprar 1.5 kg')).toBeInTheDocument();
+    expect(screen.getByText('1.5 kg')).toBeInTheDocument();
     expect(screen.queryByText('sin precio')).toBeNull();
     expect(container.textContent).not.toMatch(/S\//);
   });

@@ -31,10 +31,10 @@ test.describe('plan: price presentation', () => {
     await stubShopping(page);
     await page.goto('/shopping/plan');
 
-    await expect(page.getByText('Comprar 1.5 kg')).toBeVisible();
+    await expect(page.getByText('1.5 kg')).toBeVisible();
     await expect(page.getByText('S/ 13.35', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('S/ 8.90 / kg')).toBeVisible();
-    await expect(page.getByText('Precio online de Plaza Vea al 05/10')).toBeVisible();
+    await expect(page.getByText(/S\/ 8\.90 \/ kg/)).toBeVisible();
+    await expect(page.getByText(/Precio online de Plaza Vea al 05\/10/)).toBeVisible();
     await expect(page.getByText(/Precio del/)).toHaveCount(0);
   });
 
@@ -61,14 +61,14 @@ test.describe('plan: price presentation', () => {
     await page.goto('/shopping/plan');
 
     await expect(page.getByText(/Precio del 20\/09/)).toBeVisible();
-    await expect(page.getByText('Precio online de Plaza Vea al 20/09')).toBeVisible();
+    await expect(page.getByText(/Precio online de Plaza Vea al 20\/09/)).toBeVisible();
   });
 
   test('marks an equivalence price with "~"', async ({ page }) => {
     await stubShopping(page, { plan: plan({ lines: [line({ price: freshPrice({ basis: 'equivalence' }) })] }) });
     await page.goto('/shopping/plan');
 
-    await expect(page.getByText('~S/ 8.90 / kg')).toBeVisible();
+    await expect(page.getByText(/~S\/ 8\.90 \/ kg/)).toBeVisible();
   });
 
   test('shows wholesale only as a "mayorista" chip', async ({ page }) => {
@@ -111,7 +111,7 @@ test.describe('plan: price presentation', () => {
     await stubShopping(page, { plan: old });
     await page.goto('/shopping/plan');
 
-    await expect(page.getByText('Comprar 1.5 kg')).toBeVisible();
+    await expect(page.getByText('1.5 kg')).toBeVisible();
     await expect(page.getByText('sin precio')).toHaveCount(0);
     await expect(page.getByText('Total estimado')).toHaveCount(0);
   });
@@ -150,7 +150,7 @@ test.describe('plan: price presentation', () => {
     fail = false;
     await page.getByRole('button', { name: 'Reintentar' }).click();
 
-    await expect(page.getByText('Comprar 1.5 kg')).toBeVisible();
+    await expect(page.getByText('1.5 kg')).toBeVisible();
   });
 });
 
@@ -270,7 +270,7 @@ test.describe('plan: ceiling states', () => {
     await page.goto('/shopping/plan');
 
     await expect(page.getByText('Superaste el techo por S/ 60.00')).toBeVisible();
-    await expect(page.getByText('Comprar 1.5 kg')).toBeVisible();
+    await expect(page.getByText('1.5 kg')).toBeVisible();
   });
 });
 

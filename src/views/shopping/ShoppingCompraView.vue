@@ -58,16 +58,18 @@
             </section>
 
             <template v-if="plan.lines.length > 0">
-                <section v-for="group in groupedLines" :key="group.aisle" class="space-y-1">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <h3 class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ group.aisle }}</h3>
-                        <span class="text-2xs text-ink-faint">{{ group.lines.length }}</span>
-                    </div>
-                    <ul class="divide-y divide-line-soft">
-                        <PlanLineRow v-for="line in group.lines" :key="line.product_id" :line="line"
-                            @toggle="toggleLine" />
-                    </ul>
-                </section>
+                <div class="grid gap-x-8 gap-y-4 lg:grid-cols-2">
+                    <section v-for="group in groupedLines" :key="group.aisle" class="min-w-0 space-y-1">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <h3 class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ group.aisle }}</h3>
+                            <span class="text-2xs text-ink-faint">{{ group.lines.length }}</span>
+                        </div>
+                        <ul class="divide-y divide-line-soft">
+                            <PlanLineRow v-for="line in group.lines" :key="line.product_id" :line="line"
+                                @toggle="toggleLine" />
+                        </ul>
+                    </section>
+                </div>
             </template>
 
             <div v-else-if="plan.covered.length > 0" class="card p-4 text-sm text-ink-soft">

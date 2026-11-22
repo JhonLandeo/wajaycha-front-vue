@@ -6,9 +6,9 @@
 -->
 <template>
     <li>
-        <label class="flex cursor-pointer items-start gap-3 py-3">
-            <span class="flex min-h-11 min-w-11 shrink-0 items-center justify-center">
-                <input type="checkbox" class="h-5 w-5 accent-action" :checked="line.checked ?? false"
+        <label class="flex cursor-pointer items-start gap-2 py-2">
+            <span class="mt-0.5 flex shrink-0 items-center justify-center">
+                <input type="checkbox" class="h-4 w-4 accent-action" :checked="line.checked ?? false"
                     :aria-label="`Marcar ${line.product_name}`" @change="emit('toggle', line)" />
             </span>
 
@@ -16,13 +16,13 @@
                 <p class="break-words text-sm font-bold text-ink">
                     {{ line.product_name }}
                 </p>
-                <p class="text-sm text-ink-soft">
-                    Comprar {{ quantity }}
+                <p class="text-xs text-ink-soft">
+                    {{ quantity }}
                 </p>
                 <TrendChip v-if="line.wholesale_trend" :trend="line.wholesale_trend" class="mt-1" />
             </div>
 
-            <LinePrice :price="line.price" :unit="line.unit" class="min-w-0 max-w-[55%] shrink-0"
+            <LinePrice compact :price="line.price" :unit="line.unit" class="min-w-0 max-w-[55%] shrink-0"
                 :class="line.checked ? 'opacity-60' : ''" />
         </label>
     </li>
