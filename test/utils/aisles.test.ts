@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { aisleFor } from '@/utils/aisles';
+import { aisleFor, groupByAisle } from '@/utils/aisles';
 
 describe('aisleFor', () => {
   it.each([
@@ -16,5 +16,23 @@ describe('aisleFor', () => {
     ['Producto raro', 'Otros'],
   ])('clasifica %s en %s', (name, aisle) => {
     expect(aisleFor(name)).toBe(aisle);
+  });
+});
+
+describe('groupByAisle', () => {
+  it('agrupa en el orden de pasillos y descarta los vacíos', () => {
+    const groups = groupByAisle([
+      { product_name: 'Detergente' },
+      { product_name: 'Plátano' },
+      { product_name: 'Pollo' },
+      { product_name: 'Manzana' }
+    ]);
+
+    expect(groups.map((group) => group.aisle)).toEqual([
+      'Frutas y verduras',
+      'Carnes y pescados',
+      'Limpieza'
+    ]);
+    expect(groups[0]?.lines).toEqual([{ product_name: 'Plátano' }, { product_name: 'Manzana' }]);
   });
 });

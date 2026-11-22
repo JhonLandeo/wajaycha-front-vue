@@ -71,3 +71,21 @@ export function aisleFor(productName: string): Aisle {
 
     return "Otros";
 }
+
+/** Agrupa cualquier lista con `product_name` en el orden de pasillos de la UI. */
+export function groupByAisle<T extends { product_name: string }>(
+    lines: T[],
+): Array<{ aisle: Aisle; lines: T[] }> {
+    const groups = new Map<Aisle, T[]>();
+
+    for (const line of lines) {
+        const aisle = aisleFor(line.product_name);
+        groups.set(aisle, [...(groups.get(aisle) ?? []), line]);
+    }
+
+    return AISLE_ORDER.flatMap((aisle) => {
+        const group = groups.get(aisle);
+
+        return group ? [{ aisle, lines: group }] : [];
+    });
+}

@@ -131,8 +131,9 @@ import { useRoute, useRouter } from "vue-router";
 import { useToast } from "vue-toastification";
 import { useFoodBudget } from "@/composables/useFoodBudget";
 import ShoppingRepository from "@/repositories/ShoppingRepository";
-import { formatDayMonth, formatMoney, formatQuantity, todayInLima } from "@/utils/shoppingFormat";
-import { AISLE_ORDER, aisleFor, type Aisle } from "@/utils/aisles";
+import { formatDayMonth, formatMoney, todayInLima } from "@/utils/shoppingFormat";
+import { groupByAisle } from "@/utils/aisles";
+import { buildShoppingShareText } from "@/utils/shoppingShare";
 import { shareOnWhatsApp } from "@/utils/whatsappShare";
 import type { IFoodBudgetPayload, IPlanLine, IWeeklyPlan } from "@/interfaces/IShopping";
 import Button from "@/components/Button.vue";
@@ -164,20 +165,7 @@ const weekLabel = computed(() =>
         : "Semana actual"
 );
 
-const groupedLines = computed(() => {
-    const groups = new Map<Aisle, IPlanLine[]>();
-
-    for (const line of plan.value?.lines ?? []) {
-        const aisle = aisleFor(line.product_name);
-        groups.set(aisle, [...(groups.get(aisle) ?? []), line]);
-    }
-
-    return AISLE_ORDER.flatMap((aisle) => {
-        const lines = groups.get(aisle);
-
-        return lines ? [{ aisle, lines }] : [];
-    });
-});
+const groupedLines = computed(() => groupByAisle(plan.value?.lines ?? []));
 
 const checkedCount = computed(() => (plan.value?.lines ?? []).filter((line) => line.checked).length);
 const checkedPricedCount = computed(() =>
@@ -265,26 +253,12 @@ const onSave = async (payload: IFoodBudgetPayload) => {
 const shareShopping = () => {
     if (!plan.value) return;
 
-    const lines = [`Compra · ${weekLabel.value}`];
-
-    for (const line of plan.value.lines) {
-        const cost = line.price?.estimated_cost;
-        const mark = line.checked ? "[x] " : "[ ] ";
-        lines.push(
-            `${mark}${line.product_name}: ${formatQuantity(line.to_buy_quantity, line.unit)}${cost != null ? ` · ${formatMoney(cost)}` : ""}`
-        );
-    }
-
-    if (plan.value.lines.length === 0) {
-        lines.push("No hay compras pendientes.");
-    }
-
-    if (plan.value.estimate?.total != null) {
-        lines.push("", `Total estimado: ${formatMoney(plan.value.estimate.total)}`);
-    }
-
-    lines.push("", sourceLabel());
-    shareOnWhatsApp(lines.join("\n"));
+    shareOnWhatsApp(buildShoppingShareText({
+        lines: plan.value.lines,
+        weekLabel: weekLabel.value,
+        sourceLabel: sourceLabel(),
+        estimateTotal: plan.value.estimate?.total ?? null
+    }));
 };
 
 const sourceLabel = (): string => {
