@@ -40,20 +40,36 @@
         </div>
 
         <div v-else-if="plan" class="space-y-4">
-            <section v-if="plan.lines.length > 0" class="card p-3" aria-label="Carrito">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <p class="text-sm font-bold text-ink">Llevas {{ checkedCount }} de {{ totalCount }} productos</p>
-                    <p v-if="checkedCount === 0" class="text-sm italic text-ink-muted">Nada marcado todavía</p>
-                    <p v-else-if="checkedPricedCount === 0" class="text-sm italic text-ink-muted">Sin precio marcado</p>
-                    <p v-else class="text-lg font-black tabular-nums text-ink">{{ formatMoney(checkedTotal) }}</p>
-                </div>
-                <p v-if="checkedCount > 0 && checkedPricedCount > 0 && estimateTotal !== null"
-                    class="mt-0.5 text-xs text-ink-muted">
-                    de {{ formatMoney(estimateTotal) }} estimados
-                </p>
-                <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-hover" role="progressbar"
-                    aria-label="Productos marcados" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="checkedPercent">
-                    <div class="h-full rounded-full bg-action" :style="{ width: `${checkedPercent}%` }"></div>
+            <section class="card p-4" aria-label="Resumen de la compra">
+                <div class="grid gap-4 md:grid-cols-3 md:divide-x md:divide-line-soft">
+                    <div class="min-w-0 md:pr-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-sm font-bold text-ink">Llevas {{ checkedCount }} de {{ totalCount }} productos</p>
+                            <p v-if="checkedCount === 0" class="text-sm italic text-ink-muted">Nada marcado todavía</p>
+                            <p v-else-if="checkedPricedCount === 0" class="text-sm italic text-ink-muted">Sin precio marcado</p>
+                            <p v-else class="text-lg font-black tabular-nums text-ink">{{ formatMoney(checkedTotal) }}</p>
+                        </div>
+                        <p v-if="checkedCount > 0 && checkedPricedCount > 0 && estimateTotal !== null"
+                            class="mt-0.5 text-xs text-ink-muted">
+                            de {{ formatMoney(estimateTotal) }} estimados
+                        </p>
+                        <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface-hover" role="progressbar"
+                            aria-label="Productos marcados" aria-valuemin="0" aria-valuemax="100"
+                            :aria-valuenow="checkedPercent">
+                            <div class="h-full rounded-full bg-action" :style="{ width: `${checkedPercent}%` }"></div>
+                        </div>
+                    </div>
+
+                    <div class="min-w-0 md:px-4">
+                        <BudgetStrip bare :ceiling-state="plan.ceiling_state" :ceiling="plan.ceiling"
+                            :estimate="plan.estimate"
+                            :category-name="plan.ceiling?.category_name ?? budget?.category_name ?? null"
+                            @choose="openSheet" />
+                    </div>
+
+                    <div class="min-w-0 md:pl-4">
+                        <EstimateSummary bare :estimate="plan.estimate" />
+                    </div>
                 </div>
             </section>
 
@@ -100,16 +116,6 @@
             </div>
 
             <CoveredSection :items="plan.covered" />
-
-            <section class="space-y-2" aria-labelledby="budget-heading">
-                <h3 id="budget-heading" class="text-2xs font-bold uppercase tracking-wider text-ink-faint">Presupuesto</h3>
-                <div class="grid gap-3 md:grid-cols-2">
-                    <BudgetStrip :ceiling-state="plan.ceiling_state" :ceiling="plan.ceiling" :estimate="plan.estimate"
-                        :category-name="plan.ceiling?.category_name ?? budget?.category_name ?? null"
-                        @choose="openSheet" />
-                    <EstimateSummary :estimate="plan.estimate" />
-                </div>
-            </section>
         </div>
 
         <FoodBudgetSheet v-if="sheetOpen" :budget="budget" :categories="categories" :loading="categoriesLoading"

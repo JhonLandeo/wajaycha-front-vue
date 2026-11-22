@@ -8,7 +8,7 @@
       estimado es parcial la comparacion se dice cota inferior.
 -->
 <template>
-    <section class="card p-4" aria-label="Techo de compras">
+    <section :class="bare ? '' : 'card p-4'" aria-label="Techo de compras">
         <template v-if="ceilingState === 'unlinked'">
             <p class="text-sm font-bold text-ink">Aún no tienes un techo para tus compras</p>
             <p class="mt-1 text-sm text-ink-muted">
@@ -84,6 +84,8 @@ const props = defineProps<{
     estimate?: IPlanEstimate | null;
     /** Names the category when the plan carries no reading (an unbudgeted one). */
     categoryName?: string | null;
+    /** Inside a larger summary: no card wrapper or padding of its own. */
+    bare?: boolean;
 }>();
 
 const emit = defineEmits<{ (e: 'choose'): void }>();

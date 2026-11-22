@@ -5,7 +5,8 @@
     mostrar, y "sin estimado" ocupa el lugar de un S/ 0.00 que seria mentira.
 -->
 <template>
-    <section v-if="view.kind !== 'none'" class="card flex items-center justify-between gap-3 p-4"
+    <section v-if="view.kind !== 'none'"
+        :class="bare ? 'flex items-center justify-between gap-3' : 'card flex items-center justify-between gap-3 p-4'"
         aria-label="Estimado de la compra">
         <p class="text-sm font-semibold text-ink-soft">Total estimado</p>
 
@@ -27,7 +28,7 @@ import { computed } from "vue";
 import type { IPlanEstimate } from "@/interfaces/IShopping";
 import { describeEstimate } from "@/utils/shoppingFormat";
 
-const props = defineProps<{ estimate?: IPlanEstimate | null }>();
+const props = defineProps<{ estimate?: IPlanEstimate | null; bare?: boolean }>();
 
 const view = computed(() => describeEstimate(props.estimate));
 </script>
