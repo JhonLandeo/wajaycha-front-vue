@@ -283,13 +283,28 @@ export function useMenuPreview(context: PreviewContext) {
 
         const affected = preview.value.entries.filter((entry) => entry.plan_date === dateA || entry.plan_date === dateB);
         const ids = new Set(affected.map((entry) => entry.id));
+        const byId = new Map(preview.value.entries.map((entry) => [entry.id, entry]));
 
-        if (affected.some((entry) => entry.kind === "leftover" || entry.status !== "planned")) {
+        if (affected.some((entry) => entry.status !== "planned")) {
             return false;
         }
 
+        // Las sobras del mismo día viajan con su origen; una sobra que apunta a
+        // una comida fuera del par, o a la otra fecha, rompería el orden.
+        for (const entry of affected) {
+            if (entry.kind !== "leftover") continue;
+
+            const source = entry.leftover_of_entry_id === null ? undefined : byId.get(entry.leftover_of_entry_id);
+
+            if (source === undefined || !ids.has(source.id) || source.plan_date !== entry.plan_date) {
+                return false;
+            }
+        }
+
         if (preview.value.entries.some((entry) => entry.kind === "leftover"
-            && (ids.has(entry.id) || (entry.leftover_of_entry_id !== null && ids.has(entry.leftover_of_entry_id))))) {
+            && entry.leftover_of_entry_id !== null
+            && ids.has(entry.leftover_of_entry_id)
+            && !ids.has(entry.id))) {
             return false;
         }
 
