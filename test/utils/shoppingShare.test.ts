@@ -33,8 +33,18 @@ describe('buildShoppingShareText', () => {
     ].join('\n'));
   });
 
-  it('avisa cuando no hay compras y omite el total ausente', () => {
+  it('incluye el costo estimado cuando la linea tiene precio', () => {
     const text = buildShoppingShareText({
+      lines: [planLine({ product_id: 3, product_name: 'Pollo', unit: 'kg', to_buy_quantity: 1.5 })],
+      weekLabel: 'Semana del 5 oct al 11 oct',
+      sourceLabel: 'Fuente: menú semanal de Wajaycha.',
+      estimateTotal: null
+    });
+
+    expect(text).toContain('[ ] Pollo: 1.5 kg · S/ 13.35');
+  });
+
+  it('avisa cuando no hay compras y omite el total ausente', () => {    const text = buildShoppingShareText({
       lines: [],
       weekLabel: 'Semana del 5 oct al 11 oct',
       sourceLabel: 'Fuente: hábitos de Wajaycha.',

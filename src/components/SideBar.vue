@@ -158,6 +158,7 @@ const routes = ref([
   { name: "Telegram", route: "telegram", icon: "ri-telegram-fill" },
   { name: "Duplicados", route: "duplicates", icon: "ri-file-copy-2-line" },
   { name: "Alimentación", route: "shopping", icon: "hi-shopping-cart" },
+  { name: "Recurrentes", route: "recurring", icon: "hi-refresh" },
 ]);
 
 watch(isHovered, (isExpanded) => {

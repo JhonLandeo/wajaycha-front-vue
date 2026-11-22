@@ -21,6 +21,13 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
+    // El producto es para Perú y la aplicación arma fechas en el calendario
+    // local del navegador para después formatearlas en `America/Lima`. Sin
+    // fijar esto, un runner en UTC convierte `2026-11-10` en
+    // `2026-11-09 19:00` de Lima y la pantalla Hoy muestra el día anterior.
+    // La suite de Vitest ya fija `TZ`; esto es la mitad del navegador de la
+    // misma garantía.
+    timezoneId: 'America/Lima',
     // Kept only for runs that actually failed, so the artefacts stay small but a
     // CI failure is still debuggable without reproducing it locally.
     trace: 'on-first-retry',

@@ -99,7 +99,7 @@ describe('SideBar', () => {
 
     expect(screen.getByText('WAJAYCHA')).toBeInTheDocument();
 
-    for (const label of ['Dashboard', 'Pareto', 'Ingreso', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados', 'Alimentación']) {
+    for (const label of ['Dashboard', 'Pareto', 'Ingreso', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados', 'Alimentación', 'Recurrentes']) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });
@@ -138,7 +138,7 @@ describe('SideBar', () => {
     // Labels only render once expanded, so assert on the navigation list.
     const sections = within(screen.getByRole('list')).getAllByRole('link');
 
-    expect(sections).toHaveLength(9);
+    expect(sections).toHaveLength(10);
     expect(sections.map((link) => link.getAttribute('href'))).toEqual([
       '/dashboard',
       '/pareto',
@@ -148,7 +148,8 @@ describe('SideBar', () => {
       '/import',
       '/telegram',
       '/duplicates',
-      '/shopping'
+      '/shopping',
+      '/recurring'
     ]);
   });
 
@@ -157,7 +158,7 @@ describe('SideBar', () => {
 
     await userEvent.hover(screen.getByRole('complementary'));
 
-    for (const label of ['Dashboard', 'Pareto', 'Ingreso', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados', 'Alimentación']) {
+    for (const label of ['Dashboard', 'Pareto', 'Ingreso', 'Categoria', 'Movimientos', 'Importaciones', 'Telegram', 'Duplicados', 'Alimentación', 'Recurrentes']) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });
