@@ -4,6 +4,12 @@ import userEvent from '@testing-library/user-event';
 import MenuPreviewSheet from '@/views/shopping/components/MenuPreviewSheet.vue';
 import type { IMealPlan, IMealPlanEntry } from '@/interfaces/IShopping';
 
+const tooltipStub = {
+  beforeMount: () => undefined,
+  updated: () => undefined,
+  unmounted: () => undefined
+};
+
 const entry = (over: Partial<IMealPlanEntry>): IMealPlanEntry => ({
   id: 1,
   plan_date: '2027-01-04',
@@ -119,7 +125,7 @@ const renderSheet = () =>
       chatSending: false,
       chatError: null
     },
-    global: { stubs: { 'v-icon': true } }
+    global: { stubs: { 'v-icon': true }, directives: { tooltip: tooltipStub } }
   });
 
 describe('MenuPreviewSheet', () => {
@@ -153,7 +159,7 @@ describe('MenuPreviewSheet', () => {
         chatSending: false,
         chatError: null
       },
-      global: { stubs: { 'v-icon': true } }
+      global: { stubs: { 'v-icon': true }, directives: { tooltip: tooltipStub } }
     });
 
     expect(screen.getByText(/comida cambia/)).toBeInTheDocument();
@@ -210,7 +216,7 @@ describe('MenuPreviewSheet', () => {
         chatSending: false,
         chatError: null
       },
-      global: { stubs: { 'v-icon': true } }
+      global: { stubs: { 'v-icon': true }, directives: { tooltip: tooltipStub } }
     });
 
     expect(screen.getByRole('button', { name: /Aplicando/ })).toBeDisabled();

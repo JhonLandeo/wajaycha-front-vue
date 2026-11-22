@@ -96,6 +96,60 @@ test('muestra el nombre completo del plato cuando la vista previa lo trunca', as
   await expect(tooltip).toHaveText(longName);
 });
 
+test('reprograma una comida pendiente desde el menú', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
+  const pendingEntry = {
+    id: 90,
+    plan_date: '2026-11-09',
+    meal_type: 'lunch',
+    meal_type_label: 'Almuerzo',
+    kind: 'recipe',
+    kind_label: 'Receta',
+    status: 'skipped',
+    status_label: 'No cociné',
+    recipe_id: 1,
+    recipe: recipe({ id: 1, name: 'Arroz con pollo', meal_types: ['lunch'] }),
+    drink_recipe_id: null,
+    drink_recipe: null,
+    servings: 2,
+    cook_servings: 2,
+    leftover_of_entry_id: null,
+    leftover_from: null,
+    nutrition: undefined,
+    notes: null
+  };
+
+  await stubShopping(page, { menu: mealPlan({ pending: [pendingEntry] }) });
+
+  let reprogramCalls = 0;
+  await page.route('**/api/shopping/menu/entries/*/reprogram', (route) => {
+    reprogramCalls++;
+    return fulfil(route, {
+      data: {
+        ...pendingEntry,
+        id: 91,
+        plan_date: '2026-11-12',
+        status: 'planned',
+        status_label: 'Pendiente',
+        rescheduled_from: {
+          id: pendingEntry.id,
+          plan_date: pendingEntry.plan_date,
+          meal_type: 'lunch',
+          recipe_name: pendingEntry.recipe.name
+        }
+      }
+    });
+  });
+
+  await page.goto('/shopping/menu');
+
+  await expect(page.getByText('Pendientes')).toBeVisible();
+  await page.getByRole('button', { name: 'Reprogramar' }).click();
+
+  await expect.poll(() => reprogramCalls).toBe(1);
+  await expect(page.getByText(/quedó programada para el/)).toBeVisible();
+});
+
 test('abre el presupuesto desde Más acciones', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
   await stubShopping(page);

@@ -34,6 +34,8 @@
       <Button variant="outline" type="button" class="mt-3 min-h-11" @click="load">Reintentar</Button>
     </div>
     <div v-else-if="menu" class="space-y-3">
+      <MenuPendingList v-if="pendingMeals.length > 0" :entries="pendingMeals" :reprogramming-id="reprogramming"
+        class="mb-3" @reprogram="reprogram" />
       <div v-if="visibleDays.length === 0" class="card p-6 text-sm text-ink-muted">
         No quedan días por planificar en esta semana.
       </div>
@@ -272,6 +274,7 @@ import MenuChatSheet from "@/views/shopping/components/MenuChatSheet.vue";
 import MenuDaySwapSheet from "@/views/shopping/components/MenuDaySwapSheet.vue";
 import MenuEntrySheet from "@/views/shopping/components/MenuEntrySheet.vue";
 import MenuMoveMealSheet from "@/views/shopping/components/MenuMoveMealSheet.vue";
+import MenuPendingList from "@/views/shopping/components/MenuPendingList.vue";
 import MenuPreviewSheet from "@/views/shopping/components/MenuPreviewSheet.vue";
 import MenuRecipePickerSheet from "@/views/shopping/components/MenuRecipePickerSheet.vue";
 import MenuSettingsSheet from "@/views/shopping/components/MenuSettingsSheet.vue";
@@ -290,6 +293,7 @@ const {
   settingsOpen,
   savingEntry,
   savingSettings,
+  reprogramming,
   entryErrors,
   activeMealTypes,
   allPlanDays,
@@ -301,6 +305,7 @@ const {
   entryFor,
   plannedMealsFor,
   adherence,
+  pendingMeals,
   entryTitle,
   entryDrinkTitle,
   entryIsAi,
@@ -313,6 +318,7 @@ const {
   saveEntry,
   removeEntry,
   saveSettings,
+  reprogram,
   suggesting,
   preview,
   previewSource,

@@ -21,6 +21,10 @@
               class="inline-flex shrink-0 items-center gap-1 rounded-full bg-ai/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-ai">
               <span aria-hidden="true">✦</span> IA
             </span>
+            <span v-if="rescheduled"
+              class="shrink-0 rounded-full bg-action/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-action-strong">
+              Reprogramada
+            </span>
           </div>
           <p v-if="drinkTitle" v-tooltip="drinkTitle ?? ''"
             class="mt-0.5 truncate text-2xs font-semibold text-action-strong">
@@ -63,6 +67,7 @@ const props = defineProps<{
   kind: 'recipe' | 'leftover' | 'eat_out' | 'free' | null;
   kindLabel: string | null;
   isAi: boolean;
+  rescheduled: boolean;
   imageUrl: string | null;
   hasEntry: boolean;
   entryId: number | null;

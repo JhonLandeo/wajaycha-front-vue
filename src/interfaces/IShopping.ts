@@ -267,6 +267,12 @@ export interface IMealPlanEntry {
         meal_type: MealType;
         recipe_name: string | null;
     } | null;
+    rescheduled_from?: {
+        id: number;
+        plan_date: string;
+        meal_type: MealType;
+        recipe_name: string | null;
+    } | null;
     nutrition?: INutrition;
     notes: string | null;
 }
@@ -275,6 +281,8 @@ export interface IMealPlan {
     week: { starts_on: string; ends_on: string };
     settings: IMealPlanSettings;
     entries: IMealPlanEntry[];
+    /** Comidas de los últimos días que no se cocinaron y aún no se reprogramaron. */
+    pending?: IMealPlanEntry[];
 }
 
 export interface IMealPlanEntryPayload {

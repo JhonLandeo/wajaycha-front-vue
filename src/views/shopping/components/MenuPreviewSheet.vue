@@ -106,6 +106,7 @@
               :kind="entryFor(day.date, meal.value)?.kind ?? null"
               :kind-label="entryFor(day.date, meal.value)?.kind_label ?? null"
               :is-ai="entryFor(day.date, meal.value)?.recipe?.origin === 'ai'"
+              :rescheduled="Boolean(entryFor(day.date, meal.value)?.rescheduled_from)"
               :image-url="entryFor(day.date, meal.value)?.recipe?.image_url ?? null"
               :has-entry="Boolean(entryFor(day.date, meal.value))"
               :applying="applying"

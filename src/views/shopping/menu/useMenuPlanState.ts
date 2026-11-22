@@ -43,6 +43,7 @@ export function useMenuPlanState() {
     const settingsOpen = ref(false);
     const savingEntry = ref(false);
     const savingSettings = ref(false);
+    const reprogramming = ref<number | null>(null);
     const entryErrors = ref<Record<string, string>>({});
 
     const activeMealTypes = computed(() =>
@@ -118,6 +119,8 @@ export function useMenuPlanState() {
             pending: count("planned")
         };
     });
+
+    const pendingMeals = computed(() => menu.value?.pending ?? []);
 
     const entryTitle = (entry: IMealPlanEntry): string => {
         if (entry.kind === "eat_out") return "Comer fuera";
@@ -278,6 +281,22 @@ export function useMenuPlanState() {
         }
     };
 
+    const reprogram = async (entry: IMealPlanEntry) => {
+        if (reprogramming.value !== null) return;
+
+        reprogramming.value = entry.id;
+
+        try {
+            const { data } = await MealPlanRepository.reprogramEntry(entry.id);
+            await load();
+            toast.success(`${entryTitle(entry)} quedó programada para el ${formatDayMonth(data.data.plan_date)}.`);
+        } catch {
+            toast.error("No pudimos reprogramar la comida");
+        } finally {
+            reprogramming.value = null;
+        }
+    };
+
     return {
         router,
         route,
@@ -294,6 +313,7 @@ export function useMenuPlanState() {
         settingsOpen,
         savingEntry,
         savingSettings,
+        reprogramming,
         entryErrors,
         activeMealTypes,
         allPlanDays,
@@ -305,6 +325,7 @@ export function useMenuPlanState() {
         entryFor,
         plannedMealsFor,
         adherence,
+        pendingMeals,
         entryTitle,
         entryDrinkTitle,
         entryIsAi,
@@ -316,6 +337,7 @@ export function useMenuPlanState() {
         openEntry,
         saveEntry,
         removeEntry,
-        saveSettings
+        saveSettings,
+        reprogram
     };
 }

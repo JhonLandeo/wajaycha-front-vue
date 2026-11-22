@@ -33,6 +33,10 @@ export default class MealPlanRepository {
     return apiClient.delete(`/shopping/menu/entries/${id}`);
   }
 
+  static reprogramEntry(id: number): Promise<AxiosResponse<{ data: IMealPlanEntry }>> {
+    return apiClient.post(`/shopping/menu/entries/${id}/reprogram`, {});
+  }
+
   static shoppingList(weekStart: string): Promise<AxiosResponse<{ data: IWeeklyPlan }>> {
     return apiClient.get('/shopping/menu/shopping-list', { params: { week_start: weekStart } });
   }

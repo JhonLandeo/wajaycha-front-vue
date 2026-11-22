@@ -136,6 +136,7 @@ export const mealPlan = (over: Record<string, unknown> = {}) => ({
     max_prep_minutes: null
   },
   entries: [],
+  pending: [],
   ...over
 });
 
