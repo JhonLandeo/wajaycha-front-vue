@@ -8,6 +8,7 @@ import type {
   IMenuChatReply,
   IMenuSpending,
   IMealPlanEntry,
+  IMealPlanLeftoverSource,
   IPreviewMenuChatReply,
   IMealPlanEntryPayload,
   IMealPlanSettings,
@@ -27,6 +28,18 @@ export default class MealPlanRepository {
 
   static saveEntry(payload: IMealPlanEntryPayload): Promise<AxiosResponse<{ data: IMealPlanEntry }>> {
     return apiClient.put('/shopping/menu/entries', payload);
+  }
+
+  static leftoverSources(
+    planDate: string,
+    mealType: MealType,
+    entryId?: number
+  ): Promise<AxiosResponse<{ data: IMealPlanLeftoverSource[] }>> {
+    return apiClient.get('/shopping/menu/leftover-sources', {
+      params: entryId
+        ? { plan_date: planDate, meal_type: mealType, entry_id: entryId }
+        : { plan_date: planDate, meal_type: mealType }
+    });
   }
 
   static removeEntry(id: number): Promise<AxiosResponse<{ status: string }>> {

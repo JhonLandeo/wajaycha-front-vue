@@ -184,10 +184,11 @@
       </div>
     </div>
 
-    <MenuEntrySheet v-if="entrySheet && menu" :entry="entrySheet.entry" :all-entries="menu.entries"
+    <MenuEntrySheet v-if="entrySheet && menu" :entry="entrySheet.entry"
       :plan-date="entrySheet.date" :meal-type="entrySheet.mealType" :household-size="menu.settings.household_size"
-      :recipes="recipes" :saving="savingEntry" :server-errors="entryErrors" @close="entrySheet = null"
-      @save="saveEntry" @remove="removeEntry" />
+      :recipes="recipes" :leftover-sources="leftoverSources" :leftover-sources-loading="leftoverSourcesLoading"
+      :leftover-sources-error="leftoverSourcesError" :saving="savingEntry" :server-errors="entryErrors"
+      @close="entrySheet = null" @save="saveEntry" @remove="removeEntry" />
 
     <MenuSettingsSheet v-if="settingsOpen && menu" :settings="menu.settings" :saving="savingSettings"
       @close="settingsOpen = false" @save="saveSettings" />
@@ -290,6 +291,9 @@ const {
   viewMode,
   suggestionVisible,
   entrySheet,
+  leftoverSources,
+  leftoverSourcesLoading,
+  leftoverSourcesError,
   settingsOpen,
   savingEntry,
   savingSettings,

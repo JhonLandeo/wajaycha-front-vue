@@ -10,6 +10,7 @@ import type {
     IMealPlan,
     IMealPlanEntry,
     IMealPlanEntryPayload,
+    IMealPlanLeftoverSource,
     IMealPlanSettingsPayload,
     IRecipe,
     MealType
@@ -40,6 +41,9 @@ export function useMenuPlanState() {
     const suggestionVisible = ref(false);
 
     const entrySheet = ref<{ date: string; mealType: MealType; entry: IMealPlanEntry | null } | null>(null);
+    const leftoverSources = ref<IMealPlanLeftoverSource[]>([]);
+    const leftoverSourcesLoading = ref(false);
+    const leftoverSourcesError = ref<string | null>(null);
     const settingsOpen = ref(false);
     const savingEntry = ref(false);
     const savingSettings = ref(false);
@@ -145,9 +149,26 @@ export function useMenuPlanState() {
         return `${entry.servings} porc.${status}`;
     };
 
+    const loadLeftoverSources = async (date: string, mealType: MealType, entryId: number | null) => {
+        leftoverSourcesLoading.value = true;
+        leftoverSourcesError.value = null;
+        leftoverSources.value = [];
+
+        try {
+            const { data } = await MealPlanRepository.leftoverSources(date, mealType, entryId ?? undefined);
+            leftoverSources.value = data.data;
+        } catch {
+            leftoverSourcesError.value = "No pudimos cargar las sobras disponibles.";
+        } finally {
+            leftoverSourcesLoading.value = false;
+        }
+    };
+
     const openEntry = (date: string, mealType: MealType) => {
         entryErrors.value = {};
-        entrySheet.value = { date, mealType, entry: entryFor(date, mealType) };
+        const entry = entryFor(date, mealType);
+        entrySheet.value = { date, mealType, entry };
+        void loadLeftoverSources(date, mealType, entry?.id ?? null);
     };
 
     const load = async () => {
@@ -310,6 +331,9 @@ export function useMenuPlanState() {
         viewMode,
         suggestionVisible,
         entrySheet,
+        leftoverSources,
+        leftoverSourcesLoading,
+        leftoverSourcesError,
         settingsOpen,
         savingEntry,
         savingSettings,

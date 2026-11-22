@@ -94,7 +94,13 @@
       </template>
 
       <template v-else-if="kind === 'leftover'">
-        <div v-if="availableSources.length === 0" class="rounded-xl bg-surface-raised p-3 text-xs text-ink-muted">
+        <div v-if="leftoverSourcesLoading" role="status" class="rounded-xl bg-surface-raised p-3 text-xs text-ink-muted">
+          Buscando sobras disponibles…
+        </div>
+        <div v-else-if="leftoverSourcesError" role="alert" class="rounded-xl bg-danger/10 p-3 text-xs font-semibold text-danger">
+          {{ leftoverSourcesError }}
+        </div>
+        <div v-else-if="availableSources.length === 0" class="rounded-xl bg-surface-raised p-3 text-xs text-ink-muted">
           No hay comidas anteriores con sobras disponibles.
         </div>
         <template v-else>
@@ -104,8 +110,8 @@
                 v-model.number="leftoverSourceId"
                 class="form-input mt-1.5 min-h-11 w-full rounded-xl text-sm">
                 <option :value="0">Elegir comida</option>
-                <option v-for="source in availableSources" :key="source.entry.id" :value="source.entry.id">
-                  {{ source.label }} ({{ source.available }} disp.)
+                <option v-for="source in availableSources" :key="source.id" :value="source.id">
+                  {{ sourceLabel(source) }} ({{ source.available_servings }} disp.)
                 </option>
               </select>
             </template>
@@ -114,7 +120,7 @@
           <Field label="Porciones de sobras" :error="errorFor('servings')">
             <template #default="{ id, describedBy, invalid }">
               <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
-                v-model.number="servings" type="number" min="1" max="20"
+                v-model.number="servings" type="number" min="1" :max="maxLeftoverServings"
                 class="form-input mt-1.5 min-h-11 w-full rounded-xl text-sm" />
             </template>
           </Field>
@@ -141,7 +147,7 @@
     </div>
 
     <template #actions>
-      <Button type="button" block :disabled="saving" @click="confirm">
+      <Button type="button" block :disabled="saveDisabled" @click="confirm">
         {{ saving ? 'Guardando…' : 'Guardar comida' }}
       </Button>
       <Button v-if="entry" variant="danger-outline" block :disabled="saving" @click="emit('remove')">
@@ -159,7 +165,14 @@ import { computed, ref } from 'vue';
 import BaseBottomSheet from '@/components/BaseBottomSheet.vue';
 import Field from '@/components/Field.vue';
 import MenuRecipePickerSheet from '@/views/shopping/components/MenuRecipePickerSheet.vue';
-import type { IMealPlanEntry, IMealPlanEntryPayload, IRecipe, IRecipeIngredient, MealType } from '@/interfaces/IShopping';
+import type {
+  IMealPlanEntry,
+  IMealPlanEntryPayload,
+  IMealPlanLeftoverSource,
+  IRecipe,
+  IRecipeIngredient,
+  MealType
+} from '@/interfaces/IShopping';
 import { formatDayMonth } from '@/utils/shoppingFormat';
 import Button from "@/components/Button.vue";
 
@@ -189,11 +202,13 @@ const MEAL_LABELS: Record<MealType, string> = {
 
 const props = defineProps<{
   entry: IMealPlanEntry | null;
-  allEntries: IMealPlanEntry[];
   planDate: string;
   mealType: MealType;
   householdSize: number;
   recipes: IRecipe[];
+  leftoverSources: IMealPlanLeftoverSource[];
+  leftoverSourcesLoading: boolean;
+  leftoverSourcesError: string | null;
   saving: boolean;
   serverErrors: Record<string, string>;
 }>();
@@ -267,23 +282,20 @@ const ingredientLabel = (ingredient: IRecipeIngredient): string => {
 const leftoverServings = computed(() => Math.max(0, Number(cookServings.value) - Number(servings.value)));
 
 const availableSources = computed(() =>
-  props.allEntries
-    .filter((entry) => entry.kind === 'recipe' && entry.recipe !== null && entry.plan_date < props.planDate)
-    .map((entry) => {
-      const used = props.allEntries
-        .filter((candidate) => candidate.kind === 'leftover'
-          && candidate.leftover_of_entry_id === entry.id
-          && candidate.id !== props.entry?.id)
-        .reduce((sum, candidate) => sum + candidate.servings, 0);
-      const available = entry.cook_servings - entry.servings - used;
+  props.leftoverSources.filter((source) => source.available_servings > 0)
+);
 
-      return {
-        entry,
-        available,
-        label: `${formatDayMonth(entry.plan_date)} · ${MEAL_LABELS[entry.meal_type]} · ${entry.recipe?.name ?? 'Receta'}`
-      };
-    })
-    .filter((source) => source.available > 0)
+const sourceLabel = (source: IMealPlanLeftoverSource): string =>
+  `${formatDayMonth(source.plan_date)} · ${source.meal_type_label} · ${source.recipe_name ?? 'Receta'}`;
+
+const selectedSource = computed(() =>
+  availableSources.value.find((source) => source.id === Number(leftoverSourceId.value)) ?? null
+);
+
+const maxLeftoverServings = computed(() => selectedSource.value?.available_servings ?? 20);
+
+const saveDisabled = computed(() =>
+  props.saving || (kind.value === 'leftover' && availableSources.value.length === 0)
 );
 
 const confirm = () => {
@@ -303,9 +315,9 @@ const confirm = () => {
   if (kind.value === 'leftover') {
     if (!leftoverSourceId.value) errors.leftover_of_entry_id = 'Elige la comida de origen.';
     if (Number(servings.value) < 1) errors.servings = 'Indica al menos una porción.';
-    const source = availableSources.value.find((candidate) => candidate.entry.id === leftoverSourceId.value);
-    if (leftoverSourceId.value && source && Number(servings.value) > source.available) {
-      errors.servings = `Solo quedan ${source.available} porciones de sobras.`;
+    const source = selectedSource.value;
+    if (leftoverSourceId.value && source && Number(servings.value) > source.available_servings) {
+      errors.servings = `Solo quedan ${source.available_servings} porciones de sobras.`;
     }
   }
 

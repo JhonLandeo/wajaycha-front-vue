@@ -285,6 +285,16 @@ export interface IMealPlan {
     pending?: IMealPlanEntry[];
 }
 
+/** Una comida anterior con porciones cocinadas que aún no se consumieron. */
+export interface IMealPlanLeftoverSource {
+    id: number;
+    plan_date: string;
+    meal_type: MealType;
+    meal_type_label: string;
+    recipe_name: string | null;
+    available_servings: number;
+}
+
 export interface IMealPlanEntryPayload {
     plan_date: string;
     meal_type: MealType;

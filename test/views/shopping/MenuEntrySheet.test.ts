@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/vue';
 import userEvent from '@testing-library/user-event';
 import MenuEntrySheet from '@/views/shopping/components/MenuEntrySheet.vue';
-import type { IMealPlanEntry, IMealPlanRecipeSummary, IRecipe } from '@/interfaces/IShopping';
+import type {
+  IMealPlanEntry,
+  IMealPlanLeftoverSource,
+  IMealPlanRecipeSummary,
+  IRecipe
+} from '@/interfaces/IShopping';
 
 const mainSummary: IMealPlanRecipeSummary = {
   id: 1,
@@ -73,15 +78,26 @@ const entry: IMealPlanEntry = {
   notes: null
 };
 
-const mountSheet = () =>
+const leftoverSource: IMealPlanLeftoverSource = {
+  id: 9,
+  plan_date: '2026-11-15',
+  meal_type: 'lunch',
+  meal_type_label: 'Almuerzo',
+  recipe_name: 'Arroz con pollo',
+  available_servings: 2
+};
+
+const mountSheet = (sources: IMealPlanLeftoverSource[] = []) =>
   render(MenuEntrySheet, {
     props: {
       entry,
-      allEntries: [entry],
       planDate: entry.plan_date,
       mealType: 'breakfast',
       householdSize: 2,
       recipes: [mainRecipe, drinkRecipe],
+      leftoverSources: sources,
+      leftoverSourcesLoading: false,
+      leftoverSourcesError: null,
       saving: false,
       serverErrors: {}
     },
@@ -112,11 +128,13 @@ describe('MenuEntrySheet', () => {
     const { emitted } = render(MenuEntrySheet, {
       props: {
         entry,
-        allEntries: [entry],
         planDate: entry.plan_date,
         mealType: 'breakfast',
         householdSize: 2,
         recipes: [mainRecipe, otherRecipe, drinkRecipe],
+        leftoverSources: [],
+        leftoverSourcesLoading: false,
+        leftoverSourcesError: null,
         saving: false,
         serverErrors: {}
       },
@@ -134,15 +152,40 @@ describe('MenuEntrySheet', () => {
     expect(emitted().save?.[0]?.[0]).toMatchObject({ recipe_id: 3 });
   });
 
+  it('guarda una comida de sobras con la comida de origen elegida', async () => {
+    const { emitted } = mountSheet([leftoverSource]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sobras' }));
+    await userEvent.selectOptions(screen.getByLabelText(/Comida de origen/), String(leftoverSource.id));
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar comida' }));
+
+    expect(emitted().save?.[0]?.[0]).toMatchObject({
+      kind: 'leftover',
+      leftover_of_entry_id: leftoverSource.id,
+      servings: 2
+    });
+  });
+
+  it('deshabilita Guardar cuando no hay sobras disponibles', async () => {
+    mountSheet();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sobras' }));
+
+    expect(screen.getByText('No hay comidas anteriores con sobras disponibles.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Guardar comida' })).toBeDisabled();
+  });
+
   it('marca con IA el plato elegido', () => {
     render(MenuEntrySheet, {
       props: {
         entry: { ...entry, recipe_id: otherRecipe.id, recipe: otherRecipe },
-        allEntries: [entry],
         planDate: entry.plan_date,
         mealType: 'breakfast',
         householdSize: 2,
         recipes: [mainRecipe, otherRecipe, drinkRecipe],
+        leftoverSources: [],
+        leftoverSourcesLoading: false,
+        leftoverSourcesError: null,
         saving: false,
         serverErrors: {}
       },

@@ -210,6 +210,7 @@ export async function stubShopping(
     menu?: unknown;
     menuShoppingList?: unknown;
     menuSpending?: unknown;
+    leftoverSources?: unknown[];
     pantry?: unknown[];
     habits?: unknown[];
   } = {}
@@ -224,6 +225,11 @@ export async function stubShopping(
   await page.route('**/api/shopping/menu/shopping-list*', (route) => fulfil(route, { data: answers.menuShoppingList ?? plan() }));
   await page.route('**/api/shopping/menu/spending*', (route) => fulfil(route, { data: answers.menuSpending ?? menuSpending() }));
   await page.route('**/api/shopping/menu*', (route) => fulfil(route, { data: answers.menu ?? mealPlan() }));
+  // Registered after the generic menu pattern so it wins: Playwright matches
+  // the most recently added route first.
+  await page.route('**/api/shopping/menu/leftover-sources*', (route) =>
+    fulfil(route, { data: answers.leftoverSources ?? [] })
+  );
   await page.route('**/api/shopping/pantry-items*', (route) => fulfil(route, { data: answers.pantry ?? [] }));
   await page.route('**/api/shopping/consumption-habits*', (route) => fulfil(route, { data: answers.habits ?? [] }));
 }
