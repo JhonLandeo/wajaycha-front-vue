@@ -45,6 +45,9 @@
                             <p class="mt-0.5 text-xs text-ink-muted">
                                 {{ formatShortDate(transaction.date_operation) }}
                             </p>
+                            <p v-if="isPiece(transaction)" class="mt-0.5 text-xs text-ink-muted">
+                                Parte de {{ formatCurrency(Number(transaction.amount)) }}
+                            </p>
                         </div>
                         <span class="shrink-0 text-sm font-bold tabular-nums"
                             :class="isIncome(transaction) ? 'text-success' : 'text-danger'">
@@ -127,8 +130,17 @@ const isSelectedMonth = (transaction: ITransaction): boolean => {
 
 const isIncome = (transaction: ITransaction) => transaction.type_transaction === 'income';
 
+/**
+ * En el drawer la categoría es el contexto: el monto que importa es la parte
+ * asignada, no el ticket completo de una compra repartida.
+ */
+const isPiece = (transaction: ITransaction) => {
+    const allocated = transaction.allocated_amount;
+    return allocated != null && Number(allocated) !== Number(transaction.amount);
+};
+
 const signedAmount = (transaction: ITransaction) =>
-    `${isIncome(transaction) ? '+' : '-'}${formatCurrency(Math.abs(Number(transaction.amount)))}`;
+    `${isIncome(transaction) ? '+' : '-'}${formatCurrency(Math.abs(Number(transaction.allocated_amount ?? transaction.amount)))}`;
 
 const onUpdate = (value: boolean) => {
     if (!value) emit('close');

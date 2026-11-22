@@ -1,25 +1,37 @@
 <template>
   <BaseBottomSheet :title="transaction.detail_name" :description="subtitle" @close="emit('close')">
     <div class="pb-2">
-      <label :for="selectId" class="mb-1.5 block text-sm font-semibold text-ink-soft">
-        Categoría
-      </label>
-      <!--
-        El selector vive acá y no en la fila a propósito. Categorizar es el
-        trabajo real de esta pantalla, así que merece ancho completo y una
-        etiqueta; embutido en una fila de 56 px sería un combo de 90 px al lado
-        del monto, y elegir entre 59 categorías ahí es una lotería.
-      -->
-      <BaseSelect
-        :input-id="selectId"
-        class="w-full"
-        :options="categoryOptions"
-        :filter-by="filterOptionByName"
-        :model-value="transaction.category_id"
-        @update:model-value="onCategoryChange" />
+      <template v-if="hasSplits">
+        <p class="mb-1.5 text-sm font-semibold text-ink-soft">Categoría</p>
+        <p class="rounded-xl border border-line bg-surface-hover p-3 text-sm text-ink-muted">
+          Este movimiento está repartido entre varias categorías. Usa “Editar reparto” para ajustarlo.
+        </p>
+      </template>
+      <template v-else>
+        <label :for="selectId" class="mb-1.5 block text-sm font-semibold text-ink-soft">
+          Categoría
+        </label>
+        <!--
+          El selector vive acá y no en la fila a propósito. Categorizar es el
+          trabajo real de esta pantalla, así que merece ancho completo y una
+          etiqueta; embutido en una fila de 56 px sería un combo de 90 px al lado
+          del monto, y elegir entre 59 categorías ahí es una lotería.
+        -->
+        <BaseSelect
+          :input-id="selectId"
+          class="w-full"
+          :options="categoryOptions"
+          :filter-by="filterOptionByName"
+          :model-value="transaction.category_id"
+          @update:model-value="onCategoryChange" />
+      </template>
     </div>
 
     <template #actions>
+      <Button v-if="isExpense" block variant="soft" @click="emit('split')">
+        {{ hasSplits ? "Editar reparto" : "Dividir movimiento" }}
+      </Button>
+
       <template v-if="transaction.is_manual">
         <Button block @click="emit('edit')">
           Editar movimiento
@@ -34,7 +46,7 @@
         no explican por qué no responden.
       -->
       <p v-else class="text-center text-xs text-ink-muted">
-        Este movimiento vino de tu banco. Solo se puede cambiar su categoría.
+        Este movimiento vino de tu banco. Solo se puede cambiar su clasificación.
       </p>
     </template>
   </BaseBottomSheet>
@@ -60,10 +72,16 @@ const emit = defineEmits<{
   close: [];
   edit: [];
   delete: [];
+  split: [];
   "update-category": [categoryId: number];
 }>();
 
 const selectId = useId();
+
+const isExpense = computed(() => props.transaction.type_transaction === "expense");
+const hasSplits = computed(
+  () => props.transaction.has_splits === true || (props.transaction.splits?.length ?? 0) > 0
+);
 
 const categoryOptions = computed<SelectOption<number | null>[]>(() =>
   props.categories.map((category) => ({ value: category.id, label: category.name }))
@@ -71,8 +89,12 @@ const categoryOptions = computed<SelectOption<number | null>[]>(() =>
 
 const subtitle = computed(() => {
   const isIncome = props.transaction.type_transaction === "income";
-  const amount = formatCurrency(Math.abs(Number(props.transaction.amount)));
-  return `${isIncome ? "+" : "-"}${amount} · ${formatShortDate(props.transaction.date_operation)}`;
+  const allocated = props.transaction.allocated_amount;
+  const amount = formatCurrency(Math.abs(Number(allocated ?? props.transaction.amount)));
+  const piece = allocated != null && Number(allocated) !== Number(props.transaction.amount)
+    ? ` · parte de ${formatCurrency(Number(props.transaction.amount))}`
+    : "";
+  return `${isIncome ? "+" : "-"}${amount}${piece} · ${formatShortDate(props.transaction.date_operation)}`;
 });
 
 /**

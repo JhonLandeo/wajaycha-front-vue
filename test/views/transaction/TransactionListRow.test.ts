@@ -71,6 +71,15 @@ describe('TransactionListRow', () => {
     expect(label.className).toContain('text-warning');
   });
 
+  it('nombra repartido cuando el movimiento tiene splits', () => {
+    row({ category_id: null, category: { id: null }, has_splits: true });
+
+    const label = screen.getByText('Repartido');
+    expect(label).toBeInTheDocument();
+    expect(label.className).toContain('text-action-strong');
+    expect(screen.queryByText('Sin categoría')).toBeNull();
+  });
+
   it('la fila entera es un solo botón con nombre accesible completo', () => {
     row();
 
@@ -81,6 +90,13 @@ describe('TransactionListRow', () => {
       name: /^Plaza Vea, -S\/\s120\.50, Mercado, 1 ago$/
     });
     expect(button).toBeInTheDocument();
+  });
+
+  it('muestra la parte asignada cuando el listado viene filtrado por categoría', () => {
+    row({ amount: 100, allocated_amount: 60 });
+
+    expect(screen.getByText('-S/ 60.00')).toBeInTheDocument();
+    expect(screen.getByText(/parte de S\/\s?100\.00/)).toBeInTheDocument();
   });
 
   it('emite select al tocarla', async () => {

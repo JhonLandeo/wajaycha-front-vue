@@ -68,6 +68,40 @@ describe('TransactionActionsSheet', () => {
     expect(screen.getByText(/-S\/\s?120\.50 · 1 ago/)).toBeInTheDocument();
   });
 
+  it('resume la parte asignada y el ticket completo cuando el movimiento se repartió', () => {
+    open({ amount: 100, allocated_amount: 60 });
+
+    expect(screen.getByText(/-S\/\s?60\.00 · parte de S\/\s?100\.00 · 1 ago/)).toBeInTheDocument();
+  });
+
+  it('ofrece dividir un gasto', async () => {
+    const { emitted } = open();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dividir movimiento' }));
+
+    expect(emitted().split).toHaveLength(1);
+  });
+
+  it('nombra editar reparto cuando el movimiento ya está dividido', () => {
+    open({ has_splits: true });
+
+    expect(screen.getByRole('button', { name: 'Editar reparto' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Dividir movimiento' })).toBeNull();
+  });
+
+  it('no muestra el selector de categoría única cuando el movimiento está repartido', () => {
+    open({ has_splits: true });
+
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.getByText(/repartido entre varias categorías/i)).toBeInTheDocument();
+  });
+
+  it('no ofrece dividir un ingreso', () => {
+    open({ type_transaction: 'income' });
+
+    expect(screen.queryByRole('button', { name: 'Dividir movimiento' })).toBeNull();
+  });
+
   it('ofrece editar y eliminar cuando el movimiento es manual', () => {
     open({ is_manual: true });
 

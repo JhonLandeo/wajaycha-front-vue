@@ -3,10 +3,21 @@
         :loading="loadingData" @close="emit('close')">
         <template #body>
             <div class="space-y-4">
+                <div v-if="hasSplits" class="rounded-xl border border-warning/30 bg-warning/10 p-3">
+                    <p class="text-sm font-bold text-ink">Este movimiento está repartido</p>
+                    <p class="mt-1 text-xs text-ink-muted">
+                        El monto y la categoría única se ajustan desde el reparto.
+                    </p>
+                    <Button variant="outline" type="button" class="mt-2 w-full" @click="emit('split')">
+                        Editar reparto
+                    </Button>
+                </div>
+
                 <Field label="Monto" :error="errors.amount">
                     <template #default="{ id, describedBy, invalid }">
                         <input :id="id" :aria-describedby="describedBy" :aria-invalid="invalid || undefined"
-                            v-model="amount" type="number" step="0.01" class="form-input w-full" />
+                            v-model="amount" type="number" step="0.01" :disabled="hasSplits"
+                            class="form-input w-full disabled:opacity-60" />
                     </template>
                 </Field>
 
@@ -24,10 +35,10 @@
                     </template>
                 </Field>
 
-                <Field label="Categoría" :error="errors.category_id">
+                <Field label="Categoría" :error="errors.category_id" :hint="hasSplits ? 'Se edita desde el reparto.' : ''">
                     <template #default="{ id, invalid }">
                         <BaseSelect v-model="category_id" :input-id="id" :invalid="invalid" :options="categoryOptions"
-                            :filter-by="filterOptionByName" class="w-full" aria-label="Categoría" />
+                            :filter-by="filterOptionByName" :disabled="hasSplits" class="w-full" aria-label="Categoría" />
                     </template>
                 </Field>
 
@@ -48,6 +59,7 @@ import { computed, ref, onMounted, watch } from 'vue';
 import Modal from "@/components/ModalDialog.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
 import type { SelectOption } from "@/components/BaseSelect.vue";
+import Button from "@/components/Button.vue";
 import Field from "@/components/Field.vue";
 import type { ICategory } from "@/interfaces/ICategory";
 import type { ITransaction, ITransactionUpdateDTO } from "@/interfaces/ITransaction";
@@ -63,16 +75,30 @@ const props = defineProps<{
     transaction?: ITransaction | null
 }>();
 
-const emit = defineEmits(['close', 'saved']);
+const emit = defineEmits<{
+    close: [];
+    saved: [];
+    split: [];
+}>();
+
 const toast = useToast();
 const loading = ref(false);
 const loadingData = ref(false);
+
+/**
+ * Un movimiento repartido no se edita como una transacción de categoría única:
+ * el monto y la categoría viven en `transaction_splits`. El modal los muestra
+ * deshabilitados y remite al editor de reparto.
+ */
+const hasSplits = computed(() => (props.transaction?.splits?.length ?? 0) > 0);
 
 const schema = yup.object({
     amount: yup.number().required('El monto es obligatorio').positive('El monto debe ser positivo').typeError('Monto inválido'),
     date_operation: yup.string().required('La fecha es obligatoria'),
     type_transaction: yup.string().required('El tipo es obligatorio'),
-    category_id: yup.number().nullable().required('La categoría es obligatoria'),
+    category_id: hasSplits.value
+        ? yup.number().nullable()
+        : yup.number().nullable().required('La categoría es obligatoria'),
     selectedDetail: yup.mixed().required('El detalle es obligatorio'),
 });
 

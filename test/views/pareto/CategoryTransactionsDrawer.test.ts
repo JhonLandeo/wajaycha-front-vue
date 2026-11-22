@@ -89,6 +89,30 @@ describe('CategoryTransactionsDrawer', () => {
         expect(screen.getByText(/450\.00/)).toBeTruthy();
     });
 
+    it('muestra la parte asignada y el ticket completo cuando el movimiento se repartió', async () => {
+        indexMock.mockResolvedValue({
+            data: {
+                data: [
+                    {
+                        id: 1,
+                        detail_name: 'Supermercado',
+                        amount: 100,
+                        allocated_amount: 60,
+                        date_operation: '2026-11-03',
+                        type_transaction: 'expense'
+                    }
+                ],
+                total: 1
+            }
+        });
+
+        renderDrawer();
+        await flushPromises();
+
+        expect(screen.getByText(/60\.00/)).toBeTruthy();
+        expect(screen.getByText(/Parte de S\/\s?100\.00/)).toBeTruthy();
+    });
+
     it('ofrece abrir la lista completa en Movimientos', async () => {
         renderDrawer();
         await flushPromises();

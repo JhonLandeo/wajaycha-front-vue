@@ -35,7 +35,11 @@
         </template>
         <template #cell(category)="{ row }">
           <div class="w-full">
-            <BaseSelect class="w-full" :options="categoryOptions" :filter-by="filterOptionByName"
+            <Button v-if="row.has_splits" variant="ghost" size="sm" class="w-full"
+              @click="openSplit(row.id)">
+              Repartido
+            </Button>
+            <BaseSelect v-else class="w-full" :options="categoryOptions" :filter-by="filterOptionByName"
               :model-value="row.category_id"
               @update:model-value="(value: number | null) => onRowCategoryChange(row, value)" />
           </div>
@@ -49,7 +53,11 @@
         <template #cell(amount)="{ row }">
           <span class="font-semibold tabular-nums"
             :class="row.type_transaction === 'income' ? 'text-success' : 'text-danger'">
-            {{ row.type_transaction === 'income' ? '+' : '-' }}{{ formatCurrency(Math.abs(Number(row.amount))) }}
+            {{ row.type_transaction === 'income' ? '+' : '-' }}{{ formatCurrency(Math.abs(Number(row.allocated_amount ?? row.amount))) }}
+          </span>
+          <span v-if="row.allocated_amount != null && Number(row.allocated_amount) !== Number(row.amount)"
+            class="block text-xs text-ink-faint tabular-nums">
+            de {{ formatCurrency(Number(row.amount)) }}
           </span>
         </template>
         <template #cell(type_transaction)="{ row }">
@@ -62,6 +70,9 @@
             no explica por qué, el tooltip sí.
           -->
           <div class="flex gap-1">
+            <IconButton v-if="row.type_transaction === 'expense'" icon="hi-adjustments"
+              :label="row.has_splits ? 'Editar reparto' : 'Dividir movimiento'" variant="ghost" tone="info"
+              @click="openSplit(row.id)" />
             <IconButton v-if="row.is_manual" icon="fa-edit" label="Editar transacción" variant="ghost"
               tone="info" @click="openEditModal(row.id)" />
             <IconButton v-if="row.is_manual" icon="fa-trash-alt" label="Eliminar transacción" variant="danger"
@@ -74,12 +85,14 @@
       </Table>
     </div>
     <TransactionModal v-if="modalTransaction" v-model:modal="modalTransaction" :transaction="transactionToEdit"
-      @saved="refreshTable" @close="modalTransaction = false" />
+      @saved="refreshTable" @close="modalTransaction = false" @split="onEditSplit" />
     <UpdateCategoryModal :show="modalUpdateCategoryOpen" :transactionData="transactionToUpdateCategory" :tags="tags"
       @close="modalUpdateCategoryOpen = false; transactionToUpdateCategory = null" @confirm="onConfirmUpdateCategory" />
     <TransactionActionsSheet v-if="selectedTransaction" :transaction="selectedTransaction" :categories="optionsCategory"
       @close="selectedTransaction = null" @update-category="onSheetCategoryChange" @edit="onSheetEdit"
-      @delete="onSheetDelete" />
+      @delete="onSheetDelete" @split="onSheetSplit" />
+    <TransactionSplitModal v-if="splitTransactionId" :transaction-id="splitTransactionId"
+      :categories="optionsCategory" @close="splitTransactionId = null" @saved="onSplitSaved" />
     <ConfirmDialog
       v-model="confirmDeleteOpen"
       title="Eliminar movimiento"
@@ -93,10 +106,12 @@
 import Table from "@/components/TablePaginate.vue";
 import BaseSelect from "@/components/BaseSelect.vue";
 import type { SelectOption } from "@/components/BaseSelect.vue";
+import Button from "@/components/Button.vue";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import IconButton from "@/components/IconButton.vue";
 import TransactionModal from "@/views/transaction/components/TransactionModal.vue";
 import TransactionNameCell from "@/views/transaction/components/TransactionNameCell.vue";
+import TransactionSplitModal from "@/views/transaction/components/TransactionSplitModal.vue";
 import TypeTransactionBadge from "@/views/transaction/components/TypeTransactionBadge.vue";
 import UpdateCategoryModal from "@/views/transaction/components/UpdateCategoryModal.vue";
 import TransactionListRow from "@/views/transaction/components/TransactionListRow.vue";
@@ -117,6 +132,9 @@ const isMobile = useIsMobile();
 
 /** El movimiento cuya hoja de acciones está abierta. `null` es "ninguna". */
 const selectedTransaction = ref<ITransaction | null>(null);
+
+/** El movimiento cuyo reparto se está editando. `null` es "ninguno". */
+const splitTransactionId = ref<number | null>(null);
 
 const confirmDeleteOpen = ref(false);
 const pendingDeleteId = ref<number | null>(null);
@@ -255,6 +273,27 @@ const onSheetDelete = () => {
   const id = selectedTransaction.value?.id;
   selectedTransaction.value = null;
   if (id) requestDelete(id);
+};
+
+const openSplit = (id: number) => {
+  splitTransactionId.value = id;
+};
+
+const onSheetSplit = () => {
+  const id = selectedTransaction.value?.id;
+  selectedTransaction.value = null;
+  if (id) openSplit(id);
+};
+
+const onSplitSaved = () => {
+  refreshTable();
+  splitTransactionId.value = null;
+};
+
+const onEditSplit = () => {
+  const id = transactionToEdit.value?.id;
+  modalTransaction.value = false;
+  if (id) openSplit(id);
 };
 
 const fields = [
