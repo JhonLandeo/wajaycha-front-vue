@@ -1,5 +1,5 @@
 <template>
-  <article class="card flex h-full flex-col overflow-hidden">
+  <article class="card flex flex-col overflow-hidden">
     <div class="relative">
       <MealThumb :meal="recipe.meal_types[0] ?? 'lunch'" :title="recipe.name" :image-url="recipe.image_url"
         size="lg" flat />

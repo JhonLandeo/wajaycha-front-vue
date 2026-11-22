@@ -46,8 +46,8 @@
       <Button type="button" class="mt-4 min-h-11" @click="openAdd">Agregar mi primera receta</Button>
     </div>
 
-    <ul v-else-if="filteredRecipes.length > 0" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      <li v-for="recipe in filteredRecipes" :key="recipe.id" class="min-w-0">
+    <ul v-else-if="filteredRecipes.length > 0" class="columns-1 gap-x-3 sm:columns-2 xl:columns-3">
+      <li v-for="recipe in filteredRecipes" :key="recipe.id" class="mb-3 min-w-0 break-inside-avoid">
         <RecipeCard :recipe="recipe" @edit="openEdit" @actions="actionsFor = $event" />
       </li>
     </ul>
