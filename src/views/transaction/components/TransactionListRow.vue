@@ -18,9 +18,13 @@
       <p class="mt-0.5 truncate text-xs text-ink-muted">
         {{ formatShortDate(transaction.date_operation) }}
         <span aria-hidden="true">·</span>
-        <span :class="categoryName ? '' : 'font-semibold text-warning'">
-          {{ categoryName ?? "Sin categoría" }}
+        <span :class="isSplit ? 'font-semibold text-action-strong' : categoryName ? '' : 'font-semibold text-warning'">
+          {{ categoryLabel }}
         </span>
+        <template v-if="isPiece">
+          <span aria-hidden="true">·</span>
+          <span>parte de {{ formatCurrency(Number(transaction.amount)) }}</span>
+        </template>
       </p>
     </div>
 
@@ -60,13 +64,40 @@ const emit = defineEmits<{ select: [] }>();
  */
 const isIncome = computed(() => props.transaction.type_transaction === "income");
 
+/**
+ * En un listado filtrado por categoría el backend envía `allocated_amount`: la
+ * parte del movimiento que pertenece a esa categoría. Mostrar `amount` ahí
+ * sobrestimaría la categoría con el ticket completo. `amount` sigue siendo la
+ * referencia para editar el movimiento.
+ */
+const effectiveAmount = computed(
+  () => props.transaction.allocated_amount ?? props.transaction.amount
+);
+
+const isPiece = computed(() => {
+  const allocated = props.transaction.allocated_amount;
+  return allocated != null && Number(allocated) !== Number(props.transaction.amount);
+});
+
 const signedAmount = computed(
-  () => `${isIncome.value ? "+" : "-"}${formatCurrency(Math.abs(Number(props.transaction.amount)))}`
+  () => `${isIncome.value ? "+" : "-"}${formatCurrency(Math.abs(Number(effectiveAmount.value)))}`
 );
 
 const categoryName = computed(() => {
   const category = props.transaction.category;
   return category && "name" in category ? category.name : null;
+});
+
+/**
+ * Una transacción repartida tiene `category_id` nulo, pero no está sin
+ * categorizar. El listado manda `has_splits` para poder nombrarla bien en vez
+ * de pintarla como un error de clasificación.
+ */
+const isSplit = computed(() => props.transaction.has_splits === true);
+
+const categoryLabel = computed(() => {
+  if (isSplit.value) return "Repartido";
+  return categoryName.value ?? "Sin categoría";
 });
 
 /**
@@ -78,7 +109,10 @@ const accessibleName = computed(() =>
   [
     props.transaction.detail_name,
     signedAmount.value,
-    categoryName.value ?? "sin categoría",
+    categoryLabel.value,
+    ...(isPiece.value
+      ? [`parte de un movimiento de ${formatCurrency(Number(props.transaction.amount))}`]
+      : []),
     formatShortDate(props.transaction.date_operation),
   ].join(", ")
 );

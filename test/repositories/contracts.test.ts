@@ -61,6 +61,8 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['TransactionRepository.update', () => TransactionRepository.update(7, {} as never), 'PUT', '/transactions/7'],
   ['TransactionRepository.store', () => TransactionRepository.store({}), 'POST', '/transactions'],
   ['TransactionRepository.destroy', () => TransactionRepository.destroy(7), 'DELETE', '/transactions/7'],
+  ['TransactionRepository.setSplits', () => TransactionRepository.setSplits(7, [{ category_id: 1, amount: '60.00' }]), 'PUT', '/transactions/7/splits'],
+  ['TransactionRepository.clearSplits', () => TransactionRepository.clearSplits(7, 2), 'DELETE', '/transactions/7/splits'],
 
   ['CategoryRepository.index', () => CategoryRepository.index({}), 'GET', '/categories'],
   ['CategoryRepository.all', () => CategoryRepository.all(), 'GET', '/all-categories'],
@@ -208,6 +210,32 @@ describe('request payloads', () => {
 
     expect(seen[0].query.recurring).toBe('true');
     expect(seen[0].query.weekend).toBe('false');
+  });
+
+  it('sends the split lines exactly as the API expects', async () => {
+    await TransactionRepository.setSplits(7, [
+      { category_id: 1, amount: '60.00' },
+      { category_id: 2, amount: '40.00' }
+    ]);
+
+    expect(JSON.parse(seen[0].body)).toEqual({
+      splits: [
+        { category_id: 1, amount: '60.00' },
+        { category_id: 2, amount: '40.00' }
+      ]
+    });
+  });
+
+  it('sends the category chosen when clearing a split', async () => {
+    await TransactionRepository.clearSplits(7, 2);
+
+    expect(JSON.parse(seen[0].body)).toEqual({ category_id: 2 });
+  });
+
+  it('sends an explicit null when clearing a split without a category', async () => {
+    await TransactionRepository.clearSplits(7);
+
+    expect(JSON.parse(seen[0].body)).toEqual({ category_id: null });
   });
 
   it('names the pareto foreign key exactly as the API expects', async () => {

@@ -377,3 +377,49 @@ test.describe('on a phone', () => {
     await expect(page).toHaveURL(/\/transaction/);
   });
 });
+
+test.describe('splitting a movement', () => {
+  const expenseDetail = {
+    ...MOVEMENTS[0],
+    detail_id: 7,
+    message: null,
+    splits: []
+  };
+
+  test('saves two categories whose amounts add up to the movement', async ({ page }) => {
+    await openTransactions(page);
+    await stub(page, '/transactions/11', expenseDetail);
+    await stub(page, '/transactions/11/splits', expenseDetail);
+
+    await page.getByRole('button', { name: 'Dividir movimiento' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: 'Dividir movimiento' })).toBeVisible();
+    await expect(dialog.getByText('Total del movimiento')).toBeVisible();
+
+    const amounts = dialog.getByRole('spinbutton');
+    await amounts.nth(0).fill('100.50');
+    await amounts.nth(1).fill('20.00');
+
+    await dialog.locator('.modern-select').nth(1).click();
+    await page.locator('.vs__dropdown-option').filter({ hasText: 'Transporte' }).click();
+
+    await expect(dialog.getByText('El reparto cuadra con el total')).toBeVisible();
+
+    const put = page.waitForRequest(
+      (request) => request.method() === 'PUT' && request.url().includes('/transactions/11/splits')
+    );
+
+    await dialog.getByRole('button', { name: 'Guardar reparto' }).click();
+    const request = await put;
+
+    expect(request.postDataJSON()).toEqual({
+      splits: [
+        { category_id: 1, amount: '100.50' },
+        { category_id: 2, amount: '20.00' }
+      ]
+    });
+
+    await expect(dialog).toBeHidden();
+  });
+});

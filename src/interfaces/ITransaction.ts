@@ -9,10 +9,31 @@ export interface IYapeTransaction {
   detail_name?: string;
 }
 
+export interface ITransactionSplit {
+  id?: number;
+  category_id: number;
+  amount: number | string;
+  category?: ICategory;
+}
+
 export interface ITransaction {
   id: number;
   detail_name: string;
   amount: number;
+  /**
+   * Parte del movimiento asignada a la categoría consultada. Solo viene cuando
+   * el listado se filtra por categoría; en el listado general es `null` y el
+   * monto relevante es `amount`. En un movimiento repartido, `amount` sigue
+   * siendo el ticket completo y este campo es la porción de la categoría.
+   */
+  allocated_amount?: number | null;
+  /**
+   * El listado lo calcula para distinguir "repartido" de "sin categoría":
+   * una transacción repartida tiene `category_id` nulo, pero no está sin
+   * categorizar. El detalle trae `splits`.
+   */
+  has_splits?: boolean;
+  splits?: ITransactionSplit[];
   date_operation: string;
   type_transaction: string;
   is_manual: boolean;
