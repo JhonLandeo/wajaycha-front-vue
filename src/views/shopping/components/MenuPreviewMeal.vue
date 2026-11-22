@@ -10,7 +10,7 @@
         <p class="text-2xs font-bold uppercase tracking-wider text-ink-faint">{{ mealLabel }}</p>
         <template v-if="hasEntry">
           <div class="mt-0.5 flex items-center gap-1.5">
-            <p class="truncate text-sm font-semibold text-ink">
+            <p v-tooltip="title ?? ''" class="truncate text-sm font-semibold text-ink">
               {{ title }}
             </p>
             <span v-if="kind === 'leftover'"
@@ -22,7 +22,8 @@
               <span aria-hidden="true">✦</span> IA
             </span>
           </div>
-          <p v-if="drinkTitle" class="mt-0.5 truncate text-2xs font-semibold text-action-strong">
+          <p v-if="drinkTitle" v-tooltip="drinkTitle ?? ''"
+            class="mt-0.5 truncate text-2xs font-semibold text-action-strong">
             + {{ drinkTitle }}
           </p>
           <p class="mt-0.5 text-2xs text-ink-faint">{{ meta }}</p>

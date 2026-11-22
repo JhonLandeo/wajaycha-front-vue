@@ -67,6 +67,35 @@ test('sugiere y previsualiza sin guardar', async ({ page }) => {
   await expect(page.getByText(/comidas cambian/)).toBeVisible();
 });
 
+test('muestra el nombre completo del plato cuando la vista previa lo trunca', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
+  const longName = 'Pollo al horno con papas doradas y ensalada fresca de la casa';
+  const dish = recipe({ id: 1, name: longName, course: 'main', meal_types: ['lunch'], origin: 'catalog' });
+  const entry = {
+    id: 10, plan_date: '2026-11-10', meal_type: 'lunch', meal_type_label: 'Almuerzo', kind: 'recipe', kind_label: 'Receta',
+    status: 'planned', status_label: 'Pendiente', recipe_id: 1, recipe: dish, drink_recipe_id: null, drink_recipe: null,
+    servings: 2, cook_servings: 2, leftover_of_entry_id: null, leftover_from: null, nutrition: undefined, notes: null
+  };
+  const preview = mealPlan({ entries: [entry] });
+
+  await stubShopping(page);
+  await page.route('**/api/shopping/menu/suggest/preview*', (route) =>
+    fulfil(route, { data: preview, source: 'ai' })
+  );
+
+  await page.goto('/shopping/menu');
+  await page.getByRole('button', { name: 'Sugerir semana' }).click();
+
+  const sheet = page.getByRole('dialog', { name: 'Previsualizar semana' });
+  const name = sheet.getByText(longName, { exact: true }).first();
+  await expect(name).toHaveClass(/truncate/);
+
+  await name.hover();
+
+  const tooltip = page.locator('body > div[style*="position: absolute"][style*="visibility: visible"]');
+  await expect(tooltip).toHaveText(longName);
+});
+
 test('abre el presupuesto desde Más acciones', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
   await stubShopping(page);
