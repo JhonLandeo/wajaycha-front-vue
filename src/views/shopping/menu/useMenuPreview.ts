@@ -7,6 +7,10 @@ import MealPlanRepository from "@/repositories/MealPlanRepository";
 import type { IMealPlan, IRecipe, MealType } from "@/interfaces/IShopping";
 import { MEALS, type MenuDay } from "./menuConstants";
 
+// Cada "Sugerir" avanza la rotación para que los huecos vacíos no devuelvan
+// siempre las mismas recetas. La primera propuesta sigue eligiendo la mejor.
+let suggestionVariation = 0;
+
 interface PreviewContext {
     menu: Ref<IMealPlan | null>;
     weekStart: Ref<string>;
@@ -88,7 +92,9 @@ export function useMenuPreview(context: PreviewContext) {
         previewError.value = null;
 
         try {
-            const response = await MealPlanRepository.previewSuggestion(context.weekStart.value);
+            const variation = suggestionVariation;
+            suggestionVariation += 1;
+            const response = await MealPlanRepository.previewSuggestion(context.weekStart.value, variation);
             preview.value = response.data.data;
             previewSource.value = response.data.source;
             previewOpen.value = true;
