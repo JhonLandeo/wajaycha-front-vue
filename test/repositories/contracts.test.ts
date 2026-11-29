@@ -14,7 +14,6 @@ import ShoppingRepository from '@/repositories/ShoppingRepository';
 import IncomeSourceRepository from '@/repositories/IncomeSourceRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
-import RecurringChargeRepository from '@/repositories/RecurringChargeRepository';
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() })
@@ -158,9 +157,7 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['IncomeSourceRepository.update', () => IncomeSourceRepository.update(4, { name: 'Sueldo', kind: 'salary' }), 'PUT', '/income-sources/4'],
   ['IncomeSourceRepository.addVersion', () => IncomeSourceRepository.addVersion(4, { amount: 4000, effective_from: '2026-06' }), 'POST', '/income-sources/4/versions'],
   ['IncomeSourceRepository.close', () => IncomeSourceRepository.close(4, { effective_to: '2026-12' }), 'POST', '/income-sources/4/close'],
-  ['IncomeSourceRepository.remove', () => IncomeSourceRepository.remove(4), 'DELETE', '/income-sources/4'],
-
-  ['RecurringChargeRepository.index', () => RecurringChargeRepository.index(), 'GET', '/recurring']
+  ['IncomeSourceRepository.remove', () => IncomeSourceRepository.remove(4), 'DELETE', '/income-sources/4']
 ];
 
 describe('repository routes', () => {

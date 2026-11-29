@@ -14,7 +14,7 @@ test.describe('the sidebar', () => {
 
     const sections = page.getByRole('complementary').getByRole('list').getByRole('link');
 
-    await expect(sections).toHaveCount(10);
+    await expect(sections).toHaveCount(9);
   });
 
   test('names each section once the sidebar is expanded', async ({ page }) => {

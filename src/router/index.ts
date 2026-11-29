@@ -69,15 +69,6 @@ const router = createRouter({
       }
     },
     {
-      path: '/recurring',
-      name: 'recurring',
-      component: () => import('@/views/recurring/RecurringChargesView.vue'),
-      meta: {
-        requireAuth: true,
-        breadcrumb: 'Recurrentes'
-      }
-    },
-    {
       path: '/category',
       name: 'category',
       component: () => import('@/views/category/CategoryView.vue'),

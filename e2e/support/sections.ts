@@ -16,9 +16,6 @@ export async function stubEverySection(page: Page) {
   await stub(page, '/get-service', []);
   await stub(page, '/reconciliation-candidates', { data: [] });
   await stub(page, '/reconciliation-candidates/auto-merged', { data: [] });
-  await stub(page, '/recurring', {
-    data: { window_months: 24, count: 0, monthly_total: 0, annual_total: 0, charges: [] },
-  });
   await stubShopping(page, { plan: plan({ lines: [], covered: [], estimate: null }) });
 }
 
@@ -31,6 +28,5 @@ export const SECTIONS = [
   ['Importaciones', '/import'],
   ['Telegram', '/telegram'],
   ['Duplicados', '/duplicates'],
-  ['Alimentación', '/shopping'],
-  ['Recurrentes', '/recurring']
+  ['Alimentación', '/shopping']
 ] as const;
