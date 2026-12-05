@@ -3,27 +3,27 @@
     ya no sirve se ve y se decide, no desaparece sin avisar.
 -->
 <template>
-    <li class="flex items-center justify-between gap-2 py-3">
-        <div class="min-w-0 flex-1">
+    <li
+        class="group flex h-full flex-col justify-between gap-3 rounded-xl border border-line bg-surface p-3 shadow-sm transition-shadow hover:shadow-md">
+        <div class="min-w-0">
             <p class="break-words text-sm font-bold text-ink">{{ name }}</p>
-            <p class="text-sm text-ink-soft">
-                {{ formatQuantity(item.quantity, item.unit) }} · {{ acquisitionLabel(item.acquisition_source) }}
-            </p>
-            <p v-if="expiryDate" class="text-xs" :class="expired ? 'text-danger' : 'text-ink-muted'">
-                <span v-if="expired" class="mr-1 rounded-full bg-danger/10 px-2 py-0.5 font-bold bg-danger/10">vencido</span>
+            <p class="mt-0.5 text-xs text-ink-soft">{{ formatQuantity(item.quantity, item.unit) }} · {{ acquisitionLabel(item.acquisition_source) }}</p>
+            <p v-if="expiryDate" class="mt-1 text-xs" :class="expired ? 'text-danger' : 'text-ink-muted'">
+                <span v-if="expired" class="mr-1 rounded-full bg-danger/10 px-2 py-0.5 font-bold">vencido</span>
                 {{ expired ? 'Venció' : 'Vence' }} el {{ expiryDate }}
             </p>
+            <p v-if="item.note" class="mt-1 line-clamp-2 text-xs text-ink-faint">{{ item.note }}</p>
         </div>
-        <div class="flex shrink-0 items-center">
+        <div class="flex items-center justify-end gap-1">
             <button type="button" :aria-label="`Editar ${name}`"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-hover text-ink-muted hover:bg-surface-hover"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink"
                 @click="emit('edit')">
-                <v-icon name="fa-edit" scale="0.9" aria-hidden="true" />
+                <v-icon name="fa-edit" scale="0.8" aria-hidden="true" />
             </button>
             <button type="button" :aria-label="`Eliminar ${name}`"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-danger hover:bg-danger/10 text-danger hover:bg-danger/10"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-danger transition-colors hover:bg-danger/10"
                 @click="emit('remove')">
-                <v-icon name="fa-trash-alt" scale="0.9" aria-hidden="true" />
+                <v-icon name="fa-trash-alt" scale="0.8" aria-hidden="true" />
             </button>
         </div>
     </li>

@@ -3,7 +3,10 @@
         <ShoppingLibraryNav />
 
         <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-bold text-ink">Despensa</h2>
+            <div>
+                <h2 class="text-lg font-bold text-ink">Despensa</h2>
+                <p class="text-xs text-ink-muted">Ordenada por estantes, como en casa.</p>
+            </div>
             <Button type="button" class="min-h-11" @click="openAdd">Agregar</Button>
         </div>
 
@@ -44,10 +47,32 @@
                 </Field>
             </div>
 
-            <ul v-if="filteredItems.length > 0" class="divide-y divide-line-soft">
-                <PantryItemRow v-for="item in filteredItems" :key="item.id" :item="item" :today="today"
-                    @edit="openEdit(item)" @remove="deleting = item" />
-            </ul>
+            <div v-if="filteredItems.length > 0" class="space-y-6">
+                <section v-for="shelf in shelves" :key="shelf.shelf" class="space-y-2"
+                    :aria-labelledby="shelfId(shelf.shelf)">
+                    <div class="flex items-end justify-between gap-3 border-b border-line pb-2">
+                        <h3 :id="shelfId(shelf.shelf)"
+                            class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-ink-soft">
+                            <span
+                                class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-surface-hover text-ink-muted">
+                                <v-icon :name="SHELF_ICONS[shelf.shelf]" scale="0.85" aria-hidden="true" />
+                            </span>
+                            {{ shelf.shelf }}
+                        </h3>
+                        <span class="text-2xs font-bold tabular-nums text-ink-faint">
+                            {{ shelf.items.length }}
+                        </span>
+                    </div>
+
+                    <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                        <PantryItemRow v-for="item in shelf.items" :key="item.id" :item="item" :today="today"
+                            @edit="openEdit(item)" @remove="deleting = item" />
+                    </ul>
+
+                    <div class="h-2 rounded-full bg-gradient-to-b from-line to-line-soft shadow-inner" aria-hidden="true">
+                    </div>
+                </section>
+            </div>
 
             <div v-else class="card p-6 text-center">
                 <p class="text-base font-bold text-ink">No encontramos productos</p>
@@ -73,6 +98,8 @@ import { computed, ref } from "vue";
 import { usePantry } from "@/composables/usePantry";
 import { useProductCatalogue } from "@/composables/useProductCatalogue";
 import type { IPantryItem, IPantryItemPayload } from "@/interfaces/IShopping";
+import { groupPantryItems, type PantryShelf } from "@/utils/pantryShelves";
+import { normalizeForSearch } from "@/utils/search";
 import { isExpired, isExpiringSoon, matchesSearch, todayInLima } from "@/utils/shoppingFormat";
 import BaseSelect from "@/components/BaseSelect.vue";
 import ConfirmDeleteSheet from "@/views/shopping/components/ConfirmDeleteSheet.vue";
@@ -115,6 +142,26 @@ const filteredItems = computed(() =>
             expiryRank(a) - expiryRank(b)
             || (a.product?.name ?? "").localeCompare(b.product?.name ?? "")
         )
+);
+
+const SHELF_ICONS: Record<PantryShelf, string> = {
+    Frutas: "fa-apple-alt",
+    Verduras: "fa-carrot",
+    "Carnes y pescados": "fa-drumstick-bite",
+    "Lácteos y huevos": "fa-egg",
+    "Granos y menestras": "fa-seedling",
+    Panadería: "fa-bread-slice",
+    Despensa: "fa-box",
+    Bebidas: "fa-coffee",
+    Limpieza: "fa-broom",
+    Otros: "fa-question-circle"
+};
+
+const shelfId = (shelf: PantryShelf): string =>
+    `pantry-shelf-${normalizeForSearch(shelf).replace(/[^a-z0-9]+/g, "-")}`;
+
+const shelves = computed(() =>
+    groupPantryItems(filteredItems.value, (item) => item.product?.name ?? "")
 );
 
 const clearFilters = () => {
