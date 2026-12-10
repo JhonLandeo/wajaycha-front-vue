@@ -85,6 +85,8 @@
       {{ error }}
     </p>
 
+    <RecapBanner v-if="!editing" />
+
     <!-- KPIs with period-over-period context -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" :aria-busy="loading">
       <template v-if="cardData.length > 0">
@@ -177,6 +179,7 @@ import draggable from "vuedraggable";
 import WidgetFrame from "@/views/dashboard/components/WidgetFrame.vue";
 import DashboardWidgetContent from "@/views/dashboard/components/DashboardWidgetContent.vue";
 import CardMovements from "@/views/dashboard/components/CardMovements.vue";
+import RecapBanner from "@/views/dashboard/components/RecapBanner.vue";
 import BaseDrawer from "@/components/BaseDrawer.vue";
 import BaseDynamicFilter from "@/components/BaseDynamicFilter.vue";
 import type { FilterItem } from "@/components/BaseDynamicFilter.vue";

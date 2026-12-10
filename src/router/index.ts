@@ -60,6 +60,15 @@ const router = createRouter({
       }
     },
     {
+      path: '/recap',
+      name: 'recap',
+      component: () => import('@/views/recap/AnnualRecapView.vue'),
+      meta: {
+        requireAuth: true,
+        breadcrumb: 'Recap'
+      }
+    },
+    {
       path: '/income',
       name: 'income',
       component: () => import('@/views/income/IncomeSourcesView.vue'),
