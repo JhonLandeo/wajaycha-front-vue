@@ -14,6 +14,8 @@ import ShoppingRepository from '@/repositories/ShoppingRepository';
 import IncomeSourceRepository from '@/repositories/IncomeSourceRepository';
 import RecipeRepository from '@/repositories/RecipeRepository';
 import MealPlanRepository from '@/repositories/MealPlanRepository';
+import RecapRepository from '@/repositories/RecapRepository';
+import FinancialPlanRepository from '@/repositories/FinancialPlanRepository';
 
 vi.mock('vue-toastification', () => ({
   useToast: () => ({ success: vi.fn(), error: vi.fn(), warning: vi.fn() })
@@ -157,7 +159,15 @@ const ROUTES: [string, () => Promise<unknown>, string, string][] = [
   ['IncomeSourceRepository.update', () => IncomeSourceRepository.update(4, { name: 'Sueldo', kind: 'salary' }), 'PUT', '/income-sources/4'],
   ['IncomeSourceRepository.addVersion', () => IncomeSourceRepository.addVersion(4, { amount: 4000, effective_from: '2026-06' }), 'POST', '/income-sources/4/versions'],
   ['IncomeSourceRepository.close', () => IncomeSourceRepository.close(4, { effective_to: '2026-12' }), 'POST', '/income-sources/4/close'],
-  ['IncomeSourceRepository.remove', () => IncomeSourceRepository.remove(4), 'DELETE', '/income-sources/4']
+  ['IncomeSourceRepository.remove', () => IncomeSourceRepository.remove(4), 'DELETE', '/income-sources/4'],
+
+  // Recap y plan financiero llegaron despues que este contrato: sin estas
+  // filas, un rename de ruta no rompia ningun test y el coverage de
+  // `src/repositories/**` (100%) lo detectaba recien al fallar el umbral.
+  ['RecapRepository.index', () => RecapRepository.index(), 'GET', '/recap'],
+  ['RecapRepository.show', () => RecapRepository.show(2026), 'GET', '/recap/2026'],
+  ['FinancialPlanRepository.show', () => FinancialPlanRepository.show(), 'GET', '/financial-plan'],
+  ['FinancialPlanRepository.update', () => FinancialPlanRepository.update({} as never), 'PUT', '/financial-plan']
 ];
 
 describe('repository routes', () => {

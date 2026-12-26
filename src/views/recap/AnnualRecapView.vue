@@ -109,15 +109,13 @@
           </Transition>
 
           <div class="mt-4 flex items-center justify-between">
-            <button class="rounded-full px-3 py-1 text-sm font-medium text-ink-soft hover:text-action-strong disabled:opacity-40"
-              :disabled="currentSlide === 0" @click="prevSlide">Atrás</button>
+            <Button variant="ghost" size="sm" :disabled="currentSlide === 0" @click="prevSlide">Atrás</Button>
             <div class="flex gap-1.5" role="tablist" aria-label="Slides del recap">
               <button v-for="(_, index) in 6" :key="index" class="h-2 w-2 rounded-full transition-colors"
                 :class="index === currentSlide ? 'bg-action-solid' : 'bg-line'"
                 :aria-label="`Slide ${index + 1}`" @click="currentSlide = index" />
             </div>
-            <button class="rounded-full px-3 py-1 text-sm font-medium text-ink-soft hover:text-action-strong disabled:opacity-40"
-              :disabled="currentSlide === 5" @click="nextSlide">Siguiente</button>
+            <Button variant="ghost" size="sm" :disabled="currentSlide === 5" @click="nextSlide">Siguiente</Button>
           </div>
         </Card>
 
@@ -170,7 +168,7 @@
         <Card padding="none" class="p-5">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold uppercase tracking-wide text-ink-faint">Tus reglas</h3>
-            <button v-if="!editingPlan" class="text-xs font-semibold text-action-strong hover:underline" @click="startEditPlan">Ajustar</button>
+            <Button v-if="!editingPlan" variant="ghost" size="sm" @click="startEditPlan">Ajustar</Button>
           </div>
 
           <ul class="mt-3 space-y-3">
@@ -254,7 +252,7 @@
               <input v-model="planForm.emergency_fund_balance" type="number" min="0" class="rounded-lg border border-line-soft bg-surface px-2 py-1 text-sm text-ink" />
             </label>
             <div class="col-span-2 flex justify-end gap-2">
-              <button class="rounded-full px-3 py-1 text-sm text-ink-soft" @click="editingPlan = false">Cancelar</button>
+              <Button variant="ghost" size="sm" @click="editingPlan = false">Cancelar</Button>
               <Button @click="savePlan">Guardar</Button>
             </div>
           </div>
@@ -370,6 +368,7 @@ import RecapRepository from "@/repositories/RecapRepository";
 import FinancialPlanRepository from "@/repositories/FinancialPlanRepository";
 import { formatCurrency } from "@/utils/formatters";
 import type { IAnnualRecap } from "@/interfaces/IRecap";
+import { chartSeries, color } from "@/design/tokens";
 
 const loading = ref(true);
 const years = ref<number[]>([]);
@@ -519,46 +518,46 @@ function shareCard() {
   if (!ctx) return;
 
   const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
-  gradient.addColorStop(0, "#0f172a");
-  gradient.addColorStop(1, "#1e293b");
+  gradient.addColorStop(0, color.ink);
+  gradient.addColorStop(1, color.inkSoft);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 1080, 1350);
 
-  ctx.fillStyle = "#e2e8f0";
+  ctx.fillStyle = color.inkSoftDark;
   ctx.font = "bold 44px sans-serif";
   ctx.fillText(`Mi ${current.year} en Wajaycha`, 80, 140);
 
   ctx.font = "160px sans-serif";
   ctx.fillText(current.primary?.emoji ?? "📊", 80, 360);
 
-  ctx.fillStyle = "#f8fafc";
+  ctx.fillStyle = color.inkDark;
   ctx.font = "bold 72px sans-serif";
   wrapText(ctx, current.primary?.title ?? "Mi año", 80, 500, 920, 84);
 
-  ctx.fillStyle = "#cbd5e1";
+  ctx.fillStyle = color.lineStrong;
   ctx.font = "40px sans-serif";
   wrapText(ctx, current.primary?.reason ?? "", 80, 700, 920, 54);
 
-  ctx.fillStyle = current.totals.result >= 0 ? "#34d399" : "#f87171";
+  ctx.fillStyle = current.totals.result >= 0 ? chartSeries.green : color.dangerDark;
   ctx.font = "bold 64px sans-serif";
   ctx.fillText(`Resultado ${current.year}: ${formatCurrency(current.totals.result)}`, 80, 980);
 
-  ctx.fillStyle = "#94a3b8";
+  ctx.fillStyle = color.inkMutedDark;
   ctx.font = "42px sans-serif";
   ctx.fillText(`Ingresé ${formatCurrency(current.totals.income)} · consumí ${formatCurrency(current.totals.consumption)}`, 80, 1050);
 
-  ctx.fillStyle = "#38bdf8";
+  ctx.fillStyle = chartSeries.blueLight;
   ctx.font = "bold 44px sans-serif";
   ctx.fillText(`Ahorro: ${savingsLabel(current.totals.savings_rate)} de mi ingreso`, 80, 1120);
 
   const nextGoal = current.recommendations.find((item) => item.kind === "ajuste") ?? current.recommendations[0];
   if (nextGoal) {
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = color.warningDark;
     ctx.font = "bold 38px sans-serif";
     wrapText(ctx, `Meta ${current.year + 1}: ${nextGoal.target}`, 80, 1210, 920, 48);
   }
 
-  ctx.fillStyle = "#64748b";
+  ctx.fillStyle = color.inkFaintDark;
   ctx.font = "36px sans-serif";
   ctx.fillText("wajaycha", 80, 1300);
 

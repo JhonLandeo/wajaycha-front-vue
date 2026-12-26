@@ -139,6 +139,8 @@ const RAW_BUTTON_ALLOW = new Set([
   "src/views/pareto/components/ParetoCategoryRow.vue",
   "src/views/pareto/components/ParetoCategorySheet.vue",
   "src/views/pareto/components/ParetoEnvelopeRow.vue",
+  // Recap: indicadores de slide (`role="tablist"`), patrón de pestañas.
+  "src/views/recap/AnnualRecapView.vue",
   "src/views/reconciliation/ReconciliationView.vue",
   "src/views/reconciliation/components/AutoMergedReceipt.vue",
   "src/views/shopping/MenuView.vue",
@@ -166,7 +168,9 @@ const RAW_BUTTON_ALLOW = new Set([
  * Medidas de contenido que no tienen equivalente en la escala. `max-*` y `dvh`
  * quedan fuera de la regla; un `min-h-[…]`/`h-[…]`/`w-[…]` nuevo falla.
  */
-const ARBITRARY_SIZE_ALLOW = new Set(["h-[72dvh]", "w-[860px]"]);
+// `min-h-[340px]`: alto de contenido de la tarjeta de historia del recap,
+// fija para que los slides no hagan saltar el layout al cambiar.
+const ARBITRARY_SIZE_ALLOW = new Set(["h-[72dvh]", "w-[860px]", "min-h-[340px]"]);
 const ARBITRARY_SIZE = /(?<!max-)(?<!min-)(?:min-h|h|w)-\[[^\]]+\]/g;
 
 
