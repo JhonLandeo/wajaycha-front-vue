@@ -42,6 +42,15 @@ export interface ITransaction {
   source_type: string;
   frequency: number;
   frequency_general?: string;
+  /**
+   * El listado lo calcula para identificar un movimiento frecuente: su comercio
+   * (`detail`) ya tiene una regla aprendida en `categorization_rules`. No es una
+   * columna; nace de la misma decisión que hoy escribe `setRule`.
+   */
+  has_rule?: boolean;
+  /** Categoría a la que apunta la regla de `categorization_rules`. */
+  rule_category_id?: number | null;
+  rule_category_name?: string | null;
   suggest_name?: string;
   message?: string;
   name?: string;

@@ -8,11 +8,18 @@
       }" class="h-6" alt="Icono de Yape">
     </div>
     <div>
+      <!--
+        Identificador de movimiento frecuente: el comercio ya tiene una regla
+        aprendida (`categorization_rules`). El badge muestra la categoría a la
+        que apunta esa regla, que es el dato que importa al revisar.
+      -->
       <Badge
-        v-if="transaction.frequency > 1 && (transaction.category_id == null || transaction.category_id === undefined)"
-        variant="warning"
-        class="me-2">
-        {{ transaction.frequency }}
+        v-if="transaction.has_rule"
+        variant="info"
+        class="me-2"
+        v-tooltip="`Regla de categorización: ${transaction.rule_category_name ?? 'sin nombre'}`">
+        <v-icon name="hi-check-circle" scale="0.7" aria-hidden="true" />
+        {{ transaction.rule_category_name ?? 'Frecuente' }}
       </Badge>
       <span v-if="transaction.frequency_general" class="font-bold text-success underline"
         v-tooltip="`${titleFrequencyGeneral(transaction.frequency_general, transaction.source_type)}`">

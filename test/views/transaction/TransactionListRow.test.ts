@@ -92,6 +92,21 @@ describe('TransactionListRow', () => {
     expect(button).toBeInTheDocument();
   });
 
+  it('identifica los movimientos frecuentes y su categoría de regla', () => {
+    row({ has_rule: true, rule_category_name: 'Transporte' });
+
+    const button = screen.getByRole('button', { name: /frecuente, Transporte/ });
+    expect(button).toBeInTheDocument();
+    expect(screen.getByText('Transporte')).toBeInTheDocument();
+  });
+
+  it('no marca de frecuente un comercio sin regla aprendida', () => {
+    row({ has_rule: false });
+
+    expect(screen.queryByRole('button', { name: /frecuente/ })).toBeNull();
+    expect(screen.queryByText('Frecuente')).toBeNull();
+  });
+
   it('muestra la parte asignada cuando el listado viene filtrado por categoría', () => {
     row({ amount: 100, allocated_amount: 60 });
 

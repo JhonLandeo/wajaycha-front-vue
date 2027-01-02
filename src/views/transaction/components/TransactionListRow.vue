@@ -12,9 +12,19 @@
     :aria-label="accessibleName"
     @click="emit('select')">
     <div class="min-w-0 flex-1">
-      <p class="truncate text-sm font-semibold text-ink">
-        {{ transaction.detail_name }}
-      </p>
+      <div class="flex items-center gap-1.5">
+        <p class="truncate text-sm font-semibold text-ink">
+          {{ transaction.detail_name }}
+        </p>
+        <!--
+          Mismo identificador que la tabla de escritorio: el comercio ya tiene
+          una regla aprendida (categorization_rules), y se muestra su categoría.
+        -->
+        <Badge v-if="transaction.has_rule" variant="info" class="shrink-0">
+          <v-icon name="hi-check-circle" scale="0.7" aria-hidden="true" />
+          {{ transaction.rule_category_name ?? 'Frecuente' }}
+        </Badge>
+      </div>
       <p class="mt-0.5 truncate text-xs text-ink-muted">
         {{ formatShortDate(transaction.date_operation) }}
         <span aria-hidden="true">·</span>
@@ -46,6 +56,7 @@
 
 <script lang="ts" setup>
 import { computed } from "vue";
+import Badge from "@/components/Badge.vue";
 import type { ITransaction } from "@/interfaces/ITransaction";
 import { formatCurrency, formatShortDate } from "@/utils/formatters";
 
@@ -110,6 +121,9 @@ const accessibleName = computed(() =>
     props.transaction.detail_name,
     signedAmount.value,
     categoryLabel.value,
+    ...(props.transaction.has_rule
+      ? [`frecuente${props.transaction.rule_category_name ? `, ${props.transaction.rule_category_name}` : ""}`]
+      : []),
     ...(isPiece.value
       ? [`parte de un movimiento de ${formatCurrency(Number(props.transaction.amount))}`]
       : []),
